@@ -286,6 +286,7 @@ const settled = (page) => page.evaluate(async () => {
   await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
 });
 const middle = async (thing) => {
+  await thing.scrollIntoViewIfNeeded(); // a touch below the bottom of the screen would miss
   const box = await thing.boundingBox();
   return { x: box.x + box.width / 2, y: box.y + box.height / 2, top: box.y };
 };

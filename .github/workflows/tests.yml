@@ -1,0 +1,33 @@
+# Runs the browser tests on every pull request, and on main after a merge.
+# The video of the run is under "Artifacts" at the bottom of the run's page.
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get install -y ffmpeg
+      - name: Test every feature and record it
+        run: npm run evidence
+      - name: Keep the video
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: video
+          path: evidence/
+          retention-days: 30
+      - name: Lighthouse
+        run: npx --yes @lhci/cli@0.18.0 autorun
