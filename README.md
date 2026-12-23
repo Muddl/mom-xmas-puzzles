@@ -47,7 +47,7 @@ I set the direction and priorities, and built it with [Claude Code](https://clau
 
 ## How it's tested
 
-52 [Playwright](https://playwright.dev) tests use the app the way a person would. They slide cards and jigsaw
+More than 50 [Playwright](https://playwright.dev) tests use the app the way a person would. They slide cards and jigsaw
 pieces, play card games through to a win, turn a tablet halfway through a puzzle, and cut the connection. They
 cover both looks, phones, three sizes of tablet, computers and very large text.
 
