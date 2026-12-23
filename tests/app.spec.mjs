@@ -233,10 +233,7 @@ test("Christmas word search", async ({ page }) => {
     await page.getByRole("link", { name: "Play Christmas Word Search" }).click();
     await expect(page.getByRole("heading", { name: "Christmas Word Search" })).toBeVisible();
     await expect(page.locator("#letters button")).toHaveCount(64); // the letters arrive just after the page
-    await page.evaluate(async () => { // and the page-change animation has to finish before it takes touches
-      await document.fonts.ready;
-      await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
-    });
+    await settled(page);
   });
   const letter = (cell) => page.locator(`#letters [data-cell="${cell}"]`);
   const words = await page.locator("#words li").allTextContents();
@@ -280,6 +277,208 @@ test("Christmas word search", async ({ page }) => {
   await step(page, "The link at the top goes back", async () => {
     await page.getByRole("link", { name: "All puzzles" }).click();
     await expect(today(page)).toBeVisible();
+  });
+});
+
+// The pages arrive with a short animation, and only take touches once it has finished.
+const settled = (page) => page.evaluate(async () => {
+  await document.fonts.ready;
+  await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
+});
+const middle = async (thing) => {
+  const box = await thing.boundingBox();
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2, top: box.y };
+};
+// Slides with a real touch, as on her phone.
+async function slide(page, from, to) {
+  const phone = await page.context().newCDPSession(page);
+  const touch = (type, p) => phone.send("Input.dispatchTouchEvent", { type, touchPoints: p ? [{ x: p.x, y: p.y }] : [] });
+  await touch("touchStart", from);
+  for (let i = 1; i <= 6; i++) await touch("touchMove", { x: from.x + (to.x - from.x) * i / 6, y: from.y + (to.y - from.y) * i / 6 });
+  await touch("touchEnd");
+  await phone.detach();
+}
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const card = (page, number) => page.locator(`[data-card="${number}"]`);
+const cardGame = (page, game) => page.evaluate((g) => JSON.parse(localStorage.getItem("cards-" + g)).state, game);
+
+test("FreeCell", async ({ page }) => {
+  await at(page, "2026-12-24T10:00:00-05:00");
+  await page.goto("./");
+  await step(page, "Opens in the app with all 52 cards", async () => {
+    await tile(page, "Card games").click();
+    await sheet(page).getByRole("link", { name: "Play FreeCell" }).click();
+    await expect(page.getByRole("heading", { name: "FreeCell" })).toBeVisible();
+    await expect(page.locator(".card:visible")).toHaveCount(52);
+    await settled(page);
+  });
+  const state = () => cardGame(page, "freecell");
+  const solution = async () => page.evaluate((s) => window.CARD_RULES.freecell.solve(s, 40000), await state());
+  // Slides the card a move is about to where the move says.
+  const play = async (move) => {
+    const s = await state(), { cell, col, at: row } = move.from;
+    const from = await middle(card(page, cell !== undefined ? s.cells[cell] : s.cols[col][row]));
+    const table = await page.locator("#table").boundingBox();
+    const place = move.to.home ? 7 : move.to.cell ?? move.to.col;
+    const to = { x: table.x + (place + .5) * table.width / 8, y: move.to.col === undefined ? table.y + 25 : table.y + 200 };
+    const grab = { x: from.x, y: from.top + 9 }; // the part that shows when other cards lie on it
+    await slide(page, grab, { x: grab.x + to.x - from.x, y: grab.y + to.y - from.y });
+  };
+  let before;
+  await step(page, "Tapping a card moves it where it can go", async () => {
+    before = await state();
+    await card(page, before.cols[0].at(-1)).click();
+    await expect.poll(state).not.toEqual(before);
+  });
+  await step(page, "Undo takes it back", async () => {
+    await page.waitForTimeout(500); // aces go up by themselves first
+    await button(page, "Undo").click();
+    await expect.poll(state).toEqual(before);
+    await expect(button(page, "Undo")).toBeDisabled();
+  });
+  await step(page, "The hint points at a card", async () => {
+    await button(page, "Hint").click();
+    await expect(page.locator(".card.nudge")).toHaveCount(1);
+    await expect(page.locator("#say")).toHaveText(/^Move the .+ of .+\.$/);
+  });
+  await step(page, "Sliding a card moves it too", async () => {
+    await play((await solution())[0]);
+    await expect.poll(state).not.toEqual(before);
+  });
+  await step(page, "Remembers the game next time", async () => {
+    await page.waitForTimeout(1000);
+    const left = await state();
+    await page.emulateMedia({ reducedMotion: "reduce" }); // no need to wait for the cards to glide from here on
+    await page.reload();
+    expect(await state()).toEqual(left);
+  });
+  await step(page, "Can be played all the way to a win", async () => {
+    for (const move of await solution()) {
+      const now = JSON.stringify(await state());
+      await play(move);
+      await expect.poll(async () => JSON.stringify(await state()), { intervals: [20] }).not.toBe(now);
+      await page.waitForTimeout(30);
+    }
+    await expect(page.locator("#say")).toHaveText("You won! Merry Christmas, Amy.");
+  });
+  await step(page, "There is always another game", async () => {
+    await button(page, "New game").click();
+    expect((await state()).homes.reduce((a, b) => a + b)).toBeLessThan(10);
+    expect(await solution(), "the new game can be won").toBeTruthy();
+  });
+});
+
+test("Tri Peaks", async ({ page }) => {
+  await at(page, "2026-12-24T10:00:00-05:00");
+  await page.goto("cards.html?game=peaks");
+  const state = () => cardGame(page, "peaks");
+  const solution = async () => page.evaluate((s) => window.CARD_RULES.peaks.solve(s, 200000), await state());
+  const play = async (s, move) => card(page, move === "draw" ? s.stock.at(-1) : s.peaks[move]).click();
+  const start = await state();
+  await step(page, "Starts with three mountains and a card to match", async () => {
+    await settled(page);
+    await expect(page.getByRole("heading", { name: "Tri Peaks" })).toBeVisible();
+    expect(start.peaks.length).toBe(28);
+    await expect(page.locator(".card:visible")).toHaveCount(52);
+  });
+  await step(page, "A card that doesn’t match stays put, and says what to look for", async () => {
+    const wrong = await page.evaluate((s) => s.peaks.findIndex((c, i) => window.CARD_RULES.peaks.open(s, i) && !window.CARD_RULES.peaks.can(s, i)), start);
+    await play(start, wrong);
+    await expect(page.locator("#say")).toHaveText(/^Look for one higher or lower than/);
+    expect(await state()).toEqual(start);
+  });
+  await step(page, "Turning over a card, and Undo", async () => {
+    await play(start, "draw");
+    expect((await state()).stock.length).toBe(start.stock.length - 1);
+    await button(page, "Undo").click();
+    expect(await state()).toEqual(start);
+  });
+  await step(page, "The hint points at a card", async () => {
+    await button(page, "Hint").click();
+    await expect(page.locator(".card.nudge")).toHaveCount(1);
+  });
+  await step(page, "Can be played all the way to a win", async () => {
+    for (const move of await solution()) await play(await state(), move);
+    await expect(page.locator("#say")).toHaveText("You won! Merry Christmas, Amy.");
+  });
+});
+
+test("Jigsaw", async ({ page }) => {
+  await at(page, "2026-12-25T10:00:00-05:00");
+  await page.goto("./");
+  const pieces = page.locator(".piece"), home = page.locator(".piece.home"), guide = page.locator("#guide");
+  await step(page, "Is today's puzzle on Christmas Day, with a Christmas picture", async () => {
+    await page.getByRole("link", { name: "Play Jigsaw Puzzle" }).click();
+    await expect(pieces).toHaveCount(24);
+    await expect(guide).toHaveAttribute("alt", /snow|Christmas/);
+    await settled(page);
+  });
+  // Where a piece belongs on the board, allowing for the piece floating above her finger.
+  const target = async (n, finger) => {
+    const board = await page.locator("#board").boundingBox();
+    const w = board.width / 6, h = board.height / 4;
+    return { x: board.x + (n % 6 + .5) * w, y: board.y + (Math.floor(n / 6) + .5) * h + (finger ? h * .5 : 0) };
+  };
+  await step(page, "A piece slid to its place stays there", async () => {
+    await slide(page, await middle(pieces.nth(8)), await target(8, true));
+    await expect(pieces.nth(8)).toHaveClass(/home/);
+  });
+  await step(page, "In the wrong place it sits loose, and can be moved again", async () => {
+    await slide(page, await middle(pieces.nth(0)), await target(16, true));
+    await page.waitForTimeout(300);
+    await expect(pieces.nth(0)).not.toHaveClass(/home/);
+    await slide(page, await middle(pieces.nth(0)), await target(0, true));
+    await expect(pieces.nth(0)).toHaveClass(/home/);
+  });
+  await step(page, "Tapping a piece and then its place works too", async () => {
+    await pieces.nth(15).click();
+    const spot = await target(15);
+    await page.touchscreen.tap(spot.x, spot.y);
+    await expect(home).toHaveCount(3);
+  });
+  await step(page, "“Place one for me” helps out", async () => {
+    await button(page, "Place one for me").click();
+    await expect(home).toHaveCount(4);
+  });
+  await step(page, "Another picture, and bigger pieces", async () => {
+    const first = await guide.getAttribute("src");
+    await button(page, "Another picture").click();
+    await expect(guide).not.toHaveAttribute("src", first);
+    await expect(home).toHaveCount(0);
+    for (let i = 0; i < 5; i++) {
+      const now = await guide.getAttribute("src");
+      await button(page, "Another picture").click();
+      await expect(guide).not.toHaveAttribute("src", now);
+    }
+    await expect(guide).toHaveAttribute("src", first);
+    await button(page, "Bigger pieces").click();
+    await expect(pieces).toHaveCount(12);
+    await button(page, "Smaller pieces").click();
+  });
+  await step(page, "The first picture is just as she left it", () => expect(home).toHaveCount(4));
+  await page.reload();
+  await step(page, "And still is next time", () => expect(home).toHaveCount(4));
+  await step(page, "Finishing it shows the whole picture", async () => {
+    await settled(page);
+    for (let n = 0; n < 24; n++) {
+      if (/home/.test(await pieces.nth(n).getAttribute("class"))) continue;
+      const from = await middle(pieces.nth(n));
+      await slide(page, from, await target(n, true));
+      await expect(pieces.nth(n)).toHaveClass(/home/);
+    }
+    await expect(page.locator("#say")).toHaveText("You finished it! Merry Christmas, Amy.");
+    await expect(guide).toHaveCSS("opacity", "1");
+  });
+  await at(page, "2027-02-02T10:00:00-05:00");
+  await page.reload();
+  await step(page, "The Christmas pictures go away after the season", async () => {
+    await expect(guide).toHaveAttribute("alt", /garden|teapot|whale/);
+    for (let i = 0; i < 3; i++) {
+      const now = await guide.getAttribute("src");
+      await button(page, "Another picture").click();
+      await expect(guide).not.toHaveAttribute("src", now);
+      await expect(guide).not.toHaveAttribute("alt", /snow|Christmas/);
+    }
   });
 });
 
@@ -380,9 +579,11 @@ test("Large text and small phones", async ({ page }) => {
     const title = page.locator("#sheet-title");
     expect(await title.evaluate((t) => t.scrollWidth - t.clientWidth), "the title clears the Done button").toBeLessThanOrEqual(0);
   });
-  await page.goto("word-search.html");
-  await page.evaluate(() => { document.documentElement.style.font = "28px sans-serif"; });
-  await step(page, "So does the word search", async () => expect(await spill()).toBeLessThanOrEqual(0));
+  for (const [game, address] of [["the word search", "word-search.html"], ["FreeCell", "cards.html?game=freecell"], ["Tri Peaks", "cards.html?game=peaks"], ["the jigsaw", "jigsaw.html"]]) {
+    await page.goto(address);
+    await page.evaluate(() => { document.documentElement.style.font = "28px sans-serif"; });
+    await step(page, `So does ${game}`, async () => expect(await spill()).toBeLessThanOrEqual(0));
+  }
 });
 
 test.describe("Offline", () => {
@@ -398,5 +599,16 @@ test.describe("Offline", () => {
     await step(page, "Still opens and shows today's puzzle", () => expect(today(page)).toHaveText(name));
     await page.goto("word-search.html");
     await step(page, "The word search works offline too", () => expect(page.locator("#letters button")).toHaveCount(64));
+    await page.goto("cards.html?game=peaks");
+    await step(page, "So do the card games", () => expect(page.locator(".card:visible")).toHaveCount(52));
+    await page.goto("jigsaw.html");
+    await step(page, "And every jigsaw picture", async () => {
+      for (let i = 0; i < 6; i++) {
+        await expect(page.locator(".piece")).toHaveCount(24);
+        const now = await page.locator("#guide").getAttribute("src");
+        await button(page, "Another picture").click();
+        await expect(page.locator("#guide")).not.toHaveAttribute("src", now);
+      }
+    });
   });
 });

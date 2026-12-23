@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jigsaw Puzzle</title>
+<meta name="description" content="A jigsaw puzzle to finish, with no ads.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6EAD7">
+<meta name="color-scheme" content="light">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/tab-everyday.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="jigsaw.css">
+</head>
+<body>
+<main class="search jigsaw">
+  <a class="back" href="./">‹ All puzzles</a>
+  <header>
+    <h1>Jigsaw Puzzle</h1>
+    <p>Slide each piece up to its place in the picture.</p>
+  </header>
+  <div id="table" class="table" role="group" aria-label="Jigsaw">
+    <div id="board" class="board"><img id="guide" alt=""></div>
+  </div>
+  <p id="say" class="done" role="status"></p>
+  <div class="choices">
+    <button id="help" class="quiet" type="button">Place one for me</button>
+    <button id="size" class="quiet" type="button">Bigger pieces</button>
+    <button id="next" class="quiet" type="button">Another picture</button>
+  </div>
+</main>
+<script src="puzzles.js"></script>
+<script src="look.js"></script>
+<script src="jigsaw.js"></script>
+</body>
+</html>

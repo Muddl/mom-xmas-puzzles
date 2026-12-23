@@ -18,6 +18,9 @@ comma or quote. Fix it, or undo the last commit.
 Each puzzle's drawing is in `pictures.js`, but an emoji works too. The word list for the Christmas word
 search is at the top of `word-search.js`.
 
+FreeCell, Tri Peaks and the jigsaw are built in, so they have no ads and work offline. They are
+`cards.html` and `jigsaw.html`. The jigsaw pictures are in `jigsaw/`, listed at the top of `jigsaw.js`.
+
 The Christmas look and the Christmas puzzles switch on and off by themselves each year. The dates are `christmasLook` in `puzzles.js`.
 
 ## Checking a change

@@ -72,16 +72,7 @@
     return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
   }
 
-  function monthDay(d) {
-    return ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
-  }
-
-  function isChristmasSeason(d) {
-    var look = app.christmasLook, day = monthDay(d);
-    if (!look) return false;
-    return look.from <= look.to ? day >= look.from && day <= look.to
-                                : day >= look.from || day <= look.to; // runs past New Year
-  }
+  var monthDay = window.monthDay; // from look.js
 
   function startIndex(d) {
     var special = (app.specialDays || {})[monthDay(d)];
@@ -99,9 +90,7 @@
     if (shownDay !== dayNumber(now)) {
       shownDay = dayNumber(now);
       skipped = 0;
-      var christmas = isChristmasSeason(now);
-      document.documentElement.classList.toggle("christmas", christmas);
-      document.querySelector('link[rel="icon"]').href = "icons/tab-" + (christmas ? "christmas" : "everyday") + ".png";
+      var christmas = window.dressPage(); // from look.js
       choosePuzzles(christmas);
       showTiles();
     }
