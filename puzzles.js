@@ -8,6 +8,9 @@ window.APP = {
   // The greeting reads "Good morning, Amy".
   name: "Amy",
 
+  // Who she texts when she asks for a puzzle. She picks the contact, so no number is stored here.
+  helper: "Wade",
+
   // The Christmas look comes on by itself between these dates (month-day), every year.
   // For no Christmas look at all, change this to: christmasLook: null,
   christmasLook: { from: "12-01", to: "01-06" },

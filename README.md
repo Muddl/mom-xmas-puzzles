@@ -13,6 +13,8 @@ Everything you would normally change is in [`puzzles.js`](puzzles.js), with note
 If the page says the puzzles are "taking a little rest", `puzzles.js` has a typo, usually a missing
 comma or quote. Fix it, or undo the last commit.
 
+`helper` is who Amy texts when she asks for a puzzle. Links she adds herself stay on her own phone.
+
 Each puzzle's drawing is in `pictures.js`, but an emoji works too. The word list for the Christmas word
 search is at the top of `word-search.js`.
 

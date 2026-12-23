@@ -27,6 +27,7 @@ test("Christmas look", async ({ page }) => {
   await step(page, "Has the Christmas decorations", async () => {
     await expect(page.locator(".arch .festive")).toBeVisible();
     await expect(page.locator(".arch .everyday")).toBeHidden();
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "icons/tab-christmas.png");
     await page.locator(".village").scrollIntoViewIfNeeded();
     await expect(page.locator(".village")).toBeVisible();
   });
@@ -35,6 +36,7 @@ test("Christmas look", async ({ page }) => {
   await page.evaluate(() => scrollTo(0, 0));
   await page.reload();
   await step(page, "Goes back to the everyday look by February", async () => {
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "icons/tab-everyday.png");
     await expect(page.locator(".arch .everyday")).toBeVisible();
     await expect(page.locator(".arch .festive")).toBeHidden();
     await expect(page.locator(".village")).toBeHidden();
@@ -155,6 +157,72 @@ test("Favorites", async ({ page }) => {
     await heart(sheet(page), name).click();
     await done(page);
     await expect(tile(page, "Your favorites")).toContainText("None yet");
+  });
+});
+
+test("Asking for a puzzle", async ({ page }) => {
+  await page.goto("./");
+  const ask = () => page.getByRole("button", { name: "Ask for a puzzle" }).click();
+  const box = page.getByLabel("paste a link to a puzzle you found");
+  await step(page, "Plain words become a text message to send", async () => {
+    // Catch the message link instead of leaving for the Messages app.
+    await page.evaluate(() => document.addEventListener("click", (e) => {
+      const link = e.target.closest('a[href^="sms:"]');
+      if (link) { e.preventDefault(); window.textMessage = link.href; }
+    }, true));
+    await ask();
+    await box.fill("Something with birds & flowers");
+    await page.getByRole("button", { name: /^Text it to/ }).click();
+    expect(await page.evaluate(() => window.textMessage)).toBe(
+      "sms:?&body=" + encodeURIComponent("Could you add this to my puzzles? Something with birds & flowers"));
+  });
+  await step(page, "A link offers to add it, with a name filled in", async () => {
+    await box.fill("Try this one: https://www.birdpuzzles.example/daily.");
+    await expect(page.getByLabel("What should we call it?")).toHaveValue("Birdpuzzles");
+  });
+  await step(page, "It goes straight into her favorites", async () => {
+    await page.getByLabel("What should we call it?").fill("Daily Birds");
+    await page.getByRole("button", { name: "Add it to my favorites" }).click();
+    await page.getByRole("button", { name: "See my favorites" }).click();
+    await expect(sheet(page).getByRole("link", { name: "Play Daily Birds" })).toHaveAttribute("href", "https://www.birdpuzzles.example/daily");
+  });
+  await page.reload();
+  await step(page, "And is still there next time", async () => {
+    await tile(page, "Your favorites").click();
+    await expect(sheet(page).getByText("Daily Birds")).toBeVisible();
+  });
+  await done(page);
+  await step(page, "A puzzle the app already has isn't added twice", async () => {
+    await ask();
+    await box.fill("https://wafflegame.net/daily");
+    await page.getByRole("button", { name: "Add it to my favorites" }).click();
+    await expect(sheet(page).getByText("Waffle is in your favorites now.")).toBeVisible();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("added")).length)).toBe(1);
+  });
+});
+
+test.describe("On a computer", () => {
+  test.use({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1, userAgent: "Mozilla/5.0 (Windows NT 10.0)" });
+
+  test("Desktop layout", async ({ page }) => {
+    await page.goto("./");
+    await step(page, "Today's puzzle and the menus sit side by side", async () => {
+      const left = await page.locator(".today").boundingBox(), right = await page.locator(".pick").boundingBox();
+      expect(right.x).toBeGreaterThan(left.x + left.width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    });
+    await step(page, "Menus open in the middle of the screen", async () => {
+      await tile(page, "Words").click();
+      await page.waitForTimeout(450);
+      const box = await sheet(page).boundingBox();
+      expect(Math.abs(box.x + box.width / 2 - 640)).toBeLessThan(10);
+      expect(box.y).toBeGreaterThan(20);
+      expect(box.y + box.height).toBeLessThan(780);
+    });
+    await step(page, "The Escape key closes them", async () => {
+      await page.keyboard.press("Escape");
+      await expect(sheet(page)).toBeHidden();
+    });
   });
 });
 
@@ -304,6 +372,8 @@ test("Large text and small phones", async ({ page }) => {
     await tile(page, "Christmas").click();
     expect(await spill()).toBeLessThanOrEqual(0);
     expect(await page.locator("#sheet-body").evaluate((b) => b.scrollWidth - b.clientWidth)).toBeLessThanOrEqual(0);
+    const title = page.locator("#sheet-title");
+    expect(await title.evaluate((t) => t.scrollWidth - t.clientWidth), "the title clears the Done button").toBeLessThanOrEqual(0);
   });
   await page.goto("word-search.html");
   await page.evaluate(() => { document.documentElement.style.font = "28px sans-serif"; });

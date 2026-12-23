@@ -40,7 +40,7 @@
     return a;
   }
   function details(p, tag) {
-    var parts = [el(tag, "about", p.about), el(tag, "meta", p.time + " · " + p.level)];
+    var parts = [el(tag, "about", p.about), el(tag, "meta", p.time + (p.level ? " · " + p.level : ""))];
     if (p.tip) parts.push(el(tag, "tip", p.tip));
     return parts;
   }
@@ -101,6 +101,7 @@
       skipped = 0;
       var christmas = isChristmasSeason(now);
       document.documentElement.classList.toggle("christmas", christmas);
+      document.querySelector('link[rel="icon"]').href = "icons/tab-" + (christmas ? "christmas" : "everyday") + ".png";
       choosePuzzles(christmas);
       showTiles();
     }
@@ -121,6 +122,7 @@
 
   function openSheet(title, content, onClose) {
     $("sheet-title").textContent = title;
+    $("sheet-close").textContent = "Done";
     var body = $("sheet-body");
     body.textContent = "";
     content.forEach(function (node) { body.appendChild(node); });
@@ -217,9 +219,116 @@
     groups.forEach(function (g) {
       box.appendChild(tile(g, (app.groupPictures || {})[g], puzzles.filter(function (p) { return p.group === g; })));
     });
-    box.appendChild(tile("Your favorites", "heart", puzzles.filter(function (p) {
+    box.appendChild(tile("Your favorites", "heart", puzzles.concat(load("added", [])).filter(function (p) {
       return favorites.indexOf(p.name) >= 0;
     }), "Tap the heart beside a puzzle you like, and it will wait for you here."));
+    box.appendChild(askTile());
+  }
+
+  // ---- Asking for a puzzle, or adding one from a link ----
+  function askTile() {
+    var b = el("button", "tile"), words = el("span");
+    b.type = "button";
+    b.id = "ask";
+    b.setAttribute("aria-haspopup", "dialog");
+    words.appendChild(el("b", "", "Ask for a puzzle"));
+    words.appendChild(el("span", "count", "Or add your own"));
+    b.appendChild(window.drawPicture("pencil"));
+    b.appendChild(words);
+    b.addEventListener("click", showAsk);
+    return b;
+  }
+
+  // The web address in what she typed, or null if it's just words.
+  function findLink(text) {
+    var found = /https?:\/\/\S+/i.exec(text) || /^\s*(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/\S*)?\s*$/i.exec(text);
+    if (!found) return null;
+    var address = found[0].trim().replace(/[.,!?)]+$/, "");
+    try { return new URL(/^https?:/i.test(address) ? address : "https://" + address); } catch (e) { return null; }
+  }
+
+  function addPuzzle(url, name) {
+    var known = app.puzzles.filter(function (p) { return p.url === url.href; })[0];
+    if (!known) {
+      var taken = function (n) { return app.puzzles.some(function (p) { return p.name === n; }); };
+      var title = taken(name) ? name + " (mine)" : name;
+      var added = load("added", []).filter(function (p) { return p.url !== url.href && p.name !== title; });
+      known = { name: title, url: url.href, picture: "🧩", time: url.hostname.replace(/^www\./, ""), about: "Added by you." };
+      save("added", added.concat(known));
+    }
+    var favorites = load("favorites", []);
+    if (favorites.indexOf(known.name) < 0) save("favorites", favorites.concat(known.name));
+    showTiles();
+    return known.name;
+  }
+
+  function showAsk() {
+    var helper = app.helper || "your helper";
+    var form = el("form", "ask");
+    var label = el("label", "", "Tell " + helper + " what you’d like, or paste a link to a puzzle you found.");
+    var box = el("textarea");
+    box.id = "wish";
+    label.htmlFor = "wish";
+    var naming = el("div", "name-it"), nameLabel = el("label", "", "What should we call it?"), name = el("input");
+    name.id = "wish-name";
+    name.type = "text";
+    name.maxLength = 40;
+    name.autocomplete = "off";
+    nameLabel.htmlFor = "wish-name";
+    naming.appendChild(nameLabel);
+    naming.appendChild(name);
+    var go = el("button", "play"), note = el("p", "note"), named = false;
+    go.type = "submit";
+    name.addEventListener("input", function () { named = true; });
+
+    function refresh() {
+      var url = findLink(box.value);
+      naming.hidden = !url;
+      if (url && !named) {
+        var site = url.hostname.replace(/^www\./, "").split(".")[0];
+        name.value = site.charAt(0).toUpperCase() + site.slice(1);
+      }
+      go.textContent = url ? "Add it to my favorites" : "Text it to " + helper;
+      note.textContent = url ? "It stays on this device." : "This opens Messages with your words filled in. Just choose " + helper + " and send.";
+    }
+    box.addEventListener("input", refresh);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var url = findLink(box.value), wish = box.value.trim();
+      if (!wish) return box.focus();
+      if (!url) {
+        var text = el("a");
+        text.href = "sms:?&body=" + encodeURIComponent("Could you add this to my puzzles? " + wish);
+        form.appendChild(text);
+        text.click();
+        text.remove();
+        return;
+      }
+      var saved = addPuzzle(url, name.value.trim() || url.hostname);
+      openSheet("All set", [el("p", "hint", saved + " is in your favorites now."), doneButton()]);
+    });
+    [label, box, naming, go, note].forEach(function (n) { form.appendChild(n); });
+    refresh();
+    openSheet("Ask for a puzzle", [form]);
+    $("sheet-close").textContent = "Cancel"; // "Done" would sound like it sends
+  }
+  function doneButton() {
+    var b = el("button", "play", "See my favorites");
+    b.type = "button";
+    b.addEventListener("click", function () { document.querySelector('[data-menu="Your favorites"]').click(); });
+    return b;
+  }
+
+  // Keep the sheet above the iPhone keyboard.
+  if (window.visualViewport) {
+    var fit = function () {
+      var v = window.visualViewport, covered = innerHeight - v.height - v.offsetTop;
+      var typing = sheet.open && covered > 80 && v.scale === 1;
+      sheet.style.bottom = typing ? covered + "px" : "";
+      sheet.style.maxHeight = typing ? v.height - 12 + "px" : "";
+    };
+    window.visualViewport.addEventListener("resize", fit);
+    window.visualViewport.addEventListener("scroll", fit);
   }
 
   $("another").addEventListener("click", function () { skipped++; showToday(); });

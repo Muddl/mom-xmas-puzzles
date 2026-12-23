@@ -45,7 +45,7 @@
     bulb: dot(24, 19, 14, gold) + box(17, 31, 14, 5, green, 2) + box(19, 37, 10, 5, green, 2) + line("M20 19l4 4 4-4M24 23v8", pale, 2.5),
     tree: shape("M24 4l10 13h-5l8 10h-5l8 11H8l8-11h-5l8-10h-5z", green) + box(21, 38, 6, 7, red) + dot(24, 6, 4, gold) + dot(21, 24, 2.4, red) + dot(28, 32, 2.4, gold) + dot(18, 34, 2.4, red),
     heart: shape("M24 41S6 30 6 17.5A9.5 9.5 0 0 1 24 13a9.5 9.5 0 0 1 18 4.5C42 30 24 41 24 41z", red),
-    phone: box(13, 3, 22, 42, green, 5) + box(16, 8, 16, 29, pale, 1) + dot(24, 41, 1.8, pale) + line("M24 16v12M18 22h12", red, 3.5)
+    pencil: box(6, 9, 30, 34, pale, 5) + line("M12 18h16M12 25h12M12 32h8", mid, 3) + '<g transform="rotate(40 34 22)">' + box(30, 6, 9, 24, red, 2) + shape("M30 30h9l-4.5 8z", gold) + "</g>"
   };
 
   window.drawPicture = function (name) {
