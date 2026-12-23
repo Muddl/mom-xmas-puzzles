@@ -1,0 +1,89 @@
+// Shared by our own games: the same puzzle for everyone each day, the note when it's finished, and sharing how it went.
+(function () {
+  "use strict";
+  var now = new Date();
+  function dayNumber(d) { return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
+  var today = dayNumber(now);
+
+  // What was finished today, by address, such as "jigsaw.html". The home page reads this too.
+  function record() {
+    try {
+      var saved = JSON.parse(localStorage.getItem("finished"));
+      if (saved && saved.day === today) return saved;
+    } catch (e) {}
+    return { day: today, urls: [] };
+  }
+  function done(url) { return record().urls.indexOf(url) >= 0; }
+  function finish(url) {
+    var all = record();
+    if (all.urls.indexOf(url) < 0) all.urls.push(url);
+    try { localStorage.setItem("finished", JSON.stringify(all)); } catch (e) {}
+  }
+
+  // Random numbers that come out the same on every device for the same seed.
+  function from(seed) {
+    return function () {
+      seed = (seed + 0x6D2B79F5) | 0;
+      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // A handful of confetti. Its look is set here, so it works even beside a stylesheet saved before an update.
+  function celebrate() {
+    var words = document.querySelector(".note-done"), still = document.documentElement.classList.contains("still");
+    if (words) words.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+    if (still || !document.body.animate) return;
+    var colors = ["#D9A441", "#AE2F2A", "#5E8262", "#B9532F", "#F3D9A6"];
+    for (var i = 0; i < 36; i++) {
+      var bit = document.createElement("i"), wide = 7 + i % 4 * 2;
+      bit.className = "confetti";
+      bit.setAttribute("aria-hidden", "true");
+      bit.style.cssText = "position:fixed;z-index:200;top:-20px;pointer-events:none;left:" + (i * 29 + 3) % 100 + "%;width:" + wide +
+        "px;height:" + (i % 3 ? wide * 1.6 : wide) + "px;border-radius:" + (i % 3 ? 2 : 9) + "px;background:" + colors[i % 5];
+      document.body.appendChild(bit);
+      bit.animate([{ transform: "none", opacity: 1 }, { opacity: 1, offset: .75 },
+        { transform: "translate(" + (i % 7 - 3) * 22 + "px," + (innerHeight * .75 + i % 5 * 40) + "px) rotate(" + (i % 2 ? 540 : -620) + "deg)", opacity: 0 }],
+        { duration: 1900 + i % 6 * 260, delay: i % 9 * 70, easing: "cubic-bezier(.2,.5,.5,1)", fill: "both" }).onfinish = bit.remove.bind(bit);
+    }
+  }
+
+  function share(words, button) {
+    if (navigator.share) return navigator.share({ text: words }).catch(function () {});
+    var label = button.textContent;
+    navigator.clipboard.writeText(words).then(function () {
+      button.textContent = "Copied";
+      setTimeout(function () { button.textContent = label; }, 2500);
+    }, function () {});
+  }
+
+  // Fills box with the note for a finished game.
+  // what: { game: "Solitaire", url, title: "You won!", today: true for the day's own puzzle, result: ["one line", "another"] }
+  function note(box, what) {
+    var who = window.APP && window.APP.name, christmas = document.documentElement.classList.contains("christmas");
+    var words = document.createElement("div");
+    words.className = "note-done";
+    words.innerHTML = '<svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><path d="M24 2.5l5.2 5 7-1.6 2 6.9 6.9 2-1.6 7 5 5.2-5 5.2 1.6 7-6.9 2-2 6.9-7-1.6-5.2 5-5.2-5-7 1.6-2-6.9-6.9-2 1.6-7-5-5.2 5-5.2-1.6-7 6.9-2 2-6.9 7 1.6z" transform="translate(1.2 -1) scale(.95)" fill="#D9A441"/><path d="M15.5 25l6 6L33 18.5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><strong></strong><span></span>';
+    words.querySelector("strong").textContent = what.title + " " + (christmas ? "Merry Christmas" : "Well done") + (who ? ", " + who : "") + ".";
+    words.querySelector("span").textContent = what.today ? "That was today’s, the same one everyone gets. A new one comes tomorrow." : "That was an extra one.";
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "play";
+    button.textContent = "Share how it went";
+    button.addEventListener("click", function () {
+      var date = now.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      share([what.game + (what.today ? ", " + date : "")].concat(what.result, new URL(what.url, location.href).href).join("\n"), button);
+    });
+    words.appendChild(button);
+    box.textContent = "";
+    box.appendChild(words);
+  }
+
+  // A Home Screen app can stay open overnight. Games in progress are saved, so starting again is safe.
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && dayNumber(new Date()) !== today) location.reload();
+  });
+
+  window.daily = { today: today, from: from, done: done, finish: finish, celebrate: celebrate, note: note };
+})();

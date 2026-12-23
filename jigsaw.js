@@ -1,5 +1,12 @@
-(function () {
+(function begin() {
   "use strict";
+  // Right after an update, a saved copy of the page may not ask for daily.js yet.
+  if (!window.daily) {
+    var missing = document.createElement("script");
+    missing.src = "daily.js";
+    missing.onload = begin;
+    return document.head.appendChild(missing);
+  }
   // Each picture is jigsaw/<name>.svg, four wide by three tall. To add one, also list it in sw.js.
   var PICTURES = [
     { name: "village", about: "A snowy village at night", christmas: true },
@@ -23,43 +30,48 @@
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem("jigsaw")) || {}; } catch (e) {}
   var games = saved.games || {}, count = SIZES[saved.count] ? saved.count : 24;
-  function todays() {
-    var d = new Date();
-    return daily[Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % daily.length];
-  }
+  var today = window.daily, URL_HERE = "jigsaw.html";
+  function todays() { return daily[today.today % daily.length]; }
   var picture = choices.filter(function (p) { return p.name === saved.picture; })[0];
   if (!picture || !underway(games[picture.name + "-" + count])) picture = todays();
+  var allDone = false; // set once the picture on the table is finished
 
   var game, pieces, shape, chosen = null, drag = null, loading = 0;
 
   function underway(g) { return !!g && g.spots.some(function (s) { return s !== "home"; }) && g.spots.some(Boolean); }
+  function complete(g) { return !!g && g.spots.every(function (s) { return s === "home"; }); }
   function save() {
     try { localStorage.setItem("jigsaw", JSON.stringify({ picture: picture.name, count: count, games: games })); } catch (e) {}
   }
-  function shuffled(n) {
+  function shuffled(n, random) {
     var list = [];
-    for (var i = 0; i < n; i++) list.splice(Math.floor(Math.random() * (i + 1)), 0, i);
+    for (var i = 0; i < n; i++) list.splice(Math.floor(random() * (i + 1)), 0, i);
     return list;
   }
 
   function ready() { document.documentElement.classList.remove("waiting"); } // drawn, so nothing will jump
 
-  function open() {
-    var key = picture.name + "-" + count;
+  // keep: leave a finished picture on the table instead of starting it again
+  function open(keep) {
+    var key = picture.name + "-" + count, mine = picture === todays();
+    // Today's picture is cut and mixed up the same way for everyone.
+    var random = mine ? today.from(today.today * 1000 + 500 + count) : Math.random;
     // spots: null is in the tray, "home" is in place, [x, y] is loose on the board (0 to 1 across and down)
-    // tray: which place in the tray each piece has. bumps: which way each join points.
-    if (!underway(games[key])) games[key] = {
-      spots: shuffled(count).map(function () { return null; }),
-      tray: shuffled(count),
-      bumps: shuffled(count * 2).map(function (n) { return n % 2 ? 1 : -1; })
+    // tray: which place in the tray each piece has. bumps: which way each join points. helped: pieces placed for her.
+    if (!underway(games[key]) && !(keep && complete(games[key]))) games[key] = {
+      tray: shuffled(count, random),
+      bumps: shuffled(count * 2, random).map(function (n) { return n % 2 ? 1 : -1; }),
+      helped: []
     };
+    games[key].spots = games[key].spots || games[key].tray.map(function () { return null; });
+    if ($("day")) $("day").textContent = mine ? "Today’s picture, the same for everyone" : "An extra picture";
     game = games[key];
     chosen = drag = null;
     $("size").textContent = count === 24 ? "Bigger pieces" : "Smaller pieces";
     save();
-    var mine = ++loading, image = new Image();
+    var turn = ++loading, image = new Image();
     image.onload = function () {
-      if (mine !== loading) return;
+      if (turn !== loading) return;
       guide.src = image.src;
       guide.alt = picture.about;
       cut(image);
@@ -90,6 +102,7 @@
     var deep = Math.min(w, h), edge = Math.ceil(deep * .22), sharp = Math.min(3, window.devicePixelRatio || 1);
     shape = { W: W, H: H, w: w, h: h, edge: edge, cols: grid.cols, rows: grid.rows, small: w / (w + edge * 2) * .98 };
     table.style.height = (beside ? H : H * 2 + 14) + "px";
+    allDone = false;
 
     var whole = document.createElement("canvas"); // one sharp copy, so the drawing is only worked out once
     whole.width = Math.round(W * sharp);
@@ -160,9 +173,17 @@
     table.classList.toggle("finished", done);
     if (done) table.style.height = shape.H + "px";
     $("help").hidden = $("size").hidden = done;
-    var who = window.APP && window.APP.name;
-    say(done ? "You finished it! " + (christmas ? "Merry Christmas" : "Well done") + (who ? ", " + who : "") + "." : "");
     save();
+    if (done && allDone) return;
+    allDone = done;
+    if (!done) return say("");
+    var mine = picture === todays(), helped = game.helped || [], rows = [];
+    if (mine) today.finish(URL_HERE);
+    for (var n = 0; n < count; n += shape.cols) rows.push(game.spots.slice(n, n + shape.cols).map(function (_, i) {
+      return helped.indexOf(n + i) < 0 ? "🧩" : "💡";
+    }).join(""));
+    today.note($("say"), { game: "Jigsaw Puzzle", url: URL_HERE, title: "You finished it!", today: mine,
+      result: rows.concat(count + " pieces, " + (helped.length ? helped.length + " placed for me" : "no help")) });
   }
   function say(words) { if ($("say").textContent !== words) $("say").textContent = words; }
   function drop(n, x, y) {
@@ -172,6 +193,7 @@
     game.spots[n] = close ? "home" : onBoard ? [x / shape.W, y / shape.H] : null;
     settle(n);
     check();
+    if (allDone) today.celebrate();
   }
   function choose(n) {
     chosen = n;
@@ -227,7 +249,9 @@
   $("help").addEventListener("click", function () {
     if (!pieces || drag) return;
     var n = chosen !== null ? chosen : game.spots.findIndex(function (s) { return s !== "home"; });
-    if (n >= 0) sendHome(n);
+    if (n < 0) return;
+    game.helped = (game.helped || []).concat(n);
+    sendHome(n);
   });
   $("size").addEventListener("click", function () { count = count === 24 ? 12 : 24; open(); });
   $("next").addEventListener("click", function () {
@@ -235,11 +259,11 @@
     open();
   });
 
-  open();
+  open(today.done(URL_HERE));
   var width = table.clientWidth;
   addEventListener("resize", function () {
     if ((table.clientWidth === width && sideways.matches === beside) || drag) return;
     width = table.clientWidth;
-    open();
+    open(true);
   });
 })();

@@ -1,7 +1,7 @@
 // Tries the internet first so edits show up the next time she opens the app,
 // and falls back to the saved copy when she is offline or the signal is slow.
 var CACHE = "mom-puzzles";
-var FILES = ["./", "styles.css", "app.js", "puzzles.js", "pictures.js", "look.js",
+var FILES = ["./", "styles.css", "app.js", "puzzles.js", "pictures.js", "look.js", "daily.js",
   "word-search.html", "word-search.js", "cards.html", "cards.css", "card-rules.js", "cards.js", "jigsaw.html", "jigsaw.css", "jigsaw.js",
   "jigsaw/village.svg", "jigsaw/fireside.svg", "jigsaw/cardinals.svg", "jigsaw/garden.svg", "jigsaw/teatime.svg", "jigsaw/sea.svg",
   "manifest.webmanifest",
