@@ -79,11 +79,14 @@
       path.bezierCurveTo.apply(path, p);
     });
   }
+  // On a screen turned sideways the loose pieces wait beside the picture, not under it.
+  var sideways = matchMedia("(orientation: landscape) and (min-width: 40rem)"), beside;
   function cut(image) {
-    var grid = SIZES[count], W = table.clientWidth, H = W * 3 / 4, w = W / grid.cols, h = H / grid.rows;
+    beside = sideways.matches;
+    var grid = SIZES[count], W = beside ? (table.clientWidth - 14) / 2 : table.clientWidth, H = W * 3 / 4, w = W / grid.cols, h = H / grid.rows;
     var deep = Math.min(w, h), edge = Math.ceil(deep * .22), sharp = Math.min(3, window.devicePixelRatio || 1);
     shape = { W: W, H: H, w: w, h: h, edge: edge, cols: grid.cols, rows: grid.rows, small: w / (w + edge * 2) * .98 };
-    table.style.height = H * 2 + 14 + "px";
+    table.style.height = (beside ? H : H * 2 + 14) + "px";
 
     var whole = document.createElement("canvas"); // one sharp copy, so the drawing is only worked out once
     whole.width = Math.round(W * sharp);
@@ -143,7 +146,7 @@
     if (spot === "home") { at = homeOf(n); return place(n, at.x, at.y, 1); }
     if (spot) return place(n, spot[0] * shape.W, spot[1] * shape.H, 1);
     at = homeOf(game.tray[n]);
-    place(n, at.x, at.y + shape.H + 14, shape.small);
+    place(n, at.x + (beside ? shape.W + 14 : 0), at.y + (beside ? 0 : shape.H + 14), shape.small);
   }
   function refresh() {
     pieces.forEach(function (_, n) { settle(n); });
@@ -232,7 +235,7 @@
   open();
   var width = table.clientWidth;
   addEventListener("resize", function () {
-    if (table.clientWidth === width || drag) return;
+    if ((table.clientWidth === width && sideways.matches === beside) || drag) return;
     width = table.clientWidth;
     open();
   });

@@ -904,6 +904,175 @@ test.describe("Home Screen guide", () => {
   });
 });
 
+// Her Android tablet. Chrome there can ask to install the app; other browsers get steps to follow.
+test.describe("On an Android tablet", () => {
+  const ANDROID = "Mozilla/5.0 (Linux; Android 15; SM-X210) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";
+  const DESKTOP_MODE = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";
+  test.use({ firstVisit: true, userAgent: ANDROID, viewport: { width: 800, height: 1280 }, deviceScaleFactor: 1 });
+  const guide = (page) => sheet(page).getByRole("heading", { name: "Add to your Home Screen" });
+  const offer = (page, answer) => page.evaluate((outcome) => { // what Chrome does when the app can be installed
+    const event = new Event("beforeinstallprompt", { cancelable: true });
+    event.prompt = () => { window.asked = true; return Promise.resolve({ outcome }); };
+    event.userChoice = Promise.resolve({ outcome });
+    window.dispatchEvent(event);
+  }, answer);
+
+  test("Installing with one tap in Chrome", async ({ page }) => {
+    await page.goto("./");
+    await offer(page, "accepted");
+    await step(page, "Offers one button instead of steps", async () => {
+      await expect(guide(page)).toBeVisible();
+      await expect(sheet(page).getByRole("listitem")).toHaveCount(0);
+    });
+    await step(page, "Which asks Chrome to install it, then says where to find it", async () => {
+      await button(page, "Add it now").click();
+      expect(await page.evaluate(() => window.asked)).toBe(true);
+      await expect(sheet(page).getByText("Look for Puzzles on your Home Screen")).toBeVisible();
+      await done(page);
+    });
+  });
+
+  test("Saying no to Chrome", async ({ page }) => {
+    await page.goto("./");
+    await offer(page, "dismissed");
+    await step(page, "Changing your mind goes on to the welcome", async () => {
+      await button(page, "Add it now").click();
+      await expect(sheet(page).getByRole("heading", { name: "Welcome" })).toBeVisible();
+    });
+  });
+
+  test("Chrome's offer arriving late", async ({ page }) => {
+    await page.goto("./");
+    await step(page, "Starts with the steps", async () => {
+      await expect(guide(page)).toBeVisible();
+      await expect(sheet(page).getByRole("listitem").first()).toContainText("three dots");
+    });
+    await offer(page, "accepted");
+    await step(page, "Then swaps them for the button", async () => {
+      await expect(button(page, "Add it now")).toBeVisible();
+      await expect(sheet(page).getByRole("listitem")).toHaveCount(0);
+    });
+  });
+
+  for (const [browser, userAgent, first] of [
+    ["Samsung's browser", ANDROID.replace("Chrome/", "SamsungBrowser/29.0 Chrome/"), "three lines"],
+    ["a tablet asking for desktop sites", DESKTOP_MODE, "three dots"]]) {
+    test.describe(() => {
+      test.use({ userAgent });
+      test(`Steps for ${browser}`, async ({ page }) => {
+        await page.goto("./");
+        await step(page, `Steps for ${browser}`, () =>
+          expect(sheet(page).getByRole("listitem").first()).toContainText(first));
+      });
+    });
+  }
+
+  test("Asking for a puzzle without Messages", async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("installShown", "true");
+      localStorage.setItem("welcomed", "true");
+      navigator.share = (what) => { window.shared = what; return Promise.resolve(); };
+    });
+    await page.goto("./");
+    await step(page, "Opens the tablet's own choice of apps, with the words filled in", async () => {
+      await page.locator("#ask").click();
+      await sheet(page).getByRole("textbox").first().fill("More crosswords");
+      await sheet(page).getByRole("button", { name: "Send it to Wade" }).click();
+      expect(await page.evaluate(() => window.shared)).toEqual({ text: "Could you add this to my puzzles? More crosswords" });
+    });
+  });
+});
+
+for (const [look, day] of [["Christmas look", "2026-12-24T10:00:00-05:00"], ["everyday look", "2027-02-02T10:00:00-05:00"]]) {
+  test.describe(() => {
+    test.use({ deviceScaleFactor: 1, isMobile: true });
+    test(`Tablet sizes in the ${look}`, async ({ page }) => {
+      await at(page, day);
+      for (const [size, width, height] of [["7 inch", 600, 960], ["8 inch", 800, 1280], ["12 inch", 900, 1440]]) {
+        for (const [way, w, h] of [["upright", width, height], ["sideways", height, width]]) {
+          await page.setViewportSize({ width: w, height: h });
+          await step(page, `${size}, ${way}: the menus and both games fit (${look})`, async () => {
+            for (const address of ["./", "word-search.html", "jigsaw.html"]) {
+              await page.goto(address);
+              expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), address).toBeLessThanOrEqual(0);
+              if (address === "./") continue;
+              await settled(page);
+              const buttons = await page.locator(".choices").boundingBox();
+              expect(buttons.y + buttons.height, `${address} needs no scrolling`).toBeLessThanOrEqual(h);
+            }
+          });
+        }
+      }
+    });
+  });
+}
+
+test("Turning a tablet mid-jigsaw", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 1280 });
+  await page.goto("jigsaw.html");
+  const pieces = page.locator(".piece"), board = page.locator("#board");
+  const target = async (n) => {
+    const b = await board.boundingBox(), w = b.width / 6, h = b.height / 4;
+    return { x: b.x + (n % 6 + .5) * w, y: b.y + (Math.floor(n / 6) + 1) * h };
+  };
+  await expect(pieces).toHaveCount(24);
+  await settled(page);
+  await slide(page, await middle(pieces.nth(8)), await target(8));
+  await expect(pieces.nth(8)).toHaveClass(/home/);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await step(page, "Sideways, the loose pieces sit beside the picture", async () => {
+    await expect(pieces).toHaveCount(24);
+    await settled(page);
+    const b = await board.boundingBox();
+    await expect.poll(async () => (await pieces.nth(0).boundingBox()).x).toBeGreaterThan(b.x + b.width - 20);
+  });
+  await step(page, "Nothing is lost, and pieces still slide into place", async () => {
+    await expect(pieces.nth(8)).toHaveClass(/home/);
+    await settled(page);
+    await slide(page, await middle(pieces.nth(3)), await target(3));
+    await expect(pieces.nth(3)).toHaveClass(/home/);
+  });
+});
+
+test.describe("Sharing", () => {
+  test("Link preview", async ({ request }) => {
+    const html = await (await request.get("./")).text(); // Messages reads the page as it is, without running it
+    const tag = (name) => (new RegExp(`property="og:${name}" content="([^"]+)"`).exec(html) || [])[1];
+    expect(tag("title")).toBeTruthy();
+    expect(tag("description")).toBeTruthy();
+    expect(tag("title") + tag("description")).not.toContain("Amy");
+    expect(tag("image")).toMatch(/^https:\/\/puzzles\.wkaiser\.com\//);
+    const image = await request.get(new URL(tag("image")).pathname.slice(1));
+    expect(image.ok()).toBe(true);
+    const bytes = await image.body();
+    expect(bytes.readUInt32BE(16), "at least 900 wide, as Apple asks").toBeGreaterThanOrEqual(900);
+    expect(bytes.length).toBeLessThan(1e6);
+  });
+
+  test("Share with family", async ({ page }) => {
+    await page.addInitScript(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
+    await page.goto("./");
+    await step(page, "Opens the phone's own share sheet with the link", async () => {
+      await button(page, "Share with family").click();
+      const shared = await page.evaluate(() => window.shared);
+      expect(shared).toEqual({ title: "Puzzle Corner", url: new URL("./", page.url()).href });
+    });
+  });
+
+  test("Sharing from a computer that can't share", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "share", { value: undefined });
+      Object.defineProperty(navigator, "clipboard", { value: { writeText: (t) => { window.copied = t; return Promise.resolve(); } } });
+    });
+    await page.goto("./");
+    await step(page, "Copies the link instead, and says so", async () => {
+      await button(page, "Share with family").click();
+      await expect(button(page, "Link copied")).toBeVisible();
+      expect(await page.evaluate(() => window.copied)).toBe(new URL("./", page.url()).href);
+    });
+  });
+});
+
 test("Ready to install", async ({ page, request }) => {
   await page.goto("./");
   await step(page, "Has everything an installable app needs", async () => {
