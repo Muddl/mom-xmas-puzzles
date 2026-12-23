@@ -3,7 +3,7 @@
 var CACHE = "mom-puzzles";
 var FILES = ["./", "styles.css", "app.js", "puzzles.js", "pictures.js", "word-search.html", "word-search.js", "manifest.webmanifest",
   "fonts/Caprasimo-400.woff2", "fonts/AlegreyaSans-400.woff2", "fonts/AlegreyaSans-500.woff2",
-  "fonts/AlegreyaSans-700.woff2", "icons/icon-192.png", "icons/apple-touch-icon.png"];
+  "fonts/AlegreyaSans-700.woff2", "icons/icon-192.png", "icons/tab-christmas.png", "icons/tab-everyday.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", function (event) {
   self.skipWaiting();

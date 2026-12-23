@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Puzzles">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/tab-everyday.png">
 <link rel="preload" href="fonts/Caprasimo-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/AlegreyaSans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/AlegreyaSans-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -70,8 +70,10 @@
     </div>
   </section>
 
-  <h2 class="choose">Or choose your own</h2>
-  <div id="tiles" class="tiles"></div>
+  <section class="pick">
+    <h2 class="choose">Or choose your own</h2>
+    <div id="tiles" class="tiles"></div>
+  </section>
 
   <footer>
     <p>Some puzzle pages show ads. If one ever asks you to pay or sign up, just come back and pick another.</p>
@@ -89,7 +91,9 @@
   <div id="sheet-body" class="sheet-body"></div>
 </dialog>
 
-  <svg class="village festive" viewBox="0 0 390 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <svg class="village festive" viewBox="0 0 390 130" aria-hidden="true">
+    <path d="M-1500 90C-900 40-400 104 0 78V130H-1500zM390 62C700 34 1100 100 1900 70V130H390z" fill="#C5CBAA"/>
+    <path d="M-1500 104C-900 84-300 122 0 100V130H-1500zM390 100C600 114 1100 84 1900 104V130H390z" fill="var(--sage)"/>
     <path d="M0 78C70 48 130 58 200 74S330 92 390 62V130H0z" fill="#C5CBAA"/>
     <path d="M38 37.2l7.2 12.8h-3.2l7.2 12h-4l7.2 12h-28.8l7.2 -12h-4l7.2 -12h-3.2z" fill="var(--sage)"/><path d="M66 21.7l9.5 16.8h-4.2l9.5 15.8h-5.2l9.5 15.8h-37.8l9.5 -15.8h-5.2l9.5 -15.8h-4.2z" fill="var(--sage)"/><path d="M338 29.4l9.9 17.6h-4.4l9.9 16.5h-5.5l9.9 16.5h-39.6l9.9 -16.5h-5.5l9.9 -16.5h-4.4z" fill="var(--sage)"/><path d="M368 39.2l7.2 12.8h-3.2l7.2 12h-4l7.2 12h-28.8l7.2 -12h-4l7.2 -12h-3.2z" fill="var(--sage)"/>
     <circle cx="226" cy="72" r="52" fill="url(#hearth)"/>
