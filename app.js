@@ -34,18 +34,35 @@
     if (text) node.textContent = text;
     return node;
   }
+  // The website a puzzle lives on, or "" for our own puzzles, which open right here.
+  function website(p) {
+    return /^https?:/.test(p.url) ? new URL(p.url).hostname.replace(/^www\./, "") : "";
+  }
   function link(p, className) {
-    var a = el("a", className);
+    var a = el("a", className, "Play");
     a.href = p.url;
-    if (/^https?:/.test(p.url)) { // our own puzzles open right here
+    a.setAttribute("aria-label", "Play " + p.name);
+    if (website(p)) {
       a.target = "_blank";
       a.rel = "noopener";
+      a.addEventListener("click", function (e) {
+        if (navigator.onLine !== false) return;
+        e.preventDefault();
+        showOffline();
+      });
     }
     return a;
   }
+  var LEAVES = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 17 17.5 6.5M9 6h9v9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function details(p, tag) {
-    var parts = [el(tag, "about", p.about), el(tag, "meta", p.time + (p.level ? " · " + p.level : ""))];
-    if (p.tip) parts.push(el(tag, "tip", p.tip));
+    var parts = { about: el(tag, "about", p.about), meta: el(tag, "meta", p.time + (p.level ? " · " + p.level : "")), rest: [] };
+    var site = website(p);
+    if (site) {
+      var sign = el(tag, "site", "Opens " + site);
+      sign.insertAdjacentHTML("afterbegin", LEAVES);
+      parts.rest.push(sign);
+    }
+    if (p.tip) parts.rest.push(el(tag, "tip", p.tip));
     return parts;
   }
 
@@ -105,19 +122,19 @@
     box.textContent = "";
     box.appendChild(window.drawPicture(p.picture));
     box.appendChild(el("h3", "", p.name));
-    details(p, "p").forEach(function (n) { box.appendChild(n); });
-    var play = link(p, "play");
-    play.textContent = "Play " + p.name;
-    box.appendChild(play);
+    var info = details(p, "p");
+    [info.about, info.meta].concat(info.rest, link(p, "play")).forEach(function (n) { box.appendChild(n); });
     $("another").hidden = order.length < 2;
   }
 
   // ---- The sheet that slides up ----
   var sheet = $("sheet"), bar = $("sheet-bar"), whenClosed = null;
 
-  function openSheet(title, content, onClose) {
+  // Steps that end with their own button pass onlyWay, so there aren't two buttons for the same thing.
+  function openSheet(title, content, onClose, onlyWay) {
     $("sheet-title").textContent = title;
     $("sheet-close").textContent = "Done";
+    $("sheet-close").hidden = !!onlyWay;
     var body = $("sheet-body");
     body.textContent = "";
     content.forEach(function (node) { body.appendChild(node); });
@@ -169,12 +186,9 @@
     var li = el("li", "puzzle");
     var words = el("span"), more = el("span", "more"), info = details(p, "span");
     words.appendChild(el("span", "name", p.name));
-    words.appendChild(info[1]); // time and level
-    more.appendChild(info[0]);  // the sentence
-    if (info[2]) more.appendChild(info[2]);
+    if (p.time !== website(p)) words.appendChild(info.meta); // a puzzle added from a link has its website as its time
+    [info.about].concat(info.rest).forEach(function (n) { more.appendChild(n); });
     var play = link(p, "pill");
-    play.textContent = "Play";
-    play.setAttribute("aria-label", "Play " + p.name);
     var heart = el("button", "heart");
     heart.type = "button";
     heart.innerHTML = HEART;
@@ -191,6 +205,17 @@
     return li;
   }
 
+  function rows(items) {
+    var list = el("ul");
+    items.forEach(function (p) { list.appendChild(row(p)); });
+    return list;
+  }
+  // Other websites can't open without a signal, but everything of ours can.
+  function showOffline() {
+    openSheet("No internet right now", [el("p", "hint", "That one is on another website, so it has to wait. These play right here:"),
+      rows(puzzles.filter(function (p) { return !website(p); }))]);
+  }
+
   function tile(title, picture, items, emptyNote) {
     var b = el("button", "tile"), words = el("span");
     b.type = "button";
@@ -201,9 +226,7 @@
     b.appendChild(window.drawPicture(picture));
     b.appendChild(words);
     b.addEventListener("click", function () {
-      var list = el("ul");
-      items.forEach(function (p) { list.appendChild(row(p)); });
-      openSheet(title, items.length ? [list] : [el("p", "hint", emptyNote)]);
+      openSheet(title, items.length ? [rows(items)] : [el("p", "hint", emptyNote)]);
     });
     return b;
   }
@@ -383,7 +406,7 @@
   function showWelcome() {
     var form = el("form", "ask"), field = nameField("What should we call you?"), go = el("button", "play", "Continue");
     form.appendChild(field);
-    form.appendChild(el("p", "note", "It stays on this device."));
+    form.appendChild(el("p", "note", "It stays on this device. You can leave it blank."));
     go.type = "submit";
     form.appendChild(go);
     form.addEventListener("submit", function (e) {
@@ -391,15 +414,14 @@
       setName(field.querySelector("input").value);
       showHowTo("Let’s play");
     });
-    openSheet("Welcome", [form], welcomed);
-    $("sheet-close").textContent = "Skip";
+    openSheet("Welcome", [form], welcomed, true);
   }
 
   function showHowTo(ending) {
     var list = el("ul", "how");
     [[order[startIndex(new Date())].picture, "A puzzle for today", "A new one waits at the top every day."],
      [(app.groupPictures || {})[groups[0]], "Or choose your own", "Tap a menu to see more. Tap the heart on any you like, to find it again."],
-     ["door", "Coming back", "Some puzzles open on their own page. Just close it, and you’re back here."]
+     ["door", "Coming back", "Some puzzles say “Opens” and the name of another website. Just close it, and you’re back here."]
     ].forEach(function (note) {
       var li = el("li"), words = el("span");
       words.appendChild(el("b", "", note[1]));
@@ -411,7 +433,7 @@
     var go = el("button", "play", ending);
     go.type = "button";
     go.addEventListener("click", closeSheet);
-    openSheet("How it works", [list, go], welcomed);
+    openSheet("How it works", [list, go], welcomed, true);
   }
 
   // ---- Options ----
@@ -498,10 +520,10 @@
       how.type = "button";
       how.addEventListener("click", askToInstall);
     } else installSteps().forEach(function (s) { how.appendChild(s); });
-    var later = el("button", "quiet", "Maybe later");
+    var later = el("button", "quiet", "Not now");
     later.type = "button";
     later.addEventListener("click", notNow);
-    openSheet("Add to your Home Screen", [top, how, later], function () { save("installShown", true); });
+    openSheet("Add to your Home Screen", [top, how, later], function () { save("installShown", true); }, true);
   }
   function notNow() {
     save("installShown", true);
@@ -530,7 +552,7 @@
     $("install").addEventListener("click", showInstall);
   }
   // A Home Screen app doesn't share its memory with Safari, so on a phone or tablet the Home Screen steps
-  // come first and the installed app does the welcoming. "Maybe later" goes on to the welcome right here.
+  // come first and the installed app does the welcoming. "Not now" goes on to the welcome right here.
   var first = (isApple || isAndroid) && !installed && !load("installShown", false) ? showInstall :
     !load("welcomed", false) ? showWelcome : null;
   if (first) setTimeout(function () { if (!sheet.open) first(); }, 900);

@@ -634,6 +634,7 @@ test.describe("First-time welcome", () => {
       await step(page, "Then three short notes on how it works", async () => {
         await expect(heading(page, "How it works")).toBeVisible();
         await expect(sheet(page).getByRole("listitem")).toHaveCount(3);
+        await expect(sheet(page).getByRole("button")).toHaveCount(1);
       });
       await step(page, "“Let’s play” shows the puzzles", async () => {
         await press(page, "Let’s play");
@@ -653,8 +654,10 @@ test.describe("First-time welcome", () => {
   test("Skipping the welcome", async ({ page }) => {
     await fromHomeScreen(page);
     await page.goto("./");
-    await step(page, "“Skip” goes straight to the puzzles, with a greeting that needs no name", async () => {
-      await press(page, "Skip");
+    await step(page, "Tapping beside it goes straight to the puzzles, with a greeting that needs no name", async () => {
+      await expect(heading(page, "Welcome")).toBeVisible();
+      await expect(sheet(page).getByRole("button")).toHaveCount(1);
+      await page.mouse.click(200, 20);
       await expect(sheet(page)).toBeHidden();
       await expect(greeting(page)).toHaveText(/^Good\s(morning|afternoon|evening)$|^Merry\sChristmas$/);
     });
@@ -676,16 +679,18 @@ test.describe("First-time welcome", () => {
     await page.goto("./");
     await step(page, "In Safari, the Home Screen steps come first", () =>
       expect(heading(page, "Add to your Home Screen")).toBeVisible());
-    await step(page, "“Maybe later” goes on to the welcome", async () => {
-      await press(page, "Maybe later");
+    await step(page, "“Not now” is the one way on, and leads to the welcome", async () => {
+      await expect(sheet(page).getByRole("button")).toHaveCount(1);
+      await press(page, "Not now");
       await expect(heading(page, "Welcome")).toBeVisible();
     });
   });
 
   test("Leaving Safari after installing", async ({ page }) => {
     await page.goto("./");
-    await step(page, "“Done” closes the steps without asking for a name in Safari too", async () => {
-      await done(page);
+    await step(page, "Tapping beside the steps puts them away without asking for a name in Safari too", async () => {
+      await expect(heading(page, "Add to your Home Screen")).toBeVisible();
+      await page.mouse.click(200, 20);
       await page.waitForTimeout(1300);
       await expect(sheet(page)).toBeHidden();
     });
@@ -860,9 +865,9 @@ test.describe("Home Screen guide", () => {
       await expect(sheet(page).getByRole("listitem").last()).toHaveText("Tap Add");
     });
     await step(page, "Once it's put away, it doesn't come back by itself", async () => {
-      await done(page);
-      await expect(sheet(page)).toBeHidden();
       await page.evaluate(() => localStorage.setItem("welcomed", "true"));
+      await button(page, "Not now").click();
+      await expect(sheet(page)).toBeHidden();
       await page.reload();
       await page.waitForTimeout(1300);
       await expect(sheet(page)).toBeHidden();
@@ -1031,6 +1036,63 @@ test("Turning a tablet mid-jigsaw", async ({ page }) => {
     await settled(page);
     await slide(page, await middle(pieces.nth(3)), await target(3));
     await expect(pieces.nth(3)).toHaveClass(/home/);
+  });
+});
+
+test.describe("Games on other websites", () => {
+  const OWN = ["Christmas Word Search", "Jigsaw Puzzle", "Solitaire", "FreeCell", "Tri Peaks"];
+
+  for (const [look, day] of [["Christmas look", "2026-12-24T10:00:00-05:00"], ["everyday look", "2027-02-02T10:00:00-05:00"]]) {
+    test(`Which games open another website, in the ${look}`, async ({ page }) => {
+      await at(page, day);
+      await page.goto("./");
+      await step(page, `Every outside game names its website, and our own don't (${look})`, async () => {
+        const menus = await page.locator("[data-menu]").evaluateAll((t) => t.map((x) => x.dataset.menu));
+        for (const menu of menus.filter((m) => m !== "Your favorites")) {
+          await tile(page, menu).click();
+          for (const row of await sheet(page).getByRole("listitem").all()) {
+            const name = await row.locator(".name").textContent(), address = await row.getByRole("link").getAttribute("href");
+            if (OWN.includes(name)) await expect(row.locator(".site"), name).toHaveCount(0);
+            else await expect(row.locator(".site"), name).toContainText(new URL(address).hostname.replace(/^www\./, ""));
+          }
+          await done(page);
+          await expect(sheet(page)).toBeHidden();
+        }
+      });
+      await step(page, "So does today's puzzle", async () => {
+        for (let i = 0; i < 8; i++) {
+          const outside = /^https/.test(await page.locator("#today .play").getAttribute("href"));
+          await expect(page.locator("#today .site")).toHaveCount(outside ? 1 : 0);
+          await page.locator("#another").click();
+        }
+      });
+    });
+  }
+
+  test("Going to an outside game and back", async ({ page, context }) => {
+    await page.goto("./");
+    await tile(page, "Words").click();
+    await step(page, "It opens on its own page, and the menu is still there afterwards", async () => {
+      const opening = context.waitForEvent("page");
+      await sheet(page).getByRole("link", { name: "Play Waffle" }).click();
+      const outside = await opening;
+      await outside.waitForLoadState();
+      await outside.close();
+      await expect(sheet(page).getByRole("heading", { name: "Words" })).toBeVisible();
+    });
+  });
+
+  test("Tapping an outside game with no signal", async ({ page, context }) => {
+    await page.goto("./");
+    await tile(page, "Words").click();
+    await context.setOffline(true);
+    await step(page, "Says so kindly, and offers the games that still work", async () => {
+      await sheet(page).getByRole("link", { name: "Play Waffle" }).click();
+      await expect(sheet(page).getByRole("heading", { name: "No internet right now" })).toBeVisible();
+      await expect(sheet(page).getByRole("link", { name: "Play Solitaire" })).toBeVisible();
+      await expect(sheet(page).locator(".site")).toHaveCount(0);
+      expect(context.pages()).toHaveLength(1);
+    });
   });
 });
 
