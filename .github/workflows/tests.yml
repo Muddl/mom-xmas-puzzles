@@ -37,6 +37,13 @@ jobs:
           name: video
           path: evidence/
           retention-days: 30
+      - name: Keep what a failed test saw
+        if: failure() && !matrix.video
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.browser }}-failures
+          path: test-results/
+          retention-days: 30
   # Fails when a page scores too low. The limits are in lighthouserc.json.
   lighthouse:
     name: Lighthouse

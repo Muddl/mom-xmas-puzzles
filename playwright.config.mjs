@@ -22,14 +22,14 @@ export default defineConfig({
   },
   projects: [
     { name: "phone", use: { launchOptions } },
-    // The engine inside Safari, and so inside every iPhone browser.
-    { name: "iphone", use: { browserName: "webkit" }, grepInvert: /@android/ },
+    // The engine inside Safari, and so inside every iPhone browser. It takes about twice as long over a whole game of Solitaire.
+    { name: "iphone", timeout: 120000, use: { browserName: "webkit" }, grepInvert: /@android/ },
     // Chromium again, since that is the engine inside Chrome on Android.
     { name: "android", use: { ...upright, launchOptions }, grep: /@tablet/ },
     { name: "android-sideways", use: { ...sideways, launchOptions }, grep: /@tablet/ },
   ],
   webServer: site ? undefined : {
-    command: "python3 -m http.server 4173",
+    command: "python3 tests/server.py 4173",
     stderr: "ignore",
     port: 4173,
     reuseExistingServer: true,

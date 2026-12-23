@@ -52,8 +52,14 @@ async function caption(page, text) {
 
 // This folder on a server of its own, which can be stopped.
 export async function serveFolder() {
-  const server = spawn("python3", ["-u", "-m", "http.server", "0", "--bind", "127.0.0.1"]);
-  const port = await new Promise((resolve) => server.stdout.on("data", (words) => resolve(/port (\d+)/.exec(words)[1])));
+  const server = spawn("python3", ["tests/server.py", "0"], { stdio: ["ignore", "pipe", "ignore"] });
+  const port = await new Promise((resolve) => {
+    let said = ""; // it can arrive in pieces
+    server.stdout.on("data", (words) => {
+      const found = /port (\d+)\n/.exec(said += words);
+      if (found) resolve(found[1]);
+    });
+  });
   return {
     address: `http://localhost:${port}/`,
     stop: () => new Promise((resolve) => { server.on("exit", resolve); server.kill(); }),
