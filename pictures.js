@@ -15,6 +15,9 @@
   function letter(x, y, text, size, fill) {
     return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="middle" font-family="Caprasimo,Georgia,serif" fill="' + fill + '">' + text + "</text>";
   }
+  function heartAt(x, y, size) {
+    return '<path transform="translate(' + x + " " + y + ") scale(" + size + ')" d="M0 7C-9 0-6-6.5-3-6.5-1.3-6.5 0-5 0-4 0-5 1.3-6.5 3-6.5 6-6.5 9 0 0 7z" fill="' + red + '"/>';
+  }
   function petals(fill) {
     var out = "";
     for (var i = 0; i < 6; i++) out += '<ellipse cx="24" cy="13" rx="6" ry="9" fill="' + fill + '" transform="rotate(' + i * 60 + ' 24 24)"/>';
@@ -44,6 +47,22 @@
     picture: box(4, 8, 40, 32, gold, 5) + box(8, 12, 32, 24, pale, 2) + dot(32, 18, 3.5, gold) + shape("M8 36l10-14 8 9 5-5 9 10z", green),
     bulb: dot(24, 19, 14, gold) + box(17, 31, 14, 5, green, 2) + box(19, 37, 10, 5, green, 2) + line("M20 19l4 4 4-4M24 23v8", pale, 2.5),
     tree: shape("M24 4l10 13h-5l8 10h-5l8 11H8l8-11h-5l8-10h-5z", green) + box(21, 38, 6, 7, red) + dot(24, 6, 4, gold) + dot(21, 24, 2.4, red) + dot(28, 32, 2.4, gold) + dot(18, 34, 2.4, red),
+    cards: '<g transform="rotate(-14 20 26)">' + box(6, 9, 22, 31, green, 4) + "</g>" + '<g transform="rotate(10 28 24)">' + box(19, 8, 22, 31, pale, 4) + heartAt(30, 23, 1.2) + "</g>",
+    balloon: shape("M24 4c9 0 14 6 14 14S30 34 24 34 10 26 10 18 15 4 24 4z", red) + shape("M21 37l3-4 3 4z", red) + line("M24 37c-4 3 4 5 0 8", green, 2.5) + line("M17 16c0-3 2-5 5-6", pale, 2.5),
+    solitaire: box(4, 6, 18, 25, green, 3) + box(26, 6, 18, 25, pale, 3) + heartAt(35, 18, 1) + line("M9 13h8M9 18h8M9 23h8", gold, 2.5) + box(12, 36, 24, 6, gold, 3),
+    freecell: box(4, 5, 9, 12, mid, 2) + box(15, 5, 9, 12, mid, 2) + box(26, 5, 9, 12, mid, 2) + box(37, 5, 7, 12, mid, 2) + box(13, 20, 22, 25, pale, 3) + shape("M24 24c6 6 8 8 8 11 0 4-5 5-7 2l2 5h-6l2-5c-2 3-7 2-7-2 0-3 2-5 8-11z", green),
+    peaks: shape("M2 40 12 16l10 24z", mid) + shape("M26 40l10-24 10 24z", mid) + shape("M10 40 24 9l14 31z", green) + shape("M24 9l5 11-5-2-5 2z", pale) + dot(39, 9, 4, gold),
+    rummy: '<g transform="rotate(-22 24 42)">' + box(15, 8, 18, 27, red, 3) + '</g><g transform="rotate(0 24 42)">' + box(15, 6, 18, 27, gold, 3) + '</g><g transform="rotate(22 24 42)">' + box(15, 8, 18, 27, pale, 3) + heartAt(24, 20, 1) + "</g>",
+    butterfly: shape("M23 23C18 8 4 6 5 16c1 7 9 9 18 7zM25 23C30 8 44 6 43 16c-1 7-9 9-18 7z", red) + shape("M23 25c-9-1-14 4-12 10 3 7 11 2 12-10zM25 25c9-1 14 4 12 10-3 7-11 2-12-10z", gold) + line("M24 17v20M24 17l-4-7M24 17l4-7", green, 3),
+    whale: shape("M5 27c0-9 8-14 17-14 11 0 14 9 18 9 1-4-1-6-3-9 4 0 6 2 7 5 1-1 2-2 3-2 0 13-8 23-22 23C13 39 5 35 5 27z", green) + shape("M8 32c7 3 14 3 21 0-3 6-16 8-21 0z", pale) + dot(13, 24, 2, pale) + line("M18 9c0-4-4-5-6-3M18 9c0-4 4-5 6-3", mid, 2.5),
+    potion: shape("M19 6h10v12l11 19c2 4-1 6-4 6H12c-3 0-6-2-4-6l11-19z", pale) + shape("M15 27h18l7 11c1 3-1 5-4 5H12c-3 0-5-2-4-5z", mid) + box(17, 4, 14, 5, red, 2) + dot(20, 34, 2.6, gold) + dot(28, 37, 3, red) + dot(28, 30, 1.8, pale),
+    circle: '<circle cx="24" cy="24" r="17" fill="none" stroke="' + red + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="92 20" transform="rotate(-60 24 24)"/>' + dot(24, 24, 3, green) + dot(16, 9, 4, gold),
+    gavel: '<g transform="rotate(-40 24 20)">' + box(12, 11, 24, 13, red, 3) + box(9, 9, 5, 17, gold, 2) + box(34, 9, 5, 17, gold, 2) + box(21.5, 24, 5, 21, green, 2) + "</g>" + box(5, 39, 22, 5, green, 2),
+    nine: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return box(5 + i % 3 * 13.5, 5 + Math.floor(i / 3) * 13.5, 11.5, 11.5, i === 4 ? red : i % 2 ? gold : green, 3); }).join("") + letter(24.3, 28.5, "A", 12, pale),
+    trail: [0, 1, 2, 3].map(function (i) { return box(5 + i % 2 * 20, 5 + Math.floor(i / 2) * 20, 18, 18, pale, 4); }).join("") + line("M14 14h20L14 34h20", red, 5) + dot(14, 14, 5, green) + dot(34, 34, 5, gold),
+    pin: shape("M4 18l12-5 16 5 12-5v26l-12 5-16-5-12 5z", mid) + line("M16 14v24M32 19v24", pale, 2) + shape("M24 33C15 22 14 18 14 14a10 10 0 0 1 20 0c0 4-1 8-10 19z", red) + dot(24, 14, 4, pale),
+    detective: shape("M12 21C12 9 17 6 24 9c7-3 12 0 12 12z", green) + box(12, 17, 24, 5, red) + box(4, 21, 40, 6, green, 3) + dot(17, 35, 6, gold) + dot(17, 35, 3.4, pale) + dot(31, 35, 6, gold) + dot(31, 35, 3.4, pale) + line("M23 35h2", gold, 2.5),
+    suspects: [0, 1, 2, 3].map(function (i) { var x = 5 + i % 2 * 20, y = 5 + Math.floor(i / 2) * 20, c = i === 2 ? red : green; return box(x, y, 18, 18, pale, 4) + dot(x + 9, y + 7, 3.4, c) + shape("M" + (x + 3) + " " + (y + 17) + "c0-7 12-7 12 0z", c); }).join(""),
     heart: shape("M24 41S6 30 6 17.5A9.5 9.5 0 0 1 24 13a9.5 9.5 0 0 1 18 4.5C42 30 24 41 24 41z", red),
     pencil: box(6, 9, 30, 34, pale, 5) + line("M12 18h16M12 25h12M12 32h8", mid, 3) + '<g transform="rotate(40 34 22)">' + box(30, 6, 9, 24, red, 2) + shape("M30 30h9l-4.5 8z", gold) + "</g>"
   };
