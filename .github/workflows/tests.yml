@@ -1,4 +1,4 @@
-# Runs the browser tests on every pull request, and on main after a merge.
+# Runs the browser tests and Lighthouse on every pull request, and on main after a merge.
 # The video of the run is under "Artifacts" at the bottom of the run's page.
 name: Tests
 on:
@@ -9,8 +9,16 @@ permissions:
   contents: read
 jobs:
   test:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "iPhone (WebKit)", browser: webkit, run: "npx playwright test --project=iphone" }
+          - { name: "Android tablet (Chromium)", browser: chromium, run: "npx playwright test --project=android --project=android-sideways" }
+          - { name: "Every feature, on video (Chromium)", browser: chromium, run: "npm run evidence", video: true }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -18,16 +26,25 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: sudo apt-get install -y ffmpeg
-      - name: Test every feature and record it
-        run: npm run evidence
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - if: matrix.video
+        run: sudo apt-get install -y ffmpeg
+      - run: ${{ matrix.run }}
       - name: Keep the video
-        if: always()
+        if: always() && matrix.video
         uses: actions/upload-artifact@v7
         with:
           name: video
           path: evidence/
           retention-days: 30
-      - name: Lighthouse
-        run: npx --yes @lhci/cli@0.18.0 autorun
+  # Fails when a page scores too low. The limits are in lighthouserc.json.
+  lighthouse:
+    name: Lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npx --yes @lhci/cli@0.18.0 autorun

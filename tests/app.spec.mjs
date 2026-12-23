@@ -6,6 +6,8 @@ const tile = (page, title) => page.locator(`[data-menu="${title}"]`);
 const sheet = (page) => page.getByRole("dialog");
 const done = (page) => sheet(page).getByRole("button", { name: "Done" }).click();
 const heart = (area, name) => area.getByRole("button", { name: "Favorite " + name, exact: true });
+let finger; // slides are made with a finger, not a mouse
+test.beforeEach(({ browserName }) => { finger = browserName === "chromium"; });
 const at = (page, time) => page.clock.setFixedTime(new Date(time));
 
 test("Greeting", async ({ page }) => {
@@ -80,7 +82,7 @@ test("Special days", async ({ page }) => {
   }
 });
 
-test("Menus", async ({ page }) => {
+test("Menus", { tag: "@tablet" }, async ({ page }) => {
   await page.goto("./");
   await tile(page, "Words").scrollIntoViewIfNeeded();
   await step(page, "Tapping a menu slides up its puzzles", async () => {
@@ -109,7 +111,7 @@ test("Menus", async ({ page }) => {
   });
 });
 
-test("Opening a puzzle", async ({ page }) => {
+test("Opening a puzzle", { tag: "@tablet" }, async ({ page }) => {
   await at(page, "2027-01-05T09:00:00-05:00");
   await page.goto("./");
   const puzzles = await page.evaluate(() => window.APP.puzzles);
@@ -139,7 +141,7 @@ test("Opening a puzzle", async ({ page }) => {
   }
 });
 
-test("Favorites", async ({ page }) => {
+test("Favorites", { tag: "@tablet" }, async ({ page }) => {
   await page.goto("./");
   const { name, group } = await page.evaluate(() => window.APP.puzzles.at(-1));
   await tile(page, group).click();
@@ -226,7 +228,7 @@ test.describe("On a computer", () => {
   });
 });
 
-test("Christmas word search", async ({ page }) => {
+test("Christmas word search", { tag: "@tablet" }, async ({ page }) => {
   await at(page, "2026-12-24T10:00:00-05:00");
   await page.goto("./");
   await step(page, "Is today's puzzle on Christmas Eve, and opens in the app", async () => {
@@ -292,6 +294,12 @@ const middle = async (thing) => {
 };
 // Slides with a real touch, as on her phone.
 async function slide(page, from, to) {
+  if (!finger) { // only Chromium lets a test move a finger, so the others use a mouse
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(to.x, to.y, { steps: 6 });
+    return page.mouse.up();
+  }
   const phone = await page.context().newCDPSession(page);
   const touch = (type, p) => phone.send("Input.dispatchTouchEvent", { type, touchPoints: p ? [{ x: p.x, y: p.y }] : [] });
   await touch("touchStart", from);
@@ -306,7 +314,7 @@ const cardGame = (page, game) => page.evaluate((g) => JSON.parse(localStorage.ge
 const tidied = (page, game) => expect.poll(async () => page.evaluate(([g, s]) =>
   window.CARD_RULES[g === "solitaire" ? "klondike" : g].tidy(s), [game, await cardGame(page, game)]), { intervals: [20] }).toBeNull();
 
-test("FreeCell", async ({ page }) => {
+test("FreeCell", { tag: "@tablet" }, async ({ page }) => {
   await at(page, "2026-12-24T10:00:00-05:00");
   await page.goto("./");
   await step(page, "Opens in the app with all 52 cards", async () => {
@@ -372,7 +380,7 @@ test("FreeCell", async ({ page }) => {
   });
 });
 
-test("Solitaire", async ({ page }) => {
+test("Solitaire", { tag: "@tablet" }, async ({ page }) => {
   await at(page, "2026-12-24T10:00:00-05:00");
   await page.goto("./");
   await step(page, "Opens in the app with all 52 cards", async () => {
@@ -458,7 +466,7 @@ test("Solitaire", async ({ page }) => {
 for (const [name, width, height] of [["small", 600, 960], ["medium", 800, 1280], ["large", 900, 1440]]) {
   test.describe(() => {
     test.use({ viewport: { width, height }, deviceScaleFactor: 2, userAgent: "Mozilla/5.0 (Linux; Android 14; Tablet) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36" });
-    test(`Card games on a ${name} Android tablet`, async ({ page }) => {
+    test(`Card games on a ${name} Android tablet`, { tag: "@android" }, async ({ page }) => {
       for (const [game, title] of [["solitaire", "Solitaire"], ["freecell", "FreeCell"], ["peaks", "Tri Peaks"]]) {
         await page.setViewportSize({ width, height });
         await page.goto("cards.html?game=" + game);
@@ -486,7 +494,7 @@ for (const [name, width, height] of [["small", 600, 960], ["medium", 800, 1280],
   });
 }
 
-test("Tri Peaks", async ({ page }) => {
+test("Tri Peaks", { tag: "@tablet" }, async ({ page }) => {
   await at(page, "2026-12-24T10:00:00-05:00");
   await page.goto("cards.html?game=peaks");
   const state = () => cardGame(page, "peaks");
@@ -521,7 +529,7 @@ test("Tri Peaks", async ({ page }) => {
   });
 });
 
-test("Jigsaw", async ({ page }) => {
+test("Jigsaw", { tag: "@tablet" }, async ({ page }) => {
   await at(page, "2026-12-25T10:00:00-05:00");
   await page.goto("./");
   const pieces = page.locator(".piece"), home = page.locator(".piece.home"), guide = page.locator("#guide");
@@ -532,10 +540,10 @@ test("Jigsaw", async ({ page }) => {
     await settled(page);
   });
   // Where a piece belongs on the board, allowing for the piece floating above her finger.
-  const target = async (n, finger) => {
+  const target = async (n, sliding) => {
     const board = await page.locator("#board").boundingBox();
     const w = board.width / 6, h = board.height / 4;
-    return { x: board.x + (n % 6 + .5) * w, y: board.y + (Math.floor(n / 6) + .5) * h + (finger ? h * .5 : 0) };
+    return { x: board.x + (n % 6 + .5) * w, y: board.y + (Math.floor(n / 6) + .5) * h + (sliding && finger ? h * .5 : 0) };
   };
   await step(page, "A piece slid to its place stays there", async () => {
     await slide(page, await middle(pieces.nth(8)), await target(8, true));
@@ -910,7 +918,7 @@ test.describe("Home Screen guide", () => {
 });
 
 // Her Android tablet. Chrome there can ask to install the app; other browsers get steps to follow.
-test.describe("On an Android tablet", () => {
+test.describe("On an Android tablet", { tag: ["@tablet", "@android"] }, () => {
   const ANDROID = "Mozilla/5.0 (Linux; Android 15; SM-X210) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";
   const DESKTOP_MODE = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";
   test.use({ firstVisit: true, userAgent: ANDROID, viewport: { width: 800, height: 1280 }, deviceScaleFactor: 1 });
@@ -991,7 +999,7 @@ test.describe("On an Android tablet", () => {
 for (const [look, day] of [["Christmas look", "2026-12-24T10:00:00-05:00"], ["everyday look", "2027-02-02T10:00:00-05:00"]]) {
   test.describe(() => {
     test.use({ deviceScaleFactor: 1, isMobile: true });
-    test(`Tablet sizes in the ${look}`, async ({ page }) => {
+    test(`Tablet sizes in the ${look}`, { tag: "@android" }, async ({ page }) => {
       await at(page, day);
       for (const [size, width, height] of [["7 inch", 600, 960], ["8 inch", 800, 1280], ["12 inch", 900, 1440]]) {
         for (const [way, w, h] of [["upright", width, height], ["sideways", height, width]]) {
@@ -1012,13 +1020,13 @@ for (const [look, day] of [["Christmas look", "2026-12-24T10:00:00-05:00"], ["ev
   });
 }
 
-test("Turning a tablet mid-jigsaw", async ({ page }) => {
+test("Turning a tablet mid-jigsaw", { tag: "@android" }, async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 1280 });
   await page.goto("jigsaw.html");
   const pieces = page.locator(".piece"), board = page.locator("#board");
   const target = async (n) => {
     const b = await board.boundingBox(), w = b.width / 6, h = b.height / 4;
-    return { x: b.x + (n % 6 + .5) * w, y: b.y + (Math.floor(n / 6) + 1) * h };
+    return { x: b.x + (n % 6 + .5) * w, y: b.y + (Math.floor(n / 6) + (finger ? 1 : .5)) * h };
   };
   await expect(pieces).toHaveCount(24);
   await settled(page);
@@ -1039,7 +1047,7 @@ test("Turning a tablet mid-jigsaw", async ({ page }) => {
   });
 });
 
-test.describe("Games on other websites", () => {
+test.describe("Games on other websites", { tag: "@tablet" }, () => {
   const OWN = ["Christmas Word Search", "Jigsaw Puzzle", "Solitaire", "FreeCell", "Tri Peaks"];
 
   for (const [look, day] of [["Christmas look", "2026-12-24T10:00:00-05:00"], ["everyday look", "2027-02-02T10:00:00-05:00"]]) {
