@@ -232,6 +232,11 @@ test("Christmas word search", async ({ page }) => {
   await step(page, "Is today's puzzle on Christmas Eve, and opens in the app", async () => {
     await page.getByRole("link", { name: "Play Christmas Word Search" }).click();
     await expect(page.getByRole("heading", { name: "Christmas Word Search" })).toBeVisible();
+    await expect(page.locator("#letters button")).toHaveCount(64); // the letters arrive just after the page
+    await page.evaluate(async () => { // and the page-change animation has to finish before it takes touches
+      await document.fonts.ready;
+      await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
+    });
   });
   const letter = (cell) => page.locator(`#letters [data-cell="${cell}"]`);
   const words = await page.locator("#words li").allTextContents();
