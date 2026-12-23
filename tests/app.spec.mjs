@@ -1,5 +1,5 @@
 // What the app does, not how it looks, so design changes shouldn't break these.
-import { test, expect, step } from "./helpers.mjs";
+import { test, expect, step, serveFolder } from "./helpers.mjs";
 
 const today = (page) => page.locator("#today h3");
 const tile = (page, title) => page.locator(`[data-menu="${title}"]`);
@@ -1197,19 +1197,24 @@ test("Large text and small phones", async ({ page }) => {
 test.describe("Offline", () => {
   test.use({ serviceWorkers: "allow" });
 
-  test("Opening with no signal", async ({ page, context }) => {
-    await page.goto("./");
+  test("Opening with no signal", async ({ page, context, browserName }) => {
+    // Playwright's WebKit can't open a page while it plays at being offline, so there a small server of our own goes away instead.
+    const own = browserName === "webkit" && await serveFolder();
+    test.skip(browserName === "webkit" && !!process.env.SITE, "Needs a server that can be switched off");
+    if (own) await context.unrouteAll();
+    const go = (address) => page.goto(own ? own.address + address : "./" + address);
+    await go("");
     test.skip(!(await page.evaluate(() => isSecureContext)), "Offline use needs HTTPS, which isn't on for this address yet");
     await page.evaluate(() => navigator.serviceWorker.ready);
     const name = await today(page).textContent();
-    await context.setOffline(true);
+    await (own ? own.stop() : context.setOffline(true));
     await page.reload();
     await step(page, "Still opens and shows today's puzzle", () => expect(today(page)).toHaveText(name));
-    await page.goto("word-search.html");
+    await go("word-search.html");
     await step(page, "The word search works offline too", () => expect(page.locator("#letters button")).toHaveCount(64));
-    await page.goto("cards.html?game=peaks");
+    await go("cards.html?game=peaks");
     await step(page, "So do the card games", () => expect(page.locator(".card:visible")).toHaveCount(52));
-    await page.goto("jigsaw.html");
+    await go("jigsaw.html");
     await step(page, "And every jigsaw picture", async () => {
       for (let i = 0; i < 6; i++) {
         await expect(page.locator(".piece")).toHaveCount(24);
