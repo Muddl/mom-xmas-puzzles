@@ -14,7 +14,8 @@ on a phone or tablet like any other app.
 
 - **A puzzle for today.** A new pick waits at the top each day, and the kind of puzzle changes from day to day.
 - **Five games of its own**, with no ads, that work offline: Solitaire, FreeCell, Tri Peaks, a jigsaw and a
-  Christmas word search. The other puzzles are links to good free ones around the web.
+  Christmas word search. The other puzzles are links to good free ones around
+  the web, and each says which website it opens.
 - **No impossible card games.** Solitaire and Tri Peaks deals are solved by the app before they're dealt, and
   FreeCell skips the one classic deal that can't be won.
 - **Dresses for the season.** The Christmas look and puzzles arrive on December 1 and leave after January 6 by
