@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Card games</title>
+<meta name="description" content="Card games with no ads.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6EAD7">
+<meta name="color-scheme" content="light">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/tab-everyday.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="cards.css">
+</head>
+<body>
+<main class="search cards">
+  <a class="back" href="./">‹ All puzzles</a>
+  <header>
+    <h1 id="title">Card games</h1>
+    <p id="how"></p>
+  </header>
+  <div id="table" class="table" role="group" aria-label="Cards"></div>
+  <p id="say" class="say" role="status"></p>
+  <div class="choices">
+    <button id="undo" class="quiet" type="button">Undo</button>
+    <button id="hint" class="quiet" type="button">Hint</button>
+    <button id="new" class="quiet" type="button">New game</button>
+  </div>
+</main>
+<script src="puzzles.js"></script>
+<script src="look.js"></script>
+<script src="card-rules.js"></script>
+<script src="cards.js"></script>
+</body>
+</html>

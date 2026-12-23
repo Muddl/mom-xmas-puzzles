@@ -1,0 +1,239 @@
+(function () {
+  "use strict";
+  // Each picture is jigsaw/<name>.svg, four wide by three tall. To add one, also list it in sw.js.
+  var PICTURES = [
+    { name: "village", about: "A snowy village at night", christmas: true },
+    { name: "fireside", about: "A cat asleep by the fire and the Christmas tree", christmas: true },
+    { name: "cardinals", about: "Two cardinals on a snowy branch", christmas: true },
+    { name: "garden", about: "Butterflies over a flower garden" },
+    { name: "teatime", about: "A teapot and cookies by the window" },
+    { name: "sea", about: "A whale and little fish under the sea" }
+  ];
+  var SIZES = { 24: { cols: 6, rows: 4 }, 12: { cols: 4, rows: 3 } };
+
+  var christmas = window.dressPage(); // from look.js
+  var $ = function (id) { return document.getElementById(id); };
+  var table = $("table"), guide = $("guide");
+
+  // In season the Christmas pictures come first; the rest of the year they stay away.
+  var choices = PICTURES.filter(function (p) { return christmas || !p.christmas; });
+  var daily = choices.filter(function (p) { return !!p.christmas === christmas; });
+
+  // Every picture keeps its own progress, so changing pictures never loses any.
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem("jigsaw")) || {}; } catch (e) {}
+  var games = saved.games || {}, count = SIZES[saved.count] ? saved.count : 24;
+  function todays() {
+    var d = new Date();
+    return daily[Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % daily.length];
+  }
+  var picture = choices.filter(function (p) { return p.name === saved.picture; })[0];
+  if (!picture || !underway(games[picture.name + "-" + count])) picture = todays();
+
+  var game, pieces, shape, chosen = null, drag = null, loading = 0;
+
+  function underway(g) { return !!g && g.spots.some(function (s) { return s !== "home"; }) && g.spots.some(Boolean); }
+  function save() {
+    try { localStorage.setItem("jigsaw", JSON.stringify({ picture: picture.name, count: count, games: games })); } catch (e) {}
+  }
+  function shuffled(n) {
+    var list = [];
+    for (var i = 0; i < n; i++) list.splice(Math.floor(Math.random() * (i + 1)), 0, i);
+    return list;
+  }
+
+  function open() {
+    var key = picture.name + "-" + count;
+    // spots: null is in the tray, "home" is in place, [x, y] is loose on the board (0 to 1 across and down)
+    // tray: which place in the tray each piece has. bumps: which way each join points.
+    if (!underway(games[key])) games[key] = {
+      spots: shuffled(count).map(function () { return null; }),
+      tray: shuffled(count),
+      bumps: shuffled(count * 2).map(function (n) { return n % 2 ? 1 : -1; })
+    };
+    game = games[key];
+    chosen = drag = null;
+    $("size").textContent = count === 24 ? "Bigger pieces" : "Smaller pieces";
+    save();
+    var mine = ++loading, image = new Image();
+    image.onload = function () {
+      if (mine !== loading) return;
+      guide.src = image.src;
+      guide.alt = picture.about;
+      cut(image);
+      refresh();
+    };
+    image.onerror = function () { say("The picture didn’t load. Try another one."); };
+    image.src = "jigsaw/" + picture.name + ".svg";
+  }
+
+  // ---- Cutting the picture into pieces ----
+  // One side of a piece, from a to b. bump: 1 sticks out to the left of the way it's going, -1 goes in, 0 is flat.
+  var KNOB = [[0, 0, .35, .15, .37, .05], [.40, 0, .38, -.05, .38, -.05], [.20, -.2, .5, -.2, .5, -.2], [.80, -.2, .62, -.05, .62, -.05], [.60, 0, .63, .05, .63, .05], [.65, .15, 1, 0, 1, 0]];
+  function side(path, ax, ay, bx, by, bump, deep) {
+    if (!bump) return path.lineTo(bx, by);
+    var dx = bx - ax, dy = by - ay, long = Math.sqrt(dx * dx + dy * dy), nx = -dy / long * deep * bump, ny = dx / long * deep * bump;
+    KNOB.forEach(function (k) {
+      var p = [];
+      for (var i = 0; i < 6; i += 2) p.push(ax + dx * k[i] + nx * k[i + 1], ay + dy * k[i] + ny * k[i + 1]);
+      path.bezierCurveTo.apply(path, p);
+    });
+  }
+  function cut(image) {
+    var grid = SIZES[count], W = table.clientWidth, H = W * 3 / 4, w = W / grid.cols, h = H / grid.rows;
+    var deep = Math.min(w, h), edge = Math.ceil(deep * .22), sharp = Math.min(3, window.devicePixelRatio || 1);
+    shape = { W: W, H: H, w: w, h: h, edge: edge, cols: grid.cols, rows: grid.rows, small: w / (w + edge * 2) * .98 };
+    table.style.height = H * 2 + 14 + "px";
+
+    var whole = document.createElement("canvas"); // one sharp copy, so the drawing is only worked out once
+    whole.width = Math.round(W * sharp);
+    whole.height = Math.round(H * sharp);
+    whole.getContext("2d").drawImage(image, 0, 0, whole.width, whole.height);
+
+    [].slice.call(table.querySelectorAll(".piece")).forEach(function (p) { p.remove(); });
+    pieces = game.spots.map(function (_, n) {
+      var col = n % grid.cols, row = Math.floor(n / grid.cols), full = [w + edge * 2, h + edge * 2];
+      var canvas = document.createElement("canvas"), pen = canvas.getContext("2d");
+      canvas.width = Math.ceil(full[0] * sharp);
+      canvas.height = Math.ceil(full[1] * sharp);
+      pen.scale(canvas.width / full[0], canvas.height / full[1]);
+      pen.translate(edge, edge);
+      var right = game.bumps[n * 2], under = game.bumps[n * 2 + 1];
+      pen.beginPath();
+      pen.moveTo(0, 0);
+      side(pen, 0, 0, w, 0, row ? -game.bumps[(n - grid.cols) * 2 + 1] : 0, deep);
+      side(pen, w, 0, w, h, col < grid.cols - 1 ? right : 0, deep);
+      side(pen, w, h, 0, h, row < grid.rows - 1 ? under : 0, deep);
+      side(pen, 0, h, 0, 0, col ? -game.bumps[(n - 1) * 2] : 0, deep);
+      pen.closePath();
+      pen.save();
+      pen.clip();
+      pen.drawImage(whole, -col * w, -row * h, W, H);
+      pen.lineWidth = 3;
+      pen.strokeStyle = "#ffffff59";
+      pen.stroke();
+      pen.restore();
+      pen.lineWidth = .8;
+      pen.strokeStyle = "#43291d80";
+      pen.stroke();
+
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "piece";
+      b.setAttribute("data-piece", n);
+      b.setAttribute("aria-label", "Piece " + (game.tray[n] + 1));
+      b.style.width = full[0] + "px";
+      b.style.height = full[1] + "px";
+      b.appendChild(canvas);
+      table.appendChild(b);
+      return b;
+    });
+  }
+
+  // ---- Putting the pieces where they belong ----
+  function homeOf(n) { return { x: (n % shape.cols + .5) * shape.w, y: (Math.floor(n / shape.cols) + .5) * shape.h }; }
+  function place(n, x, y, scale) { // x and y: the middle of the piece
+    pieces[n].style.transform = "translate(" + (x - shape.w / 2 - shape.edge) + "px," + (y - shape.h / 2 - shape.edge) + "px) scale(" + scale + ")";
+  }
+  function settle(n) {
+    var spot = game.spots[n], b = pieces[n], at;
+    b.classList.toggle("home", spot === "home");
+    b.disabled = spot === "home";
+    b.style.zIndex = spot === "home" ? 1 : spot ? 3 : 2;
+    if (spot === "home") { at = homeOf(n); return place(n, at.x, at.y, 1); }
+    if (spot) return place(n, spot[0] * shape.W, spot[1] * shape.H, 1);
+    at = homeOf(game.tray[n]);
+    place(n, at.x, at.y + shape.H + 14, shape.small);
+  }
+  function refresh() {
+    pieces.forEach(function (_, n) { settle(n); });
+    check();
+  }
+  function check() {
+    var left = game.spots.filter(function (s) { return s !== "home"; }).length, done = !left;
+    table.classList.toggle("finished", done);
+    if (done) table.style.height = shape.H + "px";
+    $("help").hidden = $("size").hidden = done;
+    var who = window.APP && window.APP.name;
+    say(done ? "You finished it! " + (christmas ? "Merry Christmas" : "Well done") + (who ? ", " + who : "") + "." : "");
+    save();
+  }
+  function say(words) { if ($("say").textContent !== words) $("say").textContent = words; }
+  function drop(n, x, y) {
+    var home = homeOf(n), near = Math.min(shape.w, shape.h) * .45;
+    var close = Math.abs(x - home.x) < near && Math.abs(y - home.y) < near;
+    var onBoard = x > 0 && x < shape.W && y > 0 && y < shape.H;
+    game.spots[n] = close ? "home" : onBoard ? [x / shape.W, y / shape.H] : null;
+    settle(n);
+    check();
+  }
+  function choose(n) {
+    chosen = n;
+    pieces.forEach(function (b, i) { b.classList.toggle("chosen", i === n); });
+  }
+
+  // Slide a piece, or tap it and then tap where it goes.
+  table.addEventListener("pointerdown", function (e) {
+    if (drag || !pieces) return;
+    var b = e.target.closest(".piece");
+    if (!b) {
+      if (chosen === null) return;
+      var box = table.getBoundingClientRect(), n = chosen;
+      choose(null);
+      return drop(n, e.clientX - box.left, e.clientY - box.top);
+    }
+    drag = { id: e.pointerId, n: Number(b.getAttribute("data-piece")), x: e.clientX, y: e.clientY,
+      lift: e.pointerType === "mouse" ? 0 : shape.h * .5 }; // held a little above her finger, so she can see it
+    b.setPointerCapture(e.pointerId);
+  });
+  table.addEventListener("pointermove", function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.at && Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 6) return;
+    if (!drag.at) choose(null);
+    var box = table.getBoundingClientRect(), b = pieces[drag.n];
+    drag.at = { x: e.clientX - box.left, y: e.clientY - box.top - drag.lift };
+    b.classList.add("held");
+    b.style.zIndex = 10;
+    place(drag.n, drag.at.x, drag.at.y, 1);
+  });
+  function letGo(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var d = drag;
+    drag = null;
+    pieces[d.n].classList.remove("held");
+    if (e.type === "pointercancel") return settle(d.n);
+    if (d.at) return drop(d.n, d.at.x, d.at.y);
+    choose(chosen === d.n ? null : d.n);
+  }
+  table.addEventListener("pointerup", letGo);
+  table.addEventListener("pointercancel", letGo);
+  table.addEventListener("click", function (e) { // keyboards and VoiceOver: the piece goes straight to its place
+    var b = e.target.closest(".piece");
+    if (e.detail === 0 && b && e.pointerType !== "touch" && e.pointerType !== "mouse") sendHome(Number(b.getAttribute("data-piece")));
+  });
+  function sendHome(n) {
+    var home = homeOf(n);
+    choose(null);
+    pieces[n].style.zIndex = 10;
+    drop(n, home.x, home.y);
+  }
+
+  $("help").addEventListener("click", function () {
+    if (!pieces || drag) return;
+    var n = chosen !== null ? chosen : game.spots.findIndex(function (s) { return s !== "home"; });
+    if (n >= 0) sendHome(n);
+  });
+  $("size").addEventListener("click", function () { count = count === 24 ? 12 : 24; open(); });
+  $("next").addEventListener("click", function () {
+    picture = choices[(choices.indexOf(picture) + 1) % choices.length];
+    open();
+  });
+
+  open();
+  var width = table.clientWidth;
+  addEventListener("resize", function () {
+    if (table.clientWidth === width || drag) return;
+    width = table.clientWidth;
+    open();
+  });
+})();

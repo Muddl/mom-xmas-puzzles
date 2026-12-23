@@ -21,7 +21,7 @@ window.APP = {
   // Force a certain puzzle on a certain day (month-day: puzzle name).
   specialDays: {
     "12-24": "Christmas Word Search",
-    "12-25": "Jigsaw Explorer"
+    "12-25": "Jigsaw Puzzle"
   },
 
   // The drawing on each menu (see pictures.js for the names, or use an emoji).
@@ -98,17 +98,6 @@ window.APP = {
       about: "A small crossword with one letter of the alphabet left over at the end.",
       tip: "Tap “Play Today’s Puzzle”." },
 
-    { name: "Chainle", group: "Words", picture: "chain",
-      url: "https://chainle.io/",
-      time: "5 minutes", level: "Medium",
-      about: "Find the word that links two others, like tomato between pizza and pasta.",
-      tip: "Tap “Play today’s game”." },
-
-    { name: "Semantle", group: "Words", picture: "magnifier",
-      url: "https://semantle.com/",
-      time: "20 minutes", level: "A challenge", daily: false,
-      about: "Hunt for a secret word by meaning. Each guess tells you how close you are." },
-
     { name: "Ninefold", group: "Words", picture: "nine",
       url: "https://playninefold.com/",
       time: "10 minutes", level: "Medium",
@@ -121,22 +110,10 @@ window.APP = {
       about: "Slide your finger from letter to letter to find the hidden words.",
       tip: "A short practice comes first." },
 
-    { name: "Jigsaw Explorer", group: "Pictures and places", picture: "jigsaw",
-      url: "https://www.jigsawexplorer.com/",
-      time: "As long as you like", level: "Gentle",
-      about: "A real jigsaw on your screen, with fresh pictures every morning.",
-      tip: "Tap any picture to start." },
-
-    { name: "Framed", group: "Pictures and places", picture: "film",
-      url: "https://framed.wtf/",
-      time: "3 minutes", level: "Medium",
-      about: "Name the movie from a single picture. Each miss shows you another one." },
-
-    { name: "Globle", group: "Pictures and places", picture: "globe",
-      url: "https://globle-game.com/",
-      time: "5 minutes", level: "Medium",
-      about: "Find the mystery country. The globe glows warmer as you get closer.",
-      tip: "Tap the globe to begin." },
+    { name: "Jigsaw Puzzle", group: "Pictures and places", picture: "jigsaw",
+      url: "jigsaw.html",
+      time: "10 minutes", level: "Gentle",
+      about: "Slide the pieces into place to finish the picture. There are several to choose from." },
 
     { name: "TimeGuessr", group: "Pictures and places", picture: "camera",
       url: "https://timeguessr.com/",
@@ -185,22 +162,14 @@ window.APP = {
       tip: "Tap “Easy” to deal." },
 
     { name: "FreeCell", group: "Card games", picture: "freecell",
-      url: "https://cardgames.io/freecell/",
+      url: "cards.html?game=freecell",
       time: "15 minutes", level: "Medium",
-      about: "Solitaire with every card face up and four spaces to park cards.",
-      tip: "Slide a card to move it." },
+      about: "Solitaire with every card face up and four spaces to park cards." },
 
     { name: "Tri Peaks", group: "Card games", picture: "peaks",
-      url: "https://cardgames.io/tripeakssolitaire/",
+      url: "cards.html?game=peaks",
       time: "5 minutes", level: "Gentle",
-      about: "Clear three little mountains of cards by going one up or one down.",
-      tip: "Tap the face-down pile to begin." },
-
-    { name: "Gin Rummy", group: "Card games", picture: "rummy",
-      url: "https://cardgames.io/ginrummy/",
-      time: "15 minutes", level: "Medium",
-      about: "Collect sets and runs before Bill, the computer player, does.",
-      tip: "Tap “Deal”." },
+      about: "Clear three little mountains of cards by going one up or one down." },
 
     { name: "Size of Life", group: "Just for fun", picture: "butterfly",
       url: "https://neal.fun/size-of-life/",

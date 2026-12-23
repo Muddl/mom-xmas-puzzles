@@ -8,6 +8,7 @@ const { defaultBrowserType, ...iPhone } = devices["iPhone 15"];
 
 export default defineConfig({
   testDir: "tests",
+  timeout: recording ? 120000 : 60000, // FreeCell plays a whole game
   fullyParallel: true,
   reporter: recording ? [["list"], ["json", { outputFile: "test-results/results.json" }]] : "list",
   use: {
