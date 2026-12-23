@@ -34,6 +34,9 @@ h1{font-size:min(2.1rem,8.8vw);line-height:1.1;overflow-wrap:anywhere}
 .meta{color:var(--soft);font-size:1.05rem;margin-top:.45rem}
 .tip{margin-top:.45rem;color:var(--sage-deep);font-weight:500}
 
+.site{display:flex;align-items:center;justify-content:center;gap:.3rem;margin-top:.45rem;color:var(--soft);font-size:1.05rem;overflow-wrap:anywhere}
+.site svg{flex:none;width:1.05rem;height:1.05rem}
+
 .play,button.play{display:block;transition:transform .15s;margin-top:1.1rem;padding:.9rem 1rem;border-radius:1rem;background:var(--terracotta-deep);color:#fff;font-weight:700;font-size:1.35rem;text-decoration:none}
 .play:active{background:var(--berry)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -75,7 +78,8 @@ dialog.closing::backdrop{opacity:0;transition:opacity .24s}
 .puzzle .meta{display:block;margin:0;font-size:1.02rem;line-height:1.25}
 .puzzle .more{grid-column:1/3}
 .puzzle .about,.puzzle .tip{display:block}
-.puzzle .tip{margin-top:.15rem}
+.puzzle .tip,.puzzle .site{margin-top:.15rem}
+.puzzle .site{justify-content:flex-start;line-height:1.25}
 .pill{min-width:4.4rem;padding:.55rem .9rem;border-radius:2rem;background:var(--tile);color:var(--terracotta-deep);font-weight:700;text-align:center;text-decoration:none;transition:transform .15s}
 .pill::after{content:"";position:absolute;inset:0} /* the whole row opens the puzzle */
 .heart{position:relative;z-index:1;justify-self:center;width:52px;height:52px;padding:12px}
