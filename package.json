@@ -1,5 +1,7 @@
 {
   "name": "mom-xmas-puzzles",
+  "description": "A little corner of puzzles: a Christmas present that installs like an app and works offline.",
+  "homepage": "https://puzzles.wkaiser.com",
   "private": true,
   "scripts": {
     "test": "playwright test",

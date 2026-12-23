@@ -1,51 +1,97 @@
-# Puzzle corner
+# Puzzle Corner
 
-A small puzzle-discovery web app. Plain HTML, CSS and JavaScript, with nothing to install or build.
+[![Tests](https://github.com/Muddl/mom-xmas-puzzles/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Muddl/mom-xmas-puzzles/actions/workflows/tests.yml)
+
+**[puzzles.wkaiser.com](https://puzzles.wkaiser.com)**
+
+A Christmas present for my mom, who wanted something new to play beyond her usual daily puzzles. She opens it from
+a QR code in her card. It suggests a puzzle for the day, keeps about two dozen more a tap or two away, and installs
+on a phone or tablet like any other app.
+
+![Three phones showing the home page at Christmas, Solitaire, and a half-finished jigsaw](docs/phones.webp)
+
+## What it does
+
+- **A puzzle for today.** A new pick waits at the top each day, and the kind of puzzle changes from day to day.
+- **Five games of its own**, with no ads, that work offline: Solitaire, FreeCell, Tri Peaks, a jigsaw and a
+  Christmas word search. The other puzzles are links to good free ones around
+  the web, and each says which website it opens.
+- **No impossible card games.** Solitaire and Tri Peaks deals are solved by the app before they're dealt, and
+  FreeCell skips the one classic deal that can't be won.
+- **Dresses for the season.** The Christmas look and puzzles arrive on December 1 and leave after January 6 by
+  themselves. Snowflakes drift by at Christmas, and petals the rest of the year.
+- **Made for people who aren't technical.** It has big buttons and short sentences, and follows the iPhone's text
+  size and the device's Reduce Motion setting.
+- **For the whole family.** Each person's name, favorites and saved games stay on their own device. There are no
+  accounts, no tracking and no server.
+
+![The home page side by side on a tablet at Christmas and on a phone in spring](docs/looks.webp)
+
+## How it's built
+
+Plain HTML, CSS and JavaScript, with no framework and no build step. The app should keep working for years without
+upkeep, and changing a puzzle should be possible from a phone.
+
+Some of the more interesting parts:
+
+- **Offline without going stale.** The [service worker](sw.js) tries the network first and falls back to its saved
+  copy after 1.5 seconds, so changes show up quickly and a weak signal doesn't leave anyone waiting.
+- **Installing on an iPhone.** Websites can't ask to be installed there, so the app shows the steps for that
+  version of iOS. The installed app doesn't share storage with Safari, so the welcome waits until after installing
+  and nobody has to do it twice. Chrome on Android gets a real install button.
+- **Solvers for the card games.** The rules in [`card-rules.js`](card-rules.js) are kept apart from the drawing
+  code. The same solvers check the deals, give the hints and let the tests play full games.
+- **A jigsaw cut on the spot.** [`jigsaw.js`](jigsaw.js) cuts each picture into interlocking pieces in the browser,
+  sized for the screen, and moves the loose pieces beside the picture when a tablet is turned.
+
+I set the direction and priorities, and built it with [Claude Code](https://claude.com/claude-code).
+
+## How it's tested
+
+More than 50 [Playwright](https://playwright.dev) tests use the app the way a person would. They slide cards and jigsaw
+pieces, play card games through to a win, turn a tablet halfway through a puzzle, and cut the connection. They
+cover both looks, phones, three sizes of tablet, computers and very large text.
+
+[GitHub Actions](.github/workflows/tests.yml) runs them on every pull request and keeps a captioned video of the
+whole run, under "Artifacts" on the run's page. It also runs Lighthouse, and fails below 95 for accessibility or
+best practices. On December 23, 2026, the four live pages checked scored 99 or 100 for performance and 100 for both
+of those. The SEO score is low on purpose: it's a present, so it asks search engines not to list it.
+
+## Running it
+
+```sh
+python3 -m http.server     # then open http://localhost:8000
+```
+
+To run the tests:
+
+```sh
+npm install
+npx playwright install chromium
+npm test                                     # every feature, in a phone-size browser
+npm run evidence                             # the same, recorded to evidence/run.mp4 (needs ffmpeg)
+npm run evidence -- -g "welcome"             # only the tests whose names match
+SITE=https://puzzles.wkaiser.com npm test    # against the live site
+```
 
 ## Changing the puzzles
 
-Everything you would normally change is in [`puzzles.js`](puzzles.js), with notes at the top.
+Nearly everything you would change is in [`puzzles.js`](puzzles.js), with notes at the top.
 
 1. Open `puzzles.js` on GitHub and tap the pencil.
 2. Edit the text between the quote marks, or copy, change or delete a whole `{ ... },` block.
 3. Commit. The site updates in a minute or two, and the app picks it up the next time it opens online.
 
-If the page says the puzzles are "taking a little rest", `puzzles.js` has a typo, usually a missing
-comma or quote. Fix it, or undo the last commit.
+If the page says the puzzles are "taking a little rest", `puzzles.js` has a typo, usually a missing comma or quote.
+Fix it, or undo the last commit.
 
-`helper` is who gets the text when someone asks for a puzzle.
+| To change | Look in |
+| --- | --- |
+| The puzzles, the Christmas dates, and who gets a text when someone asks for a puzzle | `puzzles.js` |
+| The small drawing for a puzzle (an emoji works too) | `pictures.js` |
+| The words in the Christmas word search | the top of `word-search.js` |
+| The jigsaw pictures | `jigsaw/`, listed at the top of `jigsaw.js` and in `sw.js` |
+| The preview shown when the link is sent in Messages | `icons/share.png` and the top of `index.html` |
 
-Anyone can use the app. Each person's name, favorites, added links and options stay on their own device,
-so there is nothing to set up per person. On an iPhone, Safari and the Home Screen app each keep their own copy.
-A small welcome asks for a name on first use, and Options at the bottom changes it or turns the little animations off.
-
-Each puzzle's drawing is in `pictures.js`, but an emoji works too. The word list for the Christmas word
-search is at the top of `word-search.js`.
-
-Solitaire, FreeCell, Tri Peaks and the jigsaw are built in, so they have no ads and work offline. They are
-`cards.html` and `jigsaw.html`. The jigsaw pictures are in `jigsaw/`, listed at the top of `jigsaw.js`.
-
-The Christmas look and the Christmas puzzles switch on and off by themselves each year. The dates are `christmasLook` in `puzzles.js`.
-
-The picture shown when the link is sent in Messages is `icons/share.png`. Its words are at the top of `index.html`.
-
-## Checking a change
-
-`npm install` once, plus `npx playwright install chromium`. Then:
-
-- `npm test` checks every feature in a phone-size browser.
-- `npm run evidence` does the same and records a captioned video in `evidence/` (needs ffmpeg).
-  Add `-- -g "welcome"` to record only the tests whose names match.
-- `SITE=https://puzzles.wkaiser.com npm test` checks the live site.
-
-GitHub runs the same tests and Lighthouse on every pull request (`.github/workflows/tests.yml`). The video is
-under "Artifacts" on the run's page.
-
-## Trying it on a computer
-
-Run `python3 -m http.server` in this folder, then open http://localhost:8000.
-
-## Hosting
-
-GitHub Pages, from the root of the main branch. `CNAME` holds the custom address.
-Fonts are Caprasimo and Alegreya Sans, under the SIL Open Font License (see `fonts/`).
+It's hosted on GitHub Pages from the root of `main`, and `CNAME` holds the address. The fonts are Caprasimo and
+Alegreya Sans, under the SIL Open Font License (see [`fonts/`](fonts)).
