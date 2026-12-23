@@ -42,6 +42,8 @@
     return list;
   }
 
+  function ready() { document.documentElement.classList.remove("waiting"); } // drawn, so nothing will jump
+
   function open() {
     var key = picture.name + "-" + count;
     // spots: null is in the tray, "home" is in place, [x, y] is loose on the board (0 to 1 across and down)
@@ -62,8 +64,9 @@
       guide.alt = picture.about;
       cut(image);
       refresh();
+      ready();
     };
-    image.onerror = function () { say("The picture didn’t load. Try another one."); };
+    image.onerror = function () { ready(); say("The picture didn’t load. Try another one."); };
     image.src = "jigsaw/" + picture.name + ".svg";
   }
 
