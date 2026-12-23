@@ -65,9 +65,19 @@
     return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
   }
 
+  function monthDay(d) {
+    return ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+
+  function isChristmasSeason(d) {
+    var look = app.christmasLook, day = monthDay(d);
+    if (!look) return false;
+    return look.from <= look.to ? day >= look.from && day <= look.to
+                                : day >= look.from || day <= look.to; // runs past New Year
+  }
+
   function startIndex(d) {
-    var key = ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
-    var special = (app.specialDays || {})[key];
+    var special = (app.specialDays || {})[monthDay(d)];
     for (var i = 0; i < order.length; i++) if (order[i].name === special) return i;
     return dayNumber(d) % order.length;
   }
@@ -76,6 +86,8 @@
     var now = new Date();
     var hour = now.getHours();
     var part = hour < 4 || hour >= 17 ? "Good\u00a0evening" : hour < 12 ? "Good\u00a0morning" : "Good\u00a0afternoon";
+    if ((app.merryChristmas || []).indexOf(monthDay(now)) >= 0) part = "Merry\u00a0Christmas";
+    document.documentElement.classList.toggle("christmas", isChristmasSeason(now));
     $("greeting").textContent = part + ", " + (app.name || "Mom");
     $("welcome").textContent = app.welcome || "";
 

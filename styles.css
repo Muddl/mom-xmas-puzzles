@@ -19,11 +19,11 @@ h1,h2,.today h3{font-family:Caprasimo,Georgia,serif;font-weight:400;text-wrap:ba
 [hidden]{display:none!important}
 
 header{text-align:center;margin-bottom:1.5rem}
-h1{font-size:min(2.1rem,10.5vw);line-height:1.1}
+h1{font-size:min(2.1rem,8.8vw);line-height:1.1}
 #welcome{margin-top:.5rem;color:var(--soft);text-wrap:balance}
 
-.arch{display:block;width:100%;height:auto;margin-bottom:-2px}
-.today-card{background:var(--paper);border-radius:0 0 1.6rem 1.6rem;padding:1.1rem 1.3rem .7rem;text-align:center}
+.arch{display:block;width:100%;height:auto;margin-bottom:-3px;overflow:visible}
+.today-card{position:relative;margin:0 -1px;background:var(--paper);border-radius:0 0 1.6rem 1.6rem;padding:1.1rem 1.3rem .7rem;text-align:center}
 .today h2{font-family:inherit;font-weight:700;font-size:1.1rem;color:var(--terracotta-deep)}
 .today h3{font-size:min(2.1rem,10vw);line-height:1.1;margin:.2rem 0 .6rem;overflow-wrap:break-word}
 .about{text-wrap:pretty}
@@ -60,3 +60,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 footer{margin-top:2.4rem;padding-top:1.2rem;border-top:1.5px solid var(--line);text-align:center;color:var(--soft);font-size:1.05rem}
 footer p+p{margin-top:.6rem;font-weight:700}
 :focus-visible{outline:3px solid var(--sage-deep);outline-offset:3px;border-radius:.4rem}
+
+/* ---- The Christmas look. app.js adds "christmas" to <html> on the dates in puzzles.js. ---- */
+.festive{display:none}
+.christmas .festive{display:block}
+.christmas .everyday{display:none}
+.christmas{--paper:#FFF8E9}
+.christmas body{background:radial-gradient(34rem 30rem at 50% 15rem,#FBD997,#F6EAD700) no-repeat,var(--cream)}
+.christmas header{margin-bottom:2.3rem}
+.christmas main{padding-bottom:1.2rem}
+.christmas .install{background:#DDE1C6}
+.christmas .group h2{display:flex;align-items:center;gap:.5rem}
+.christmas .group h2::before{content:"";flex:none;width:1.5rem;height:1.5rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2355643F' d='M12 15C6 15 2 11 1 4c4 0 5 1 6 3 2-1 5 3 5 8zM12 15c6 0 10-4 11-11-4 0-5 1-6 3-2-1-5 3-5 8z'/%3E%3Cg fill='%23B9532F'%3E%3Ccircle cx='9' cy='17' r='3.2'/%3E%3Ccircle cx='15' cy='17' r='3.2'/%3E%3Ccircle cx='12' cy='13' r='3.2'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.village{width:100%;height:auto;min-height:130px;margin-bottom:-2px}
+.lights{animation:twinkle 4.5s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.85}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.lights{animation:none}}

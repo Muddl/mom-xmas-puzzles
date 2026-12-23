@@ -11,6 +11,13 @@ window.APP = {
   // The greeting reads "Good morning, Mom".
   name: "Mom",
 
+  // The Christmas look comes on by itself between these dates (month-day), every year.
+  // For no Christmas look at all, change this to: christmasLook: null,
+  christmasLook: { from: "12-01", to: "01-06" },
+
+  // Say "Merry Christmas" instead of "Good morning" on these days.
+  merryChristmas: ["12-24", "12-25"],
+
   // Force a certain puzzle on a certain day (month-day: puzzle name).
   specialDays: {
     "12-24": "Jigsaw Explorer",

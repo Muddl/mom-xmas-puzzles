@@ -13,6 +13,16 @@ Everything you would normally change is in [`puzzles.js`](puzzles.js), with note
 If the page says the puzzles are "taking a little rest", `puzzles.js` has a typo, usually a missing
 comma or quote. Fix it, or undo the last commit.
 
+The Christmas look switches itself on and off each year. Its dates are `christmasLook` in `puzzles.js`.
+
+## Checking a change
+
+`npm install` once, plus `npx playwright install chromium`. Then:
+
+- `npm test` checks every feature in a phone-size browser.
+- `npm run evidence` does the same and records a captioned video in `evidence/` (needs ffmpeg).
+- `SITE=https://puzzles.wkaiser.com npm test` checks the live site.
+
 ## Trying it on a computer
 
 Run `python3 -m http.server` in this folder, then open http://localhost:8000.
