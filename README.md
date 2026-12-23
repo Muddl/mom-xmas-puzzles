@@ -97,3 +97,7 @@ Fix it, or undo the last commit.
 
 It's hosted on GitHub Pages from the root of `main`, and `CNAME` holds the address. The fonts are Caprasimo and
 Alegreya Sans, under the SIL Open Font License (see [`fonts/`](fonts)).
+
+## License
+
+The code is under the [MIT License](LICENSE). The fonts keep their own license, above.

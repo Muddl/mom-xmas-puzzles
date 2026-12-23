@@ -1,0 +1,4 @@
+# Visitors are welcome to load these pages, so link previews work in Messages.
+# Each page asks search engines not to list it, and they can only see that if they may load it.
+User-agent: *
+Allow: /

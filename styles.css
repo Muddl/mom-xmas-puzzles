@@ -138,6 +138,10 @@ button.finish.got{border-color:transparent}
 
 footer{margin-top:2.4rem;padding-top:1.2rem;border-top:1.5px solid var(--line);text-align:center;color:var(--soft);font-size:1.05rem}
 footer p+p{margin-top:.6rem;font-weight:700}
+footer .small{margin-top:.8rem;font-size:1rem}
+footer a{display:inline-block;padding:.35rem .2rem;color:inherit;text-underline-offset:.2em}
+.lost{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;min-height:80vh;text-align:center}
+.lost .play{padding-inline:2rem}
 :focus-visible{outline:3px solid var(--sage-deep);outline-offset:3px;border-radius:.4rem}
 
 /* ---- Computers and tablets ---- */

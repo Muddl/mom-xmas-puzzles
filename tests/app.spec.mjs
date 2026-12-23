@@ -1384,6 +1384,54 @@ test("Ready to install", async ({ page, request }) => {
   });
 });
 
+test("Only this site's own files can run", async ({ page }) => {
+  const blocked = [];
+  page.on("console", (m) => { if (/Content.Security.Policy/i.test(m.text())) blocked.push(m.text()); });
+  for (const address of ["./", "word-search.html", "jigsaw.html", "cards.html?game=solitaire", "404.html"]) {
+    await step(page, `${address}: everything of ours loads, and a stranger's script doesn't`, async () => {
+      await page.goto(address);
+      await page.waitForTimeout(500);
+      expect(blocked).toEqual([]);
+      const ran = await page.evaluate(() => new Promise((resolve) => {
+        const script = document.createElement("script");
+        script.src = "https://stranger.example/x.js";
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+        document.head.append(script);
+      }));
+      expect(ran).toBe(false);
+      blocked.length = 0;
+    });
+  }
+});
+
+test("A wrong address", async ({ page }) => {
+  await page.goto("404.html");
+  await step(page, "Says so kindly, and leads back to the puzzles", async () => {
+    await expect(page.getByRole("heading", { name: "This piece is missing" })).toBeVisible();
+    await follow(page, page.getByRole("link", { name: "See the puzzles" }));
+    await expect(today(page)).toBeVisible();
+  });
+});
+
+test("The small print", async ({ page, request }) => {
+  await page.goto("./");
+  await step(page, "The footer says nothing is tracked, and links to the code", async () => {
+    await expect(page.locator("footer")).toContainText("No accounts and no tracking.");
+    await expect(page.getByRole("link", { name: "See the code" })).toHaveAttribute("href", "https://github.com/Muddl/mom-xmas-puzzles");
+  });
+  await step(page, "robots.txt lets pages load", async () => expect(await (await request.get("robots.txt")).text()).toMatch(/^Allow: \/$/m));
+});
+
+test("Using the app sends nothing anywhere", async ({ page, baseURL }) => {
+  const elsewhere = [];
+  page.on("request", (r) => { if (!r.url().startsWith("data:") && new URL(r.url()).origin !== new URL(baseURL).origin || r.method() !== "GET") elsewhere.push(r.url()); });
+  await step(page, "Every request is for one of the app's own files", async () => {
+    for (const address of ["./", "word-search.html", "jigsaw.html", "cards.html?game=freecell"]) { await page.goto(address); await page.waitForTimeout(400); }
+    expect(elsewhere).toEqual([]);
+  });
+});
+
 test("A typo in puzzles.js", async ({ page }) => {
   await page.route("**/puzzles.js", (route) =>
     route.fulfill({ contentType: "text/javascript", body: "window.APP = { oops" }));
