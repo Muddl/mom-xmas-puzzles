@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mom’s Puzzles</title>
+<meta name="description" content="A little corner of puzzles, just for you.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6EAD7">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Puzzles">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/Caprasimo-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="greeting">Hello, Mom</h1>
+    <p id="welcome"></p>
+  </header>
+
+  <section class="today" aria-labelledby="today-label">
+    <svg class="arch" viewBox="0 0 360 190" aria-hidden="true">
+      <path d="M0 190V180a180 180 0 0 1 360 0v10z" fill="#B9532F"/>
+      <path d="M22 190V180a158 158 0 0 1 316 0v10z" fill="#F6EAD7"/>
+      <path d="M32 190V180a148 148 0 0 1 296 0v10z" fill="#D99A4A"/>
+      <path d="M54 190V180a126 126 0 0 1 252 0v10z" fill="#F6EAD7"/>
+      <path d="M64 190V180a116 116 0 0 1 232 0v10z" fill="#7F8F6A"/>
+      <path d="M86 190V180a94 94 0 0 1 188 0v10z" fill="#FFF9EF"/>
+      <circle cx="180" cy="150" r="30" fill="#D99A4A"/>
+      <g stroke="#D99A4A" stroke-width="4" stroke-linecap="round">
+        <path d="M180 108v-9M210 120l6-7M150 120l-6-7M222 150h9M138 150h-9"/>
+      </g>
+    </svg>
+    <div class="today-card">
+      <h2 id="today-label">Today’s puzzle</h2>
+      <div id="today" aria-live="polite">
+        <p class="about">The puzzles are taking a little rest. Please try again in a bit.</p>
+      </div>
+      <button id="another" class="quiet" type="button" hidden>Show me a different one</button>
+    </div>
+  </section>
+
+  <section id="install" class="install" hidden aria-labelledby="install-title">
+    <h2 id="install-title">Keep this on your phone</h2>
+    <p>Do this once, and you’ll have a Puzzles button next to your other apps.</p>
+    <ol>
+      <li><span>Tap the Share button
+        <svg class="share" viewBox="0 0 24 24" role="img" aria-label="a square with an arrow pointing up"><path d="M12 15V3M8 6.5 12 2.8l4 3.7M8 10H5.5v11h13V10H16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        at the edge of the screen. If you don’t see it, tap the three dots <b aria-hidden="true">•••</b> first, then Share.</span></li>
+      <li><span>Scroll down and tap <b>Add to Home Screen</b>.</span></li>
+      <li><span>Tap <b>Add</b>.</span></li>
+    </ol>
+    <button id="install-done" class="quiet" type="button">I’ve done this</button>
+  </section>
+
+  <div id="lists"></div>
+
+  <footer>
+    <p>Some puzzle pages show ads. If one ever asks you to pay or sign up, just come back and pick another.</p>
+    <p>Made with love, just for you.</p>
+  </footer>
+</main>
+<script src="puzzles.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,1 +1,23 @@
-# mom-xmas-puzzles
+# Puzzle corner
+
+A small puzzle-discovery web app. Plain HTML, CSS and JavaScript, with nothing to install or build.
+
+## Changing the puzzles or the welcome line
+
+Everything you would normally change is in [`puzzles.js`](puzzles.js), with notes at the top.
+
+1. Open `puzzles.js` on GitHub and tap the pencil.
+2. Edit the text between the quote marks, or copy, change or delete a whole `{ ... },` block.
+3. Commit. The site updates in a minute or two, and the app picks it up the next time it opens online.
+
+If the page says the puzzles are "taking a little rest", `puzzles.js` has a typo, usually a missing
+comma or quote. Fix it, or undo the last commit.
+
+## Trying it on a computer
+
+Run `python3 -m http.server` in this folder, then open http://localhost:8000.
+
+## Hosting
+
+GitHub Pages, from the root of the main branch. `CNAME` holds the custom address.
+Fonts are Caprasimo and Alegreya Sans, under the SIL Open Font License (see `fonts/`).
