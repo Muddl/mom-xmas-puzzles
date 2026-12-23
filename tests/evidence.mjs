@@ -1,11 +1,11 @@
 // Runs every test with captions, then joins the recordings into evidence/run.mp4.
-// Needs ffmpeg installed.
+// Needs ffmpeg installed. To record only some tests: npm run evidence -- -g "welcome"
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 
 rmSync("evidence", { recursive: true, force: true });
 mkdirSync("evidence");
-const run = spawnSync("npx", ["playwright", "test"], { stdio: "inherit", env: { ...process.env, EVIDENCE: "1" } });
+const run = spawnSync("npx", ["playwright", "test", ...process.argv.slice(2)], { stdio: "inherit", env: { ...process.env, EVIDENCE: "1" } });
 
 const report = JSON.parse(readFileSync("test-results/results.json"));
 const specs = [];

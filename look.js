@@ -1,4 +1,19 @@
-// Shared by every page: is the Christmas look on? The dates are in puzzles.js.
+// Shared by every page: the name typed on this device, whether things move, and the Christmas look.
+(function () {
+  "use strict";
+  function saved(key) {
+    try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
+  }
+  if (window.APP) window.APP.name = saved("name") || "";
+
+  // Animations follow the phone's Reduce Motion setting until someone picks for themselves in Options.
+  var choice = saved("animations");
+  var page = document.documentElement;
+  page.classList.toggle("still", choice === null ? matchMedia("(prefers-reduced-motion: reduce)").matches : !choice);
+  addEventListener("pageswap", function (e) { if (e.viewTransition && page.classList.contains("still")) e.viewTransition.skipTransition(); });
+})();
+
+// Is the Christmas look on? The dates are in puzzles.js.
 window.monthDay = function (d) {
   return ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
 };

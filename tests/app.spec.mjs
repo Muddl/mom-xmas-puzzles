@@ -483,6 +483,255 @@ test("Jigsaw", async ({ page }) => {
   });
 });
 
+// The welcome: a name for this device, then how it works. An iPhone keeps a Home Screen app's memory apart from
+// Safari's, so Safari offers the Home Screen first and the installed app does the welcoming.
+test.describe("First-time welcome", () => {
+  test.use({ firstVisit: true });
+  const heading = (page, name) => sheet(page).getByRole("heading", { name });
+  const press = (page, name) => sheet(page).getByRole("button", { name, exact: true }).click();
+  const nameBox = (page) => sheet(page).getByLabel("What should we call you?");
+  const greeting = (page) => page.getByRole("heading", { level: 1, includeHidden: true });
+  const fromHomeScreen = (page) => page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+
+  for (const [look, day, hello, firstMenu] of [
+    ["Christmas look", "2026-12-24T10:00:00-05:00", /Merry\sChristmas/, "Christmas"],
+    ["everyday look", "2027-02-02T10:00:00-05:00", /Good\smorning/, "Words"]]) {
+    test(`Welcome in the ${look}`, async ({ page }) => {
+      await at(page, day);
+      await fromHomeScreen(page);
+      await page.goto("./");
+      await step(page, `Opens by itself the first time (${look})`, async () => {
+        await expect(heading(page, "Welcome")).toBeVisible();
+        await expect(page.locator("html")).toHaveClass(look === "Christmas look" ? /christmas/ : /^$/);
+      });
+      await step(page, "Asks for a name without assuming one, and no keyboard pops up", async () => {
+        await expect(nameBox(page)).toHaveValue("");
+        await expect(greeting(page)).toHaveText(new RegExp("^" + hello.source + "$"));
+        await expect(nameBox(page)).not.toBeFocused();
+      });
+      await step(page, "The greeting uses the name they type", async () => {
+        await nameBox(page).fill("Grandma Jo");
+        await press(page, "Continue");
+        await expect(greeting(page)).toHaveText(new RegExp(hello.source + ", Grandma Jo"));
+      });
+      await step(page, "Then three short notes on how it works", async () => {
+        await expect(heading(page, "How it works")).toBeVisible();
+        await expect(sheet(page).getByRole("listitem")).toHaveCount(3);
+      });
+      await step(page, "“Let’s play” shows the puzzles", async () => {
+        await press(page, "Let’s play");
+        await expect(sheet(page)).toBeHidden();
+        await expect(tile(page, firstMenu)).toBeVisible();
+      });
+      await step(page, "Next time it remembers the name and goes straight in", async () => {
+        await page.reload();
+        await page.waitForTimeout(1300);
+        await expect(sheet(page)).toBeHidden();
+        await expect(greeting(page)).toHaveText(/Grandma Jo/);
+        await expect(page).toHaveTitle("Grandma Jo’s Puzzles");
+      });
+    });
+  }
+
+  test("Skipping the welcome", async ({ page }) => {
+    await fromHomeScreen(page);
+    await page.goto("./");
+    await step(page, "“Skip” goes straight to the puzzles, with a greeting that needs no name", async () => {
+      await press(page, "Skip");
+      await expect(sheet(page)).toBeHidden();
+      await expect(greeting(page)).toHaveText(/^Good\s(morning|afternoon|evening)$|^Merry\sChristmas$/);
+    });
+    await step(page, "It doesn't come back by itself", async () => {
+      await page.reload();
+      await page.waitForTimeout(1300);
+      await expect(sheet(page)).toBeHidden();
+    });
+    await step(page, "Continuing with no name is fine too", async () => {
+      await page.evaluate(() => localStorage.clear());
+      await page.reload();
+      await press(page, "Continue");
+      await expect(heading(page, "How it works")).toBeVisible();
+      await expect(greeting(page)).not.toHaveText(/,/);
+    });
+  });
+
+  test("Welcome in Safari", async ({ page }) => {
+    await page.goto("./");
+    await step(page, "In Safari, the Home Screen steps come first", () =>
+      expect(heading(page, "Add to your Home Screen")).toBeVisible());
+    await step(page, "“Maybe later” goes on to the welcome", async () => {
+      await press(page, "Maybe later");
+      await expect(heading(page, "Welcome")).toBeVisible();
+    });
+  });
+
+  test("Leaving Safari after installing", async ({ page }) => {
+    await page.goto("./");
+    await step(page, "“Done” closes the steps without asking for a name in Safari too", async () => {
+      await done(page);
+      await page.waitForTimeout(1300);
+      await expect(sheet(page)).toBeHidden();
+    });
+    await step(page, "Coming back in Safari brings the welcome there", async () => {
+      await page.reload();
+      await expect(heading(page, "Welcome")).toBeVisible();
+    });
+  });
+
+  test("The name in the games", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("name", '"Grandma Jo"'));
+    for (const address of ["word-search.html", "cards.html?game=freecell", "jigsaw.html"]) {
+      await page.goto(address);
+      await step(page, `${address.split(/[.]/)[0]} knows the chosen name`, async () =>
+        expect(await page.evaluate(() => window.APP.name)).toBe("Grandma Jo"));
+    }
+  });
+
+  test("Caught halfway through an update", async ({ page }) => {
+    // Right after a release, a phone can briefly mix new files with ones it saved earlier.
+    await page.route("**/look.js", (route) => route.fulfill({ contentType: "text/javascript", body:
+      'window.monthDay = () => "02-02"; window.isChristmasSeason = window.dressPage = () => false;' }));
+    await page.route((url) => url.pathname === "/", async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text()).replace(/<div id="drift".*/, "").replace(/<button id="options".*/, "");
+      await route.fulfill({ response, body });
+    });
+    await fromHomeScreen(page);
+    await page.goto("./");
+    await step(page, "The welcome still works and still closes", async () => {
+      await nameBox(page).fill("Amy");
+      await press(page, "Continue");
+      await press(page, "Let’s play");
+      await expect(sheet(page)).toBeHidden();
+      await page.reload();
+      await expect(greeting(page)).toHaveText(/, Amy/);
+    });
+  });
+
+  test("Updating an app that is already in use", async ({ page }) => {
+    const before = { installShown: "true", favorites: '["FreeCell"]', cardsTest: '{"deal":7}',
+      added: '[{"name":"My find","url":"https://example.com/","picture":"🧩","time":"example.com","about":"Added by you."}]' };
+    await page.goto("jigsaw.html"); // any page of the site, to fill its storage as the older version did
+    await page.evaluate((all) => { localStorage.clear(); Object.entries(all).forEach(([k, v]) => localStorage.setItem(k, v)); }, before);
+    await page.goto("./");
+    await step(page, "The welcome shows once, even for someone who had the app before", async () => {
+      await expect(heading(page, "Welcome")).toBeVisible();
+      await nameBox(page).fill("Amy");
+      await press(page, "Continue");
+      await press(page, "Let’s play");
+      await expect(sheet(page)).toBeHidden();
+    });
+    await step(page, "Favorites and everything else saved are still there", async () => {
+      expect(await page.evaluate(() => ({ ...localStorage }))).toMatchObject(before);
+      await tile(page, "Your favorites").click();
+      await expect(sheet(page).getByRole("listitem").filter({ hasText: "FreeCell" })).toBeVisible();
+    });
+  });
+
+  test("Welcome with large text and a long name", async ({ page }) => {
+    await at(page, "2026-12-24T10:00:00-05:00");
+    await fromHomeScreen(page);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto("./");
+    await page.evaluate(() => { document.documentElement.style.font = "28px sans-serif"; });
+    const fits = async () => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      expect(await page.locator("#sheet-body").evaluate((b) => b.scrollWidth - b.clientWidth)).toBeLessThanOrEqual(0);
+    };
+    await step(page, "The name step fits a small phone", async () => {
+      await nameBox(page).fill("Wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww");
+      expect((await nameBox(page).inputValue()).length).toBe(20);
+      await fits();
+    });
+    await step(page, "So do the notes, and the longest name", async () => {
+      await press(page, "Continue");
+      await fits();
+      await press(page, "Let’s play");
+      await expect(sheet(page)).toBeHidden();
+      const h1 = page.locator("h1");
+      expect(await h1.evaluate((h) => h.scrollWidth - h.clientWidth)).toBeLessThanOrEqual(0);
+    });
+  });
+});
+
+test.describe("Options", () => {
+  const options = (page) => page.getByRole("button", { name: "Options" }).click();
+  const toggle = (page) => sheet(page).getByRole("switch", { name: "Little animations" });
+  const moving = (page) => page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length);
+
+  test("Changing the name", async ({ page }) => {
+    await page.goto("./");
+    await step(page, "The name can be changed in Options", async () => {
+      await options(page);
+      await sheet(page).getByLabel("Your name").fill("Rosie");
+      await done(page);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(/, Rosie$/);
+    });
+    await step(page, "“How it works” is there to read again", async () => {
+      await options(page);
+      await sheet(page).getByRole("button", { name: "How it works" }).click();
+      await expect(sheet(page).getByRole("listitem")).toHaveCount(3);
+    });
+  });
+
+  for (const [look, day, drifting] of [
+    ["Christmas look", "2026-12-24T10:00:00-05:00", ".flake"],
+    ["everyday look", "2027-02-02T10:00:00-05:00", ".petal"]]) {
+    test(`Animations in the ${look}`, async ({ page }) => {
+      await at(page, day);
+      await page.goto("./");
+      await step(page, `${drifting === ".flake" ? "Snowflakes" : "Petals"} drift by (${look})`, async () => {
+        await expect(page.locator(".drift " + drifting).first()).toBeVisible();
+        await page.waitForTimeout(1500);
+        expect(await moving(page)).toBeGreaterThan(0);
+      });
+      await step(page, "They never get in the way of a tap", async () => {
+        await expect(page.locator(".drift")).toHaveCSS("pointer-events", "none");
+      });
+      await step(page, "One switch in Options stops everything", async () => {
+        await options(page);
+        await expect(toggle(page)).toHaveAttribute("aria-checked", "true");
+        await toggle(page).click();
+        await expect(toggle(page)).toHaveAttribute("aria-checked", "false");
+        await done(page);
+        await expect(sheet(page)).toBeHidden();
+        await expect(page.locator(".drift")).toBeHidden();
+        expect(await moving(page)).toBe(0);
+      });
+      await step(page, "It stays off next time", async () => {
+        await page.reload();
+        await expect(today(page)).toBeVisible();
+        expect(await moving(page)).toBe(0);
+        await expect(page.locator(".drift")).toBeHidden();
+      });
+      await step(page, "And it can be turned back on", async () => {
+        await options(page);
+        await toggle(page).click();
+        await done(page);
+        await expect(sheet(page)).toBeHidden();
+        await expect(page.locator(".drift " + drifting).first()).toBeVisible();
+      });
+    });
+  }
+
+  test("With the phone's Reduce Motion on", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("./");
+    await step(page, "Animations start off", async () => {
+      await expect(today(page)).toBeVisible();
+      expect(await moving(page)).toBe(0);
+    });
+    await step(page, "They can still be switched on here", async () => {
+      await options(page);
+      await expect(toggle(page)).toHaveAttribute("aria-checked", "false");
+      await toggle(page).click();
+      await done(page);
+      await expect(sheet(page)).toBeHidden();
+      expect(await moving(page)).toBeGreaterThan(0);
+    });
+  });
+});
+
 test.describe("Home Screen guide", () => {
   test.use({ firstVisit: true });
   const guide = (page) => sheet(page).getByRole("heading", { name: "Add to your Home Screen" });
@@ -493,9 +742,10 @@ test.describe("Home Screen guide", () => {
       await expect(guide(page)).toBeVisible();
       await expect(sheet(page).getByRole("listitem").last()).toHaveText("Tap Add");
     });
-    await step(page, "“Maybe later” puts it away for good", async () => {
-      await sheet(page).getByRole("button", { name: "Maybe later" }).click();
+    await step(page, "Once it's put away, it doesn't come back by itself", async () => {
+      await done(page);
       await expect(sheet(page)).toBeHidden();
+      await page.evaluate(() => localStorage.setItem("welcomed", "true"));
       await page.reload();
       await page.waitForTimeout(1300);
       await expect(sheet(page)).toBeHidden();
@@ -522,7 +772,7 @@ test.describe("Home Screen guide", () => {
     await page.goto("./");
     await page.waitForTimeout(1300);
     await step(page, "The guide doesn't appear", async () => {
-      await expect(sheet(page)).toBeHidden();
+      await expect(guide(page)).toHaveCount(0);
       await expect(page.locator("#install")).toBeHidden();
     });
   });
@@ -532,7 +782,7 @@ test.describe("Home Screen guide", () => {
     test("Opened on a computer", async ({ page }) => {
       await page.goto("./");
       await page.waitForTimeout(1300);
-      await step(page, "The guide doesn't appear", () => expect(sheet(page)).toBeHidden());
+      await step(page, "The guide doesn't appear", () => expect(guide(page)).toHaveCount(0));
     });
   });
 });
@@ -542,6 +792,7 @@ test("Ready to install", async ({ page, request }) => {
   await step(page, "Has everything an installable app needs", async () => {
     const address = await page.locator('link[rel="manifest"]').evaluate((l) => l.href);
     const manifest = await (await request.get(address)).json();
+    expect(JSON.stringify(manifest), "anyone in the family can add it").not.toContain("Amy");
     expect(manifest).toMatchObject({ short_name: "Puzzles", display: "standalone", start_url: "./" });
     expect(manifest.icons.map((i) => i.sizes)).toEqual(expect.arrayContaining(["192x192", "512x512"]));
     const icons = [...manifest.icons.map((i) => i.src), "icons/apple-touch-icon.png"];

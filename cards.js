@@ -194,7 +194,7 @@
   // ---- What both games share ----
   var which = /[?&]game=peaks/.test(location.search) ? "peaks" : "freecell";
   var game = which === "peaks" ? peaksGame : freecellGame;
-  var quick = matchMedia("(prefers-reduced-motion: reduce)").matches, busy = false;
+  var quick = document.documentElement.classList.contains("still"), busy = false;
 
   function save() { try { localStorage.setItem("cards-" + which, JSON.stringify({ state: state, past: past.slice(-200) })); } catch (e) {} }
   function change(next) {

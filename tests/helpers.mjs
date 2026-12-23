@@ -9,8 +9,12 @@ export const test = base.extend({
     const home = new URL(baseURL).origin;
     await context.route((url) => url.origin !== home, (route) =>
       route.fulfill({ contentType: "text/html", body: "<h1>Puzzle site (stand-in)</h1>" }));
-    // The Home Screen guide opens by itself on a first visit. Only its own test wants that.
-    if (!firstVisit) await context.addInitScript(() => localStorage.setItem("installShown", "true"));
+    // The Home Screen guide and the welcome open by themselves on a first visit. Only their own tests want that.
+    if (!firstVisit) await context.addInitScript(() => {
+      localStorage.setItem("installShown", "true");
+      localStorage.setItem("welcomed", "true");
+      localStorage.setItem("name", '"Amy"');
+    });
     await use(context);
   },
 });

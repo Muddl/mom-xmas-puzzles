@@ -24,6 +24,10 @@
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
   }
 
+  // These two are read again here so the app works even if look.js is a copy saved before an update.
+  app.name = load("name", "");
+  function still() { return document.documentElement.classList.contains("still"); }
+
   function el(tag, className, text) {
     var node = document.createElement(tag);
     if (className) node.className = className;
@@ -85,7 +89,8 @@
     var hour = now.getHours();
     var part = hour < 4 || hour >= 17 ? "Good\u00a0evening" : hour < 12 ? "Good\u00a0morning" : "Good\u00a0afternoon";
     if ((app.merryChristmas || []).indexOf(monthDay(now)) >= 0) part = "Merry\u00a0Christmas";
-    $("greeting").textContent = part + ", " + (app.name || "you");
+    $("greeting").textContent = part + (app.name ? ", " + app.name : "");
+    document.title = app.name ? app.name + "’s Puzzles" : "Puzzle Corner";
 
     if (shownDay !== dayNumber(now)) {
       shownDay = dayNumber(now);
@@ -93,6 +98,7 @@
       var christmas = window.dressPage(); // from look.js
       choosePuzzles(christmas);
       showTiles();
+      showDrift(christmas);
     }
     var p = order[(startIndex(now) + skipped) % order.length];
     var box = $("today");
@@ -118,6 +124,7 @@
     whenClosed = onClose;
     sheet.style.transform = "";
     if (!sheet.open) sheet.showModal();
+    $("sheet-title").focus(); // so a screen reader starts at the top of each step
     body.scrollTop = 0;
   }
   function closeSheet() {
@@ -127,7 +134,7 @@
     setTimeout(function () {
       sheet.classList.remove("closing");
       sheet.close();
-    }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 230);
+    }, still() ? 0 : 230);
   }
   sheet.addEventListener("close", function () { if (whenClosed) whenClosed(); whenClosed = null; });
   sheet.addEventListener("cancel", function (e) { e.preventDefault(); closeSheet(); });
@@ -322,8 +329,111 @@
 
   $("another").addEventListener("click", function () { skipped++; showToday(); });
 
-  // ---- Adding the app to her Home Screen ----
-  // iPhones don't let a website ask to be installed, so this shows the steps for her version of iOS.
+  // ---- Snow at Christmas, petals the rest of the year ----
+  var DRIFTERS = {
+    flake: '<path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9 3.5l3 3 3-3M9 20.5l3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    petal: '<path d="M12 2c7 6 7 14 0 20C5 16 5 8 12 2z" fill="currentColor"/>'
+  };
+  function showDrift(christmas) {
+    var kind = christmas ? "flake" : "petal", box = $("drift");
+    if (!box) return;
+    box.textContent = "";
+    for (var i = 0; i < 12; i++) {
+      var d = el("i", kind);
+      d.innerHTML = '<svg viewBox="0 0 24 24">' + DRIFTERS[kind] + "</svg>";
+      d.style.left = (i * 37 + 4) % 100 + "%";                    // spread out, not in a row
+      d.style.fontSize = 0.8 + i % 4 * 0.25 + "rem";
+      d.style.animationDuration = 16 + i * 5 % 13 + "s";
+      d.style.animationDelay = -(i * 7 % 29) + "s";               // already falling when the page opens
+      box.appendChild(d);
+    }
+  }
+
+  // ---- The welcome: a name for this device, then how it works ----
+  function setName(name) {
+    app.name = name.trim();
+    save("name", app.name);
+    showToday();
+  }
+  function nameField(words) {
+    var field = el("div", "field"), label = el("label", "", words), box = el("input");
+    box.id = "my-name";
+    box.type = "text";
+    box.maxLength = 20;
+    box.autocomplete = "given-name";
+    box.autocapitalize = "words";
+    box.enterKeyHint = "done";
+    box.value = app.name;
+    label.htmlFor = "my-name";
+    field.appendChild(label);
+    field.appendChild(box);
+    return field;
+  }
+  function welcomed() { save("welcomed", true); }
+
+  function showWelcome() {
+    var form = el("form", "ask"), field = nameField("What should we call you?"), go = el("button", "play", "Continue");
+    form.appendChild(field);
+    form.appendChild(el("p", "note", "It stays on this device."));
+    go.type = "submit";
+    form.appendChild(go);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      setName(field.querySelector("input").value);
+      showHowTo("Let’s play");
+    });
+    openSheet("Welcome", [form], welcomed);
+    $("sheet-close").textContent = "Skip";
+  }
+
+  function showHowTo(ending) {
+    var list = el("ul", "how");
+    [[order[startIndex(new Date())].picture, "A puzzle for today", "A new one waits at the top every day."],
+     [(app.groupPictures || {})[groups[0]], "Or choose your own", "Tap a menu to see more. Tap the heart on any you like, to find it again."],
+     ["door", "Coming back", "Some puzzles open on their own page. Just close it, and you’re back here."]
+    ].forEach(function (note) {
+      var li = el("li"), words = el("span");
+      words.appendChild(el("b", "", note[1]));
+      words.appendChild(el("span", "", note[2]));
+      li.appendChild(window.drawPicture(note[0]));
+      li.appendChild(words);
+      list.appendChild(li);
+    });
+    var go = el("button", "play", ending);
+    go.type = "button";
+    go.addEventListener("click", closeSheet);
+    openSheet("How it works", [list, go], welcomed);
+  }
+
+  // ---- Options ----
+  function showOptions() {
+    var form = el("form", "ask"), field = nameField("Your name"), box = field.querySelector("input");
+    box.addEventListener("input", function () { setName(box.value); });
+    form.addEventListener("submit", function (e) { e.preventDefault(); box.blur(); });
+    form.appendChild(field);
+
+    var toggle = el("button", "toggle");
+    toggle.type = "button";
+    toggle.setAttribute("role", "switch");
+    toggle.setAttribute("aria-checked", String(!still()));
+    toggle.appendChild(el("span", "", "Little animations"));
+    toggle.appendChild(el("i"));
+    toggle.addEventListener("click", function () {
+      var on = still();
+      document.documentElement.classList.toggle("still", !on);
+      save("animations", on);
+      toggle.setAttribute("aria-checked", String(on));
+    });
+
+    var how = el("button", "quiet", "How it works");
+    how.type = "button";
+    how.addEventListener("click", function () { showHowTo("Got it"); });
+    openSheet("Options", [form, toggle, how]);
+  }
+  if ($("options")) $("options").addEventListener("click", showOptions);
+
+  // ---- Adding the app to the Home Screen ----
+  // iPhones don't let a website ask to be installed, so this shows the steps for this version of iOS.
   var agent = navigator.userAgent;
   var isApple = /iPhone|iPad|iPod/.test(agent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var installed = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
@@ -365,19 +475,28 @@
     icon.src = "icons/apple-touch-icon.png";
     icon.alt = "";
     top.appendChild(icon);
-    top.appendChild(el("p", "", "Then Puzzles opens with one tap, just like your other apps."));
+    top.appendChild(el("p", "", (load("welcomed", false) ? "" : "Welcome! Do this once. ") +
+      "Then Puzzles opens with one tap, just like your other apps."));
     var steps = el("ol", "steps");
     installSteps().forEach(function (s) { steps.appendChild(s); });
     var later = el("button", "quiet", "Maybe later");
     later.type = "button";
-    later.addEventListener("click", closeSheet);
+    later.addEventListener("click", function () {
+      if (load("welcomed", false)) return closeSheet();
+      save("installShown", true);
+      showWelcome();
+    });
     openSheet("Add to your Home Screen", [top, steps, later], function () { save("installShown", true); });
   }
   if (isApple && !installed) {
     $("install").hidden = false;
     $("install").addEventListener("click", showInstall);
-    if (!load("installShown", false)) setTimeout(function () { if (!sheet.open) showInstall(); }, 900);
   }
+  // A Home Screen app doesn't share its memory with Safari, so on an iPhone the Home Screen steps come
+  // first and the installed app does the welcoming. "Maybe later" goes on to the welcome right here.
+  var first = isApple && !installed && !load("installShown", false) ? showInstall :
+    !load("welcomed", false) ? showWelcome : null;
+  if (first) setTimeout(function () { if (!sheet.open) first(); }, 900);
 
   // A Home Screen app can stay open for days, so freshen up when she comes back.
   document.addEventListener("visibilitychange", function () { if (!document.hidden) showToday(); });

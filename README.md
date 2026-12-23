@@ -13,7 +13,11 @@ Everything you would normally change is in [`puzzles.js`](puzzles.js), with note
 If the page says the puzzles are "taking a little rest", `puzzles.js` has a typo, usually a missing
 comma or quote. Fix it, or undo the last commit.
 
-`helper` is who Amy texts when she asks for a puzzle. Links she adds herself stay on her own phone.
+`helper` is who gets the text when someone asks for a puzzle.
+
+Anyone can use the app. Each person's name, favorites, added links and options stay on their own device,
+so there is nothing to set up per person. On an iPhone, Safari and the Home Screen app each keep their own copy.
+A small welcome asks for a name on first use, and Options at the bottom changes it or turns the little animations off.
 
 Each puzzle's drawing is in `pictures.js`, but an emoji works too. The word list for the Christmas word
 search is at the top of `word-search.js`.
@@ -29,6 +33,7 @@ The Christmas look and the Christmas puzzles switch on and off by themselves eac
 
 - `npm test` checks every feature in a phone-size browser.
 - `npm run evidence` does the same and records a captioned video in `evidence/` (needs ffmpeg).
+  Add `-- -g "welcome"` to record only the tests whose names match.
 - `SITE=https://puzzles.wkaiser.com npm test` checks the live site.
 
 GitHub runs the same tests and Lighthouse on every pull request (`.github/workflows/tests.yml`). The video is
