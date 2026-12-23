@@ -29,7 +29,9 @@ window.APP = {
     "Christmas": "tree",
     "Words": "letters",
     "Pictures and places": "picture",
-    "Trivia and logic": "bulb"
+    "Trivia and logic": "bulb",
+    "Card games": "cards",
+    "Just for fun": "balloon"
   },
 
   /* Each puzzle:
@@ -107,6 +109,18 @@ window.APP = {
       time: "20 minutes", level: "A challenge", daily: false,
       about: "Hunt for a secret word by meaning. Each guess tells you how close you are." },
 
+    { name: "Ninefold", group: "Words", picture: "nine",
+      url: "https://playninefold.com/",
+      time: "10 minutes", level: "Medium",
+      about: "Make words from nine letters, and find the one that uses them all.",
+      tip: "Tap “Play”." },
+
+    { name: "Squaredle", group: "Words", picture: "trail",
+      url: "https://squaredle.app/",
+      time: "15 minutes", level: "Medium",
+      about: "Slide your finger from letter to letter to find the hidden words.",
+      tip: "A short practice comes first." },
+
     { name: "Jigsaw Explorer", group: "Pictures and places", picture: "jigsaw",
       url: "https://www.jigsawexplorer.com/",
       time: "As long as you like", level: "Gentle",
@@ -130,6 +144,12 @@ window.APP = {
       about: "Look at a photograph and guess where and when it was taken.",
       tip: "Tap “Daily”." },
 
+    { name: "Farflung", group: "Pictures and places", picture: "pin",
+      url: "https://farflung.game/",
+      time: "5 minutes", level: "Medium",
+      about: "Five questions, each answered by dropping a pin on a map. Unusual answers go farther.",
+      tip: "Tap “Play Daily Expedition”." },
+
     { name: "Pips", group: "Trivia and logic", picture: "domino",
       url: "https://www.nytimes.com/games/pips",
       time: "5 minutes", level: "Gentle",
@@ -145,7 +165,71 @@ window.APP = {
       url: "https://catfishing.net/",
       time: "10 minutes", level: "A challenge",
       about: "Guess ten people, places and things from the categories they belong to.",
-      tip: "Tap “Play today”." }
+      tip: "Tap “Play today”." },
+
+    { name: "Mini Murdle", group: "Trivia and logic", picture: "detective",
+      url: "https://murdle.com/?mode=tutorial",
+      time: "10 minutes", level: "Medium",
+      about: "A tiny whodunit. Use the clues to work out who, how and where." },
+
+    { name: "Clues by Sam", group: "Trivia and logic", picture: "suspects",
+      url: "https://cluesbysam.com/",
+      time: "15 minutes", level: "A challenge",
+      about: "Work out which of twenty people are innocent, one clue at a time.",
+      tip: "Tap “Start”, then tap a person." },
+
+    { name: "Solitaire", group: "Card games", picture: "solitaire",
+      url: "https://www.google.com/logos/fnbx/solitaire/standalone.html",
+      time: "10 minutes", level: "Gentle",
+      about: "The classic card game, with nothing else on the screen.",
+      tip: "Tap “Easy” to deal." },
+
+    { name: "FreeCell", group: "Card games", picture: "freecell",
+      url: "https://cardgames.io/freecell/",
+      time: "15 minutes", level: "Medium",
+      about: "Solitaire with every card face up and four spaces to park cards.",
+      tip: "Slide a card to move it." },
+
+    { name: "Tri Peaks", group: "Card games", picture: "peaks",
+      url: "https://cardgames.io/tripeakssolitaire/",
+      time: "5 minutes", level: "Gentle",
+      about: "Clear three little mountains of cards by going one up or one down.",
+      tip: "Tap the face-down pile to begin." },
+
+    { name: "Gin Rummy", group: "Card games", picture: "rummy",
+      url: "https://cardgames.io/ginrummy/",
+      time: "15 minutes", level: "Medium",
+      about: "Collect sets and runs before Bill, the computer player, does.",
+      tip: "Tap “Deal”." },
+
+    { name: "Size of Life", group: "Just for fun", picture: "butterfly",
+      url: "https://neal.fun/size-of-life/",
+      time: "10 minutes", level: "Gentle", daily: false,
+      about: "Beautiful drawings of living things, from the tiniest to the largest.",
+      tip: "Tap “Enter”, then the arrow." },
+
+    { name: "The Deep Sea", group: "Just for fun", picture: "whale",
+      url: "https://neal.fun/deep-sea/",
+      time: "10 minutes", level: "Gentle", daily: false,
+      about: "Scroll down through the ocean and meet what lives at each depth." },
+
+    { name: "Infinite Craft", group: "Just for fun", picture: "potion",
+      url: "https://neal.fun/infinite-craft/",
+      time: "As long as you like", level: "Gentle",
+      about: "Mix water, fire, wind and earth and see what you can make.",
+      tip: "Drag one word up, then drop another on top of it." },
+
+    { name: "Draw a Perfect Circle", group: "Just for fun", picture: "circle",
+      url: "https://neal.fun/perfect-circle/",
+      time: "1 minute", level: "Gentle",
+      about: "Draw a circle with your finger and get a score.",
+      tip: "Tap “Go”." },
+
+    { name: "The Auction Game", group: "Just for fun", picture: "gavel",
+      url: "https://neal.fun/auction-game/",
+      time: "5 minutes", level: "Medium",
+      about: "Guess what nine works of art sold for.",
+      tip: "Type a price, then tap the green gavel." }
 
   ]
 };
