@@ -155,10 +155,9 @@ window.APP = {
       tip: "Tap “Start”, then tap a person." },
 
     { name: "Solitaire", group: "Card games", picture: "solitaire",
-      url: "https://www.google.com/logos/fnbx/solitaire/standalone.html",
+      url: "cards.html?game=solitaire",
       time: "10 minutes", level: "Gentle",
-      about: "The classic card game, with nothing else on the screen.",
-      tip: "Tap “Easy” to deal." },
+      about: "The classic card game. Every deal can be won, and there’s a hint if you get stuck." },
 
     { name: "FreeCell", group: "Card games", picture: "freecell",
       url: "cards.html?game=freecell",

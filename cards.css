@@ -1,13 +1,13 @@
 /* The card table */
-.cards{max-width:36rem}
+.cards{max-width:46rem}
 .cards header p{font-size:1.1rem}
 .cards{padding-left:max(.6rem,env(safe-area-inset-left));padding-right:max(.6rem,env(safe-area-inset-right))}
-.table{position:relative;margin-top:.4rem;user-select:none;-webkit-user-select:none}
+.table{position:relative;margin:.4rem auto 0;user-select:none;-webkit-user-select:none}
 .card,.space{position:absolute;left:0;top:0;width:var(--w);height:var(--h);border-radius:calc(var(--w)*.13)}
 .space{border:2px solid var(--line);background:#fff9ef80;display:grid;place-items:center}
 .space svg{width:52%;fill:var(--line)}
 .card{display:block;padding:0;background:#FFFDF8;color:var(--ink);border:1px solid #d8c3a0;box-shadow:0 1px 3px #43291d26;transition:transform .2s ease-out;touch-action:none;-webkit-touch-callout:none;overflow:hidden}
-.card:disabled{color:var(--ink);cursor:default}
+.card:disabled{color:var(--ink);cursor:default;box-shadow:none} /* shadows would pile up in a stack */
 .card.red,.card.red:disabled{color:#B3261E}
 .card svg{fill:currentColor}
 .corner{position:absolute;left:0;right:0;top:calc(var(--w)*.05);display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--w)*.07);line-height:1}
@@ -26,3 +26,14 @@
 .say{min-height:3.4rem;margin-top:.7rem;text-align:center;text-wrap:balance;line-height:1.3}
 .say.won{font-family:Caprasimo,Georgia,serif;font-size:1.5rem;line-height:1.2;color:var(--terracotta-deep)}
 .choices .quiet:disabled{opacity:.45;cursor:default}
+.again{padding:0}
+.again svg{fill:none;stroke:var(--sage-deep);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.again.nudge{outline:4px solid var(--ochre)}
+
+/* Tablets and computers on their side: everything else sits beside the cards, so nothing needs scrolling */
+@media (min-width:44rem) and (max-height:60rem) and (orientation:landscape){
+  .cards{max-width:66rem;padding-bottom:1rem;display:grid;grid-template-columns:15rem minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:2rem;align-items:start;justify-items:center}
+  .cards>*{grid-column:1}
+  .cards .back{justify-self:start}
+  .cards .table{grid-column:2;grid-row:1/5;width:100%}
+}

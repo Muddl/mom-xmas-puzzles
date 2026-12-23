@@ -7,6 +7,22 @@ window.CARD_RULES = (function () {
   function suit(card) { return card & 3; }
   function isRed(card) { return suit(card) === 1 || suit(card) === 2; }
   function copy(state) { return JSON.parse(JSON.stringify(state)); }
+  function shuffled(random) {
+    var deck = [];
+    for (var i = 0; i < 52; i++) deck.push(i);
+    for (i = 51; i > 0; i--) {
+      var j = Math.floor(random() * (i + 1)), swap = deck[i];
+      deck[i] = deck[j];
+      deck[j] = swap;
+    }
+    return deck;
+  }
+  // Can this card go home for good, because nothing left could still need to sit on it?
+  function safe(homes, card) {
+    var r = rank(card);
+    if (homes[suit(card)] !== r) return false;
+    return r <= 1 || (isRed(card) ? Math.min(homes[0], homes[3]) : Math.min(homes[1], homes[2])) >= r;
+  }
 
   // ---- FreeCell ----
   var freecell = {
@@ -61,10 +77,7 @@ window.CARD_RULES = (function () {
     tidy: function (s) {
       var tops = freecell.tops(s);
       for (var i = 0; i < tops.length; i++) {
-        var card = tops[i].card, r = rank(card), h = s.homes;
-        if (h[suit(card)] !== r) continue;
-        var others = isRed(card) ? Math.min(h[0], h[3]) : Math.min(h[1], h[2]);
-        if (r <= 1 || others >= r) return freecell.move(s, tops[i].from, { home: true });
+        if (safe(s.homes, tops[i].card)) return freecell.move(s, tops[i].from, { home: true });
       }
       return null;
     },
@@ -121,15 +134,114 @@ window.CARD_RULES = (function () {
     key: function (s) { return s.cells.slice().sort().join() + "|" + s.cols.map(function (c) { return c.join(); }).sort().join("/"); }
   };
 
+  freecell.solve = function (start, tries) { return search(freecell, start, tries); };
+
+  // ---- Solitaire (Klondike), turning one card at a time, as many times round as she likes ----
+  var klondike = {
+    deal: function (random) {
+      var deck = shuffled(random), s = { homes: [0, 0, 0, 0], cols: [], down: [0, 1, 2, 3, 4, 5, 6], waste: [] };
+      for (var i = 0; i < 7; i++) s.cols.push(deck.splice(0, i + 1));
+      s.stock = deck; // down: how many cards at the start of each column are face down
+      return s;
+    },
+    // Keep dealing until there is one that we know how to win.
+    newDeal: function (random) {
+      for (;;) {
+        var s = klondike.deal(random), up;
+        while ((up = klondike.tidy(s))) s = up;
+        if (klondike.solve(s, 1500)) return s;
+      }
+    },
+    won: freecell.won,
+    // from is { col, at }, or { talon: card } for a card in the pile she turns over.
+    lift: function (s, from) {
+      if (from.talon !== undefined) return [from.talon];
+      return from.at < s.down[from.col] ? null : s.cols[from.col].slice(from.at);
+    },
+    can: function (s, from, to) {
+      var cards = klondike.lift(s, from);
+      if (!cards || !cards.length) return false;
+      if (to.home) return cards.length === 1 && s.homes[suit(cards[0])] === rank(cards[0]);
+      if (to.col === from.col) return false;
+      var target = s.cols[to.col];
+      return target.length ? freecell.fits(cards[0], target[target.length - 1]) : rank(cards[0]) === 12;
+    },
+    move: function (s, from, to) {
+      var next = copy(s), cards;
+      if (from.talon !== undefined) {
+        cards = [from.talon];
+        [next.waste, next.stock].forEach(function (pile) {
+          var at = pile.indexOf(from.talon);
+          if (at >= 0) pile.splice(at, 1);
+        });
+      } else {
+        cards = next.cols[from.col].splice(from.at);
+        next.down[from.col] = Math.max(0, Math.min(next.down[from.col], next.cols[from.col].length - 1)); // turn the next one up
+      }
+      if (to.home) next.homes[suit(cards[0])]++;
+      else next.cols[to.col] = next.cols[to.col].concat(cards);
+      return next;
+    },
+    // Turn over the next card, or pick the whole pile up again when there are none left.
+    draw: function (s) {
+      var next = copy(s);
+      if (next.stock.length) next.waste.push(next.stock.pop());
+      else { next.stock = next.waste.reverse(); next.waste = []; }
+      return next;
+    },
+    // Send up a card that nothing could still need. Returns null when there isn't one.
+    tidy: function (s) {
+      for (var i = 0; i < 7; i++) {
+        var from = { col: i, at: s.cols[i].length - 1 };
+        if (from.at >= 0 && safe(s.homes, s.cols[i][from.at])) return klondike.move(s, from, { home: true });
+      }
+      return null;
+    },
+    // Where a tapped card should go: home, then onto a card, then (kings) an empty column.
+    best: function (s, from) {
+      var places = [{ home: true }], i;
+      for (i = 0; i < 7; i++) if (s.cols[i].length) places.push({ col: i });
+      for (i = 0; i < 7; i++) if (!s.cols[i].length && from.at !== 0) places.push({ col: i });
+      return places.filter(function (to) { return klondike.can(s, from, to); })[0] || null;
+    },
+    // Every card in the turned-over pile can be reached, so they all count as ready to play.
+    moves: function (s) {
+      var list = [];
+      function tryIt(from) {
+        if (klondike.can(s, from, { home: true })) list.push({ from: from, to: { home: true } });
+        var emptied = false;
+        for (var i = 0; i < 7; i++) {
+          if (!s.cols[i].length) { if (emptied || from.at === 0) continue; emptied = true; }
+          if (klondike.can(s, from, { col: i })) list.push({ from: from, to: { col: i } });
+        }
+      }
+      s.cols.forEach(function (col, c) { for (var at = s.down[c]; at < col.length; at++) tryIt({ col: c, at: at }); });
+      s.waste.concat(s.stock).sort().forEach(function (card) { tryIt({ talon: card }); }); // sorted, so turning cards over never changes the answer
+      return list;
+    },
+    distance: function (s) {
+      var score = (s.stock.length + s.waste.length) * 2;
+      s.homes.forEach(function (h) { score += (13 - h) * 3; });
+      s.cols.forEach(function (col, c) {
+        score += s.down[c] * 7;
+        for (var i = 0; i < s.down[c]; i++) for (var j = i + 1; j < col.length; j++) // a low card buried by higher ones of its suit
+          if (suit(col[i]) === suit(col[j]) && col[i] < col[j]) { score += 2; break; }
+      });
+      return score;
+    },
+    key: function (s) { return s.waste.concat(s.stock).sort().join() + "|" + s.cols.map(function (c, i) { return s.down[i] + ":" + c.join(); }).sort().join("/"); }
+  };
+  klondike.solve = function (start, tries) { return search(klondike, start, tries); };
+
   // Look ahead for a way to win, always trying the most promising position first.
   // Returns every move of the way there, or null if it runs out of tries.
-  freecell.solve = function (start, tries) {
+  function search(game, start, tries) {
     var buckets = [], seen = {}, count = 0;
     function add(node) {
-      var key = freecell.key(node.s);
+      var key = game.key(node.s);
       if (seen[key]) return;
       seen[key] = true;
-      var d = Math.max(0, freecell.distance(node.s) * 2 + node.depth * .2 | 0);
+      var d = Math.max(0, game.distance(node.s) * 2 + node.depth * .2 | 0);
       (buckets[d] = buckets[d] || []).push(node);
     }
     add({ s: start, depth: 0 });
@@ -137,19 +249,19 @@ window.CARD_RULES = (function () {
       var node = null;
       for (var i = 0; i < buckets.length; i++) if (buckets[i] && buckets[i].length) { node = buckets[i].pop(); break; }
       if (!node) return null;
-      if (freecell.won(node.s)) {
+      if (game.won(node.s)) {
         var path = [];
         for (; node.move; node = node.parent) path.unshift(node.move);
         return path;
       }
-      freecell.moves(node.s).forEach(function (m) {
-        var next = freecell.move(node.s, m.from, m.to), up;
-        while ((up = freecell.tidy(next))) next = up;
+      game.moves(node.s).forEach(function (m) {
+        var next = game.move(node.s, m.from, m.to), up;
+        while ((up = game.tidy(next))) next = up;
         add({ s: next, depth: node.depth + 1, parent: node, move: m });
       });
     }
     return null;
-  };
+  }
 
   // ---- Tri Peaks ----
   // 28 places in four rows (3, 6, 9 and 10 cards). COVERS[i] is the two places lying on top of place i.
@@ -162,13 +274,7 @@ window.CARD_RULES = (function () {
   var peaks = {
     COVERS: COVERS,
     deal: function (random) {
-      var deck = [];
-      for (var i = 0; i < 52; i++) deck.push(i);
-      for (i = 51; i > 0; i--) {
-        var j = Math.floor(random() * (i + 1)), swap = deck[i];
-        deck[i] = deck[j];
-        deck[j] = swap;
-      }
+      var deck = shuffled(random);
       return { peaks: deck.slice(0, 28), pile: [deck[28]], stock: deck.slice(29) };
     },
     // Keep dealing until there is one that can be won.
@@ -223,5 +329,5 @@ window.CARD_RULES = (function () {
     }
   };
 
-  return { rank: rank, suit: suit, isRed: isRed, freecell: freecell, peaks: peaks };
+  return { rank: rank, suit: suit, isRed: isRed, freecell: freecell, klondike: klondike, peaks: peaks };
 })();
