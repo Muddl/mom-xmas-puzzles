@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  var rules = window.CARD_RULES, free = rules.freecell, peaks = rules.peaks;
+  var rules = window.CARD_RULES, free = rules.freecell, klondike = rules.klondike, peaks = rules.peaks;
   var christmas = window.dressPage(); // from look.js
 
   var $ = function (id) { return document.getElementById(id); };
@@ -61,7 +61,7 @@
 
   // ---- FreeCell ----
   var freecellGame = {
-    title: "FreeCell",
+    title: "FreeCell", tall: 1.16, // the height of the table for its width
     how: "Build each suit up from the ace. Tap a card to move it, or slide it where you like.",
     start: function () {
       for (;;) { // only offer deals we know how to win
@@ -107,17 +107,7 @@
       change(free.move(state, from, to));
       this.tidyUp();
     },
-    tidyUp: function () {
-      var next = free.tidy(state), self = this;
-      if (!next) return;
-      busy = true;
-      setTimeout(function () {
-        busy = false;
-        state = next; // part of the same move, so Undo takes it all back
-        refresh();
-        self.tidyUp();
-      }, quick ? 0 : 160);
-    },
+    tidyUp: function () { tidyUp(free); },
     lifted: function (card) { return free.lift(state, this.find(card)); },
     drop: function (card, x, y) { // x and y: the middle of the card she let go of
       var s = this.shape, from = this.find(card), c = Math.max(0, Math.min(7, Math.floor(x / s.step))), to;
@@ -129,9 +119,9 @@
     },
     won: function () { return free.won(state); },
     hint: function () {
-      var path = free.solve(state, 12000);
-      if (!path) return say("This one has become tricky. Undo a few moves and try another way.");
-      var m = path[0], card = m.from.cell !== undefined ? state.cells[m.from.cell] : state.cols[m.from.col][m.from.at];
+      var m = nextMove(free);
+      if (!m) return say("This one has become tricky. Undo a few moves and try another way.");
+      var card = m.from.cell !== undefined ? state.cells[m.from.cell] : state.cols[m.from.col][m.from.at];
       var where = m.to.home ? "home" : m.to.cell !== undefined ? "to a free space" :
         state.cols[m.to.col].length ? "onto the " + name(state.cols[m.to.col].slice(-1)[0]) : "to an empty column";
       nudge(card);
@@ -139,10 +129,99 @@
     }
   };
 
+  // ---- Solitaire ----
+  var solitaireGame = {
+    title: "Solitaire", tall: 1.2,
+    how: "Build each suit up from the ace. Tap a card to move it, or slide it where you like.",
+    start: function () { return klondike.newDeal(Math.random); },
+    draw: function () {
+      var W = table.clientWidth, gap = W < 420 ? 4 : 8, w = (W - gap * 6) / 7, h = w * 1.42;
+      var top = h + 14, step = w + gap, room = h * 4.9, self = this;
+      size(w, h);
+      table.style.height = top + room + "px";
+      this.shape = { w: w, h: h, step: step, top: top };
+
+      if (state.stock.length || !state.waste.length) space(0, 0, "", state.stock.length ? "" : "No cards left to turn over");
+      else {
+        var again = document.createElement("button");
+        again.type = "button";
+        again.className = "space again";
+        again.setAttribute("aria-label", "Go through the cards again");
+        again.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4M17.5 2.5v4.5H13"/></svg>';
+        again.addEventListener("click", function () { if (!busy && !finished) self.turn(); });
+        table.insertBefore(again, table.firstChild);
+      }
+      state.stock.forEach(function (card, n) {
+        put(card, 0, 0, n + 1, false, n === state.stock.length - 1, "Turn over a card. " + state.stock.length + " left");
+      });
+      state.waste.forEach(function (card, n) { put(card, step, 0, n + 1, true, n === state.waste.length - 1); });
+      for (var i = 0; i < 4; i++) {
+        space((i + 3) * step, 0, suitPicture(i, "big"), "Home for " + SUIT_NAMES[i]);
+        for (var r = 0; r < state.homes[i]; r++) put(r * 4 + i, (i + 3) * step, 0, r + 1, true, false);
+      }
+      state.cols.forEach(function (col, c) {
+        space(c * step, top);
+        var down = state.down[c], tuck = h * .15, fan = Math.min(h * .46, (room - h - down * tuck) / Math.max(1, col.length - 1 - down));
+        col.forEach(function (card, at) {
+          put(card, c * step, top + Math.min(at, down) * tuck + Math.max(0, at - down) * fan, at + 1, at >= down, at >= down);
+        });
+      });
+    },
+    find: function (card) {
+      if (state.waste.indexOf(card) >= 0) return { talon: card };
+      for (var c = 0; c < 7; c++) {
+        var at = state.cols[c].indexOf(card);
+        if (at >= 0) return { col: c, at: at };
+      }
+      return null;
+    },
+    inPile: function (card) { return state.stock.indexOf(card) >= 0; },
+    turn: function () { change(klondike.draw(state)); },
+    tap: function (card) {
+      if (this.inPile(card)) return this.turn();
+      var from = this.find(card), to = from && klondike.best(state, from);
+      if (to) return this.go(from, to);
+      shake(card);
+      say("That card can’t go anywhere just now.");
+    },
+    go: function (from, to) {
+      change(klondike.move(state, from, to));
+      this.tidyUp();
+    },
+    tidyUp: function () { tidyUp(klondike); },
+    lifted: function (card) {
+      var from = this.find(card);
+      return from && klondike.lift(state, from);
+    },
+    drop: function (card, x, y) {
+      var s = this.shape, from = this.find(card), c = Math.max(0, Math.min(6, Math.floor(x / s.step)));
+      if (y < s.top - 4 && c < 2) return false;
+      var to = y < s.top - 4 ? { home: true } : { col: c };
+      if (!klondike.can(state, from, to)) return false;
+      this.go(from, to);
+      return true;
+    },
+    won: function () { return klondike.won(state); },
+    hint: function () {
+      var m = nextMove(klondike);
+      if (!m) return say("This one has become tricky. Undo a few moves and try another way.");
+      var card = m.from.talon;
+      if (card === undefined) card = state.cols[m.from.col][m.from.at];
+      else if (state.waste[state.waste.length - 1] !== card) {
+        if (state.stock.length) { nudge(state.stock[state.stock.length - 1]); return say("Turn over the next card."); }
+        table.querySelector(".again").classList.add("nudge");
+        return say("Tap the circle to go through the cards again.");
+      }
+      nudge(card);
+      say("Move the " + name(card) + " " + (m.to.home ? "home" : state.cols[m.to.col].length ?
+        "onto the " + name(state.cols[m.to.col].slice(-1)[0]) : "to the empty column") + ".");
+    }
+  };
+
   // ---- Tri Peaks ----
   var ROWS = [3, 6, 9, 10];
   var peaksGame = {
-    title: "Tri Peaks",
+    title: "Tri Peaks", tall: .75,
     how: "Tap a card one higher or one lower than the card at the bottom. Kings and aces go together.",
     start: function () { return peaks.newDeal(Math.random); },
     draw: function () {
@@ -191,9 +270,11 @@
     }
   };
 
-  // ---- What both games share ----
-  var which = /[?&]game=peaks/.test(location.search) ? "peaks" : "freecell";
-  var game = which === "peaks" ? peaksGame : freecellGame;
+  // ---- What the games share ----
+  var games = { solitaire: solitaireGame, freecell: freecellGame, peaks: peaksGame };
+  var which = (/[?&]game=(\w+)/.exec(location.search) || [])[1];
+  if (!games[which]) which = "solitaire";
+  var game = games[which];
   var quick = document.documentElement.classList.contains("still"), busy = false;
 
   function save() { try { localStorage.setItem("cards-" + which, JSON.stringify({ state: state, past: past.slice(-200) })); } catch (e) {} }
@@ -203,8 +284,14 @@
     say("");
     refresh();
   }
+  // On a big screen, make the cards as large as will fit without scrolling. Phones use the full width.
+  function fit() {
+    var beside = getComputedStyle(table.parentNode).display === "grid";
+    table.style.maxWidth = Math.max(420, (innerHeight - (beside ? 40 : 290)) / game.tall) + "px";
+  }
   function refresh() {
     clear();
+    fit();
     game.draw();
     finished = game.won();
     if (finished) {
@@ -215,6 +302,30 @@
     $("undo").disabled = !past.length;
     $("hint").hidden = finished;
     save();
+  }
+  // The next step towards a win, or undefined if we can't see one. Remembers the whole way there, so hints never go in circles.
+  var known = {};
+  function nextMove(rules) {
+    function key(s) { return JSON.stringify([s.cols, s.cells, s.waste && s.waste.concat(s.stock).sort()]); }
+    var s = state, up;
+    if (!known[key(s)]) (rules.solve(s, 12000) || []).forEach(function (m) {
+      known[key(s)] = m;
+      s = rules.move(s, m.from, m.to);
+      while ((up = rules.tidy(s))) s = up;
+    });
+    return known[key(state)];
+  }
+  // Cards that nothing needs any more go home by themselves, one after another.
+  function tidyUp(rules) {
+    var next = rules.tidy(state);
+    if (!next) return;
+    busy = true;
+    setTimeout(function () {
+      busy = false;
+      state = next; // part of the same move, so Undo takes it all back
+      refresh();
+      tidyUp(rules);
+    }, quick ? 0 : 160);
   }
   function say(words) { $("say").textContent = words; }
   function nudge(card) { cards.forEach(function (b, c) { b.classList.toggle("nudge", c === card); }); }
@@ -273,7 +384,7 @@
     var d = drag;
     drag = null;
     if (!d.moved) return game.tap(d.card);
-    if (!d.group) return game.lifted ? undefined : game.tap(d.card);
+    if (!d.group) return !game.lifted || (game.inPile && game.inPile(d.card)) ? game.tap(d.card) : undefined;
     var spot = spots[d.card], s = game.shape;
     putBack(d);
     game.drop(d.card, spot.x + e.clientX - d.x + s.w / 2, spot.y + e.clientY - d.y + s.h / 2);
@@ -295,10 +406,11 @@
   if (!state || game.won()) { state = game.start(); past = []; }
   refresh();
   if (game.tidyUp) game.tidyUp(); // in case she left mid-move
-  var width = table.clientWidth;
+  var shown = [innerWidth, innerHeight];
   addEventListener("resize", function () {
-    if (table.clientWidth === width || busy) return;
-    width = table.clientWidth;
+    // A phone's address bar coming and going changes the height a little. That shouldn't move the cards.
+    if (busy || drag || (innerWidth === shown[0] && Math.abs(innerHeight - shown[1]) < 120)) return;
+    shown = [innerWidth, innerHeight];
     refresh();
   });
 })();
