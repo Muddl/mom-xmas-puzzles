@@ -5,10 +5,9 @@
 
 window.APP = {
 
-  // The greeting reads "Good morning, Amy".
-  name: "Amy",
+  // Names aren't set here. Each person types their own, and it stays on their device.
 
-  // Who she texts when she asks for a puzzle. She picks the contact, so no number is stored here.
+  // Who to text when asking for a puzzle. They pick the contact, so no number is stored here.
   helper: "Wade",
 
   // The Christmas look comes on by itself between these dates (month-day), every year.
