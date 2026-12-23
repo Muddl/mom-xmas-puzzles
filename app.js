@@ -258,6 +258,11 @@
     return known.name;
   }
 
+  // What this device is. A tablet's Chrome often asks for desktop sites, and then only calls itself Linux.
+  var agent = navigator.userAgent;
+  var isAndroid = /Android/.test(agent) ||
+    (/Linux/.test(agent) && navigator.maxTouchPoints > 0 && matchMedia("(pointer: coarse)").matches);
+
   function showAsk() {
     var helper = app.helper || "your helper";
     var form = el("form", "ask");
@@ -273,6 +278,7 @@
     nameLabel.htmlFor = "wish-name";
     naming.appendChild(nameLabel);
     naming.appendChild(name);
+    var pickApp = isAndroid && navigator.share; // a tablet may have no Messages, so let them pick how to send it
     var go = el("button", "play"), note = el("p", "note"), named = false;
     go.type = "submit";
     name.addEventListener("input", function () { named = true; });
@@ -284,8 +290,9 @@
         var site = url.hostname.replace(/^www\./, "").split(".")[0];
         name.value = site.charAt(0).toUpperCase() + site.slice(1);
       }
-      go.textContent = url ? "Add it to my favorites" : "Text it to " + helper;
-      note.textContent = url ? "It stays on this device." : "This opens Messages with your words filled in. Just choose " + helper + " and send.";
+      go.textContent = url ? "Add it to my favorites" : (pickApp ? "Send it to " : "Text it to ") + helper;
+      note.textContent = url ? "It stays on this device." :
+        pickApp ? "Choose an app to send it with, then choose " + helper + "." : "This opens Messages with your words filled in. Just choose " + helper + " and send.";
     }
     box.addEventListener("input", refresh);
     form.addEventListener("submit", function (e) {
@@ -293,8 +300,10 @@
       var url = findLink(box.value), wish = box.value.trim();
       if (!wish) return box.focus();
       if (!url) {
+        var message = "Could you add this to my puzzles? " + wish;
+        if (pickApp) return navigator.share({ text: message }).catch(function () {});
         var text = el("a");
-        text.href = "sms:?&body=" + encodeURIComponent("Could you add this to my puzzles? " + wish);
+        text.href = "sms:?&body=" + encodeURIComponent(message);
         form.appendChild(text);
         text.click();
         text.remove();
@@ -434,7 +443,7 @@
 
   // ---- Adding the app to the Home Screen ----
   // iPhones don't let a website ask to be installed, so this shows the steps for this version of iOS.
-  var agent = navigator.userAgent;
+  // Android's Chrome does let one ask, with an event it sends when it's ready; other browsers get steps.
   var isApple = /iPhone|iPad|iPod/.test(agent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var installed = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
   var iosVersion = Number((/Version\/(\d+)/.exec(agent) || [])[1]) || 0;
@@ -455,6 +464,13 @@
     return li;
   }
   function installSteps() {
+    if (isAndroid) return /SamsungBrowser/.test(agent) ? [
+      step("Tap the <b>three lines</b>", "lines"),
+      step("Tap <b>Add to</b> or <b>Add page to</b>", "plus"),
+      step("Tap <b>Home screen</b>, then <b>Add</b>", "check")] : [
+      step("Tap the <b>three dots</b> at the top", "dots"),
+      step("Tap <b>Add to Home screen</b>", "plus", "It may say <b>Install app</b> instead."),
+      step("Tap <b>Install</b>", "check")];
     if (iosVersion >= 27) return [
       step("Tap the <b>three lines</b> beside the web address", "lines"),
       step("Tap <b>Share</b>", "share"),
@@ -477,26 +493,57 @@
     top.appendChild(icon);
     top.appendChild(el("p", "", (load("welcomed", false) ? "" : "Welcome! Do this once. ") +
       "Then Puzzles opens with one tap, just like your other apps."));
-    var steps = el("ol", "steps");
-    installSteps().forEach(function (s) { steps.appendChild(s); });
+    var how = offer ? el("button", "play", "Add it now") : el("ol", "steps");
+    if (offer) {
+      how.type = "button";
+      how.addEventListener("click", askToInstall);
+    } else installSteps().forEach(function (s) { how.appendChild(s); });
     var later = el("button", "quiet", "Maybe later");
     later.type = "button";
-    later.addEventListener("click", function () {
-      if (load("welcomed", false)) return closeSheet();
-      save("installShown", true);
-      showWelcome();
-    });
-    openSheet("Add to your Home Screen", [top, steps, later], function () { save("installShown", true); });
+    later.addEventListener("click", notNow);
+    openSheet("Add to your Home Screen", [top, how, later], function () { save("installShown", true); });
   }
-  if (isApple && !installed) {
+  function notNow() {
+    save("installShown", true);
+    if (load("welcomed", false)) closeSheet(); else showWelcome();
+  }
+
+  var offer = null; // Chrome's own install question, which can be asked once
+  function askToInstall() {
+    var asking = offer;
+    offer = null;
+    asking.prompt();
+    asking.userChoice.then(function (answer) {
+      if (answer.outcome !== "accepted") return notNow();
+      openSheet("All set", [el("p", "hint", "Look for Puzzles on your Home Screen in a moment, and open it from there.")],
+        function () { save("installShown", true); });
+    });
+  }
+  if (isAndroid) addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); // we ask at a better moment
+    offer = e;
+    if (sheet.open && $("sheet-body").querySelector(".steps")) showInstall();
+  });
+
+  if ((isApple || isAndroid) && !installed) {
     $("install").hidden = false;
     $("install").addEventListener("click", showInstall);
   }
-  // A Home Screen app doesn't share its memory with Safari, so on an iPhone the Home Screen steps come
-  // first and the installed app does the welcoming. "Maybe later" goes on to the welcome right here.
-  var first = isApple && !installed && !load("installShown", false) ? showInstall :
+  // A Home Screen app doesn't share its memory with Safari, so on a phone or tablet the Home Screen steps
+  // come first and the installed app does the welcoming. "Maybe later" goes on to the welcome right here.
+  var first = (isApple || isAndroid) && !installed && !load("installShown", false) ? showInstall :
     !load("welcomed", false) ? showWelcome : null;
   if (first) setTimeout(function () { if (!sheet.open) first(); }, 900);
+
+  // ---- Sharing ----
+  if ($("share")) $("share").addEventListener("click", function () {
+    var link = new URL("./", location.href).href, b = this;
+    if (navigator.share) return navigator.share({ title: "Puzzle Corner", url: link }).catch(function () {});
+    navigator.clipboard.writeText(link).then(function () {
+      b.textContent = "Link copied";
+      setTimeout(function () { b.textContent = "Share with family"; }, 2500);
+    }, function () { b.textContent = link; });
+  });
 
   // A Home Screen app can stay open for days, so freshen up when she comes back.
   document.addEventListener("visibilitychange", function () { if (!document.hidden) showToday(); });

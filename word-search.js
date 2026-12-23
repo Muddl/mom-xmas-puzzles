@@ -187,4 +187,5 @@
   });
 
   draw();
+  document.documentElement.classList.remove("waiting"); // drawn, so nothing will jump
 })();

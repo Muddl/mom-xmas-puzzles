@@ -11,3 +11,20 @@
 .piece.chosen{filter:drop-shadow(0 0 3px var(--terracotta)) drop-shadow(0 0 3px var(--terracotta))}
 .finished .piece{opacity:0}
 .jigsaw .done:empty{margin:.2rem 0}
+/* Tablets: as big as fits. Sideways, jigsaw.js puts the loose pieces beside the picture. */
+@media (min-width:36rem) and (orientation:portrait){
+  .jigsaw{max-width:60rem}
+  .table{max-width:calc((100svh - 15rem)/1.5)}
+}
+@media (min-width:40rem) and (orientation:landscape){
+  .jigsaw{max-width:none}
+  .table{max-width:max(30rem,calc((100svh - 14rem)*8/3 + 14px))}
+  .board{right:auto;width:calc(50% - 7px)}
+  .board,.board img{transition:opacity .8s,transform .8s}
+  .finished .board{transform:translateX(calc(50% + 7px))}
+  .jigsaw header{margin-top:-2.8rem}
+}
+@media (min-width:40rem) and (max-height:26rem){
+  .jigsaw header p{display:none}
+  .jigsaw .table{max-width:calc((100svh - 8rem)*8/3 + 14px)}
+}

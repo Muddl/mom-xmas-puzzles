@@ -27,6 +27,8 @@ Solitaire, FreeCell, Tri Peaks and the jigsaw are built in, so they have no ads 
 
 The Christmas look and the Christmas puzzles switch on and off by themselves each year. The dates are `christmasLook` in `puzzles.js`.
 
+The picture shown when the link is sent in Messages is `icons/share.png`. Its words are at the top of `index.html`.
+
 ## Checking a change
 
 `npm install` once, plus `npx playwright install chromium`. Then:
