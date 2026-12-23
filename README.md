@@ -2,7 +2,7 @@
 
 A small puzzle-discovery web app. Plain HTML, CSS and JavaScript, with nothing to install or build.
 
-## Changing the puzzles or the welcome line
+## Changing the puzzles
 
 Everything you would normally change is in [`puzzles.js`](puzzles.js), with notes at the top.
 
@@ -13,7 +13,10 @@ Everything you would normally change is in [`puzzles.js`](puzzles.js), with note
 If the page says the puzzles are "taking a little rest", `puzzles.js` has a typo, usually a missing
 comma or quote. Fix it, or undo the last commit.
 
-The Christmas look switches itself on and off each year. Its dates are `christmasLook` in `puzzles.js`.
+Each puzzle's drawing is in `pictures.js`, but an emoji works too. The word list for the Christmas word
+search is at the top of `word-search.js`.
+
+The Christmas look and the Christmas puzzles switch on and off by themselves each year. The dates are `christmasLook` in `puzzles.js`.
 
 ## Checking a change
 

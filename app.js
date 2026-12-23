@@ -5,11 +5,11 @@
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
 
   var app = window.APP;
+  function ready() { document.documentElement.classList.remove("waiting"); }
   // If puzzles.js has a typo, the friendly message already in the page stays put.
-  if (!app || !Array.isArray(app.puzzles) || !app.puzzles.length) return;
+  if (!app || !Array.isArray(app.puzzles) || !app.puzzles.length) return ready();
 
   var $ = function (id) { return document.getElementById(id); };
-  var puzzles = app.puzzles;
 
   // Remember things on this phone; fall back to memory if storage is blocked.
   var memory = {};
@@ -33,8 +33,10 @@
   function link(p, className) {
     var a = el("a", className);
     a.href = p.url;
-    a.target = "_blank";
-    a.rel = "noopener";
+    if (/^https?:/.test(p.url)) { // our own puzzles open right here
+      a.target = "_blank";
+      a.rel = "noopener";
+    }
     return a;
   }
   function details(p, tag) {
@@ -43,21 +45,26 @@
     return parts;
   }
 
-  var groups = [];
-  puzzles.forEach(function (p) { if (groups.indexOf(p.group) < 0) groups.push(p.group); });
+  // Christmas puzzles are only offered while the Christmas look is on.
+  var puzzles = [], groups = [], order = [];
+  function choosePuzzles(christmas) {
+    puzzles = app.puzzles.filter(function (p) { return christmas || !p.christmas; });
+    groups = [];
+    puzzles.forEach(function (p) { if (groups.indexOf(p.group) < 0) groups.push(p.group); });
+    order = rotation();
+  }
 
   // Take one from each group in turn, so the kind of puzzle changes from day to day.
   function rotation() {
     var piles = groups.map(function (g) {
       return puzzles.filter(function (p) { return p.group === g && p.daily !== false; });
     });
-    var order = [];
+    var mixed = [];
     for (var i = 0; piles.some(function (pile) { return i < pile.length; }); i++) {
-      piles.forEach(function (pile) { if (pile[i]) order.push(pile[i]); });
+      piles.forEach(function (pile) { if (pile[i]) mixed.push(pile[i]); });
     }
-    return order.length ? order : puzzles;
+    return mixed.length ? mixed : puzzles;
   }
-  var order = rotation();
   var skipped = 0;
   var shownDay = null;
 
@@ -87,14 +94,20 @@
     var hour = now.getHours();
     var part = hour < 4 || hour >= 17 ? "Good\u00a0evening" : hour < 12 ? "Good\u00a0morning" : "Good\u00a0afternoon";
     if ((app.merryChristmas || []).indexOf(monthDay(now)) >= 0) part = "Merry\u00a0Christmas";
-    document.documentElement.classList.toggle("christmas", isChristmasSeason(now));
-    $("greeting").textContent = part + ", " + (app.name || "Mom");
-    $("welcome").textContent = app.welcome || "";
+    $("greeting").textContent = part + ", " + (app.name || "you");
 
-    if (shownDay !== dayNumber(now)) { shownDay = dayNumber(now); skipped = 0; }
+    if (shownDay !== dayNumber(now)) {
+      shownDay = dayNumber(now);
+      skipped = 0;
+      var christmas = isChristmasSeason(now);
+      document.documentElement.classList.toggle("christmas", christmas);
+      choosePuzzles(christmas);
+      showTiles();
+    }
     var p = order[(startIndex(now) + skipped) % order.length];
     var box = $("today");
     box.textContent = "";
+    box.appendChild(window.drawPicture(p.picture));
     box.appendChild(el("h3", "", p.name));
     details(p, "p").forEach(function (n) { box.appendChild(n); });
     var play = link(p, "play");
@@ -103,82 +116,174 @@
     $("another").hidden = order.length < 2;
   }
 
+  // ---- The sheet that slides up ----
+  var sheet = $("sheet"), bar = $("sheet-bar"), whenClosed = null;
+
+  function openSheet(title, content, onClose) {
+    $("sheet-title").textContent = title;
+    var body = $("sheet-body");
+    body.textContent = "";
+    content.forEach(function (node) { body.appendChild(node); });
+    whenClosed = onClose;
+    sheet.style.transform = "";
+    if (!sheet.open) sheet.showModal();
+    body.scrollTop = 0;
+  }
+  function closeSheet() {
+    if (!sheet.open || sheet.classList.contains("closing")) return;
+    sheet.style.transform = "";
+    sheet.classList.add("closing");
+    setTimeout(function () {
+      sheet.classList.remove("closing");
+      sheet.close();
+    }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 230);
+  }
+  sheet.addEventListener("close", function () { if (whenClosed) whenClosed(); whenClosed = null; });
+  sheet.addEventListener("cancel", function (e) { e.preventDefault(); closeSheet(); });
+  sheet.addEventListener("click", function (e) { if (e.target === sheet) closeSheet(); }); // beside the sheet
+  $("sheet-close").addEventListener("click", closeSheet);
+
+  // Pull the top of the sheet down to put it away.
+  var pull = null;
+  bar.addEventListener("pointerdown", function (e) {
+    if (e.target.closest("button")) return;
+    pull = { from: e.clientY, by: 0 };
+    bar.setPointerCapture(e.pointerId);
+  });
+  bar.addEventListener("pointermove", function (e) {
+    if (!pull) return;
+    pull.by = Math.max(0, e.clientY - pull.from);
+    sheet.style.transform = "translateY(" + pull.by + "px)";
+  });
+  function letGo() {
+    if (!pull) return;
+    var far = pull.by > 90;
+    pull = null;
+    if (far) closeSheet(); else sheet.style.transform = "";
+  }
+  bar.addEventListener("pointerup", letGo);
+  bar.addEventListener("pointercancel", letGo);
+
+  // ---- The menus ----
   var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.2A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.4c0 6.2-8.5 11.3-8.5 11.3z"/></svg>';
 
-  function row(p, favorites) {
-    var li = el("li");
-    var a = link(p);
-    a.appendChild(el("span", "name", p.name));
-    details(p, "span").forEach(function (n) { a.appendChild(n); });
+  function row(p) {
+    var li = el("li", "puzzle");
+    var words = el("span"), more = el("span", "more"), info = details(p, "span");
+    words.appendChild(el("span", "name", p.name));
+    words.appendChild(info[1]); // time and level
+    more.appendChild(info[0]);  // the sentence
+    if (info[2]) more.appendChild(info[2]);
+    var play = link(p, "pill");
+    play.textContent = "Play";
+    play.setAttribute("aria-label", "Play " + p.name);
     var heart = el("button", "heart");
     heart.type = "button";
     heart.innerHTML = HEART;
     heart.setAttribute("aria-label", "Favorite " + p.name);
-    heart.setAttribute("aria-pressed", String(favorites.indexOf(p.name) >= 0));
-    heart.addEventListener("click", function () { toggle(p.name, heart); });
-    li.appendChild(a);
-    li.appendChild(heart);
+    heart.setAttribute("aria-pressed", String(load("favorites", []).indexOf(p.name) >= 0));
+    heart.addEventListener("click", function () {
+      var favorites = load("favorites", []), at = favorites.indexOf(p.name);
+      if (at < 0) favorites.push(p.name); else favorites.splice(at, 1);
+      save("favorites", favorites);
+      heart.setAttribute("aria-pressed", String(at < 0));
+      showTiles();
+    });
+    [window.drawPicture(p.picture), words, play, more, heart].forEach(function (n) { li.appendChild(n); });
     return li;
   }
 
-  function section(title, items, favorites) {
-    var s = el("section", "group");
-    s.appendChild(el("h2", "", title));
-    if (items.length) {
-      var ul = el("ul");
-      items.forEach(function (p) { ul.appendChild(row(p, favorites)); });
-      s.appendChild(ul);
-    } else {
-      s.appendChild(el("p", "hint", "Tap the heart beside a puzzle you like, and it will wait for you here."));
-    }
-    return s;
+  function tile(title, picture, items, emptyNote) {
+    var b = el("button", "tile"), words = el("span");
+    b.type = "button";
+    b.setAttribute("data-menu", title);
+    b.setAttribute("aria-haspopup", "dialog");
+    words.appendChild(el("b", "", title));
+    words.appendChild(el("span", "count", items.length === 1 ? "1 puzzle" : items.length ? items.length + " puzzles" : "None yet"));
+    b.appendChild(window.drawPicture(picture));
+    b.appendChild(words);
+    b.addEventListener("click", function () {
+      var list = el("ul");
+      items.forEach(function (p) { list.appendChild(row(p)); });
+      openSheet(title, items.length ? [list] : [el("p", "hint", emptyNote)]);
+    });
+    return b;
   }
 
-  function showLists() {
+  function showTiles() {
     var favorites = load("favorites", []);
-    var box = $("lists");
+    var box = $("tiles");
     box.textContent = "";
-    box.appendChild(section("Your favorites", puzzles.filter(function (p) {
-      return favorites.indexOf(p.name) >= 0;
-    }), favorites));
     groups.forEach(function (g) {
-      box.appendChild(section(g, puzzles.filter(function (p) { return p.group === g; }), favorites));
+      box.appendChild(tile(g, (app.groupPictures || {})[g], puzzles.filter(function (p) { return p.group === g; })));
     });
-  }
-
-  function toggle(name, button) {
-    var favorites = load("favorites", []);
-    var at = favorites.indexOf(name);
-    if (at < 0) favorites.push(name); else favorites.splice(at, 1);
-    save("favorites", favorites);
-    // The favorites list above grows or shrinks; keep what she tapped under her finger.
-    var inFavorites = $("lists").firstChild.contains(button);
-    var before = button.getBoundingClientRect().top;
-    showLists();
-    var label = "Favorite " + name;
-    var matches = Array.prototype.filter.call(document.querySelectorAll(".heart"), function (b) {
-      return b.getAttribute("aria-label") === label;
-    });
-    var same = matches[matches.length - 1];
-    if (!inFavorites) window.scrollBy(0, same.getBoundingClientRect().top - before);
-    same.focus({ preventScroll: true });
+    box.appendChild(tile("Your favorites", "heart", puzzles.filter(function (p) {
+      return favorites.indexOf(p.name) >= 0;
+    }), "Tap the heart beside a puzzle you like, and it will wait for you here."));
   }
 
   $("another").addEventListener("click", function () { skipped++; showToday(); });
 
-  // The "keep this on your phone" steps: only on iPhone/iPad, only until it is installed.
-  var isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  // ---- Adding the app to her Home Screen ----
+  // iPhones don't let a website ask to be installed, so this shows the steps for her version of iOS.
+  var agent = navigator.userAgent;
+  var isApple = /iPhone|iPad|iPod/.test(agent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var installed = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
-  $("install").hidden = !(isApple && !installed && !load("installDone", false));
-  $("install-done").addEventListener("click", function () {
-    save("installDone", true);
-    $("install").hidden = true;
-  });
+  var iosVersion = Number((/Version\/(\d+)/.exec(agent) || [])[1]) || 0;
+
+  var GLYPHS = {
+    lines: "M4 7h16M4 12h16M4 17h16",
+    dots: "M5 12h.01M12 12h.01M19 12h.01",
+    share: "M12 15V3M8 6.5 12 2.8l4 3.7M8 10H5.5v11h13V10H16",
+    plus: "M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM12 8.5v7M8.5 12h7",
+    check: "M5 12.5l4.5 4.5L19 7.5"
+  };
+  function step(html, glyph, note) {
+    var li = el("li"), words = el("span");
+    words.innerHTML = html + (note ? "<small>" + note + "</small>" : "");
+    li.appendChild(words);
+    li.insertAdjacentHTML("beforeend", '<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="' + GLYPHS[glyph] +
+      '" fill="none" stroke="currentColor" stroke-width="' + (glyph === "dots" ? 3.4 : 1.8) + '" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    return li;
+  }
+  function installSteps() {
+    if (iosVersion >= 27) return [
+      step("Tap the <b>three lines</b> beside the web address", "lines"),
+      step("Tap <b>Share</b>", "share"),
+      step("Tap <b>View More</b>, then <b>Add to Home Screen</b>", "plus"),
+      step("Tap <b>Add</b>", "check")];
+    if (iosVersion === 26) return [
+      step("Tap the <b>three dots</b> beside the web address", "dots"),
+      step("Tap <b>Share</b>", "share", "If you already see this button, just tap it."),
+      step("Tap <b>View More</b>, then <b>Add to Home Screen</b>", "plus"),
+      step("Tap <b>Add</b>", "check")];
+    return [
+      step("Tap the <b>Share</b> button", "share"),
+      step("Scroll down and tap <b>Add to Home Screen</b>", "plus"),
+      step("Tap <b>Add</b>", "check")];
+  }
+  function showInstall() {
+    var top = el("div", "install-top"), icon = el("img");
+    icon.src = "icons/apple-touch-icon.png";
+    icon.alt = "";
+    top.appendChild(icon);
+    top.appendChild(el("p", "", "Then Puzzles opens with one tap, just like your other apps."));
+    var steps = el("ol", "steps");
+    installSteps().forEach(function (s) { steps.appendChild(s); });
+    var later = el("button", "quiet", "Maybe later");
+    later.type = "button";
+    later.addEventListener("click", closeSheet);
+    openSheet("Add to your Home Screen", [top, steps, later], function () { save("installShown", true); });
+  }
+  if (isApple && !installed) {
+    $("install").hidden = false;
+    $("install").addEventListener("click", showInstall);
+    if (!load("installShown", false)) setTimeout(function () { if (!sheet.open) showInstall(); }, 900);
+  }
 
   // A Home Screen app can stay open for days, so freshen up when she comes back.
   document.addEventListener("visibilitychange", function () { if (!document.hidden) showToday(); });
 
   showToday();
-  showLists();
+  ready();
 })();

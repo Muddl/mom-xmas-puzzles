@@ -4,10 +4,13 @@ const recording = !!process.env.EVIDENCE;
 
 // Puzzle sites are never really opened, so a run doesn't depend on them.
 export const test = base.extend({
-  context: async ({ context, baseURL }, use) => {
+  firstVisit: [false, { option: true }],
+  context: async ({ context, baseURL, firstVisit }, use) => {
     const home = new URL(baseURL).origin;
     await context.route((url) => url.origin !== home, (route) =>
       route.fulfill({ contentType: "text/html", body: "<h1>Puzzle site (stand-in)</h1>" }));
+    // The Home Screen guide opens by itself on a first visit. Only its own test wants that.
+    if (!firstVisit) await context.addInitScript(() => localStorage.setItem("installShown", "true"));
     await use(context);
   },
 });
@@ -29,11 +32,14 @@ async function caption(page, text) {
       bar = document.createElement("div");
       bar.id = "test-caption";
       bar.setAttribute("aria-hidden", "true");
-      bar.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:9;padding:12px 16px;" +
+      bar.popover = "manual"; // so it stays in front of the sheet
+      bar.style.cssText = "position:fixed;inset:auto 0 0;width:auto;margin:0;border:0;padding:12px 16px;" +
         "background:#1d1d1f;color:#fff;font:600 16px/1.35 sans-serif;pointer-events:none";
       document.body.append(bar);
     }
     bar.textContent = words;
+    if (bar.matches(":popover-open")) bar.hidePopover();
+    bar.showPopover();
     bar.style.background = words.startsWith("✓") ? "#23603a" : "#1d1d1f";
   }, text);
   await page.waitForTimeout(1100);
