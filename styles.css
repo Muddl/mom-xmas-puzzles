@@ -63,7 +63,7 @@ dialog.closing{transform:translateY(100%);transition:transform .24s ease-in}
 dialog.closing::backdrop{opacity:0;transition:opacity .24s}
 @keyframes rise{from{transform:translateY(100%)}}
 @keyframes fade{from{opacity:0}}
-.sheet-bar{flex:none;position:relative;display:flex;align-items:center;gap:1rem;padding:1.35rem .5rem .5rem 1.3rem;touch-action:none}
+.sheet-bar{flex:none;position:relative;display:flex;align-items:center;gap:min(1rem,4vw);padding:1.35rem .5rem .5rem 1.3rem;touch-action:none}
 .sheet-bar::before{content:"";position:absolute;top:.55rem;left:50%;width:2.6rem;height:.32rem;margin-left:-1.3rem;border-radius:1rem;background:var(--line)}
 .sheet-bar h2{flex:1;min-width:0;font-size:min(1.6rem,6.9vw);line-height:1.15;outline:0}
 #sheet-close{min-height:48px;padding:.4rem .8rem;font-weight:700;font-size:1.25rem;color:var(--terracotta-deep)}
