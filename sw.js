@@ -1,9 +1,9 @@
 // Tries the internet first so edits show up the next time she opens the app,
 // and falls back to the saved copy when she is offline or the signal is slow.
 var CACHE = "mom-puzzles";
-var FILES = ["./", "styles.css", "app.js", "puzzles.js", "manifest.webmanifest",
+var FILES = ["./", "styles.css", "app.js", "puzzles.js", "pictures.js", "word-search.html", "word-search.js", "manifest.webmanifest",
   "fonts/Caprasimo-400.woff2", "fonts/AlegreyaSans-400.woff2", "fonts/AlegreyaSans-500.woff2",
-  "fonts/AlegreyaSans-700.woff2", "icons/icon-192.png"];
+  "fonts/AlegreyaSans-700.woff2", "icons/icon-192.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", function (event) {
   self.skipWaiting();
@@ -19,8 +19,8 @@ self.addEventListener("fetch", function (event) {
   if (request.method !== "GET" || new URL(request.url).origin !== location.origin) return;
 
   event.respondWith(caches.open(CACHE).then(function (cache) {
-    var key = request.mode === "navigate" ? "./" : request;
-    return cache.match(key, { ignoreSearch: true }).then(function (saved) {
+    var key = request.url.split(/[?#]/)[0].replace(/index\.html$/, "");
+    return cache.match(key).then(function (saved) {
       var fresh = fetch(request.url, { cache: "no-cache" }).then(function (response) {
         if (!response.ok) return saved || response;
         return cache.put(key, response.clone()).then(function () { return response; });

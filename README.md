@@ -2,7 +2,7 @@
 
 A small puzzle-discovery web app. Plain HTML, CSS and JavaScript, with nothing to install or build.
 
-## Changing the puzzles or the welcome line
+## Changing the puzzles
 
 Everything you would normally change is in [`puzzles.js`](puzzles.js), with notes at the top.
 
@@ -12,6 +12,19 @@ Everything you would normally change is in [`puzzles.js`](puzzles.js), with note
 
 If the page says the puzzles are "taking a little rest", `puzzles.js` has a typo, usually a missing
 comma or quote. Fix it, or undo the last commit.
+
+Each puzzle's drawing is in `pictures.js`, but an emoji works too. The word list for the Christmas word
+search is at the top of `word-search.js`.
+
+The Christmas look and the Christmas puzzles switch on and off by themselves each year. The dates are `christmasLook` in `puzzles.js`.
+
+## Checking a change
+
+`npm install` once, plus `npx playwright install chromium`. Then:
+
+- `npm test` checks every feature in a phone-size browser.
+- `npm run evidence` does the same and records a captioned video in `evidence/` (needs ffmpeg).
+- `SITE=https://puzzles.wkaiser.com npm test` checks the live site.
 
 ## Trying it on a computer
 

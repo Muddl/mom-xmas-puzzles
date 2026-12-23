@@ -1,0 +1,327 @@
+// What the app does, not how it looks, so design changes shouldn't break these.
+import { test, expect, step } from "./helpers.mjs";
+
+const today = (page) => page.locator("#today h3");
+const tile = (page, title) => page.locator(`[data-menu="${title}"]`);
+const sheet = (page) => page.getByRole("dialog");
+const done = (page) => sheet(page).getByRole("button", { name: "Done" }).click();
+const heart = (area, name) => area.getByRole("button", { name: "Favorite " + name, exact: true });
+const at = (page, time) => page.clock.setFixedTime(new Date(time));
+
+test("Greeting", async ({ page }) => {
+  await at(page, "2027-01-05T09:00:00-05:00");
+  await page.goto("./");
+  await step(page, "Says good morning at 9 AM", () =>
+    expect(page.getByRole("heading", { level: 1 })).toHaveText(/Good\smorning, Amy/));
+  await at(page, "2027-01-05T20:00:00-05:00");
+  await page.reload();
+  await step(page, "Says good evening at 8 PM", () =>
+    expect(page.getByRole("heading", { level: 1 })).toHaveText(/Good\sevening, Amy/));
+});
+
+test("Christmas look", async ({ page }) => {
+  await at(page, "2026-12-24T10:00:00-05:00");
+  await page.goto("./");
+  await step(page, "Says Merry Christmas on Christmas Eve", () =>
+    expect(page.getByRole("heading", { level: 1 })).toHaveText(/Merry\sChristmas, Amy/));
+  await step(page, "Has the Christmas decorations", async () => {
+    await expect(page.locator(".arch .festive")).toBeVisible();
+    await expect(page.locator(".arch .everyday")).toBeHidden();
+    await page.locator(".village").scrollIntoViewIfNeeded();
+    await expect(page.locator(".village")).toBeVisible();
+  });
+  await step(page, "Has a menu of Christmas puzzles", () => expect(tile(page, "Christmas")).toBeVisible());
+  await at(page, "2027-02-02T10:00:00-05:00");
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.reload();
+  await step(page, "Goes back to the everyday look by February", async () => {
+    await expect(page.locator(".arch .everyday")).toBeVisible();
+    await expect(page.locator(".arch .festive")).toBeHidden();
+    await expect(page.locator(".village")).toBeHidden();
+    await expect(tile(page, "Christmas")).toHaveCount(0);
+  });
+});
+
+test("Today's puzzle", async ({ page }) => {
+  await at(page, "2027-01-05T09:00:00-05:00");
+  await page.goto("./");
+  const first = await today(page).textContent();
+  await step(page, "Stays the same all day", async () => {
+    await at(page, "2027-01-05T21:00:00-05:00");
+    await page.reload();
+    await expect(today(page)).toHaveText(first);
+  });
+  await step(page, "Changes the next day", async () => {
+    await at(page, "2027-01-06T09:00:00-05:00");
+    await page.reload();
+    await expect(today(page)).not.toHaveText(first);
+  });
+  await step(page, "“Show me a different one” goes through them all", async () => {
+    const wanted = await page.evaluate(() =>
+      window.APP.puzzles.filter((p) => p.daily !== false).map((p) => p.name).sort());
+    const seen = [];
+    for (let i = 0; i < wanted.length; i++) {
+      seen.push(await today(page).textContent());
+      await page.getByRole("button", { name: "Show me a different one" }).click();
+    }
+    expect(seen.sort()).toEqual(wanted);
+  });
+});
+
+test("Special days", async ({ page }) => {
+  await page.goto("./");
+  const days = Object.entries(await page.evaluate(() => window.APP.specialDays || {}));
+  for (const [day, name] of days) {
+    await at(page, `2026-${day}T10:00:00-05:00`);
+    await page.reload();
+    await step(page, `${day} shows ${name}`, () => expect(today(page)).toHaveText(name));
+  }
+});
+
+test("Menus", async ({ page }) => {
+  await page.goto("./");
+  await tile(page, "Words").scrollIntoViewIfNeeded();
+  await step(page, "Tapping a menu slides up its puzzles", async () => {
+    await tile(page, "Words").click();
+    await expect(sheet(page).getByRole("heading", { name: "Words" })).toBeVisible();
+  });
+  await step(page, "“Done” puts it away", async () => {
+    await done(page);
+    await expect(sheet(page)).toBeHidden();
+  });
+  await tile(page, "Pictures and places").click();
+  await step(page, "So does pulling it down", async () => {
+    await page.waitForTimeout(450); // let it finish sliding up
+    const title = await sheet(page).getByRole("heading").boundingBox();
+    await page.mouse.move(title.x + 20, title.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(title.x + 20, title.y + 200, { steps: 10 });
+    await page.mouse.up();
+    await expect(sheet(page)).toBeHidden();
+  });
+  await tile(page, "Trivia and logic").click();
+  await step(page, "So does tapping outside it", async () => {
+    await page.waitForTimeout(450);
+    await page.mouse.click(195, 20);
+    await expect(sheet(page)).toBeHidden();
+  });
+});
+
+test("Opening a puzzle", async ({ page }) => {
+  await at(page, "2027-01-05T09:00:00-05:00");
+  await page.goto("./");
+  const puzzles = await page.evaluate(() => window.APP.puzzles);
+  await step(page, "The Play button opens today's puzzle", async () => {
+    const name = await today(page).textContent();
+    const play = page.getByRole("link", { name: "Play " + name, exact: true });
+    await expect(play).toHaveAttribute("href", puzzles.find((p) => p.name === name).url);
+    // Open a stand-in page: a new tab can start loading before the test can intercept it.
+    await play.evaluate((a) => { a.href = "about:blank"; });
+    const newTab = page.waitForEvent("popup");
+    await play.click();
+    await (await newTab).close();
+  });
+  for (const group of new Set(puzzles.map((p) => p.group))) {
+    await step(page, `${group}: every puzzle has a picture and the right link`, async () => {
+      await tile(page, group).click();
+      for (const p of puzzles.filter((p) => p.group === group)) {
+        const row = sheet(page).locator(".puzzle").filter({ hasText: p.about });
+        const link = row.getByRole("link", { name: "Play " + p.name, exact: true });
+        await link.scrollIntoViewIfNeeded();
+        await expect(link).toHaveAttribute("href", p.url);
+        if (p.url.startsWith("http")) await expect(link).toHaveAttribute("target", "_blank");
+        expect(await row.locator(".picture").innerHTML()).not.toBe("");
+      }
+      await done(page);
+    });
+  }
+});
+
+test("Favorites", async ({ page }) => {
+  await page.goto("./");
+  const { name, group } = await page.evaluate(() => window.APP.puzzles.at(-1));
+  await tile(page, group).click();
+  await step(page, "Tapping a heart saves the puzzle", async () => {
+    await heart(sheet(page), name).click();
+    await expect(heart(sheet(page), name)).toHaveAttribute("aria-pressed", "true");
+  });
+  await page.reload();
+  await step(page, "It is waiting in favorites next time", async () => {
+    await expect(tile(page, "Your favorites")).toContainText("1 puzzle");
+    await tile(page, "Your favorites").click();
+    await expect(heart(sheet(page), name)).toBeVisible();
+  });
+  await step(page, "Tapping again removes it", async () => {
+    await heart(sheet(page), name).click();
+    await done(page);
+    await expect(tile(page, "Your favorites")).toContainText("None yet");
+  });
+});
+
+test("Christmas word search", async ({ page }) => {
+  await at(page, "2026-12-24T10:00:00-05:00");
+  await page.goto("./");
+  await step(page, "Is today's puzzle on Christmas Eve, and opens in the app", async () => {
+    await page.getByRole("link", { name: "Play Christmas Word Search" }).click();
+    await expect(page.getByRole("heading", { name: "Christmas Word Search" })).toBeVisible();
+  });
+  const letter = (cell) => page.locator(`#letters [data-cell="${cell}"]`);
+  const words = await page.locator("#words li").allTextContents();
+  const letters = await page.locator("#letters button").allTextContents();
+  const ends = (word) => {
+    for (let cell = 0; cell < 64; cell++) for (const [down, right] of [[0, 1], [1, 0], [1, 1]]) {
+      const last = [Math.floor(cell / 8) + down * (word.length - 1), (cell % 8) + right * (word.length - 1)];
+      if (last[0] > 7 || last[1] > 7) continue;
+      if ([...word].every((l, i) => letters[cell + i * (down * 8 + right)] === l)) return [cell, last[0] * 8 + last[1]];
+    }
+    throw new Error(word + " is not in the grid");
+  };
+  await step(page, "Sliding across a word finds it", async () => {
+    const [from, to] = ends(words[0]);
+    const a = await letter(from).boundingBox(), b = await letter(to).boundingBox();
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 12 });
+    await page.mouse.up();
+    await expect(page.locator("#words .got")).toHaveText([words[0]]);
+  });
+  await step(page, "Tapping the first and last letters works too", async () => {
+    for (const cell of ends(words[1])) await letter(cell).click();
+    await expect(page.locator("#words .got")).toHaveCount(2);
+  });
+  await page.reload();
+  await step(page, "Remembers what she has found", () => expect(page.locator("#words .got")).toHaveCount(2));
+  await step(page, "The hint circles a first letter", async () => {
+    await page.getByRole("button", { name: "Give me a hint" }).click();
+    await expect(page.locator("#letters .nudge")).toHaveCount(1);
+  });
+  await step(page, "Finding them all says Merry Christmas", async () => {
+    for (const word of words.slice(2)) for (const cell of ends(word)) await letter(cell).click();
+    await expect(page.locator("#done")).toHaveText("You found them all! Merry Christmas, Amy.");
+  });
+  await step(page, "There is always another one", async () => {
+    await page.getByRole("button", { name: "New word search" }).click();
+    await expect(page.locator("#words .got")).toHaveCount(0);
+    expect(await page.locator("#words li").allTextContents()).not.toEqual(words);
+  });
+  await step(page, "The link at the top goes back", async () => {
+    await page.getByRole("link", { name: "All puzzles" }).click();
+    await expect(today(page)).toBeVisible();
+  });
+});
+
+test.describe("Home Screen guide", () => {
+  test.use({ firstVisit: true });
+  const guide = (page) => sheet(page).getByRole("heading", { name: "Add to your Home Screen" });
+
+  test("Adding it to an iPhone", async ({ page }) => {
+    await page.goto("./");
+    await step(page, "Slides up on her first visit", async () => {
+      await expect(guide(page)).toBeVisible();
+      await expect(sheet(page).getByRole("listitem").last()).toHaveText("Tap Add");
+    });
+    await step(page, "“Maybe later” puts it away for good", async () => {
+      await sheet(page).getByRole("button", { name: "Maybe later" }).click();
+      await expect(sheet(page)).toBeHidden();
+      await page.reload();
+      await page.waitForTimeout(1300);
+      await expect(sheet(page)).toBeHidden();
+    });
+    await step(page, "It can be opened again from the bottom of the page", async () => {
+      await page.getByRole("button", { name: "Add to your Home Screen" }).click();
+      await expect(guide(page)).toBeVisible();
+    });
+  });
+
+  for (const [version, first] of [[18, "Tap the Share button"], [26, "Tap the three dots"], [27, "Tap the three lines"]]) {
+    test.describe(() => {
+      test.use({ userAgent: `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/${version}.0 Mobile/15E148 Safari/604.1` });
+      test(`Steps for iOS ${version}`, async ({ page }) => {
+        await page.goto("./");
+        await step(page, `iOS ${version} starts with “${first}”`, () =>
+          expect(sheet(page).getByRole("listitem").first()).toContainText(first));
+      });
+    });
+  }
+
+  test("Opened from the Home Screen", async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+    await page.goto("./");
+    await page.waitForTimeout(1300);
+    await step(page, "The guide doesn't appear", async () => {
+      await expect(sheet(page)).toBeHidden();
+      await expect(page.locator("#install")).toBeHidden();
+    });
+  });
+
+  test.describe(() => {
+    test.use({ userAgent: "Mozilla/5.0 (Windows NT 10.0)" });
+    test("Opened on a computer", async ({ page }) => {
+      await page.goto("./");
+      await page.waitForTimeout(1300);
+      await step(page, "The guide doesn't appear", () => expect(sheet(page)).toBeHidden());
+    });
+  });
+});
+
+test("Ready to install", async ({ page, request }) => {
+  await page.goto("./");
+  await step(page, "Has everything an installable app needs", async () => {
+    const address = await page.locator('link[rel="manifest"]').evaluate((l) => l.href);
+    const manifest = await (await request.get(address)).json();
+    expect(manifest).toMatchObject({ short_name: "Puzzles", display: "standalone", start_url: "./" });
+    expect(manifest.icons.map((i) => i.sizes)).toEqual(expect.arrayContaining(["192x192", "512x512"]));
+    const icons = [...manifest.icons.map((i) => i.src), "icons/apple-touch-icon.png"];
+    for (const icon of icons) expect((await request.get(new URL(icon, address).href)).ok()).toBe(true);
+  });
+});
+
+test("A typo in puzzles.js", async ({ page }) => {
+  await page.route("**/puzzles.js", (route) =>
+    route.fulfill({ contentType: "text/javascript", body: "window.APP = { oops" }));
+  await page.goto("./");
+  await step(page, "Shows a friendly message, not a blank page", () =>
+    expect(page.getByText("The puzzles are taking a little rest")).toBeVisible());
+});
+
+test("Large text and small phones", async ({ page }) => {
+  await at(page, "2026-12-24T10:00:00-05:00"); // the longest greeting
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("./");
+  await page.evaluate(() => { document.documentElement.style.font = "28px sans-serif"; });
+  const spill = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  await step(page, "Nothing runs off the side of the screen", async () => {
+    expect(await spill()).toBeLessThanOrEqual(0);
+    const words = await page.evaluate(() => {
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector("h1"));
+      const box = range.getBoundingClientRect();
+      return { left: box.left, right: innerWidth - box.right };
+    });
+    expect(Math.min(words.left, words.right)).toBeGreaterThanOrEqual(0);
+  });
+  await step(page, "Menus fit too", async () => {
+    await tile(page, "Christmas").click();
+    expect(await spill()).toBeLessThanOrEqual(0);
+    expect(await page.locator("#sheet-body").evaluate((b) => b.scrollWidth - b.clientWidth)).toBeLessThanOrEqual(0);
+  });
+  await page.goto("word-search.html");
+  await page.evaluate(() => { document.documentElement.style.font = "28px sans-serif"; });
+  await step(page, "So does the word search", async () => expect(await spill()).toBeLessThanOrEqual(0));
+});
+
+test.describe("Offline", () => {
+  test.use({ serviceWorkers: "allow" });
+
+  test("Opening with no signal", async ({ page, context }) => {
+    await page.goto("./");
+    test.skip(!(await page.evaluate(() => isSecureContext)), "Offline use needs HTTPS, which isn't on for this address yet");
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    const name = await today(page).textContent();
+    await context.setOffline(true);
+    await page.reload();
+    await step(page, "Still opens and shows today's puzzle", () => expect(today(page)).toHaveText(name));
+    await page.goto("word-search.html");
+    await step(page, "The word search works offline too", () => expect(page.locator("#letters button")).toHaveCount(64));
+  });
+});

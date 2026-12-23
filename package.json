@@ -1,0 +1,11 @@
+{
+  "name": "mom-xmas-puzzles",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "evidence": "node tests/evidence.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

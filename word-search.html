@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" class="christmas">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christmas Word Search</title>
+<meta name="description" content="Find six Christmas words, with new ones every day.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6EAD7">
+<meta name="color-scheme" content="light">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="search">
+  <a class="back" href="./">‹ All puzzles</a>
+  <header>
+    <h1>Christmas Word Search</h1>
+    <p>Slide your finger across a word, or tap its first and last letters.</p>
+  </header>
+  <div id="letters" class="letters" role="group" aria-label="Letters"></div>
+  <ul id="words" class="words" aria-label="Words to find"></ul>
+  <p id="done" class="done" role="status"></p>
+  <div class="choices">
+    <button id="hint" class="quiet" type="button">Give me a hint</button>
+    <button id="next" class="quiet" type="button">New word search</button>
+  </div>
+</main>
+<script src="puzzles.js"></script>
+<script src="word-search.js"></script>
+</body>
+</html>
