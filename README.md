@@ -31,6 +31,9 @@ The Christmas look and the Christmas puzzles switch on and off by themselves eac
 - `npm run evidence` does the same and records a captioned video in `evidence/` (needs ffmpeg).
 - `SITE=https://puzzles.wkaiser.com npm test` checks the live site.
 
+GitHub runs the same tests and Lighthouse on every pull request (`.github/workflows/tests.yml`). The video is
+under "Artifacts" on the run's page.
+
 ## Trying it on a computer
 
 Run `python3 -m http.server` in this folder, then open http://localhost:8000.
