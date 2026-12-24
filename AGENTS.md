@@ -33,7 +33,8 @@ a server.
 | `news.js` | The "What’s new" list in the footer. Add a line for anything people can see or play, and nothing else |
 | `look.js` | Shared by every page: the saved name, animations on or off, and the Christmas look |
 | `dark.js` | Light or dark colors. It's loaded before the styles, so a dark page never flashes light |
-| `daily.js` | Shared by our own games: the day's shared puzzle, the finished note, sharing a result and the small movements |
+| `daily.js` | Shared by our own games: the day's shared puzzle, the finished note, sharing a result, planting the garden and the small movements |
+| `garden.js` | Your garden, on the home page: a flower for each day with a puzzle finished, and the twelve drawings, one a month |
 | `cards.html`, `cards.js`, `card-rules.js` | The card games. The rules and solvers are apart from the drawing code |
 | `jigsaw.html`, `jigsaw.js`, `jigsaw/` | The jigsaw and its pictures. A test checks that no two pieces of a picture look alike |
 | `word-search.html`, `word-search.js` | The word search: Christmas words in season, a theme a day the rest of the year, and the day's own words on a holiday |
@@ -65,6 +66,7 @@ a server.
   a different one until they do.
 - Finishing is remembered on the device for that day only. Another website can't tell us, so there we show an "I finished
   it" button once the puzzle has been opened.
+- The garden keeps how many were finished on each day, and nothing else. It never mentions a day that was missed, on purpose.
 
 ## How the Christmas look works
 
@@ -99,7 +101,7 @@ a server.
   word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword each carry the same few lines for getting
   back to today's puzzle, rather than sharing them: a new game file would break beside an old `daily.js`.
 - **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-freecell`, `cards-peaks`,
-  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `mystery`, `untangle`, `favorites`, `added`, `finished`, `name`, `animations`, `colors`, `news`, `welcomed` and
+  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `mystery`, `untangle`, `favorites`, `added`, `finished`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
 - **Older tablets skip any CSS line with a unit they don't know,** such as `svh` or `cqw`. Put the same line with `vh`, `rem` or

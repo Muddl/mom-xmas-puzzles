@@ -53,6 +53,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .tile:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;text-align:left;gap:.9rem;padding:.7rem 1rem}
 .tile:last-child:nth-child(odd) .picture{width:3.4rem;height:3.4rem;margin:0}
 .tile b{display:block;font-size:1.25rem;line-height:1.15}
+.pick>.tile.garden-tile{width:100%;margin-top:.75rem;padding:.8rem 1rem .7rem;flex-direction:column;text-align:center}
+.garden-tile b{display:inline;margin-right:.4rem}
+.bed{display:flex;justify-content:space-evenly;align-items:flex-end;width:100%;height:4.2rem;margin-bottom:.4rem;border-bottom:.35rem solid var(--sage);border-radius:0 0 .3rem .3rem}
+.bed i{flex:0 1 2.8rem;height:100%}
+.flower{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 100%;animation:grow .6s cubic-bezier(.2,.9,.3,1.2) backwards}
+.flower .stem{fill:var(--sage);stroke:var(--sage);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@keyframes grow{from{transform:scale(.2);opacity:0}}
+.month{display:flex;align-items:center;justify-content:space-between;min-height:48px}
+.month h3{flex:1;text-align:center;font-size:1.3rem}
+.month button{width:48px;height:48px;border-radius:50%;background:var(--tile);font-size:1.7rem;line-height:1}
+.month button:disabled{opacity:.35}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.25rem;margin:.5rem 0 .9rem}
+.days div{display:flex;flex-direction:column;align-items:center;height:4.6rem;padding:.1rem .1rem 0;border-radius:.6rem;background:var(--tile);font-size:.95rem;line-height:1.2;color:var(--soft)}
+.days .now{box-shadow:inset 0 0 0 2px var(--button)}
+.days .flower{flex:1;min-height:0;border-bottom:.3rem solid var(--sage);border-radius:0 0 .4rem .4rem}
+.sum{font-weight:700;text-align:center}
+.growing .hint{margin-top:.4rem;text-align:center}
 .count{color:var(--soft);font-size:1.05rem}
 .tile:active,.play:active,.pill:active{transform:scale(.96)}
 .picture{flex:none;display:grid;place-items:center;width:3.1rem;height:3.1rem;font-size:2rem;line-height:1;border-radius:.9rem;background:var(--tile)}

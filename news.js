@@ -2,6 +2,7 @@
 //   picture  a drawing named in pictures.js        url  (optional) one of our own games, for a Play button
 window.NEWS = [
   { day: "2026-12-24", changes: [
+    { picture: "beds", title: "Your garden", words: "Finish any puzzle and a flower grows on the home page. Each month has its own." },
     { picture: "moon", title: "Dark colors", words: "Easier on the eyes at night. Pick Dark in Options, or let it follow your phone." },
     { picture: "calendar", title: "Holidays all year", words: "Valentine’s Day, Halloween, Thanksgiving and more each bring their own colors, drawings and puzzles." },
     { picture: "jigsaw", title: "Six new jigsaws", words: "The beach, a steam train, frogs on a pond, a flower shop, a kitchen full of pies, and a kitten in the knitting.", url: "jigsaw.html" },
