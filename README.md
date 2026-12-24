@@ -14,9 +14,9 @@ on a phone or tablet like any other app.
 
 - **A puzzle for today.** A new pick waits at the top each day, the same for everyone, and the kind of puzzle changes
   from day to day.
-- **Five games of its own**, with no ads, that work offline: Solitaire, FreeCell, Tri Peaks, a jigsaw and a
-  Christmas word search. The other puzzles are links to good free ones around
-  the web, and each says which website it opens.
+- **Five games of its own**, with no ads, that work offline: Solitaire, FreeCell, Tri Peaks, a jigsaw and a word
+  search. The word search has Christmas words in season, and a new theme each day the rest of the year.
+- **About two dozen more around the web.** They're good free ones, and each says which website it opens.
 - **A daily game to compare.** Each of its own games starts with one that's the same for everyone that day, and the
   result can be shared without giving anything away.
 - **No impossible card games.** Solitaire and Tri Peaks deals are solved by the app before they're dealt, and
@@ -96,7 +96,7 @@ GitHub, even from a phone.
 | --- | --- |
 | The puzzles, the Christmas dates, and who gets a text when someone asks for a puzzle | `puzzles.js` |
 | The small drawing for a puzzle (an emoji works too) | `pictures.js` |
-| The words in the Christmas word search | the top of `word-search.js` |
+| The words and themes in the word search | the top of `word-search.js` |
 | The jigsaw pictures | `jigsaw/`, listed at the top of `jigsaw.js` and in `sw.js` |
 | The preview shown when the link is sent in Messages | `icons/share.png` and the top of `index.html` |
 

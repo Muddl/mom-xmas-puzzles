@@ -43,7 +43,7 @@ window.APP = {
        about  one plain sentence
        tip    (optional) what to tap or know when it opens
        daily  (optional) false for one that isn't the same for everyone each day. It stays out of "Today's puzzle"
-       christmas  (optional) true shows it only while the Christmas look is on
+       christmas  (optional) true shows it only while the Christmas look is on, false only while it's off
      To add one, copy a whole { ... }, block. To remove one, delete its block. */
   puzzles: [
 
@@ -108,6 +108,11 @@ window.APP = {
       time: "15 minutes", level: "Medium",
       about: "Slide your finger from letter to letter to find the hidden words.",
       tip: "A short practice comes first." },
+
+    { name: "Word Search", group: "Words", picture: "magnifier", christmas: false,
+      url: "word-search.html",
+      time: "10 minutes", level: "Medium",
+      about: "Made just for you. Find eight words that go together, with a new theme every day." },
 
     { name: "Jigsaw Puzzle", group: "Pictures and places", picture: "jigsaw",
       url: "jigsaw.html",

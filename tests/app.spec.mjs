@@ -64,7 +64,7 @@ test("Today's puzzle", async ({ page }) => {
   });
   await step(page, "“Show me a different one” goes through them all", async () => {
     const wanted = await page.evaluate(() =>
-      window.APP.puzzles.filter((p) => p.daily !== false).map((p) => p.name).sort());
+      window.APP.puzzles.filter((p) => p.daily !== false && p.christmas !== false).map((p) => p.name).sort());
     const seen = [];
     for (let i = 0; i < wanted.length; i++) {
       seen.push(await today(page).textContent());
@@ -116,7 +116,7 @@ test("Menus", { tag: "@tablet" }, async ({ page }) => {
 test("Opening a puzzle", { tag: "@tablet" }, async ({ page }) => {
   await at(page, "2027-01-05T09:00:00-05:00");
   await page.goto("./");
-  const puzzles = await page.evaluate(() => window.APP.puzzles);
+  const puzzles = await page.evaluate(() => window.APP.puzzles.filter((p) => p.christmas !== false)); // January 5 is still Christmas here
   await step(page, "The Play button opens today's puzzle", async () => {
     const name = await today(page).textContent();
     const play = page.getByRole("link", { name: "Play " + name, exact: true });
@@ -294,7 +294,8 @@ test("Christmas word search", { tag: "@tablet" }, async ({ page }) => {
   });
 });
 
-test("The word search is a fair challenge every day", async ({ page }) => {
+for (const [season, day] of [["at Christmas", "2026-12-24T10:00:00-05:00"], ["all year", "2027-02-02T10:00:00-05:00"]]) test(`The word search is a fair challenge ${season}`, async ({ page }) => {
+  await at(page, day);
   await page.goto("./word-search.html");
   const boards = [];
   for (let i = 0; i < 60; i++) { // "New word search" makes them the same way as each day's own
@@ -318,6 +319,42 @@ test("The word search is a fair challenge every day", async ({ page }) => {
     expect(Object.values(times).filter((n) => n > 1).length, "words cross and share letters").toBeGreaterThanOrEqual(4);
   }
   for (const way in used) expect(used[way], way).toBeGreaterThan(20);
+});
+
+test("The word search after Christmas", { tag: "@tablet" }, async ({ page }) => {
+  await at(page, "2026-12-24T10:00:00-05:00");
+  await page.goto("./");
+  await step(page, "At Christmas there's only the Christmas one", async () => {
+    await tile(page, "Words").click();
+    await expect(sheet(page).getByRole("link", { name: "Play Word Search", exact: true })).toHaveCount(0);
+  });
+  await at(page, "2027-02-02T10:00:00-05:00");
+  await page.reload();
+  await step(page, "Afterwards there's one with a theme", async () => {
+    await tile(page, "Words").click();
+    await follow(page, sheet(page).getByRole("link", { name: "Play Word Search", exact: true }));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^(?!Christmas)[A-Z][a-z]+ Word Search$/);
+    await expect(page.locator("html")).not.toHaveClass(/christmas/);
+    await expect(page.locator("#words li")).toHaveCount(8);
+  });
+  const theme = await page.getByRole("heading", { level: 1 }).textContent();
+  await step(page, "It can be finished and shared like the others", async () => {
+    await page.evaluate(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
+    const letters = await page.locator("#letters button").allTextContents();
+    for (const word of await page.locator("#words li").allTextContents()) {
+      const cells = findWord(letters, word)[0];
+      for (const cell of [cells[0], cells.at(-1)]) await page.locator(`#letters [data-cell="${cell}"]`).click();
+    }
+    await expect(page.locator("#done strong")).toHaveText("You found them all! Well done, Amy.");
+    await page.getByRole("button", { name: "Share how it went" }).click();
+    expect((await page.evaluate(() => window.shared)).text).toMatch(new RegExp(`^${theme}, Feb 2\n🌼{8}\nAll 8 words, no hints\nhttps?:`, "u"));
+  });
+  await step(page, "Another day has another theme", async () => {
+    await at(page, "2027-02-03T10:00:00-05:00");
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Word Search$/);
+    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(theme);
+  });
 });
 
 test("A word search saved before they got harder", async ({ page }) => {
@@ -1098,7 +1135,7 @@ test("Turning a tablet mid-jigsaw", { tag: "@android" }, async ({ page }) => {
 });
 
 test.describe("Games on other websites", { tag: "@tablet" }, () => {
-  const OWN = ["Christmas Word Search", "Jigsaw Puzzle", "Solitaire", "FreeCell", "Tri Peaks"];
+  const OWN = ["Christmas Word Search", "Word Search", "Jigsaw Puzzle", "Solitaire", "FreeCell", "Tri Peaks"];
 
   for (const [look, day] of [["Christmas look", "2026-12-24T10:00:00-05:00"], ["everyday look", "2027-02-02T10:00:00-05:00"]]) {
     test(`Which games open another website, in the ${look}`, async ({ page }) => {

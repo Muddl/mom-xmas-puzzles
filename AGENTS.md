@@ -31,7 +31,7 @@ a server.
 | `daily.js` | Shared by our own games: the day's shared puzzle, the finished note and sharing a result |
 | `cards.html`, `cards.js`, `card-rules.js` | The card games. The rules and solvers are apart from the drawing code |
 | `jigsaw.html`, `jigsaw.js`, `jigsaw/` | The jigsaw and its pictures |
-| `word-search.html`, `word-search.js` | The Christmas word search |
+| `word-search.html`, `word-search.js` | The word search: Christmas words in season, a theme a day the rest of the year |
 | `sw.js` | Offline use |
 | `tests/` | `app.spec.mjs` is the whole suite |
 
@@ -51,7 +51,7 @@ a server.
 
 - It follows `christmasLook` in `puzzles.js`: December 1 to January 6, every year. `look.js` puts the class `christmas`
   on the page, and `styles.css` does the rest.
-- Puzzles marked `christmas: true` only show while it's on. The jigsaw's Christmas pictures do the same.
+- Puzzles marked `christmas: true` only show while it's on, and `christmas: false` only while it's off. The jigsaw's Christmas pictures do the same.
 - The Home Screen icon is one design all year, because iPhones seem to keep the one from the day it was added.
 
 ## Things that will catch you out
