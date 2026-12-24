@@ -357,7 +357,7 @@
   }
   // Cards that nothing needs any more go home by themselves, one after another.
   function tidyUp(rules) {
-    var next = rules.tidy(state);
+    var next = rules.tidy(state) || (rules.finish && rules.finish(state));
     if (!next) return;
     busy = true;
     setTimeout(function () {
