@@ -34,6 +34,7 @@ a server.
 | `look.js` | Shared by every page: the saved name, animations on or off, and the Christmas look |
 | `dark.js` | Light or dark colors. It's the last thing in the head and has no `defer`, so nothing shows before the colors are right. It also says so when a script doesn't arrive |
 | `daily.js` | Shared by our own games: the day's shared puzzle, the finished note with another game to go on to, sharing a result, planting the garden, bringing a hint into sight (`reveal`) and the small movements |
+| `guides.js` | The "How to play" button and sheet in every game of ours, with the words and a small drawing for each. A new game needs its own there. When a game changes how it's played, change its guide too |
 | `garden.js` | Your garden, on the home page: a flower for each day with a puzzle finished, and the twelve drawings, one a month |
 | `cards.html`, `cards.js`, `card-rules.js` | The card games. The rules and solvers are apart from the drawing code |
 | `jigsaw.html`, `jigsaw.js`, `jigsaw/` | The jigsaw and its pictures. A test checks that no two pieces of a picture look alike |
@@ -132,7 +133,7 @@ a server.
 Every feature has a test that uses the app the way a person would. Add one with each change, and run it before opening a
 pull request. The commands are in the README.
 
-- List a new game in `OURS` in `tests/helpers.mjs`. The general checks and the accessibility check then include it: offline, large text, older tablets,
+- List a new game in `OURS` in `tests/helpers.mjs`, and write its guide in `guides.js`. The general checks and the accessibility check then include it: offline, large text, older tablets,
   today's puzzle for everyone, and more.
 - Tests set their own dates, so they don't go stale.
 - Don't name a particular outside game in a test. Use `outsideGame(page)`, so that removing a puzzle breaks nothing.
