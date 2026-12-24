@@ -1431,9 +1431,8 @@ test.describe("First-time welcome", () => {
     await page.goto("./");
     await page.evaluate(() => { document.documentElement.style.font = "28px sans-serif"; });
     const fits = async () => {
-      await page.waitForTimeout(500); // the step has slid in
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-      expect(await page.locator("#sheet-body").evaluate((b) => b.scrollWidth - b.clientWidth)).toBeLessThanOrEqual(0);
+      const over = () => page.evaluate(() => { const b = document.getElementById("sheet-body"); return Math.max(document.documentElement.scrollWidth - innerWidth, b.scrollWidth - b.clientWidth); });
+      await expect.poll(over).toBeLessThanOrEqual(0); // once the step has slid in, however slow the machine is
     };
     await step(page, "The name step fits a small phone", async () => {
       await nameBox(page).fill("Wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww");
