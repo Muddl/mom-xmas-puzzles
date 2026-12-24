@@ -4908,7 +4908,7 @@ test("The page of pieces", async ({ page }) => {
 // Whatever is saved on the device, a page has to open: nobody would know how to clear it.
 test("Every page opens even when what it saved is damaged", async ({ page }) => {
   test.slow();
-  const keys = ["three", "favorites", "added", "finished", "garden", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "mystery", "untangle", "pairs", "seek", "decorate", "decorate-house"];
+  const keys = ["three", "favorites", "added", "finished", "garden", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "sudoku-level", "mystery", "untangle", "pairs", "seek", "decorate", "decorate-house"];
   const pages = { "": "#today a", ...OURS };
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -4939,6 +4939,43 @@ test("A page asks for its files all at once", async ({ page }) => {
     await page.goto(address);
     await expect(page.locator(OURS[address]).first()).toBeVisible();
     expect(most).toBeGreaterThan(3); // one after another, it would be 1
+  });
+});
+
+test("When part of a page doesn't arrive, it says so and tries again", async ({ page }) => {
+  let lost = true;
+  await page.route("**/play.js", (route) => lost ? route.abort() : route.continue());
+  await page.goto("sudoku.html");
+  await expect(page.getByRole("alert")).toContainText("Part of this page didn’t load.");
+  lost = false;
+  await button(page, "Try again").click();
+  await expect(page.locator("#board button")).toHaveCount(81);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
+test("Any level of Sudoku counts for today, and the level is remembered", async ({ page }) => {
+  await at(page, "2027-02-02T10:00:00-05:00");
+  await page.goto("sudoku.html");
+  await expect(page.getByRole("link", { name: "Gentle" })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("link", { name: "Medium" }).click();
+  await expect(page.getByRole("link", { name: "Medium" })).toHaveAttribute("aria-current", "page");
+  await step(page, "It opens on the level played last", async () => {
+    await page.goto("sudoku.html");
+    await expect(page.getByRole("link", { name: "Medium" })).toHaveAttribute("aria-current", "page");
+  });
+  await step(page, "Finishing it marks Sudoku finished on the home page", async () => {
+    await page.evaluate(() => window.daily.finish("sudoku.html?level=medium"));
+    await page.goto("./");
+    await tile(page, "Trivia and logic").click();
+    await expect(sheet(page).locator("li", { hasText: "Sudoku" }).first()).toContainText("Finished today");
+    await done(page);
+  });
+  await step(page, "And Gentle can be picked again", async () => {
+    await page.goto("sudoku.html");
+    await page.getByRole("link", { name: "Gentle" }).click();
+    await expect(page.getByRole("link", { name: "Gentle" })).toHaveAttribute("aria-current", "page");
+    await page.goto("sudoku.html");
+    await expect(page.getByRole("link", { name: "Gentle" })).toHaveAttribute("aria-current", "page");
   });
 });
 

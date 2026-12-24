@@ -12,3 +12,22 @@ window.wearColors = function () {
 window.wearColors();
 // When the phone itself turns dark for the evening
 (function (phone) { if (phone.addEventListener) phone.addEventListener("change", window.wearColors); })(matchMedia("(prefers-color-scheme: dark)"));
+
+// On a weak signal a file can go missing on the way, and a page without all of its scripts has buttons that do nothing. It says so.
+addEventListener("error", function (e) {
+  "use strict";
+  if (!e.target || e.target.tagName !== "SCRIPT" || document.getElementById("lost")) return;
+  var note = document.createElement("div"), words = document.createElement("p"), again = document.createElement("button");
+  note.id = "lost";
+  note.className = "note-done";
+  note.setAttribute("role", "alert");
+  words.textContent = "Part of this page didn’t load. The signal may be weak.";
+  again.type = "button";
+  again.className = "play";
+  again.textContent = "Try again";
+  again.addEventListener("click", function () { location.reload(); });
+  note.appendChild(words);
+  note.appendChild(again);
+  document.body.insertBefore(note, document.body.firstChild);
+  document.documentElement.classList.remove("waiting");
+}, true);

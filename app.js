@@ -88,7 +88,8 @@
     var saved = load("finished", {});
     return saved.day === dayNumber(new Date()) ? saved : { day: dayNumber(new Date()), urls: [] };
   }
-  function isMarked(list, p) { return (todaysRecord()[list] || []).indexOf(p.url) >= 0; }
+  // Any level of a game counts for it.
+  function isMarked(list, p) { return (todaysRecord()[list] || []).some(function (u) { return u === p.url || String(u).split("?level=")[0] === p.url; }); }
   function remember(list, p, on) {
     var all = todaysRecord();
     all[list] = (all[list] || []).filter(function (u) { return u !== p.url; }).concat(on ? p.url : []);

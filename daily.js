@@ -118,7 +118,8 @@
 
   // One of our own games to go on to: another kind, not finished today, and right for the time of year. Null once they're all done.
   function another(url) {
-    var app = window.APP, christmas = document.documentElement.classList.contains("christmas"), file = url.split("?")[0], all = record().urls;
+    var app = window.APP, christmas = document.documentElement.classList.contains("christmas"), file = url.split("?")[0];
+    var all = record().urls.map(function (u) { return String(u).split("?level=")[0]; }); // any level of a game counts for it
     var ours = (app && app.puzzles || []).filter(function (p) { return !/^https?:/i.test(p.url) && p.daily !== false && (p.christmas === undefined || p.christmas === christmas); });
     var here = ours.filter(function (p) { return p.url === url; })[0] || ours.filter(function (p) { return p.url.split("?")[0] === file; })[0];
     var left = ours.filter(function (p) { return p !== here && p.url !== url && all.indexOf(p.url) < 0; });
