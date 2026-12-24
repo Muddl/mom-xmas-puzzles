@@ -49,6 +49,7 @@
   function pictureOf(p) {
     var out = window.drawPicture(craft(p) ? craft(p).picture : p.picture), art = hunt(p) && window.holidayArt(hunt(p)[1]);
     if (art) out.innerHTML = '<svg viewBox="-4 -4 56 56">' + art + "</svg>";
+    out.setAttribute("aria-hidden", "true"); // some have letters in them
     return out;
   }
   function called(p) { var day = special(p); return craft(p) ? craft(p).name : hunt(p) ? hunt(p)[0] : day ? (day.title || day.name) + " Word Search" : p.name; }
@@ -227,7 +228,7 @@
       row.appendChild(words);
       row.appendChild(el("span", "go", got ? "" : begun ? "Carry on" : "Play"));
       if (got) row.lastChild.innerHTML = CHECK;
-      row.setAttribute("aria-label", (got ? "Open it again: " : begun ? "Carry on with " : "Play ") + called(p));
+      row.removeAttribute("aria-label"); // it says all that itself: the name, the kind, how long, and Play
       box.appendChild(row);
     });
     if (done && done === three.length) box.appendChild(el("p", "three-done", "That’s all three" + (app.name ? ", " + app.name : "") + "!"));
@@ -394,12 +395,13 @@
       ours.forEach(function (p) {
         var li = el("li"), a = link(p, "icon"), got = isMarked("urls", p);
         a.textContent = "";
+        a.removeAttribute("aria-label"); // its name is all it needs
         a.appendChild(pictureOf(p));
         a.appendChild(el("span", "", called(p)));
         if (got) {
           a.classList.add("got");
           a.firstChild.insertAdjacentHTML("beforeend", CHECK);
-          a.setAttribute("aria-label", "Play " + called(p) + ", finished today");
+          a.lastChild.insertAdjacentHTML("afterend", '<i role="img" aria-label="finished today"></i>');
         }
         li.appendChild(a);
         icons.appendChild(li);

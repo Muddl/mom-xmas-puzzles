@@ -83,7 +83,7 @@ test("Special days", async ({ page }) => {
 test("Every puzzle in sight @tablet", { tag: "@android" }, async ({ page }) => {
   await at(page, "2027-02-02T10:00:00-05:00");
   await page.goto("./");
-  const shelf = page.locator("#shelf"), icon = (name) => shelf.getByRole("link", { name: "Play " + name, exact: true });
+  const shelf = page.locator("#shelf"), icon = (name) => shelf.getByRole("link", { name, exact: true });
   await step(page, "Each of our games is there once, under its kind, and no other website is", async () => {
     const wanted = await page.evaluate(() => window.APP.puzzles.filter((p) => !p.christmas && !/^http/.test(p.url)).map((p) => p.url).sort());
     expect((await shelf.getByRole("link").evaluateAll((all) => all.map((a) => a.getAttribute("href").replace("./", "")))).sort()).toEqual(wanted);
@@ -95,7 +95,7 @@ test("Every puzzle in sight @tablet", { tag: "@android" }, async ({ page }) => {
   await step(page, "One that's finished today has a check mark, for the eye and the ear", async () => {
     await page.evaluate(() => window.daily.finish("trivia.html"));
     await page.goto("./");
-    const trivia = shelf.getByRole("link", { name: "Play Trivia, finished today" });
+    const trivia = shelf.getByRole("link", { name: "Trivia finished today" });
     await expect(trivia.locator(".picture svg").last()).toBeVisible();
     await expect(shelf.locator(".got")).toHaveCount(1);
   });
@@ -3996,7 +3996,7 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
     await step(page, "The home page shows which is finished, and keeps the others ready", async () => {
       await follow(page, page.getByRole("link", { name: "All puzzles" }));
       await expect(one(page, "Jigsaw Puzzle")).toContainText("Finished");
-      await expect(one(page, "Jigsaw Puzzle")).toHaveAccessibleName("Open it again: Jigsaw Puzzle");
+      await expect(one(page, "Jigsaw Puzzle")).toHaveAccessibleName(/^Jigsaw Puzzle\s*Finished$/);
       await expect(page.locator("#today .got")).toHaveCount(1);
       await expect(more).toBeHidden();
     });
@@ -4032,11 +4032,11 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
     await step(page, "The button offers to carry on, and only on that one", async () => {
       await follow(page, page.getByRole("link", { name: "All puzzles" }));
       await expect(open).toContainText("Carry on");
-      await expect(open).toHaveAccessibleName("Carry on with Christmas Word Search");
+      await expect(open).toHaveAccessibleName(/^Christmas Word Search\s*A thinker, 10\smin\s*Carry on$/);
       await expect(page.locator("#today .go").filter({ hasText: "Play" })).toHaveCount(2);
     });
     await step(page, "And the next time it comes, it's a new one", async () => {
-      await at(page, "2026-12-28T10:00:00-05:00"); // the word search again
+      await at(page, "2027-12-24T10:00:00-05:00"); // the word search again
       await page.reload();
       await expect(open).toContainText("Play");
     });
