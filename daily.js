@@ -18,7 +18,22 @@
     var all = record();
     if (all.urls.indexOf(url) < 0) all.urls.push(url);
     try { localStorage.setItem("finished", JSON.stringify(all)); } catch (e) {}
+    plant();
   }
+  // Every day with something finished keeps a flower in the garden (garden.js): { 20811: 2 } means two that day.
+  // "finished" only ever holds the last day the app was used, so this also runs as each page opens, before a new day replaces it.
+  function plant() {
+    try {
+      var last = JSON.parse(localStorage.getItem("finished")), was = localStorage.getItem("garden"), all = {};
+      try { all = JSON.parse(was) || {}; } catch (e) {}
+      if (typeof all !== "object" || Array.isArray(all)) all = {};
+      if (!last || !(last.day > 0) || !Array.isArray(last.urls)) return;
+      if (last.urls.length) all[last.day] = last.urls.length;
+      else delete all[last.day];
+      if (JSON.stringify(all) !== (was || "{}")) localStorage.setItem("garden", JSON.stringify(all));
+    } catch (e) {}
+  }
+  plant();
 
   // Random numbers that come out the same on every device for the same seed.
   function from(seed) {
@@ -101,5 +116,5 @@
     if (!document.hidden && dayNumber(new Date()) !== today) location.reload();
   });
 
-  window.daily = { today: today, from: from, done: done, finish: finish, celebrate: celebrate, note: note, move: move, moveAll: moveAll };
+  window.daily = { today: today, from: from, done: done, finish: finish, plant: plant, celebrate: celebrate, note: note, move: move, moveAll: moveAll };
 })();

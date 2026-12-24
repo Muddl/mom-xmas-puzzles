@@ -82,7 +82,13 @@
     var all = todaysRecord();
     all[list] = (all[list] || []).filter(function (u) { return u !== p.url; }).concat(on ? p.url : []);
     save("finished", all);
+    if (window.daily && window.daily.plant) window.daily.plant();
+    showGarden();
   }
+  function showGarden() { if (window.garden && $("garden")) window.garden.fillTile($("garden"), dayNumber(new Date())); }
+  if ($("garden")) $("garden").addEventListener("click", function () {
+    openSheet("Your garden", [window.garden.months(dayNumber(new Date()))]);
+  });
   function markToday(list, p, on) {
     remember(list, p, on);
     [].forEach.call(document.querySelectorAll(".finish"), function (n) { n.update(); });
@@ -185,6 +191,7 @@
       showDrift(christmas);
       showEmblem(christmas);
     }
+    showGarden();
     var p = onTop();
     var box = $("today");
     box.textContent = "";

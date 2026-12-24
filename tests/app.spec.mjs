@@ -3200,6 +3200,61 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
     });
   });
 
+  test("A garden that grows with every day of puzzles @tablet", { tag: "@android" }, async ({ page, context }) => {
+    const garden = button(page, /^Your garden/);
+    const grown = () => sheet(page).getByRole("img");
+    // Finish one on another website, since that takes a single tap.
+    const finishOne = async (game) => {
+      await tile(page, game.group).click();
+      const row = sheet(page).locator(".puzzle").filter({ hasText: game.about });
+      const opening = context.waitForEvent("page");
+      await row.getByRole("link", { name: "Play " + game.name }).click();
+      await (await opening).close();
+      await row.getByRole("button", { name: "I finished it" }).click();
+      return row;
+    };
+    await at(page, "2026-12-30T10:00:00-05:00");
+    await page.goto("./");
+    await step(page, "Nothing to see before the first puzzle is finished", () => expect(garden).toBeHidden());
+    const game = await outsideGame(page), row = await finishOne(game);
+    await step(page, "Finishing one grows a flower", async () => {
+      await done(page);
+      await expect(garden).toHaveText("Your garden 1 flower");
+    });
+    await step(page, "Taking it back takes the flower away", async () => {
+      await tile(page, game.group).click();
+      await row.getByRole("button", { name: "Finished today" }).click();
+      await expect(page.locator("#garden")).toBeHidden();
+      await row.getByRole("button", { name: "I finished it" }).click();
+      await done(page);
+    });
+    await step(page, "One of our own games grows one too, even when the home page isn't opened that day", async () => {
+      await at(page, "2026-12-31T10:00:00-05:00");
+      await page.goto("jigsaw.html");
+      await finishJigsaw(page);
+      await at(page, "2027-01-02T10:00:00-05:00");
+      await page.goto("jigsaw.html");
+      await finishJigsaw(page);
+      await page.goto("./");
+      await expect(garden).toHaveText("Your garden 3 flowers");
+    });
+    await step(page, "The garden shows this month, with a flower on the right day", async () => {
+      await garden.click();
+      await expect(sheet(page)).toContainText("January 2027");
+      await expect(grown()).toHaveCount(1);
+      await expect(grown()).toHaveAccessibleName("January 2: 1 puzzle finished");
+      await expect(sheet(page)).toContainText("January grows snowdrops");
+    });
+    await step(page, "And the month before", async () => {
+      await expect(button(page, "The month after")).toBeDisabled();
+      await button(page, "The month before").click();
+      await expect(sheet(page)).toContainText("December 2026");
+      await expect(grown()).toHaveCount(2);
+      await expect(sheet(page)).toContainText("December grows poinsettias");
+      await expect(button(page, "The month before")).toBeDisabled();
+    });
+  });
+
   test("A puzzle on another website", async ({ page, context }) => {
     await at(page, "2026-12-24T10:00:00-05:00");
     await page.goto("./");
@@ -3657,7 +3712,7 @@ test("The page of pieces", async ({ page }) => {
 // Whatever is saved on the device, a page has to open: nobody would know how to clear it.
 test("Every page opens even when what it saved is damaged", async ({ page }) => {
   test.slow();
-  const keys = ["favorites", "added", "finished", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "mystery", "untangle"];
+  const keys = ["favorites", "added", "finished", "garden", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "mystery", "untangle"];
   const pages = { "": "#today a", ...OURS };
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
