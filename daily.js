@@ -168,10 +168,18 @@
     box.appendChild(words);
   }
 
+  // Brings something a hint points to into sight, on a small screen or with large text.
+  function reveal(thing) {
+    var box = thing.getBoundingClientRect();
+    if (box.top >= 0 && box.bottom <= innerHeight) return;
+    thing.style.scrollMargin = "1rem";
+    thing.scrollIntoView({ block: "nearest", behavior: document.documentElement.classList.contains("still") ? "auto" : "smooth" });
+  }
+
   // A Home Screen app can stay open overnight. Games in progress are saved, so starting again is safe.
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && dayNumber(new Date()) !== today) location.reload();
   });
 
-  window.daily = { today: today, from: from, done: done, finish: finish, plant: plant, celebrate: celebrate, note: note, move: move, moveAll: moveAll };
+  window.daily = { today: today, from: from, done: done, finish: finish, plant: plant, celebrate: celebrate, note: note, move: move, moveAll: moveAll, reveal: reveal };
 })();

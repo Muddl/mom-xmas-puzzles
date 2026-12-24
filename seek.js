@@ -6,7 +6,8 @@
   var HIGH = 600, SIZE = 58; // a picture is 800 by 600, and the board shows a square part of it. SIZE is how big a thing is
   var EVERYDAY = { garden: "A flower garden", teatime: "A table set for tea", sea: "A whale under the sea", balloons: "Hot air balloons", fox: "A fox asleep in the woods",
     lighthouse: "A lighthouse by the sea", desert: "A camper under the desert stars", cottage: "A cottage and its garden", owls: "Four owls in the moonlight", farm: "A farm with a red barn",
-    beach: "A sandcastle at the beach", knitting: "A kitten in the knitting basket", train: "A steam train on a bridge", pond: "Frogs on a pond", bakery: "A kitchen full of pies", flowershop: "A flower shop" };
+    beach: "A sandcastle at the beach", knitting: "A kitten in the knitting basket", train: "A steam train on a bridge", pond: "Frogs on a pond", bakery: "A kitchen full of pies", flowershop: "A flower shop",
+    cabin: "A log cabin in the snow", rain: "Umbrellas outside a bookshop", carousel: "A carousel at the fair", orchard: "Apple picking in the fall" };
   var CHRISTMAS = { gingerbread: "A gingerbread house", penguins: "Penguins on the ice", reindeer: "Reindeer in the snow", village: "A snowy village", fireside: "A cat by the fire", cardinals: "Two cardinals in the snow" };
 
   var $ = function (id) { return document.getElementById(id); }, board = $("board"), list = $("list");

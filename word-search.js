@@ -280,11 +280,16 @@
   });
 
   $("hint").addEventListener("click", function () {
-    var word = Object.keys(puzzle.places).filter(function (w) { return !isFound(w); })[0];
+    var word = Object.keys(puzzle.places).filter(function (w) { return !isFound(w); })[0], cells = puzzle.places[word];
+    var again = buttons[cells[0]].classList.contains("nudge"); // a second hint for a word circles its last letter too
     setStart(null);
     state.hinted = (state.hinted || []).filter(function (w) { return w !== word; }).concat(word);
     save();
-    buttons[puzzle.places[word][0]].classList.add("nudge");
+    var circled = again ? [cells[0], cells[cells.length - 1]] : [cells[0]];
+    circled.forEach(function (c) { buttons[c].classList.add("nudge"); });
+    [].forEach.call($("words").children, function (li) { li.classList.toggle("asked", li.textContent === word); });
+    move(buttons[circled[circled.length - 1]], "pop");
+    if (window.daily.reveal) window.daily.reveal(buttons[circled[circled.length - 1]]);
   });
   if ($("next")) $("next").addEventListener("click", function () {
     another();

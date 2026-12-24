@@ -29,7 +29,8 @@
     });
     return clues;
   }
-  var CLUES = read(window.CROSSWORD), OWN = window.holiday && (window.CROSSWORD_HOLIDAYS || {})[window.holiday.name];
+  var many = daily.today >= 20813 && window.CROSSWORD_MORE; // the day the newer words join in
+  var CLUES = read(window.CROSSWORD + (many || "")), OWN = window.holiday && (window.CROSSWORD_HOLIDAYS || {})[window.holiday.name];
   var FESTIVE = OWN ? read(OWN) : christmas ? read(window.CROSSWORD_CHRISTMAS) : {};
   function clueFor(word) { return FESTIVE[word] || CLUES[word]; }
   function shuffle(list, random) {
@@ -65,17 +66,20 @@
   // BELL and BELLS, or SNOW and SNOWY, shouldn't meet.
   function alike(a, b) { return a.indexOf(b) === 0 || b.indexOf(a) === 0; }
 
-  // Each word sits out two days of every three, so none comes back too soon. A holiday's own are always in.
+  // Each word is in one day of every fifteen, so none comes back too soon. There are fewer for Christmas, so those are in one
+  // day of three, and a holiday's own always are.
   function isIn(word, turn) {
     if (OWN && word in FESTIVE) return true;
+    var days = many && !(word in FESTIVE) ? 15 : 3;
     var sum = turn;
     for (var i = 0; i < word.length; i++) sum += word.charCodeAt(i) * (i + 1);
-    return sum % 3 === 0;
+    return sum % days === 0;
   }
 
   function build(random, turn) {
     var festive = Object.keys(FESTIVE);
-    for (;;) {
+    for (var tried = 0; ; tried++) {
+      if (tried > 60) turn++, tried = 0; // the day's words don't fit together, so try another day's
       var open = SHAPES[Math.floor(random() * SHAPES.length)].replace(/ /g, "").split("").map(function (c) { return c === "o"; });
       var all = places(open), letters = [], used = [], tries = 0;
       var words = shuffle(Object.keys(CLUES).filter(function (w) { return !(w in FESTIVE); }).concat(festive).filter(function (w) { return isIn(w, turn); }), random);
@@ -203,16 +207,17 @@
   }
 
   // Small movements. A daily.js saved before an update may not have them yet.
-  var move = window.daily.move || function () {}, moveAll = window.daily.moveAll || function () {};
+  var move = window.daily.move || function () {}, moveAll = window.daily.moveAll || function () {}, reveal = window.daily.reveal || function () {};
   // A letter lands, and a word that's now full ripples, right or not.
   function land(i) {
     move(cells[i].lastChild, "pop");
     wordsAt(i).forEach(function (p) { if (!p.cells.some(isEmpty)) moveAll(p.cells.map(function (c) { return cells[c].lastChild; }), "pop", 45); });
   }
 
-  // Put a letter in the square, and go on to the next one that's empty.
+  // Put a letter in the square, and go on to the next one that's empty. Typing over a letter goes along the word, so it can be put right.
   function put(letter) {
     if (finished()) return;
+    var over = !isEmpty(here) && word.cells[word.cells.indexOf(here) + 1];
     if (here === wrong) wrong = -1;
     state.letters[here] = letter;
     save();
@@ -224,10 +229,11 @@
       return daily.celebrate();
     }
     var after = word.cells.slice(word.cells.indexOf(here) + 1).concat(word.cells), next = after.filter(isEmpty)[0];
-    if (next !== undefined) return go(next, word);
+    if (over || next !== undefined) go(over || next, word);
+    if (next !== undefined) return;
     var order = puzzle.places, from = order.indexOf(word);
     var open = order.slice(from).concat(order).filter(function (p) { return p.cells.some(isEmpty); })[0];
-    if (open) return begin(open);
+    if (open) return over || begin(open);
     show();
     say("It’s full, but a letter or two isn’t right. A hint will find it.");
   }
@@ -290,10 +296,13 @@
       save();
       wrong = bad;
       go(bad);
+      reveal(cells[bad]);
       return say("This letter isn’t right. Type another over it.");
     }
     if (!isEmpty(here)) begin(word.cells.some(isEmpty) ? word : puzzle.places.filter(function (p) { return p.cells.some(isEmpty); })[0]);
+    var filled = here;
     put(puzzle.letters[here]);
+    reveal(cells[filled]);
   });
   $("next").addEventListener("click", function () {
     another();

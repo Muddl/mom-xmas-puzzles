@@ -874,4 +874,15 @@
 
   showToday();
   ready();
+
+  // Coming back from a puzzle opens the page where it was left. A new day, or opening the app afresh, starts at the top.
+  // It's kept for this visit only, and some browsers don't allow even that.
+  addEventListener("pagehide", function () {
+    try { sessionStorage.setItem("place", JSON.stringify([new Date().toDateString(), scrollY])); } catch (e) {}
+  });
+  try {
+    var place = JSON.parse(sessionStorage.getItem("place"));
+    var ours = document.referrer.split("/").slice(0, 3).join("/") === location.origin;
+    if (place && ours && !location.hash && place[0] === new Date().toDateString()) scrollTo(0, Number(place[1]) || 0);
+  } catch (e) {}
 })();

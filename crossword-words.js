@@ -645,6 +645,1122 @@ YOUNG|Not old
 ZEBRA|Animal with black and white stripes
 `;
 
+// These join in from December 26, 2026, so nothing changed on Christmas Eve or Christmas Day. Add new ones here.
+window.CROSSWORD_MORE = `
+ADO|Fuss, as in “much ___ about nothing”
+AID|Help
+ALE|Pub pour
+ARC|Rainbow’s shape
+ARK|Noah’s boat
+ASH|What’s left in the fireplace
+AWE|Feeling at the Grand Canyon
+AXE|Lumberjack’s tool
+BAY|Sheltered bit of sea
+BET|Friendly wager
+BID|Auction offer
+BIN|Recycling holder
+BIT|Small piece
+BOB|Short haircut
+BUD|Flower that hasn’t opened yet
+BUG|Ant or beetle
+BUY|Get at the store
+COB|Corn’s center
+COD|Fish in fish and chips
+COT|Fold-out bed at camp
+COY|Playfully shy
+CRY|Need a tissue
+CUE|Actor’s signal
+CUT|Use scissors
+DAM|Beaver’s building project
+DEW|Morning wetness on the lawn
+DID|“I ___ it my way”
+DIM|Turn down, as the lights
+DIP|Salsa or guacamole
+DUE|Like a library book today
+DUG|Used a shovel
+DUO|Pair of singers
+DYE|Easter egg colorer
+EBB|Go out, as the tide
+EGO|Sense of self
+ERA|Long stretch of history
+EWE|Woolly mother
+FED|Gave dinner to
+FEE|Charge for a service
+FEW|Not many
+FIT|In good shape
+FIX|Repair
+FRY|Cook in hot oil
+FUR|Mink’s coat
+GAP|Space between two teeth
+GAS|Fill-up at the pump
+GEL|Hair styling goo
+GOT|Received
+GUY|Fellow
+HAY|Barn stack
+HEM|Bottom of a skirt
+HER|That woman’s
+HID|Stayed out of sight
+HIM|That man
+HIP|Joint above the thigh
+HIT|Chart-topping song
+HOE|Weeding tool
+HOG|Farm animal in a pen
+HUB|Center of a wheel
+HUE|Shade of color
+HUM|Sing with your mouth closed
+HUT|Simple shelter on the beach
+IMP|Little rascal
+INN|Bed and breakfast
+JAB|Quick punch
+JAW|It drops when you’re amazed
+JET|Fast plane
+JOB|Nine-to-five
+JOG|Easy run
+JUG|Pitcher for lemonade
+KEG|Barrel for root beer
+KID|Young goat
+LAB|Room with test tubes
+LAD|Young fellow
+LAW|What judges know
+LAY|Put down
+LEI|Flower necklace in Hawaii
+LET|Allow
+LIE|Fib
+LIT|Like a candle on a cake
+LOT|Place to park
+LOW|Close to the floor
+MAN|Grown-up boy
+MAY|Month for Mother’s Day
+MEN|Barbershop quartet, usually
+MET|Was introduced to
+NAB|Catch
+NIB|Point of a fountain pen
+NIP|Playful puppy bite
+NOW|This very minute
+ODD|Like one, three and five
+OFF|Not on
+OUR|Belonging to us
+OUT|Not at home
+PAD|Lily’s floating leaf
+PAL|Buddy
+PAW|Cat’s foot
+PAY|Settle the bill
+PEP|Energy
+PIT|Peach’s center
+POD|Group of whales
+POP|Balloon’s ending
+PRY|Open with a crowbar
+PUB|Place for darts and a pint
+PUP|Young seal
+RAM|Horned sheep
+RAW|Like sushi fish
+RAY|Bit of sunshine
+RIM|Edge of a cup
+RIP|Tear in your jeans
+ROB|Steal from
+ROD|Fishing pole
+ROT|Go bad, as old wood
+RUB|Massage
+RYE|Bread for a Reuben
+SAG|Droop in the middle
+SAP|What maple syrup starts as
+SAT|Took a chair
+SAY|Speak
+SHE|That woman
+SOB|Cry hard
+SOY|Bean in tofu
+SPA|Place for a facial
+SPY|007, for one
+STY|Messy room, or a pig’s home
+SUM|Answer in addition
+TAB|Bar bill
+TAR|Sticky road stuff
+TAX|April payment
+TEE|Golf ball’s perch
+TOO|Also
+TOW|Pull a broken-down car
+TRY|Give it a go
+TUG|Pull hard
+TUX|Groom’s rental
+URN|Big coffee server
+VIA|By way of
+WAR|Card game where the high card wins
+WAY|Path
+WEE|Tiny, in Scotland
+WHO|“___’s there?” (knock-knock line)
+WHY|A toddler’s favorite question
+WIT|Clever humor
+WOK|Stir-fry pan
+WON|Came in first
+YAK|Shaggy ox of Tibet
+YAP|Bark like a little dog
+YEW|Evergreen in old churchyards
+YOU|The one reading this
+ZAP|Heat in the microwave
+ABLE|Having what it takes
+AFAR|From a distance
+AGED|Like fine cheese
+AJAR|Open just a crack
+AKIN|Related
+ALAS|“Sad to say”
+ALOE|Plant that soothes a sunburn
+ALSO|As well
+ALTO|Choir voice below soprano
+AMEN|Last word of a prayer
+APEX|Very top
+ARCH|St. Louis landmark
+ARIA|Solo at the opera
+ATOP|Up on
+AUTO|Car
+AWAY|Not home
+AXLE|Bar between two wheels
+BAIT|Worm on a hook
+BALE|Bundle of hay
+BANK|Place for savings
+BASE|First, second or third
+BASS|Lowest singing voice
+BEAK|Toucan’s big feature
+BEAM|Smile brightly
+BEAT|Drummer’s contribution
+BEET|Root in borscht
+BELT|Pants holder-upper
+BEND|Curve in the road
+BLOW|Make a wish on birthday candles
+BOLD|Not timid
+BOLT|Lightning flash
+BOSS|Person in charge
+BRIM|Hat’s edge
+BULB|What a daffodil grows from
+BURN|Forget the toast
+BUSY|Like a bee
+CAFE|Spot for a latte
+CAPE|Superhero’s wear
+CART|Shopper’s pushed thing
+CASH|Bills and coins
+CAST|It’s signed by friends while a leg heals
+CHAT|Friendly talk
+CHIP|Snack with dip
+CLAM|Chowder ingredient
+CLAN|Family group in Scotland
+CLAY|Potter’s material
+CLIP|Paper holder
+CLUB|Suit that looks like a clover
+CODE|Secret message system
+COLA|Fizzy drink
+CONE|Ice cream holder
+COOL|Neither warm nor cold
+COPE|Manage somehow
+CORE|What’s left of an apple
+CORK|Wine bottle stopper
+COST|Price
+CRAB|Beach animal that walks sideways
+CROP|Farmer’s harvest
+CUBE|Ice shape
+CURL|What a hot iron gives hair
+DARE|Truth’s partner in a party game
+DART|It’s thrown at a bull’s-eye
+DASH|Pinch of salt
+DAWN|When the rooster crows
+DEAL|Hand out the cards
+DEEP|Like the far end of the pool
+DIAL|Turn on an old telephone
+DINE|Eat, but fancier
+DIVE|Go in headfirst
+DOLL|Toy with a tiny wardrobe
+DOME|Top of the Capitol
+DOZE|Nod off
+DRAW|Use a pencil, as an artist
+DRIP|Leaky faucet sound
+DROP|Let go of
+DUNE|Sandy hill
+DUSK|Just after sunset
+DUST|What collects on shelves
+EACH|Apiece
+ECRU|Pale beige
+EDIT|Fix up some writing
+ELSE|“Anything ___?”
+EMIT|Give off, as light
+ENVY|Green-eyed feeling
+EPIC|Long heroic tale
+EURO|Money in Paris
+EWER|Fancy water pitcher
+EYES|Potato’s spots
+FADE|Lose color in the sun
+FAME|What movie stars have
+FAST|Like a cheetah
+FEEL|Touch
+FEET|A yard’s three
+FILE|Nail smoother
+FILM|Old camera need
+FIND|Come across
+FINE|Overdue book’s cost
+FIVE|Fingers on a hand
+FLAT|Like a spare-needing tire
+FLEA|Circus performer too small to see
+FLIP|Turn a pancake
+FLOW|Move like a river
+FOAM|Top of a cappuccino
+FOIL|Leftovers wrap
+FOLD|Do the last part of laundry
+FOND|Having a soft spot (for)
+FONT|Typeface
+FOOD|What’s in the fridge
+FORT|Couch-cushion building
+FOUR|Quarts in a gallon
+FREE|Costing nothing
+FUEL|Gas or coal
+FULL|Not wanting dessert
+FUSE|Firecracker’s string
+GAIN|Opposite of loss
+GALA|Fancy fund-raising party
+GEAR|Part of a bike or a clock
+GERM|Sneeze spreader
+GIVE|Donate
+GLAD|Pleased
+GLEE|Great delight
+GLOW|What fireflies do
+GLUE|Model airplane need
+GNAT|Tiny pest at a picnic
+GOAL|Soccer score
+GONG|It’s struck with a big bang
+GOOD|“___ morning!”
+GOWN|Ball wear
+GRAB|Take in a hurry
+GRIN|Big smile
+GRIP|Hold tightly
+GROW|Get taller
+GULF|Water between Florida and Texas
+GULL|Beach bird after your fries
+GUST|Sudden wind
+HALF|Fifty percent
+HALL|Place to hang coats
+HALO|Angel’s ring
+HARD|Not easy
+HARE|Tortoise’s rival
+HAWK|Bird with sharp eyes
+HAZE|Summer afternoon mist
+HEAD|Hat’s place
+HEAL|Get better
+HEEL|Back of a shoe
+HELP|Lend a hand
+HERB|Parsley or sage
+HERD|Group of cows
+HERE|“Present!” in class
+HIDE|Seek’s partner
+HIGH|Way up
+HIKE|Walk in the woods
+HINT|Little clue
+HIVE|Bee’s home
+HOLD|“Please ___” (phone request)
+HOLE|Doughnut’s middle
+HOOF|Horse’s foot
+HOOK|Captain in “Peter Pan”
+HOOP|Basketball goal
+HOOT|Owl’s call
+HOSE|Garden waterer
+HOST|Party giver
+HULA|Dance with swaying hips
+HUNT|Look for eggs at Easter
+HUSH|“Quiet, baby”
+ICON|Little picture on a phone
+INCH|Ruler unit
+ITEM|Thing on a list
+JADE|Green stone
+JAZZ|Louis Armstrong’s music
+JEEP|Rugged vehicle
+JOIN|Become a member
+JUDO|Sport with black belts
+JUNE|Month for many weddings
+JURY|Twelve in a courtroom
+KALE|Curly green in a salad
+KEEN|Eager
+KELP|Underwater forest plant
+KEYS|Piano’s 88
+KISS|Peck on the cheek
+KIWI|Fuzzy green fruit
+LACY|Like a doily
+LADY|Tramp’s love
+LAND|Bring the plane down
+LARK|Bird that sings at dawn
+LAST|Like the caboose
+LATE|After the bell
+LAVA|Volcano’s flow
+LAWN|It needs mowing
+LEAD|Go first
+LEAK|Roofer’s concern
+LEAN|Rest against a wall
+LEAP|Frog’s jump
+LEFT|Most watches’ wrist
+LENS|Camera part
+LIFE|Board game with a spinner
+LIFT|Raise
+LIKE|Give a thumbs up
+LIMB|Tree branch
+LIST|Grocery shopper’s need
+LIVE|Not taped
+LOCK|Key’s partner
+LOFT|Barn’s upper level
+LONG|Like a giraffe’s neck
+LOOK|Use your eyes
+LOOM|Weaver’s machine
+LOOP|Shoelace shape
+LOST|Without a map, maybe
+LOUD|Like a marching band
+LUNG|Breathing organ
+LUTE|Minstrel’s instrument
+LYRE|Small ancient harp
+MAID|Marian of Sherwood Forest
+MAIN|Big street in a small town
+MALL|Shopping spot with a food court
+MALT|Soda fountain treat
+MANY|Lots of
+MARK|Teacher’s A or B
+MASK|Halloween wear
+MAST|Sail’s support
+MATE|One sock, to the other
+MAZE|Cornfield puzzle
+MEOW|Kitty’s comment
+MESA|Flat hill in Arizona
+MESS|What a toddler makes at mealtime
+MILD|Like salsa for beginners
+MILE|About 20 city blocks
+MIND|Care about
+MINE|“Hands off, that’s ___!”
+MISS|Fail to catch
+MIST|Light spray
+MITT|Catcher’s need
+MOAT|Castle’s water ring
+MOLE|Animal that tunnels under the lawn
+MOOD|Frame of mind
+MORE|What Oliver Twist asked for
+MOSS|What a rolling stone doesn’t gather
+MOTH|It’s drawn to the porch light
+MOVE|Take a turn at checkers
+MULE|Stubborn animal
+MYTH|Story of Zeus or Apollo
+NAIL|Hammer’s target
+NAVY|Sailor’s service
+NEED|Have to have
+NEON|Glow of a diner sign
+NEWS|Front-page stuff
+NEXT|“Who’s ___?”
+NONE|Not any
+NOUN|Person, place or thing
+OBOE|Woodwind with a double reed
+ODOR|Skunk’s defense
+OMIT|Leave out
+ONLY|Just
+ONTO|Upon
+OPAL|October birthstone
+ORAL|Kind of exam at the dentist
+OVAL|Shape of an egg
+OVER|“Game ___”
+PACE|Speed
+PACK|Get a suitcase ready
+PAIL|Jack and Jill’s burden
+PALE|Light in color
+PALM|Tree on a tropical beach
+PANT|Breathe like a hot dog
+PART|Hair divider
+PASS|Hand over, as the salt
+PAST|History
+PEAK|Mountaintop
+PEEL|Banana’s cover
+PEEP|Marshmallow chick at Easter
+PERK|Extra benefit of a job
+PEST|Mosquito, for one
+PICK|Guitarist’s need
+PILE|Heap of leaves
+PINT|Half a quart
+PIPE|Plumber’s concern
+PITA|Pocket bread
+PLAN|Think ahead
+PLAY|Show with acts
+PLOT|What happens in a story
+PLOW|Snow remover
+PLUG|Bathtub stopper
+PLUS|Sign in addition
+POET|Robert Frost, for one
+POKE|Jab with a finger
+POLE|Santa’s place, North or not
+POLO|Game on horseback
+PONY|Small horse
+PORK|Bacon’s meat
+PORT|Where ships dock
+POSE|Hold still for the camera
+POST|Fence part
+POUR|Fill a cup from a kettle
+PROM|Dance for high schoolers
+PULL|Sign on a door
+PURR|Happy cat’s sound
+PUSH|Get a swing going
+QUIZ|Short test
+RACE|Indy 500, for one
+RAFT|Huck Finn’s ride
+RAKE|Leaf gatherer
+RAMP|Wheelchair’s way in
+RARE|Hard to find
+REAL|Not fake
+REAR|Back end
+REEF|Coral home for fish
+REEL|Fishing rod part
+RELY|Depend (on)
+RIDE|Ferris wheel, for one
+RIPE|Ready to pick
+RISE|What bread dough does
+RISK|Board game of world conquest
+ROAR|Lion’s sound
+ROBE|Wear after a shower
+ROCK|Move in a cradle
+ROLE|Actor’s part
+ROLL|Dinner bread
+ROOF|Santa’s landing place
+ROOM|Kitchen or den
+ROOT|Carrot, for one
+RUBY|Dorothy’s slipper color
+RUIN|Old castle, perhaps
+RULE|“No running by the pool,” for one
+RUSH|Hurry
+RUST|Old car’s problem
+SAFE|Umpire’s call
+SAGE|Stuffing seasoning
+SAME|Alike
+SASH|Pageant winner’s wear
+SAVE|Put in the piggy bank
+SCAR|Lion King’s villain
+SEAM|Line of stitches
+SEEK|Look for
+SEEP|Leak slowly
+SELL|Opposite of buy
+SEND|Put in the mail
+SHED|Place for the lawn mower
+SHIP|Titanic, for one
+SHOP|Browse at the mall
+SHOW|Broadway ticket
+SHUT|Closed
+SIDE|Coleslaw or fries
+SIGN|Use a pen on a check
+SINK|Kitchen basin
+SIZE|Small, medium or large
+SKIN|Banana peel
+SKIP|Hop and jump’s partner
+SLAW|Barbecue side, for short
+SLIM|Thin
+SLOW|Like a turtle
+SMOG|Dirty city air
+SNAP|What camera phones do
+SNUG|“___ as a bug in a rug”
+SOAK|Take a long bath
+SODA|Root beer, for one
+SOFT|Like a kitten
+SOIL|What’s in a flowerpot
+SOLE|Bottom of a shoe
+SOLO|All alone on stage
+SOON|Any minute now
+SORE|Achy after the gym
+SOUR|Like a lemon
+SPIN|Twirl
+SPOT|Dalmatian’s mark
+STAY|“Sit” follower, to a dog
+STEP|Stair part
+STEW|Slow-cooked beef dish
+STIR|Use a spoon in coffee
+STOP|Red light’s meaning
+SUIT|Hearts or spades
+SURF|Ride the waves
+SWIM|Do laps
+TACO|Tuesday treat, maybe
+TAKE|Help yourself to
+TALK|Chat
+TALL|Like a basketball player
+TAME|Not wild
+TANK|Goldfish’s home
+TAPE|Gift wrapper’s need
+TART|Little fruit pie
+TASK|To-do list item
+TAXI|Yellow ride in New York
+TEAR|Drop from the eye
+TELL|Share a secret
+TEST|Teacher’s Friday surprise
+THAW|Melt
+THIN|Like a slice of deli ham
+TIDE|Beach’s in and out
+TIDY|Neat
+TINY|Very small
+TIRE|Car’s spare
+TOFU|Vegetarian’s stir-fry cube
+TONE|Dial sound
+TORN|Like old jeans
+TOTE|Carry-all bag
+TOUR|Guided trip
+TOWN|Smaller than a city
+TRAP|Mouse’s worry
+TRAY|Cafeteria carrier
+TRIO|Peter, Paul and Mary, for one
+TRIP|Vacation
+TRUE|False’s opposite
+TUBA|Big brass oompah maker
+TUBE|Toothpaste holder
+TUCK|“___ me in”
+TUNA|Sandwich fish
+TURF|Fake grass
+TURN|“Whose ___ is it?”
+TUTU|Ballerina’s skirt
+TYPE|Use a keyboard
+UNIT|Inch or ounce
+UPON|“Once ___ a time”
+URGE|Sudden wish for chocolate
+VEIL|Bride’s face cover
+VEST|Part of a three-piece suit
+VIEW|Reason to book the top floor
+VOTE|November duty
+WAIT|Stand in line
+WAKE|What an alarm makes you do
+WALL|Picture-hanging place
+WAND|Fairy godmother’s need
+WANT|Wish for
+WARD|Hospital section
+WART|Toad’s bump
+WASH|Clean the dishes
+WAVY|Neither straight nor curly
+WEAR|Have on
+WEED|Dandelion, to a gardener
+WEEK|Seven days
+WELL|“Get ___ soon”
+WHIP|Beat, as cream
+WIDE|Dentist’s “open ___”
+WIFE|Bride, after the wedding
+WILD|Like lions and tigers
+WINK|Close one eye
+WIRE|Tightrope walker’s path
+WISE|Like an owl
+WORD|What each answer here is
+WORM|Early bird’s catch
+WRAP|Tortilla sandwich
+WREN|Small brown songbird
+YAWN|Sleepy sign
+YOGA|Class with downward dogs
+YOLK|Yellow part of breakfast
+ZEST|Bit of lemon peel
+ZONE|Time ___
+ZOOM|Video call app
+ACUTE|Like a narrow angle
+ADAPT|Get used to a change
+ADMIT|Let in
+ADOBE|Brick of the Southwest
+ADOPT|Bring home a shelter dog
+ADULT|Grown-up
+AGAIN|One more time
+AGILE|Quick and nimble
+AHEAD|In front
+ALBUM|Photo book
+ALERT|Wide awake
+ALIEN|E.T., for one
+ALIKE|Two peas in a pod
+ALIVE|Living
+ALLEY|Bowling place
+ALLOW|Let
+ALOUD|How bedtime stories are read
+AMPLE|Plenty
+AMUSE|Make laugh
+ANKLE|Joint above the foot
+APART|Not together
+APPLY|Put on, as sunscreen
+AROMA|Smell of fresh bread
+ARTSY|Fond of painting and pottery
+ASIDE|Off to the edge
+ATTIC|Storage place under the roof
+AUDIO|Kind of book you listen to
+AVOID|Stay away from
+AWARD|Oscar or Emmy
+AWARE|In the know
+BAGEL|It’s good with cream cheese
+BANJO|Bluegrass instrument
+BASIC|Simple
+BASIN|Wash bowl
+BATCH|Dozen cookies, say
+BEARD|Santa’s chin cover
+BEAST|Beauty’s love
+BELOW|Underneath
+BENCH|Park seat
+BIBLE|Hotel drawer book
+BINGO|Winner’s shout in a church hall
+BIRTH|First day of life
+BISON|Animal on an old nickel
+BLACK|Licorice color
+BLAME|Finger pointer’s aim
+BLANK|Like an empty page
+BLEND|Mix
+BLINK|Close and open your eyes
+BLOCK|Child’s building toy
+BLOND|Like Goldilocks
+BLUES|B.B. King’s music
+BLUSH|Turn pink
+BOARD|Chess need
+BOAST|Brag
+BONUS|Something extra
+BOOTH|Diner seat
+BOUND|Leap
+BRAIN|What this puzzle exercises
+BRAKE|Pedal next to the gas
+BRAND|Name on a label
+BRASS|Trumpets and trombones
+BRING|“___ a friend!”
+BROOK|Little stream
+BROTH|Chicken soup base
+BROWN|Chocolate color
+BUGLE|Reveille horn
+BUILD|Use Legos
+BURST|What a bubble did at last
+BUTTE|Flat-topped hill out West
+BUYER|Seller’s customer
+CABLE|TV hookup
+CACAO|Bean that makes chocolate
+CAMEO|Brief movie role
+CANAL|Venice street
+CARGO|Ship’s load
+CARRY|Take in your arms
+CARVE|Slice the turkey
+CATCH|Backyard game with a ball
+CAUSE|Reason why
+CELLO|Yo-Yo Ma’s instrument
+CHAIN|Bike part
+CHARM|Bracelet dangler
+CHART|Eye doctor’s wall hanging
+CHASE|Run after
+CHEAP|Not costing much
+CHECK|Diner’s bill
+CHEER|Rah-rah shout
+CHEST|Pirate’s treasure holder
+CHICK|Baby in a henhouse
+CHIEF|Fire department’s head
+CHILI|Bean dish for a cold day
+CHILL|Put in the fridge
+CHIME|Doorbell sound
+CHOIR|Church singers
+CHORE|Taking out the trash, for one
+CIVIC|Honda model
+CLAIM|Say it’s yours
+CLASP|Necklace fastener
+CLASS|Group of students
+CLICK|Use a mouse
+CLIFF|Steep place by the sea
+CLOAK|Red Riding Hood’s wear
+CLOSE|Shut
+CLOTH|Tailor’s material
+CLOVE|Garlic piece
+CLUES|Detective’s finds
+COLOR|Red or blue
+COMET|One of Santa’s eight
+COMIC|Peanuts or Garfield
+COUCH|Potato’s spot
+COUNT|One, two, three…
+COURT|Place for tennis
+COVER|Book’s front
+CRAFT|Knitting or quilting
+CRANK|Old car starter
+CRATE|Wooden box for oranges
+CRAWL|Baby’s way to get around
+CREEK|Small stream
+CREPE|Thin French pancake
+CRIME|Sherlock’s interest
+CROSS|Go over, as a street
+CROWD|Three, they say
+CRUMB|Bit of toast
+CRUST|Pizza’s edge
+CUBIC|Kind of foot or yard
+CURVE|Bend
+CYCLE|Ride a bike
+DAILY|How often this puzzle comes
+DECOR|Way a room is done up
+DELAY|Airport annoyance
+DELTA|Airline, or a river’s end
+DEPTH|What a diver measures
+DIARY|Private place to write
+DINER|Place for pancakes at midnight
+DOUGH|Baker’s kneaded stuff
+DOZEN|Eggs in a carton
+DRAFT|Chilly breeze indoors
+DRAIN|Bathtub hole
+DRAMA|Theater class
+DRIED|Like raisins
+DRIFT|Snowbank
+DRILL|Hole maker
+DRINK|Water or milk
+EAGER|Raring to go
+EARLY|Before the alarm
+EATEN|Gone from the plate
+EIGHT|Octopus’s arm count
+EMAIL|It lands in an in-box
+ENJOY|Have fun with
+EQUAL|The same
+ESSAY|English class assignment
+EXACT|Just right
+EXTRA|More than needed
+FABLE|“The Tortoise and the Hare,” for one
+FAITH|Hope and charity’s partner
+FANCY|All dressed up
+FAVOR|Party bag treat
+FERAL|Like a stray cat
+FEVER|Thermometer reading over 100
+FIBER|Oat bran’s benefit
+FIELD|Baseball place
+FIFTY|States in the U.S.
+FINAL|Last
+FIRST|Blue ribbon place
+FLASH|Camera’s bright light
+FLEET|Navy’s ships
+FLOCK|Group of sheep
+FLOOD|Too much rain’s result
+FLOOR|Elevator stop
+FLUFF|Pillow stuffing
+FOCUS|Get a sharp picture
+FORTY|Winks in a nap
+FOUND|Lost’s partner
+FRIED|Like some green tomatoes
+FRONT|Opposite of back
+FROWN|Upside-down smile
+FUDGE|Chocolate square from the boardwalk
+FUNNY|Making you laugh
+FUZZY|Like a peach
+GAUZE|First aid wrap
+GLAZE|Shiny doughnut topping
+GLIDE|Move like a skater
+GNOME|Little garden statue
+GRACE|Words before a meal
+GRADE|Third or fourth, at school
+GRAIN|Rice or oats
+GRAND|Kind of piano
+GRANT|President on the fifty
+GRATE|Shred cheese
+GREAT|Tony the Tiger’s word
+GREET|Say hello to
+GRILL|Backyard cookout need
+GRIND|Turn beans into coffee
+GROUP|Band
+GROVE|Orange trees’ place
+GUARD|Buckingham Palace sight
+GUESS|“___ who!”
+GUIDE|Tour leader
+HABIT|Something done without thinking
+HANDY|Good with tools
+HASTE|It makes waste
+HATCH|Come out of an egg
+HAVEN|Safe place
+HAZEL|Greenish-brown eye color
+HEAVY|Hard to lift
+HERON|Long-legged fisher
+HOIST|Raise, as a flag
+HOUND|Basset or beagle
+HUMID|Like a Florida summer
+HUMOR|What makes a joke work
+HURRY|“Get a move on!”
+HUSKY|Sled dog
+IDEAL|Perfect
+IMAGE|Picture in a mirror
+INDEX|Finger for pointing
+INNER|Kind of tube for floating
+INPUT|Data typed in
+IRISH|From Dublin
+ISSUE|Magazine copy
+ITCHY|Like a wool sweater
+JEANS|Levi’s
+JOINT|Elbow or knee
+JOKER|Batman’s foe
+JUDGE|One with a gavel
+JUMBO|Extra-large, as shrimp
+KARMA|What goes around, comes around
+KAZOO|Hum-along instrument
+KNEAD|Work dough by hand
+KNEEL|Get down to propose
+KNIFE|Butter spreader
+LABEL|Soup can wrapper
+LANKY|Tall and thin
+LAPEL|Place for a boutonniere
+LATCH|Gate closer
+LATER|Not now
+LATTE|Coffee with lots of milk
+LAYER|Part of a wedding cake
+LEAFY|Like lettuce
+LEDGE|Windowsill
+LEVEL|Carpenter’s tool with a bubble
+LEVER|Slot machine arm
+LIMIT|Speed sign’s number
+LIVER|Onions go with it
+LOBBY|Hotel entrance
+LOCAL|From around here
+LODGE|Ski resort building
+LOOSE|Like a tooth, for the tooth fairy
+LOTUS|Floating flower
+LOYAL|True, like a good friend
+LUCKY|Like a four-leaf clover
+LUNAR|Of the moon
+LYRIC|Words of a song
+MAJOR|College focus
+MANOR|Lord’s big house
+MARRY|Say “I do”
+MATCH|Candle lighter
+MAYBE|Perhaps
+MAYOR|City Hall leader
+MERCY|Kindness from a judge
+MERRY|Cheerful
+MESSY|Like finger painting
+MIGHT|Strength
+MINOR|Not old enough to vote
+MINTY|Like toothpaste
+MONEY|It doesn’t grow on trees
+MONTH|Calendar page
+MOTEL|Roadside stop
+MOTOR|Boat’s engine
+MOUNT|Rushmore or Everest
+MOUTH|Lipstick’s place
+MURAL|Painting on a wall
+NANNY|Mary Poppins, for one
+NAVAL|Of ships and sailors
+NERVE|Courage
+NEVER|At no time
+NICER|More kind
+NINTH|Last inning
+NOBLE|Duke or earl
+NOISY|Like a playground
+NOTED|Well known
+NUTTY|Like peanut butter
+OFFER|“Can I help?”
+OFTEN|A lot of the time
+ORBIT|Moon’s path
+ORDER|Tell the waiter
+OTHER|Not this one
+OUTER|___ space
+OVERT|Out in the open
+OWNER|One holding the leash
+OXIDE|Rust, for one
+PAGER|Doctor’s old beeper
+PANEL|Game show group
+PASTA|Spaghetti or penne
+PASTE|Kindergarten glue
+PASTY|Very pale
+PAUSE|Button on a remote
+PECAN|Southern pie nut
+PENNE|Tube-shaped noodles
+PERCH|Parakeet’s place
+PESTO|Green sauce with basil
+PIPER|Pied one of Hamelin
+PITCH|Throw to a batter
+PIVOT|Turn on one foot
+PLAIN|Without toppings
+PLAZA|Town square
+PLEAD|Beg
+POINT|Pencil’s sharp end
+POISE|Grace under pressure
+POKER|Game with a full house
+POLAR|Kind of white bear
+POPPY|Red flower for Veterans Day
+POSSE|Sheriff’s helpers
+POUCH|Kangaroo’s pocket
+POUND|Sixteen ounces
+PRESS|Iron
+PRICE|Tag number
+PRIDE|Group of lions
+PRIME|Two, three, five or seven
+PRINT|Not cursive
+PROUD|Like a new grandparent
+PULSE|Beat felt at the wrist
+PUNCH|Party bowl drink
+PUPIL|Student
+PURSE|Handbag
+QUACK|Pond sound
+QUAIL|Bird with a topknot
+QUART|Two pints
+QUEST|Knight’s journey
+QUICK|Fast
+QUOTE|Repeat someone’s words
+RAPID|Fast, as white water
+RAVEN|Poe’s black bird
+REACH|Stretch for the top shelf
+READY|“___, set, go!”
+RELAX|Take it easy
+REPLY|Answer
+RESET|Start over
+RIDER|Person in the saddle
+RIFLE|Look through, as papers
+RIGHT|Correct
+RINSE|Shampoo step
+ROBOT|R2-D2, for one
+RODEO|Bronco’s event
+ROSES|Valentine’s dozen
+ROUGH|Like sandpaper
+ROYAL|Like Prince William
+RURAL|Out in the country
+SALON|Place for a haircut
+SALSA|Dip, or a Latin dance
+SALTY|Like pretzels
+SATIN|Ballet shoe fabric
+SAUNA|Hot, steamy room
+SAVOR|Enjoy every bite
+SCALE|Bathroom weigher
+SCARE|Say “Boo!” to
+SCENE|Part of an act
+SCENT|Perfume
+SCOOP|Ice cream serving
+SCORE|Twenty years, to Lincoln
+SCOUT|Cookie seller, perhaps
+SCREW|It’s turned to tighten
+SCRUB|Clean hard
+SEDAN|Four-door car
+SENSE|Smell or taste
+SERVE|Start a tennis point
+SHAKE|Thick drink from the soda fountain
+SHAPE|Circle or square
+SHARK|Jaws, for one
+SHARP|Like a good knife
+SHAWL|Grandma’s shoulder wrap
+SHEAR|Give a sheep a haircut
+SHEET|Bed cover
+SHELF|Book’s place
+SHIFT|Change gears
+SHOCK|Static cling zap
+SHOUT|Yell
+SHRUB|Hedge plant
+SIGHT|Glasses help it
+SILLY|Like a goose
+SINCE|From then till now
+SIREN|Fire truck’s wail
+SIXTY|Minutes in an hour
+SKULL|Head bones
+SLATE|Old school blackboard
+SLEET|Icy rain
+SLIDE|Playground ride
+SLOTH|Very slow animal
+SMALL|Little
+SMART|Good at school
+SMELL|Use your nose
+SMOKE|Chimney’s output
+SNAKE|Garden slitherer
+SNEAK|Tiptoe around
+SNORE|Keep a spouse awake
+SOAPY|Like dishwater
+SOLID|Not liquid or gas
+SOLVE|Finish this puzzle
+SORRY|Board game apology
+SOUND|Noise
+SPACE|Astronaut’s place
+SPADE|Shovel for the garden
+SPARE|Extra tire
+SPARK|Start of a fire
+SPEAK|Dog trainer’s command
+SPEED|Miles per hour
+SPELL|Write out letter by letter
+SPEND|Use money
+SPICY|Like jalapeños
+SPILL|Reason for a paper towel
+SPINE|Book’s back
+SPLIT|Banana dessert
+SPORT|Tennis or golf
+SPRAY|Hose setting
+SQUAD|Group of cheerleaders
+STAFF|Musical notes sit on it
+STAND|Get up from a chair
+START|Begin
+STATE|Ohio or Utah
+STEAL|Take second base
+STEAM|Kettle’s output
+STEEL|Pittsburgh’s metal
+STEEP|Leave a tea bag in
+STICK|Hockey need
+STILL|Not moving
+STING|Bee’s weapon
+STOCK|Soup base
+STOOL|Seat with no back
+STORK|Baby deliverer of legend
+STRAP|Purse part
+STRAW|Sipper’s need
+STUDY|Get ready for a test
+STUFF|Fill a turkey
+STYLE|Fashion sense
+SUEDE|Elvis’s blue shoe material
+SUITE|Fancy hotel room
+SUPER|“Terrific!”
+SURGE|Sudden rush of power
+SWEEP|Use a broom
+SWIFT|Taylor who sings
+SWIRL|Soft-serve twist
+SWORD|Fencer’s need
+TALON|Eagle’s claw
+TANGO|Dance it takes two for
+TASTY|Yummy
+TEDDY|Kind of stuffed bear
+TEMPO|Speed of the music
+TENTH|Dime, to a dollar
+THEME|Party idea
+THICK|Like a good milkshake
+THINK|Use your brain
+THORN|Rose’s sharp part
+THUMB|Hitchhiker’s need
+TIARA|Princess’s headpiece
+TIMER|Cookie baker’s need
+TITLE|Name of a book
+TODAY|Not tomorrow
+TONIC|Gin’s partner
+TOPIC|What’s being talked about
+TORCH|Statue of Liberty’s burden
+TOTAL|Bottom line on a receipt
+TOTEM|Carved pole
+TOUCH|Feel
+TOUGH|Hard to chew
+TOWER|Leaning sight in Pisa
+TRACE|Copy over the lines
+TRACK|Runner’s oval
+TRADE|Swap
+TREND|Latest fashion
+TRIAL|Courtroom event
+TRICK|Rabbit out of a hat, for one
+TROLL|Under-the-bridge grump
+TROOP|Scout group
+TROUT|Stream fish
+TRUST|Count on
+TRUTH|Dare’s partner
+TUTOR|After-school teacher
+TWIRL|Baton move
+TWIST|Chubby Checker’s dance
+UNITE|Join together
+UNTIL|Up to the time that
+UPPER|Not lower
+UPSET|Not happy
+URBAN|Of the city
+USHER|One seating wedding guests
+USUAL|Regular’s order at a diner
+UTTER|Say
+VALET|Car parker
+VAULT|Bank’s safe place
+VENUE|Concert place
+VERSE|Song part before the chorus
+VINYL|Record material
+VITAL|Very important
+VIVID|Bright, as colors
+VOTER|One in a booth in November
+VOWEL|A, E, I, O or U
+WAFER|Thin, crisp cookie
+WALTZ|Dance in three-quarter time
+WASTE|Make poor use of
+WEAVE|Make a basket
+WEDGE|Slice of lemon
+WEIGH|Put on a scale
+WHISK|Egg beater
+WHOLE|Not half
+WINDY|Good for kites
+WITTY|Clever and funny
+WOMAN|Grown-up girl
+WOODS|Hansel and Gretel’s place
+WORRY|“Don’t ___, be happy”
+WOVEN|Like a basket
+WRIST|Watch’s place
+WRITE|Use a pen
+WRONG|Not right
+YIELD|Triangular traffic sign
+YOURS|“Sincerely ___”
+ZESTY|Full of flavor
+`;
+
 // At Christmas, every puzzle has at least two of these. A word that's in both lists uses this clue in season.
 window.CROSSWORD_CHRISTMAS = `
 BOW|Finishing touch on a present

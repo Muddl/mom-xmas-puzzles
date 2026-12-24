@@ -6,7 +6,7 @@ var FILES = ["./", "styles.css", "app.js", "news.js", "pick.js", "puzzles.js", "
   "jigsaw/gingerbread.svg", "jigsaw/penguins.svg", "jigsaw/reindeer.svg",
   "jigsaw/village.svg", "jigsaw/fireside.svg", "jigsaw/cardinals.svg", "jigsaw/garden.svg", "jigsaw/teatime.svg", "jigsaw/sea.svg",
   "jigsaw/balloons.svg", "jigsaw/fox.svg", "jigsaw/lighthouse.svg", "jigsaw/desert.svg", "jigsaw/cottage.svg", "jigsaw/owls.svg", "jigsaw/farm.svg",
-  "jigsaw/beach.svg", "jigsaw/knitting.svg", "jigsaw/train.svg", "jigsaw/pond.svg", "jigsaw/bakery.svg", "jigsaw/flowershop.svg",
+  "jigsaw/beach.svg", "jigsaw/knitting.svg", "jigsaw/train.svg", "jigsaw/pond.svg", "jigsaw/bakery.svg", "jigsaw/flowershop.svg", "jigsaw/cabin.svg", "jigsaw/rain.svg", "jigsaw/carousel.svg", "jigsaw/orchard.svg",
   "jigsaw/newyear.svg", "jigsaw/shamrock.svg", "jigsaw/mother.svg", "jigsaw/valentine.svg", "jigsaw/easter.svg", "jigsaw/fireworks.svg", "jigsaw/halloween.svg", "jigsaw/thanksgiving.svg",
   "move.html", "move.css", "move.js", "saves.js", "qr.js",
   "pieces.html", "pieces.css", "pieces.js", "manifest.webmanifest",

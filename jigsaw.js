@@ -22,16 +22,20 @@
     { name: "balloons", about: "Hot air balloons over the hills" },
     { name: "fox", about: "A fox asleep in the autumn woods" },
     { name: "lighthouse", about: "A lighthouse and little sailboats" },
+    { name: "cabin", about: "A log cabin and a deer by the frozen lake" },
     { name: "desert", about: "A camper under the desert stars" },
     { name: "cottage", about: "A cottage with apples and flowers" },
     { name: "owls", about: "Four owls in the moonlight" },
     { name: "farm", about: "Sheep, a cow and a red barn on the farm" },
+    { name: "rain", about: "Umbrellas outside the bookshop" },
     { name: "beach", about: "A sandcastle and a crab at the beach" },
     { name: "knitting", about: "A kitten in the knitting basket" },
     { name: "train", about: "A steam train crossing the valley" },
+    { name: "carousel", about: "Horses on the carousel at the fair" },
     { name: "pond", about: "Frogs and water lilies on the pond" },
     { name: "bakery", about: "Pies and cookies in the kitchen" },
     { name: "flowershop", about: "A bicycle outside the flower shop" },
+    { name: "orchard", about: "Apple picking with a pony and a scarecrow" },
     // For the holidays in holidays.js, by their names there. They come out with the holiday's look, and are the day's picture on the day itself.
     { name: "newyear", about: "The town clock at midnight, with fireworks", holiday: ["New Year’s Eve", "New Year’s Day"] },
     { name: "shamrock", about: "A cottage, a rainbow and a pot of gold", holiday: "St. Patrick’s Day" },
@@ -281,6 +285,7 @@
     if (n < 0) return;
     game.helped = (game.helped || []).concat(n);
     sendHome(n);
+    if (window.daily.reveal) window.daily.reveal(table); // an older daily.js has none
   });
   $("size").addEventListener("click", function () { count = count === 24 ? 12 : 24; open(); });
 
