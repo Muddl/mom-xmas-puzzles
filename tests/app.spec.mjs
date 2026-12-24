@@ -1,6 +1,6 @@
 // What the app does, not how it looks, so design changes shouldn't break these.
 import { readFileSync, readdirSync } from "node:fs";
-import { test, expect, step, follow, serveFolder, OURS, PAGES, DAILY, TABLETOP, nameOf } from "./helpers.mjs";
+import { LETTER, letterTo, test, expect, step, follow, serveFolder, OURS, PAGES, DAILY, TABLETOP, nameOf } from "./helpers.mjs";
 
 const today = (page) => page.locator("#today h3");
 const tile = (page, title) => page.locator(`[data-menu="${title}"]`);
@@ -388,6 +388,272 @@ for (const [season, day] of [["at Christmas", "2026-12-24T10:00:00-05:00"], ["al
     expect(Object.values(times).filter((n) => n > 1).length, "words cross and share letters").toBeGreaterThanOrEqual(4);
   }
   for (const way in used) expect(used[way], way).toBeGreaterThan(20);
+});
+
+// Finds every word that's left in a word search, by tapping its first and last letters.
+async function findAll(page) {
+  const letters = await page.locator("#letters button").allTextContents();
+  for (const word of await page.locator("#words li:not(.got)").allTextContents()) {
+    const cells = findWord(letters, word)[0];
+    for (const cell of [cells[0], cells.at(-1)]) await page.locator(`#letters [data-cell="${cell}"]`).click();
+  }
+}
+
+test("Making a puzzle for someone @tablet", { tag: "@android" }, async ({ page, browser }, info) => {
+  await page.addInitScript(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
+  await page.goto("./");
+  await follow(page, page.getByRole("link", { name: "Make a puzzle" }));
+  const word = (n) => page.getByLabel(`Word ${n}`, { exact: true }), send = page.getByRole("button", { name: "Send it to someone" }), wrong = page.locator("#wrong");
+  await step(page, "The name on this device is already filled in", () => expect(page.getByLabel("From")).toHaveValue("Amy"));
+  await step(page, "It says what's missing", async () => {
+    await send.click();
+    await expect(wrong).toHaveText("Put in at least 4 words.");
+    await expect(word(1)).toBeFocused();
+  });
+  await step(page, "And which word won't work, and why", async () => {
+    await word(1).fill("home");
+    await word(3).fill("table");
+    await word(4).fill("chair");
+    for (const [bad, why] of [["grandmother", "too long"], ["ox", "too short"], ["route 66", "Only the letters A to Z"], ["Home", "there twice"], ["homes", "inside"], ["damn", "keep it friendly"], ["emoh", "inside"]]) {
+      await word(2).fill(bad);
+      await send.click();
+      await expect(wrong).toContainText(why);
+      await expect(word(2)).toBeFocused();
+      await expect(word(2)).toHaveAttribute("aria-invalid", "true");
+    }
+    expect(await page.evaluate(() => window.shared)).toBeUndefined();
+  });
+  // Words with others inside them, the same both ways, with an accent, and with a space.
+  const words = ["Mom", "Noël", "grape", "cookies", "ice pop", "sunshine", "quilt", "Hannah"], note = "Merry Christmas!\nThere’s pie 🥧 & coffee.";
+  await step(page, "Return goes on to the next word", async () => {
+    await word(2).fill("");
+    await word(1).fill(words[0]);
+    await page.keyboard.press("Enter");
+    await expect(word(2)).toBeFocused();
+    for (const [i, w] of words.entries()) await word(i + 1).fill(w);
+    await page.getByLabel("Your note").fill(note);
+  });
+  await page.reload();
+  await step(page, "Nothing is lost by leaving halfway", async () => {
+    await expect(word(8)).toHaveValue("Hannah");
+    await expect(page.getByLabel("Your note")).toHaveValue(note);
+  });
+  await send.click();
+  const shared = await page.evaluate(() => window.shared);
+  await step(page, "It's sent as a link with the whole puzzle inside", () => {
+    expect(shared.text).toBe("I made a puzzle. Find the words, and there’s a note inside.");
+    expect(shared.url).toMatch(/\/letter\.html#[\w-]+Z$/);
+  });
+
+  const { defaultBrowserType, ...device } = info.project.use;
+  const theirs = await (await browser.newContext({ ...device, serviceWorkers: "block" })).newPage(); // someone who has never been here
+  await theirs.goto(shared.url);
+  await step(theirs, "It arrives in an envelope, with no welcome in the way", async () => {
+    await expect(theirs.getByRole("heading", { level: 1 })).toHaveText("A puzzle from Amy");
+    await expect(theirs.locator("#day")).toHaveText("8 words to find, and a note inside. It came in a link someone sent.");
+    await expect(theirs.getByRole("dialog")).toBeHidden();
+    await expect(theirs.locator("#write")).toBeHidden();
+  });
+  await step(theirs, "Opening it shows the grid, with every word in it just once", async () => {
+    await theirs.getByRole("button", { name: "Open it" }).click();
+    await expect(theirs.locator("#letters button")).toHaveCount(64);
+    const letters = await theirs.locator("#letters button").allTextContents(), all = ["MOM", "NOEL", "GRAPE", "COOKIES", "ICEPOP", "SUNSHINE", "QUILT", "HANNAH"];
+    expect((await theirs.locator("#words li").allTextContents()).sort()).toEqual([...all].sort());
+    for (const w of all) expect(findWord(letters, w), w).toHaveLength(w === [...w].reverse().join("") ? 2 : 1);
+  });
+  await step(theirs, "A hint helps, and it keeps its place", async () => {
+    await button(theirs, "Give me a hint").click();
+    await expect(theirs.locator("#letters .nudge")).toHaveCount(1);
+    const letters = await theirs.locator("#letters button").allTextContents(), cells = findWord(letters, "QUILT")[0];
+    for (const cell of [cells[0], cells.at(-1)]) await theirs.locator(`#letters [data-cell="${cell}"]`).click();
+    await theirs.reload();
+    await expect(theirs.locator("#words .got")).toHaveText(["QUILT"]);
+  });
+  await step(theirs, "The note comes out at the end, just as it was written", async () => {
+    await expect(theirs.locator(".words-inside")).toHaveCount(0);
+    await settled(theirs);
+    await findAll(theirs);
+    expect(await theirs.locator(".words-inside").textContent()).toBe(note);
+    await expect(theirs.locator(".who")).toHaveText("Amy");
+  });
+  await step(theirs, "It grows a flower, and leaves the word search of the day alone", async () => {
+    expect(await theirs.evaluate(() => [JSON.parse(localStorage.getItem("finished")).urls, localStorage.getItem("wordSearch")])).toEqual([["letter.html"], null]);
+  });
+  await step(theirs, "And they can make one too, starting empty", async () => {
+    await theirs.getByRole("link", { name: "Make one of your own" }).click();
+    await expect(theirs.getByLabel("Word 1", { exact: true })).toHaveValue("");
+  });
+  await theirs.context().close();
+});
+
+test("Sending a puzzle from a computer that can't share, and trying it first", async ({ page }) => {
+  await page.addInitScript(() => {
+    delete Navigator.prototype.share;
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: (t) => { window.copied = t; return Promise.resolve(); } } });
+  });
+  await page.goto("letter.html");
+  for (const [i, w] of ["tea", "cake", "plate", "spoon"].entries()) await page.getByLabel(`Word ${i + 1}`, { exact: true }).fill(w);
+  await step(page, "It's copied instead", async () => {
+    await page.locator("#send").click();
+    await expect(page.locator("#send")).toHaveText("Copied. Paste it in a message");
+    expect(await page.evaluate(() => window.copied)).toMatch(/note inside\.\nhttps?:.*#[\w-]+Z$/);
+  });
+  await step(page, "Trying it opens it as they'll see it, and coming back keeps the words", async () => {
+    await button(page, "Try it first").click();
+    await expect(button(page, "Open it")).toBeVisible();
+    await page.goBack();
+    await expect(page.getByLabel("Word 1", { exact: true })).toHaveValue("tea");
+  });
+});
+
+test("A link that got damaged on the way", async ({ page }) => {
+  const pack = (what) => "letter.html#" + Buffer.from(JSON.stringify(what)).toString("base64url") + "Z";
+  const bad = { "cut short": LETTER.slice(0, -9), "not one of ours": "letter.html#hello", "too few words": letterTo(["ONE"]), "words that aren't words": letterTo(["<b>", "TWO", "THREE", "FOUR"]), "enormous": letterTo(["TEA", "CAKE", "PLATE", "SPOON"], "long ".repeat(2000)), "something else inside": pack({ a: 1 }), "no note": pack([1, "Sam", null, ["TEA", "CAKE", "PLATE", "SPOON"]]) };
+  for (const [name, address] of Object.entries(bad)) await step(page, name, async () => {
+    await page.goto("about:blank");
+    await page.goto(address);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("This link got cut short");
+    await expect(page.locator("#closed")).toBeHidden();
+  });
+  await step(page, "A note is only ever words, whatever is in it", async () => {
+    await page.goto("about:blank");
+    await page.goto(letterTo(["TEA", "CAKE", "PLATE", "SPOON"], "<img src=x onerror=alert(1)>", "<b>Sam</b>"));
+    await button(page, "Open it").click();
+    await expect(page.locator("#letters button")).toHaveCount(64);
+    await settled(page);
+    await findAll(page);
+    await expect(page.locator(".words-inside")).toHaveText("<img src=x onerror=alert(1)>");
+    await expect(page.locator("#done img, #done b, h1 b, h1 img")).toHaveCount(0);
+  });
+  await step(page, "An old word search left from before an update says to try again", async () => {
+    await page.route("**/word-search.js", (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
+    await page.goto("about:blank");
+    await page.goto(LETTER);
+    await button(page, "Open it").click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("This didn’t load all the way");
+  });
+});
+
+test("Links already sent keep opening the same grid", async ({ page }) => {
+  await page.goto("letter.html#WzEsIlNhbSIsIldlbGwgZG9uZSwgYWxsIG9mIHlvdS4iLFsiTU9NIiwiR1JBUEUiLCJTVU5TSElORSIsIlFVSUxUIiwiQ09PS0lFUyIsIk5PRUwiXV0Z");
+  await button(page, "Open it").click();
+  await expect(page.locator("#letters button")).toHaveCount(64);
+  await step(page, "Letter for letter", async () => expect((await page.locator("#letters button").allTextContents()).join("")).toBe("MSCUSCECREIKIPOKPIUQNTINUKQUILTGEOEOMEARAOLEONIASCOMMSMPSUNSHINE"));
+});
+
+test("Words of all kinds fit together", async ({ page }) => {
+  await page.goto("letter.html");
+  await page.waitForFunction(() => window.letter && window.letter.build);
+  await step(page, "Quickly, for ordinary words, and it never gets stuck on hard ones", async () => {
+    const took = await page.evaluate(() => {
+      const sets = ["MOM DAD SIS BRO", "HANNAH ANNA OTTO BOB EVE NOON LEVEL CIVIC", "SUNSHINE COOKIES GARDEN PUZZLE COFFEE QUILT HUGS HOME", "KNITTING BIRTHDAY SANDWICH TREASURE LAUGHTER FOOTBALL PANCAKES FESTIVAL"];
+      return sets.map((s, i) => { const from = performance.now(), made = window.letter.build(i * 97, s.split(" ")); return [!!made, performance.now() - from]; });
+    });
+    expect(took.slice(0, 3).map((t) => t[0])).toEqual([true, true, true]);
+    for (const [, ms] of took) expect(ms).toBeLessThan(3000);
+  });
+});
+
+test("Someone's pick on the home page", async ({ page, request }) => {
+  const show = (picks) => page.route("**/pick.js", (route) => route.fulfill({ contentType: "text/javascript", body: "window.PICKS = " + JSON.stringify(picks) }));
+  const pick = page.locator("#pick"), link = "https://puzzles.wkaiser.com/" + LETTER;
+  await show([]);
+  await at(page, "2027-01-04T08:00:00-05:00");
+  await page.goto("./");
+  await step(page, "With none, the page leaves it out", () => expect(pick).toBeHidden());
+  await page.unroute("**/pick.js");
+  await show([{ from: "2027-01-01", link }, { from: "2027-01-05", days: 2, link: link.replace("#", "?x#"), by: "Aunt Jo" }, { from: "oops", link }, { from: "2027-01-04", link: "javascript:alert(1)" }, null]);
+  await page.goto("./");
+  await step(page, "One shows from its first day", async () => {
+    await expect(pick).toContainText("Wade’s pick");
+    await expect(pick).toContainText("A word search with a note inside");
+  });
+  await step(page, "A newer one takes its place, and it all goes away after its days", async () => {
+    await at(page, "2027-01-06T23:00:00-05:00");
+    await page.goto("./");
+    await expect(pick).toContainText("Aunt Jo’s pick");
+    await at(page, "2027-01-07T08:00:00-05:00");
+    await page.goto("./");
+    await expect(pick).toContainText("Wade’s pick"); // the week-long one still has a day to go
+    await at(page, "2027-01-08T08:00:00-05:00");
+    await page.goto("./");
+    await expect(pick).toBeHidden();
+  });
+  await step(page, "It opens here, and the home page knows when it's finished", async () => {
+    await at(page, "2027-01-04T08:00:00-05:00");
+    await page.goto("./");
+    await follow(page, pick);
+    await expect(page.locator("h1")).toHaveText("Wade’s pick");
+    await expect(page.locator("#day")).not.toContainText("link");
+    await button(page, "Open it").click();
+    await expect(page.locator("#letters button")).toHaveCount(64);
+    await settled(page);
+    await findAll(page);
+    await expect(page.locator(".words-inside")).toBeVisible();
+    await follow(page, page.getByRole("link", { name: "More puzzles" }));
+    await expect(pick).toContainText("You finished it");
+  });
+  await step(page, "Nobody can pass off a link of their own as a pick", async () => {
+    for (const from of ["Wade", "Wade’s pick", "Wade's Picks"]) {
+      await page.goto("about:blank");
+      await page.goto(letterTo(["TEA", "CAKE", "PLATE", "SPOON"], "Hello", from));
+      await expect(page.locator("#day")).toContainText("It came in a link someone sent.");
+      await expect(page.locator("h1")).not.toContainText(/pick/i);
+    }
+  });
+  await step(page, "Nor open one early as a pick", async () => {
+    await at(page, "2026-12-30T08:00:00-05:00");
+    await page.goto("about:blank");
+    await page.goto(LETTER);
+    await expect(page.locator("h1")).toHaveText("A puzzle from Sam");
+  });
+  await step(page, "Every pick in the real list can be opened", async () => {
+    const window = {};
+    new Function("window", await (await request.get("pick.js")).text())(window);
+    for (const p of window.PICKS) {
+      expect(p.from).toMatch(/^20\d\d-\d\d-\d\d$/);
+      await page.goto("about:blank");
+      await page.goto("letter.html#" + p.link.split("#")[1]);
+      await expect(button(page, "Open it")).toBeVisible();
+    }
+  });
+});
+
+test("Putting a pick on the home page, from a phone", async ({ page }) => {
+  await at(page, "2027-01-04T08:00:00-05:00");
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: (t) => { window.copied = t; return Promise.resolve(); } } }));
+  const old = { from: "2026-12-20", days: 7, link: "https://puzzles.wkaiser.com/" + LETTER }, later = { ...old, from: "2027-01-20" };
+  let file = "window.PICKS = " + JSON.stringify([old, later]);
+  await page.route("**/pick.js", (route) => route.fulfill({ contentType: "text/javascript", body: file }));
+  await step(page, "The page for sending one never mentions it", async () => {
+    await page.goto("letter.html");
+    await expect(page.getByLabel("First day")).toBeHidden();
+  });
+  await page.goto("letter.html?pick");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Make a pick");
+  for (const [i, w] of ["tea", "cake", "plate", "spoon"].entries()) await page.getByLabel(`Word ${i + 1}`, { exact: true }).fill(w);
+  await step(page, "It asks for a sensible number of days", async () => {
+    await expect(page.getByLabel("First day")).toHaveValue("2027-01-04");
+    await page.getByLabel("How many days").fill("0");
+    await button(page, "Copy it for GitHub").click();
+    await expect(page.locator("#wrong")).toHaveText("It can stay for 1 to 60 days.");
+    await page.getByLabel("How many days").fill("1");
+  });
+  await step(page, "Then copies the whole file, and says what to do with it", async () => {
+    await button(page, "Copy it for GitHub").click();
+    await expect(page.getByRole("link", { name: "Open it on GitHub" })).toHaveAttribute("href", "https://github.com/Muddl/puzzle-nook/edit/main/pick.js");
+    file = await page.evaluate(() => window.copied);
+    const window = {};
+    new Function("window", file)(window);
+    expect(window.PICKS.map((p) => p.from)).toEqual(["2027-01-20", "2027-01-04"]); // the old one is gone, and the one still to come is kept
+  });
+  await step(page, "Pasted there, it's on the home page that day only", async () => {
+    await page.goto("./");
+    await expect(page.locator("#pick")).toContainText("Wade’s pick");
+    await at(page, "2027-01-05T08:00:00-05:00");
+    await page.goto("./");
+    await expect(page.locator("#pick")).toBeHidden();
+  });
 });
 
 test("No rude words by accident", async ({ page }) => {
@@ -4117,7 +4383,7 @@ test("What's new", async ({ page }) => {
     expect(days.map(Date.parse)).toEqual(days.map(Date.parse).sort((a, b) => b - a));
     expect(await sheet(page).locator(".news .picture:has(svg)").count()).toBe(await sheet(page).getByRole("listitem").count());
     const links = await sheet(page).getByRole("link").evaluateAll((all) => all.map((a) => a.getAttribute("href")));
-    for (const address of links) expect(PAGES).toContain(address.replace("./", ""));
+    for (const address of links) expect([...PAGES, "letter.html"]).toContain(address.replace("./", ""));
   });
   await step(page, "The dot goes away once it's been read, and stays away", async () => {
     await done(page);
@@ -4270,6 +4536,11 @@ test.describe("Offline", () => {
     await step(page, "Still opens and shows today's puzzle", () => expect(today(page)).toHaveText(name));
     await go("word-search.html");
     await step(page, "The word search works offline too", () => expect(page.locator("#letters button")).toHaveCount(64));
+    await go(LETTER);
+    await step(page, "So does a puzzle someone made", async () => {
+      await button(page, "Open it").click();
+      await expect(page.locator("#letters button")).toHaveCount(64);
+    });
     for (const [address, shows] of Object.entries(OURS)) await step(page, `So does ${nameOf(address)}`, async () => {
       await go(address);
       await expect(page.locator(shows).first()).toBeVisible();

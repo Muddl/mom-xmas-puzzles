@@ -49,6 +49,8 @@
     "OMOH", "EKYD", "NMAD", "PARC", "DRUT", "SUNA", "BOOB", "TILC", "TAWT", "KNAW", "NROP", "TUMS", "EBUP", "ZZIJ", "EROHW", "HCTIB", "SINEP", "TRAF"];
   var LAYOUT = 2; // change this when the puzzles are made differently, so a saved one from before isn't mixed in
 
+  // In letter.html the words come from someone's link instead: { words, from, note, seed, state, keep, found }, set by letter.js.
+  var letter = window.letter;
   var christmas = window.dressPage(), emoji = christmas ? "🎄" : "🌼", name; // from look.js
   var $ = function (id) { return document.getElementById(id); };
   var grid = $("letters");
@@ -60,7 +62,7 @@
     var saved = JSON.parse(localStorage.getItem("wordSearch"));
     if (saved && saved.day === day && saved.layout === LAYOUT) state = saved;
   } catch (e) {}
-  function save() { try { localStorage.setItem("wordSearch", JSON.stringify(state)); } catch (e) {} }
+  function save() { if (letter) letter.keep(state); else try { localStorage.setItem("wordSearch", JSON.stringify(state)); } catch (e) {} }
   // From an extra one, the button goes back to today's until that's finished. kept: today's, as it was left.
   function toTodays() { return state.round > 0 && !daily.done(URL_HERE); }
   function another() {
@@ -74,7 +76,8 @@
   }
 
   var puzzle; // { letters: [64], places: { WORD: [cells] } }
-  function build(random, list) {
+  // tries: for words of someone's own, which might not fit together. It gives up after that many, with null.
+  function build(random, list, tries) {
     function pick(list) { return list[Math.floor(random() * list.length)]; }
     function shuffled(list) {
       var from = list.slice(), to = [];
@@ -101,8 +104,11 @@
       return [ACROSS, BACK, DOWN, UP].concat(SLANTS).reduce(function (sum, way) { return sum + fits(word, way, letters).length; }, 0);
     }
 
-    for (;;) {
+    // Someone's own words can hold one of the others by accident, as GRAPE does. MOM reads the same both ways, so it counts twice.
+    var never = tries ? NEVER.filter(function (n) { return !list.some(function (w) { return (w + " " + turned(w)).indexOf(n) >= 0; }); }) : NEVER;
+    for (var tried = 0; !tries || tried < tries; tried++) {
       var ways = shuffled([ACROSS, ACROSS, BACK, DOWN, DOWN, UP, pick(SLANTS), pick(SLANTS)]);
+      if (tries) ways = ways.slice(0, list.length);
       var words = shuffled(list).slice(0, ways.length), letters = [], places = {}, uses = [];
       var placed = words.every(function (word, w) {
         var all = fits(word, ways[w], letters), most = Math.max.apply(null, all.map(function (f) { return f.shares; }));
@@ -112,13 +118,21 @@
         places[word] = spot.cells;
         return true;
       });
-      if (!placed || uses.filter(function (n) { return n > 1; }).length < ENOUGH) continue;
+      if (!placed || uses.filter(function (n) { return n > 1; }).length < (tries ? 0 : ENOUGH)) continue;
       // The gaps get letters from the same words, so there are some false starts.
       var spare = words.join("");
       for (var c = 0; c < SIZE * SIZE; c++) letters[c] = letters[c] || pick(spare);
-      var clear = words.every(function (word) { return count(word, letters) === 1; }) && !NEVER.some(function (word) { return count(word, letters); });
+      var clear = words.every(function (word) { return count(word, letters) === (word === turned(word) ? 2 : 1); }) && !never.some(function (word) { return count(word, letters); });
       if (clear) return { letters: letters, places: places };
     }
+    return null;
+  }
+  function turned(word) { return word.split("").reverse().join(""); }
+  if (letter) {
+    letter.build = function (seed, words) { return build(daily.from(seed), words, 4000); };
+    letter.rude = function (words) { return words.filter(function (w) { return NEVER.indexOf(turned(w)) >= 0; })[0]; };
+    if (!letter.words) return; // one is being written, so there's nothing to play yet
+    state = letter.state;
   }
 
   function lineBetween(from, to) {
@@ -153,8 +167,9 @@
     name = theme + " Word Search";
     document.title = document.querySelector("h1").textContent = name;
     // The same day and round always give the same puzzle.
-    puzzle = build(daily.from(state.day * 1000 + state.round), list.split(" "));
-    if ($("day")) $("day").textContent = state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s puzzle, the same for everyone";
+    puzzle = letter ? letter.build(letter.seed, letter.words) : build(daily.from(state.day * 1000 + state.round), list.split(" "));
+    if (letter) document.title = document.querySelector("h1").textContent = letter.title;
+    else if ($("day")) $("day").textContent = state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s puzzle, the same for everyone";
     grid.textContent = "";
     svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 " + SIZE + " " + SIZE);
@@ -188,6 +203,7 @@
     });
     var finished = all.every(isFound);
     if (!finished) $("done").textContent = "";
+    else if (letter) letter.found($("done"));
     else {
       var hinted = state.hinted || [];
       if (!state.round) daily.finish(URL_HERE);
@@ -196,7 +212,7 @@
         "All " + all.length + " words, " + (hinted.length ? hinted.length + (hinted.length === 1 ? " hint" : " hints") : "no hints")] });
     }
     $("hint").hidden = finished;
-    $("next").textContent = toTodays() ? "Today’s word search" : "New word search";
+    if ($("next")) $("next").textContent = toTodays() ? "Today’s word search" : "New word search";
   }
 
   function choose(from, to) {
@@ -211,7 +227,9 @@
       mark(from, to, "found");
       showWords(word);
       moveAll(cells.map(function (c) { return buttons[c]; }), "pop", 40);
-      if (Object.keys(puzzle.places).every(isFound)) daily.celebrate();
+      if (!Object.keys(puzzle.places).every(isFound)) return;
+      if (letter) daily.finish("letter.html"); // a flower for the garden
+      daily.celebrate();
     });
   }
 
@@ -268,7 +286,7 @@
     save();
     buttons[puzzle.places[word][0]].classList.add("nudge");
   });
-  $("next").addEventListener("click", function () {
+  if ($("next")) $("next").addEventListener("click", function () {
     another();
     save();
     draw();

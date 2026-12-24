@@ -12,6 +12,9 @@ export const OURS = {
 };
 // DAILY: the ones that are the same for everyone each day.
 export const PAGES = Object.keys(OURS), DAILY = PAGES.filter((address) => !address.startsWith("decorate")), TABLETOP = DAILY.filter((address) => !address.startsWith("cards"));
+// A puzzle someone made: a link like the ones the "Make a puzzle" page gives.
+export const letterTo = (words, note = "Well done, all of you.", from = "Sam") => "letter.html#" + Buffer.from(JSON.stringify([1, from, note, words])).toString("base64url") + "Z";
+export const LETTER = letterTo(["MOM", "GRAPE", "SUNSHINE", "QUILT", "COOKIES", "NOEL"]);
 export const nameOf = (address) => address.replace(".html", "").replace(/\?\w+=/, ", ");
 
 // Puzzle sites are never really opened, so a run doesn't depend on them.
