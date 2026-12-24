@@ -1,4 +1,4 @@
-// Decorating: a tree to trim at Christmas, an egg for Easter, a pumpkin for Halloween, and a cake the rest of the year.
+// Decorating: a tree to trim at Christmas, a snowman in January, an egg for Easter, a pumpkin for Halloween, and a cake the rest of the year.
 // There's no wrong way to do it. It stays up until she starts again, and can be sent as a picture.
 (function () {
   "use strict";
@@ -6,6 +6,7 @@
   window.dressPage(); // from look.js
   // An older copy of holidays.js, saved before an update, doesn't say what the day brings yet.
   var craft = window.craftOn ? window.craftOn(new Date()) : window.isChristmasSeason(new Date()) ? { scene: "tree", name: "Trim the Tree" } : { scene: "cake", name: "Decorate a Cake" };
+  if (!window.DECORATE[craft.scene]) craft = { scene: "cake", name: "Decorate a Cake" }; // an older copy of the scenes
   // The gingerbread house has its own address, and is kept apart from the rest.
   if (/[?&]scene=house\b/.test(location.search) && window.DECORATE.house) {
     craft = { scene: "house", name: "Gingerbread House" };
@@ -72,12 +73,16 @@
   // From the tray, a tap puts one on, and sliding carries it to where it goes.
   function add(name, x, y) {
     if (state.on.length >= MOST) { say("That’s as many as it can hold!"); return -1; }
-    var size = scene.size[name] || 82, spot = x === undefined ? free() : [x, y];
+    var size = scene.size[name] || 82, spot = x === undefined ? home(name) || free() : [x, y];
     state.on.push([name, spot[0], spot[1], size, 0]);
     changed();
     draw();
     choose(state.on.length - 1);
     return state.on.length - 1;
+  }
+  function home(name) { // a hat goes on the head, unless it has one
+    var spot = scene.home && scene.home[name];
+    return spot && state.on.every(function (t) { return Math.abs(t[1] - spot[0]) + Math.abs(t[2] - spot[1]) > 15; }) ? spot : null;
   }
   function free() { // the first of the scene's good places with nothing on it yet
     var open = scene.spots.filter(function (s) { return state.on.every(function (t) { return Math.abs(t[1] - s[0]) + Math.abs(t[2] - s[1]) > 50; }); });

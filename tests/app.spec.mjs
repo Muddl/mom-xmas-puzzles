@@ -3377,7 +3377,7 @@ test("Things to decorate can be slid into place, and off again @tablet", async (
 });
 
 test("There's something to decorate for each time of year", async ({ page }) => {
-  for (const [day, group, name, first] of [["2027-02-02", "Just for fun", "Decorate a Cake", "Icing swirl"], ["2027-03-27", "Just for fun", "Decorate an Egg", "Pink flower"], ["2027-07-04", "Just for fun", "Decorate a Cake", "Fireworks"],
+  for (const [day, group, name, first] of [["2027-01-07", "Just for fun", "Build a Snowman", "Coal eyes"], ["2027-02-02", "Just for fun", "Decorate a Cake", "Icing swirl"], ["2027-03-27", "Just for fun", "Decorate an Egg", "Pink flower"], ["2027-07-04", "Just for fun", "Decorate a Cake", "Fireworks"],
     ["2027-10-31", "Just for fun", "Carve a Pumpkin", "Triangle eye"], ["2027-12-05", "Christmas", "Trim the Tree", "Gold star"]]) await step(page, `${name}, on ${day}`, async () => {
     await at(page, day + "T10:00:00-05:00");
     await page.goto("./");
@@ -3390,6 +3390,31 @@ test("There's something to decorate for each time of year", async ({ page }) => 
     expect(await hung(page).evaluateAll((all) => all.filter((b) => !b.querySelector("svg > *")).length)).toBe(0);
     await button(page, "All done").click();
     await expect(page.locator(".note-done")).toBeVisible();
+  });
+});
+
+test("The snowman's things go where they belong", async ({ page }) => {
+  await at(page, "2027-01-12T10:00:00-05:00");
+  await page.goto("decorate.html");
+  const put = (name) => page.locator(`[data-name="${name}"]`).click();
+  const middle = async (n) => { const box = await hung(page).nth(n).boundingBox(), all = await page.locator("#board").boundingBox(); return [(box.x + box.width / 2 - all.x) / all.width, (box.y + box.height / 2 - all.y) / all.height]; };
+  await step(page, "A tap puts the hat on the head, and the buttons down the front", async () => {
+    await put("Top hat");
+    await put("Buttons");
+    const [hat, buttons] = [await middle(0), await middle(1)];
+    expect(hat[0]).toBeCloseTo(.5, 1);
+    expect(hat[1]).toBeLessThan(.2);
+    expect(buttons[1]).toBeGreaterThan(.45);
+  });
+  await step(page, "A second hat goes beside it, not on top", async () => {
+    await put("Top hat");
+    const [first, second] = [await middle(0), await middle(2)];
+    expect(Math.hypot(first[0] - second[0], first[1] - second[1])).toBeGreaterThan(.1);
+  });
+  await step(page, "Its evening is lit once it's done", async () => {
+    await button(page, "All done").click();
+    await expect(page.locator(".note-done strong")).toContainText("What a fine snowman!");
+    await expect(page.locator("#picture .shine")).toHaveCount(1);
   });
 });
 
