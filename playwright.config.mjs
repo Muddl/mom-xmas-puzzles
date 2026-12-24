@@ -22,8 +22,9 @@ export default defineConfig({
   },
   projects: [
     { name: "phone", use: { launchOptions } },
-    // The engine inside Safari, and so inside every iPhone browser. It takes about twice as long over a whole game of Solitaire.
-    { name: "iphone", timeout: 120000, use: { browserName: "webkit" }, grepInvert: /@android/ },
+    // The engine inside Safari, and so inside every iPhone browser. On GitHub's machines it sometimes
+    // stops for a few seconds, and a whole game of Solitaire takes it up to a minute, so it gets more time.
+    { name: "iphone", timeout: 120000, expect: { timeout: 15000 }, use: { browserName: "webkit" }, grepInvert: /@android/ },
     // Chromium again, since that is the engine inside Chrome on Android.
     { name: "android", use: { ...upright, launchOptions }, grep: /@tablet/ },
     { name: "android-sideways", use: { ...sideways, launchOptions }, grep: /@tablet/ },

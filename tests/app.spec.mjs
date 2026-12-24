@@ -1,5 +1,5 @@
 // What the app does, not how it looks, so design changes shouldn't break these.
-import { test, expect, step, serveFolder } from "./helpers.mjs";
+import { test, expect, step, follow, serveFolder } from "./helpers.mjs";
 
 const today = (page) => page.locator("#today h3");
 const tile = (page, title) => page.locator(`[data-menu="${title}"]`);
@@ -232,7 +232,7 @@ test("Christmas word search", { tag: "@tablet" }, async ({ page }) => {
   await at(page, "2026-12-24T10:00:00-05:00");
   await page.goto("./");
   await step(page, "Is today's puzzle on Christmas Eve, and opens in the app", async () => {
-    await page.getByRole("link", { name: "Play Christmas Word Search" }).click();
+    await follow(page, page.getByRole("link", { name: "Play Christmas Word Search" }));
     await expect(page.getByRole("heading", { name: "Christmas Word Search" })).toBeVisible();
     await expect(page.locator("#letters button")).toHaveCount(64); // the letters arrive just after the page
     await settled(page);
@@ -277,7 +277,7 @@ test("Christmas word search", { tag: "@tablet" }, async ({ page }) => {
     expect(await page.locator("#words li").allTextContents()).not.toEqual(words);
   });
   await step(page, "The link at the top goes back", async () => {
-    await page.getByRole("link", { name: "All puzzles" }).click();
+    await follow(page, page.getByRole("link", { name: "All puzzles" }));
     await expect(today(page)).toBeVisible();
   });
 });
@@ -319,7 +319,7 @@ test("FreeCell", { tag: "@tablet" }, async ({ page }) => {
   await page.goto("./");
   await step(page, "Opens in the app with all 52 cards", async () => {
     await tile(page, "Card games").click();
-    await sheet(page).getByRole("link", { name: "Play FreeCell" }).click();
+    await follow(page, sheet(page).getByRole("link", { name: "Play FreeCell" }));
     await expect(page.getByRole("heading", { name: "FreeCell" })).toBeVisible();
     await expect(page.locator(".card:visible")).toHaveCount(52);
     await settled(page);
@@ -385,7 +385,7 @@ test("Solitaire", { tag: "@tablet" }, async ({ page }) => {
   await page.goto("./");
   await step(page, "Opens in the app with all 52 cards", async () => {
     await tile(page, "Card games").click();
-    await sheet(page).getByRole("link", { name: "Play Solitaire" }).click();
+    await follow(page, sheet(page).getByRole("link", { name: "Play Solitaire" }));
     await expect(page.getByRole("heading", { name: "Solitaire" })).toBeVisible();
     await expect(page.locator(".card:visible")).toHaveCount(52);
     await settled(page);
@@ -534,7 +534,7 @@ test("Jigsaw", { tag: "@tablet" }, async ({ page }) => {
   await page.goto("./");
   const pieces = page.locator(".piece"), home = page.locator(".piece.home"), guide = page.locator("#guide");
   await step(page, "Is today's puzzle on Christmas Day, with a Christmas picture", async () => {
-    await page.getByRole("link", { name: "Play Jigsaw Puzzle" }).click();
+    await follow(page, page.getByRole("link", { name: "Play Jigsaw Puzzle" }));
     await expect(pieces).toHaveCount(24);
     await expect(guide).toHaveAttribute("alt", /snow|Christmas/);
     await settled(page);

@@ -50,6 +50,13 @@ async function caption(page, text) {
   await page.waitForTimeout(1100);
 }
 
+// Taps a link to another of our own pages, and waits for that page. Playwright's WebKit can lose a question asked halfway there.
+export async function follow(page, link) {
+  const address = await link.evaluate((a) => a.href);
+  await link.click();
+  await page.waitForURL(address);
+}
+
 // This folder on a server of its own, which can be stopped.
 export async function serveFolder() {
   const server = spawn("python3", ["tests/server.py", "0"], { stdio: ["ignore", "pipe", "ignore"] });
