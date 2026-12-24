@@ -33,15 +33,12 @@ jobs:
           export TEST_RUNNER_LINK="$(node tests/devices/links.mjs 500)" TEST_RUNNER_LONG_LINK="$(node tests/devices/links.mjs 1700)"
           cd tests/devices/iphone && xcodegen --quiet
           set -o pipefail
-          xcodebuild test -project Moving.xcodeproj -scheme Moving -destination "platform=iOS Simulator,name=$PHONE" -resultBundlePath ../../../phone/result.xcresult 2>&1 | grep -E "^(STEP|LOST|SCREEN|Test|\*\*)|error:|Executed"
+          xcodebuild test -project Moving.xcodeproj -scheme Moving -destination "platform=iOS Simulator,name=$PHONE" -resultBundlePath ../../../phone/result.xcresult 2>&1 | grep -E "^(STEP|LOST|SCREEN|PICTURE|Test|\*\*)|error:|Executed"
       - name: Stop the video
         if: always()
         run: |
           kill -INT "$(cat recording)" || true
           sleep 5
-          xcrun simctl io "$PHONE" screenshot phone/end.png
-          sips -Z 900 -s format jpeg -s formatOptions 50 phone/end.png --out /tmp/end.jpg >/dev/null
-          echo "PICTURE $(base64 -i /tmp/end.jpg | tr -d '\n')"
       - if: always()
         uses: actions/upload-artifact@v7
         with:

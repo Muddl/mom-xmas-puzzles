@@ -1,5 +1,6 @@
 // Moving to another device, on Apple's own iPhone software: the real Safari, Home Screen, clipboard and Messages.
 // Run by .github/workflows/devices.yml. LINK, LONG_LINK and SITE come from there.
+import UIKit
 import XCTest
 
 final class MovingTests: XCTestCase {
@@ -33,11 +34,18 @@ final class MovingTests: XCTestCase {
     if !there.waitForExistence(timeout: wait) { return lost(app, "Never saw “\(words)”") }
     print("STEP saw \(words)")
   }
-  // Says in the log what was on the screen, since that's the first thing anyone will ask.
+  // Says and shows in the log what was on the screen, since that's the first thing anyone will ask.
   func lost(_ app: XCUIApplication, _ why: String) {
     print("LOST \(why)")
-    for line in app.debugDescription.split(separator: "\n") where line.contains("label:") || line.contains("identifier:") { print("SCREEN \(line)") }
+    picture("lost")
+    for line in app.debugDescription.split(separator: "\n") where line.contains("label:") && !line.contains("Key,") && !line.contains("scroll bar") { print("SCREEN \(line)") }
     XCTFail(why)
+  }
+  func picture(_ name: String) { // small enough to go in the log
+    let image = XCUIScreen.main.screenshot().image, size = CGSize(width: 402, height: 874), format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let small = UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.5) { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
+    print("PICTURE \(name) \(small.base64EncodedString())")
   }
   func open(_ link: String) {
     XCUIDevice.shared.system.open(URL(string: link)!) // as if it had been tapped in another app
@@ -52,8 +60,12 @@ final class MovingTests: XCTestCase {
     tap(safari, "Share", "ShareButton")
     if find(safari, ["Add to Home Screen"], wait: 5) == nil { safari.swipeUp() }
     tap(safari, "Add to Home Screen", "View More")
-    tap(safari, "Add")
-    sleep(3)
+    let add = safari.buttons["Add"].firstMatch
+    XCTAssert(add.waitForExistence(timeout: 20), "No Add button")
+    sleep(4) // it needs a moment to fetch the icon
+    picture("add")
+    add.tap()
+    XCTAssert(add.waitForNonExistence(timeout: 20), "Add didn't add it")
     XCUIDevice.shared.press(.home)
     see(home, "Puzzles")
 
@@ -90,12 +102,21 @@ final class MovingTests: XCTestCase {
   }
 
   func test2ALongLinkInMessages() {
-    let body = setting("LONG_LINK").addingPercentEncoding(withAllowedCharacters: .alphanumerics)!
-    XCUIDevice.shared.system.open(URL(string: "sms:8885551212&body=" + body)!)
-    XCTAssert(messages.wait(for: .runningForeground, timeout: 60), "Messages didn't open")
-    if find(messages, ["Continue"], wait: 5) != nil { tap(messages, "Continue") } // a new phone explains its keyboard
-    tap(messages, "Send", "sendButton")
-    sleep(5)
+    UIPasteboard.general.string = setting("LONG_LINK")
+    messages.launch()
+    if let hello = find(messages, ["Continue"], wait: 5) { hello.tap() }
+    let someone = messages.cells.firstMatch // the simulator comes with two made-up people
+    XCTAssert(someone.waitForExistence(timeout: 20), "Nobody to write to")
+    someone.tap()
+    tap(messages, "messageBodyField")
+    if let keyboard = find(messages, ["Continue"], wait: 5) { keyboard.tap() } // a new phone explains its keyboard
+    messages.descendants(matching: .any)["messageBodyField"].firstMatch.press(forDuration: 1.2)
+    tap(messages, "Paste")
+    sleep(2)
+    picture("typed")
+    tap(messages, "sendButton")
+    sleep(8)
+    picture("sent")
     lost(messages, "Looking at what Messages shows")
   }
 }

@@ -11,13 +11,18 @@ const wait = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000)
 const picture = (name) => writeFileSync(`${pictures}/${name}.png`, execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 5e7 }));
 const layout = () => { adb("shell", "uiautomator", "dump", "/sdcard/screen.xml"); return adb("shell", "cat", "/sdcard/screen.xml"); };
 const words = () => [...layout().matchAll(/(?:text|content-desc)="([^"]+)"/g)].map((m) => m[1]);
+function tap(pattern) { // whatever on the screen says this
+  const it = [...layout().matchAll(/<node[^>]*>/g)].map((m) => m[0]).find((node) => pattern.test(/ text="([^"]*)"/.exec(node)?.[1]) || pattern.test(/content-desc="([^"]*)"/.exec(node)?.[1]));
+  if (!it) throw new Error("Nothing to tap for " + pattern);
+  const [left, top, right, bottom] = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(it).slice(1).map(Number);
+  adb("shell", "input", "tap", String((left + right) / 2 | 0), String((top + bottom) / 2 | 0));
+}
 const step = (text) => console.log("STEP " + text);
 
 adb("reverse", "tcp:4173", "tcp:4173"); // the phone's localhost:4173 is this computer's
 const [phone] = await _android.devices();
 try {
   const context = await phone.launchBrowser(), page = await context.newPage();
-  const button = (name) => page.getByRole("button", { name, exact: true });
   step("Chrome " + await page.evaluate(() => navigator.userAgent.match(/Chrome\/[\d.]+/)[0]));
 
   // Opened as another app would, not by the test's own browser controls.
@@ -38,23 +43,6 @@ try {
   await page.goto(site + "/move.html");
   await page.getByText("2 favorites").waitFor();
   step("Still there on another page of the site");
-  await button("Show a code to scan").click();
-  await page.locator("svg.code").waitFor();
-  picture("code");
-  const drawn = (await page.locator("svg.code").screenshot()).toString("base64");
-  const read = await page.evaluate(async (drawn) => {
-    if (!window.BarcodeDetector) return "no reader here";
-    const image = new Image();
-    image.src = "data:image/png;base64," + drawn;
-    await image.decode();
-    for (let tries = 0; tries < 12; tries++) { // a new phone fetches its reader the first time
-      const found = await new BarcodeDetector({ formats: ["qr_code"] }).detect(image).catch((e) => [{ rawValue: String(e) }]);
-      if (found.length) return found[0].rawValue;
-      await new Promise((done) => setTimeout(done, 5000));
-    }
-    return "";
-  }, drawn);
-  console.log("READ Android's own reader: " + (read.startsWith(site + "/move.html#1") ? "read it, " + read.length + " letters" : read || "nothing"));
   await context.close();
 
   // A real incoming text. The emulator only takes short ones, so this asks one thing: is the link something to tap?
@@ -63,10 +51,10 @@ try {
   await wait(5);
   adb("shell", "am start -a android.intent.action.MAIN -c android.intent.category.APP_MESSAGING");
   await wait(10);
-  if (words().includes("Use Messages without an account")) await phone.tap({ text: "Use Messages without an account" });
+  if (words().includes("Use Messages without an account")) tap(/^Use Messages without an account$/);
   await wait(5);
   console.log("SCREEN " + JSON.stringify(words()));
-  await phone.tap({ text: /555.*0100/ });
+  tap(/555.*0100/);
   await wait(5);
   picture("messages");
   console.log("SCREEN " + layout().replace(/<node/g, "\nSCREEN <node"));
