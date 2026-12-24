@@ -1158,7 +1158,7 @@ test("A greeting for each holiday", async ({ page }) => {
 });
 
 test("The jigsaw pictures", async ({ page }) => {
-  for (const [season, date, fewest] of [["Christmas", "2026-12-24T10:00:00-05:00", 10], ["The rest of the year", "2027-03-03T10:00:00-05:00", 7]]) {
+  for (const [season, date, fewest] of [["Christmas", "2026-12-24T10:00:00-05:00", 13], ["The rest of the year", "2027-03-03T10:00:00-05:00", 7]]) {
     await at(page, date);
     await page.goto("jigsaw.html");
     const pictures = [];
@@ -1295,6 +1295,20 @@ test("Every garden is fair", async ({ page }) => {
     }
     await expect(page.locator("#say strong")).toHaveText("Your garden is planted! Well done, Amy.");
   });
+});
+
+test("The jigsaw picture changes every day at Christmas", async ({ page }) => {
+  const seen = [];
+  for (const [day, about] of [["24", /Santa/], ["25", /by the fire/], ["26"], ["27"], ["28"], ["29"]]) {
+    await at(page, `2026-12-${day}T10:00:00-05:00`);
+    await page.goto("jigsaw.html");
+    await step(page, `A new one on December ${day}`, async () => {
+      if (about) await expect(page.locator("#guide")).toHaveAttribute("alt", about);
+      const picture = await page.locator("#guide").getAttribute("src");
+      expect(seen).not.toContain(picture);
+      seen.push(picture);
+    });
+  }
 });
 
 test("Turning a tablet mid-jigsaw", { tag: "@android" }, async ({ page }) => {
@@ -1815,7 +1829,7 @@ test.describe("Offline", () => {
     await step(page, "So do the card games", () => expect(page.locator(".card:visible")).toHaveCount(52));
     await go("jigsaw.html");
     await step(page, "And every jigsaw picture", async () => {
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 13; i++) {
         await expect(page.locator(".piece")).toHaveCount(24);
         const now = await page.locator("#guide").getAttribute("src");
         await button(page, "Another picture").click();
