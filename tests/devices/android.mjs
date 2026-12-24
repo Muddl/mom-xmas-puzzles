@@ -11,21 +11,28 @@ const wait = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000)
 const picture = (name) => writeFileSync(`${pictures}/${name}.png`, execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 5e7 }));
 const layout = () => { try { adb("shell", "uiautomator", "dump", "/sdcard/screen.xml"); } catch { return ""; } return adb("shell", "cat", "/sdcard/screen.xml"); };
 const words = () => [...layout().matchAll(/(?:text|content-desc)="([^"]+)"/g)].map((m) => m[1]);
-async function tap(pattern, seconds = 60) { // whatever on the screen says this, once it does
-  const says = (node) => pattern.test(/ text="([^"]*)"/.exec(node)?.[1]) || pattern.test(/content-desc="([^"]*)"/.exec(node)?.[1]);
+const openMessages = () => adb("shell", "am start -a android.intent.action.MAIN -c android.intent.category.APP_MESSAGING");
+async function tap(pattern, seconds = 90) { // whatever on the screen says this, once it does
   const until = Date.now() + seconds * 1000;
-  let it;
-  while (!(it = layout().match(/<node[^>]*>/g)?.find(says))) {
-    if (Date.now() > until) throw new Error("Nothing to tap for " + pattern);
+  const find = (screen, wanted) => (screen.match(/<node[^>]*>/g) || []).find((node) => wanted.test(/ text="([^"]*)"/.exec(node)?.[1]) || wanted.test(/content-desc="([^"]*)"/.exec(node)?.[1]));
+  const press = (node) => {
+    const [left, top, right, bottom] = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(node).slice(1).map(Number);
+    adb("shell", "input", "tap", String((left + right) / 2 | 0), String((top + bottom) / 2 | 0));
+  };
+  while (Date.now() < until) {
+    const screen = layout(), it = find(screen, pattern);
+    if (it) return press(it);
+    if (screen.includes("isn't responding")) { // GitHub's computers are slow, and Android asks whether to wait
+      press(find(screen, /^Wait$/));
+      openMessages();
+    }
     await wait(2);
   }
-  const [left, top, right, bottom] = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(it).slice(1).map(Number);
-  adb("shell", "input", "tap", String((left + right) / 2 | 0), String((top + bottom) / 2 | 0));
+  throw new Error("Nothing to tap for " + pattern);
 }
 const step = (text) => console.log("STEP " + text);
 
 adb("reverse", "tcp:4173", "tcp:4173"); // the phone's localhost:4173 is this computer's
-adb("shell", "settings", "put", "global", "hide_error_dialogs", "1"); // GitHub's computers are slow, and "isn't responding" gets in the way
 const [phone] = await _android.devices();
 try {
   const context = await phone.launchBrowser(), page = await context.newPage();
@@ -53,7 +60,7 @@ try {
   // A real incoming text, tapped in Messages.
   const text = execFileSync("node", ["tests/devices/links.mjs", "800"], { encoding: "utf8" }).trim();
   adb("emu", "sms", "send", "5555550100", text);
-  adb("shell", "am start -a android.intent.action.MAIN -c android.intent.category.APP_MESSAGING");
+  openMessages();
   await tap(/^Use Messages without an account$/);
   await tap(/555.*0100/);
   await wait(5);
