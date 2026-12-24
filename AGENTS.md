@@ -41,7 +41,8 @@ a server.
 
 - Everything comes from the calendar date on the device, so there's no list of dates to run out.
 - **Today's pick** takes one puzzle from each menu in turn, and the day's number chooses the place in that order. Adding
-  or removing a puzzle therefore changes the picks from then on. `specialDays` overrides it on a given date.
+  or removing a puzzle therefore changes the picks from then on. `specialDays` overrides it on a given date. December 24
+  to 26 are set to our own games, so the first days are gentle and free of ads.
 - `daily: false` marks a puzzle that isn't the same for everyone each day. It's never today's pick.
 - **Our own games** make random numbers from the date (`daily.from`), so everyone gets the same one. Changing the numbers
   fed to it, the word list, or the dealing rules changes that day's puzzle, so people who haven't updated yet would get
@@ -53,18 +54,22 @@ a server.
 
 - It follows `christmasLook` in `puzzles.js`: December 1 to January 6, every year. `look.js` puts the class `christmas`
   on the page, and `styles.css` does the rest.
-- Puzzles marked `christmas: true` only show while it's on, and `christmas: false` only while it's off. The jigsaw's Christmas pictures do the same.
+- Puzzles marked `christmas: true` only show while it's on, and `christmas: false` only while it's off. The Christmas
+  pictures in the jigsaw and Hidden Pictures do the same.
 - The Home Screen icon is one design all year, because iPhones seem to keep the one from the day it was added.
 
 ## Things that will catch you out
 
 - **A new file has to be listed in `sw.js`,** or it won't work offline. No version number needs changing.
 - **Old and new files can mix.** On a slow connection right after an update, a device may use a saved copy of one file
-  with a new copy of another. Scripts have to cope with an older neighbor. There are tests for it.
+  with a new copy of another. Scripts have to cope with an older neighbor. There are tests for it. It's also why the
+  word search, Flower Beds and Hidden Pictures each carry the same few lines for getting back to today's puzzle, rather
+  than sharing them: a new game file would break beside an old `daily.js`.
 - **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-freecell`, `cards-peaks`,
   `jigsaw`, `wordSearch`, `flowers`, `pictures`, `favorites`, `added`, `finished`, `name`, `animations`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
+- **Text follows the size set on the phone,** up to about double. Use `rem` for text, and expect lines to wrap.
 - **An iPhone Home Screen app doesn't share storage with Safari.** That's why the install steps come first and the
   welcome waits for the installed app.
 
