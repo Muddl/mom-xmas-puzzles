@@ -9,17 +9,23 @@ mkdirSync(pictures, { recursive: true });
 const adb = (...args) => execFileSync("adb", args, { encoding: "utf8" });
 const wait = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
 const picture = (name) => writeFileSync(`${pictures}/${name}.png`, execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 5e7 }));
-const layout = () => { adb("shell", "uiautomator", "dump", "/sdcard/screen.xml"); return adb("shell", "cat", "/sdcard/screen.xml"); };
+const layout = () => { try { adb("shell", "uiautomator", "dump", "/sdcard/screen.xml"); } catch { return ""; } return adb("shell", "cat", "/sdcard/screen.xml"); };
 const words = () => [...layout().matchAll(/(?:text|content-desc)="([^"]+)"/g)].map((m) => m[1]);
-function tap(pattern) { // whatever on the screen says this
-  const it = [...layout().matchAll(/<node[^>]*>/g)].map((m) => m[0]).find((node) => pattern.test(/ text="([^"]*)"/.exec(node)?.[1]) || pattern.test(/content-desc="([^"]*)"/.exec(node)?.[1]));
-  if (!it) throw new Error("Nothing to tap for " + pattern);
+async function tap(pattern, seconds = 60) { // whatever on the screen says this, once it does
+  const says = (node) => pattern.test(/ text="([^"]*)"/.exec(node)?.[1]) || pattern.test(/content-desc="([^"]*)"/.exec(node)?.[1]);
+  const until = Date.now() + seconds * 1000;
+  let it;
+  while (!(it = layout().match(/<node[^>]*>/g)?.find(says))) {
+    if (Date.now() > until) throw new Error("Nothing to tap for " + pattern);
+    await wait(2);
+  }
   const [left, top, right, bottom] = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(it).slice(1).map(Number);
   adb("shell", "input", "tap", String((left + right) / 2 | 0), String((top + bottom) / 2 | 0));
 }
 const step = (text) => console.log("STEP " + text);
 
 adb("reverse", "tcp:4173", "tcp:4173"); // the phone's localhost:4173 is this computer's
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1"); // GitHub's computers are slow, and "isn't responding" gets in the way
 const [phone] = await _android.devices();
 try {
   const context = await phone.launchBrowser(), page = await context.newPage();
@@ -47,15 +53,12 @@ try {
   // A real incoming text, tapped in Messages.
   const text = execFileSync("node", ["tests/devices/links.mjs", "800"], { encoding: "utf8" }).trim();
   adb("emu", "sms", "send", "5555550100", text);
-  await wait(5);
   adb("shell", "am start -a android.intent.action.MAIN -c android.intent.category.APP_MESSAGING");
-  await wait(10);
-  if (words().includes("Use Messages without an account")) tap(/^Use Messages without an account$/);
-  await wait(5);
-  tap(/555.*0100/);
+  await tap(/^Use Messages without an account$/);
+  await tap(/555.*0100/);
   await wait(5);
   picture("messages");
-  tap(/^http:/);
+  await tap(/^http:/);
   let texted;
   for (let tries = 0; tries < 20 && !texted; tries++) {
     await wait(1);
