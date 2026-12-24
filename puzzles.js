@@ -152,11 +152,9 @@ window.APP = {
       about: "Look at a photograph and guess where and when it was taken.",
       tip: "Tap “Daily”." },
 
-    { name: "Farflung", group: "Pictures and places", picture: "pin",
-      url: "https://farflung.game/",
-      time: "5 minutes", level: "Medium",
-      about: "Five questions, each answered by dropping a pin on a map. Unusual answers go farther.",
-      tip: "Tap “Play Daily Expedition”." },
+    { name: "Pin the Place", group: "Pictures and places", picture: "pin", url: "places.html",
+      time: "5 minutes", level: "Gentle",
+      about: "Made just for you. Tap the map where you think each place is. Six a day, near and far." },
 
     { name: "Flower Beds", group: "Trivia and logic", picture: "beds", url: "flower-beds.html",
       time: "10 minutes", level: "Medium",
