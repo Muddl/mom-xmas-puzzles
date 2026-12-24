@@ -1326,6 +1326,21 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
       await follow(page, page.getByRole("link", { name: "All puzzles" }));
       await expect(page.locator("#today")).toContainText("You finished today’s puzzle!");
     });
+    const next = button(page, "Show me a different one"), again = page.locator("#today").getByRole("link");
+    await step(page, "The big button now offers a different one", async () => {
+      await expect(next).toHaveClass("play");
+      await expect(again).toHaveText("Open it again");
+    });
+    await step(page, "Which goes back to the usual buttons, and passes over what's finished", async () => {
+      const finished = await today(page).textContent();
+      await next.click();
+      for (let i = 0; i < 40; i++) {
+        await expect(today(page)).not.toHaveText(finished);
+        await expect(again).toHaveText("Play");
+        await expect(next).toHaveClass("quiet");
+        await next.click();
+      }
+    });
   });
 
   test("A puzzle on another website", async ({ page, context }) => {

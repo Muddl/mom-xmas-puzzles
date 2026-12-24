@@ -99,6 +99,7 @@
       line.classList.toggle("got", got);
       words.textContent = !got ? "I finished it" : isToday && !skipped ? "You finished today’s puzzle!" : "Finished today";
       if (site) line.setAttribute("aria-pressed", String(got));
+      if (isToday) offerNext();
     };
     line.update();
     return line;
@@ -155,7 +156,7 @@
       showTiles();
       showDrift(christmas);
     }
-    var p = order[(startIndex(now) + skipped) % order.length];
+    var p = onTop();
     var box = $("today");
     box.textContent = "";
     box.appendChild(window.drawPicture(p.picture));
@@ -163,6 +164,24 @@
     var info = details(p, "p");
     [info.about, info.meta].concat(info.rest, link(p, "play")).forEach(function (n) { box.appendChild(n); });
     $("another").hidden = order.length < 2;
+    offerNext();
+  }
+
+  function onTop() { return order[(startIndex(new Date()) + skipped) % order.length]; }
+
+  // Once the puzzle at the top is finished, the big button is for a different one.
+  function offerNext() {
+    var open = $("today").querySelector("a"), got = isMarked("urls", onTop());
+    if (!open) return;
+    open.className = got ? "quiet" : "play";
+    open.textContent = got ? "Open it again" : "Play";
+    open.setAttribute("aria-label", (got ? "Open it again: " : "Play ") + onTop().name);
+    $("another").className = got ? "play" : "quiet";
+  }
+  function showNext() {
+    // Pass over the ones already finished, unless that's all of them.
+    for (var i = 0; i < order.length; i++) { skipped++; if (!isMarked("urls", onTop())) break; }
+    showToday();
   }
 
   // ---- The sheet that slides up ----
@@ -399,7 +418,7 @@
     window.visualViewport.addEventListener("scroll", fit);
   }
 
-  $("another").addEventListener("click", function () { skipped++; showToday(); });
+  $("another").addEventListener("click", showNext);
 
   // ---- Snow at Christmas, petals the rest of the year ----
   var DRIFTERS = {
