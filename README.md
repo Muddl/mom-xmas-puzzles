@@ -17,6 +17,7 @@ opened it from a QR code in her card. I liked it too much to stop there.
 - **Three for today.** A warm-up, a thinker and a wind-down wait at the top each day, the same for everyone. Every other game
   is in sight below them.
 - **Twenty games of its own.** They have no ads and work offline.
+- **How to play, in every one.** A button at the top opens a few plain steps with a small drawing.
 - **A daily game to compare.** Nearly all of them start with one that's the same for everyone that day, and the result can be
   shared without giving anything away.
 - **A few good ones from around the web.** Each says which website it opens.
@@ -121,6 +122,7 @@ GitHub, even from a phone.
 | The holidays: their dates, greetings, colors, drawings and words | `holidays.js`, and their colors in `styles.css` |
 | The "What's new" list | `news.js` |
 | Trivia questions, sayings, places and word sets | `trivia-questions.js`, `sayings.js`, `places-map.js`, `wreath-words.js` |
+| The "How to play" words | the bottom of `guides.js` |
 | The small drawing for a puzzle (an emoji works too) | `pictures.js` |
 | The words and themes in the word search | the top of `word-search.js` |
 | Your pick for the family on the home page | `pick.js`, by way of <https://puzzles.wkaiser.com/letter.html?pick>. Make the puzzle there and it copies the whole file for you to paste on GitHub. To pick a game from the list instead, add a line such as `{ from: "2027-02-14", days: 1, game: "Word Wreath" }`. Only people who can merge here can put one up. Never merge a pick someone else sent in without opening it first |

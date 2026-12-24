@@ -253,6 +253,8 @@
     document.title = $("title").textContent = title;
     $("day").textContent = words;
     $("write").hidden = $("letters").hidden = $("words").hidden = $("choices").hidden = true;
+    var guide = document.querySelector(".how-to"); // from guides.js, for a puzzle that opens
+    if (guide) guide.hidden = true;
     ready();
   }
 

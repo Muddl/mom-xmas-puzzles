@@ -387,6 +387,25 @@ html[class*="on-"] body{background:radial-gradient(34rem 30rem at 50% 15rem,var(
 @media (min-height:40rem) and (min-width:60rem) and (orientation:landscape){.keys button{height:54px;font-size:23px}}
 @media (max-height:30rem) and (orientation:landscape){.keys button{height:36px}}
 
+/* The top of a game, from guides.js: the way back, and how to play. With little room, the second is only a question mark. */
+.top{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem;width:100%;container-type:inline-size}
+.how-to{justify-content:center;min-width:48px;padding-inline:1.1rem;font-size:inherit}
+.how-to b{display:none}
+@container (max-width:17.5rem){
+  .how-to{padding-inline:0}
+  .how-to span{display:none}
+  .how-to b{display:block}
+}
+/* Very large text on a small phone */
+@container (max-width:11rem){
+  .top .back{padding-inline:.6rem;font-size:1rem}
+}
+.guide .sheet-bar::before{display:none}
+.guide .sheet-bar{touch-action:auto}
+.guide .quiet{font-size:1.25rem}
+.guide .steps{padding:0}
+.example{display:block;width:min(100%,19rem);margin:.2rem auto 1rem}
+
 /* ---- The word search ---- */
 .back{display:inline-flex;align-items:center;min-height:48px;padding:.3rem 1.1rem .3rem .8rem;border:2px solid transparent;border-radius:2rem;background:var(--paper) padding-box;font-weight:700;color:var(--terracotta-deep);text-decoration:none;transition:transform .15s}
 @view-transition{navigation:auto}
