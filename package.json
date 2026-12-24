@@ -3,13 +3,16 @@
   "description": "A calm corner of daily puzzles that installs like an app, works offline and dresses up for the holidays.",
   "homepage": "https://puzzles.wkaiser.com",
   "private": true,
+  "type": "module",
   "scripts": {
     "test": "playwright test",
     "accessibility": "playwright test --project=accessibility",
-    "evidence": "node tests/evidence.mjs"
+    "evidence": "node tests/evidence.mjs",
+    "situations": "bddgen --config playwright.situations.config.mjs && playwright test --config playwright.situations.config.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.63.0"
+    "@playwright/test": "1.63.0",
+    "playwright-bdd": "10.0.0"
   }
 }
