@@ -61,7 +61,8 @@ a server.
   with a new copy of another. Scripts have to cope with an older neighbor. There are tests for it.
 - **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-freecell`, `cards-peaks`,
   `jigsaw`, `wordSearch`, `favorites`, `added`, `finished`, `name`, `animations`, `welcomed` and `installShown`. Keep
-  reading the old shape if you change one.
+  reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
+  in `word-search.js`, so old marks don't land on the wrong letters.
 - **An iPhone Home Screen app doesn't share storage with Safari.** That's why the install steps come first and the
   welcome waits for the installed app.
 
