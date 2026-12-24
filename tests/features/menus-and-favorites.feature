@@ -1,0 +1,52 @@
+Feature: Menus, favorites and asking for a puzzle
+
+  @tablet
+  Scenario: Menus
+    Given they open the home page
+    Then tapping a menu slides up its puzzles
+    And “Done” puts it away
+    When they open the "Pictures and places" menu
+    Then pulling the menu down puts it away
+    When they open the "Trivia and logic" menu
+    Then tapping outside the menu puts it away
+
+  @tablet
+  Scenario: Opening a puzzle
+    Given it is 9 AM on January 5, 2027
+    And they open the home page
+    Then each of today's three opens the puzzle it names
+    And a puzzle on another website opens in a new tab
+    And in every menu, each puzzle has a picture and the right link
+
+  Scenario: A drawing that isn't there
+    Given some puzzles name a drawing that doesn't exist, and some use an emoji
+    And they open the home page
+    And they open the "Words" menu
+    Then it shows a puzzle piece, never the name itself, and emoji still work
+
+  @tablet
+  Scenario: Favorites
+    Given they open the home page
+    Then tapping a heart saves the puzzle
+    When they open the page again
+    Then the puzzle is waiting in favorites
+    And tapping the heart again removes it
+
+  Scenario: Asking for a puzzle
+    Given they open the home page
+    Then asking in plain words makes a text message to send
+    And a link offers to add it, with a name filled in
+    And the new puzzle goes straight into their favorites
+    When they open the page again
+    Then the new puzzle is still there
+    And a puzzle the app already has isn't added twice
+
+  Scenario: Menus have our own games first, then the ones on other websites
+    Given they open the home page
+    Then every menu lists our own games first, with a heading before the others
+
+  @tablet @android @first-visit @android-tablet
+  Scenario: Asking for a puzzle without Messages
+    Given it's an Android tablet that knows them, and can share
+    And they open the home page
+    Then it opens the tablet's own choice of apps, with the words filled in

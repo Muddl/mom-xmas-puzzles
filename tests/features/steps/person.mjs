@@ -1,7 +1,6 @@
-// What each line of the scenarios does. The tests here only read like people talking; underneath they're the same Playwright as the rest.
-import { devices, mergeTests } from "@playwright/test";
-import { test as bdd, createBdd } from "playwright-bdd";
-import { test as ours, expect, step, serveFolder } from "../helpers.mjs";
+// Scenarios that name the device and the browser, or carry on in another one. person, in setup.mjs, is who holds it.
+import { Given, When, Then, expect } from "./setup.mjs";
+import { serveFolder } from "../../helpers.mjs";
 
 const APPLE = "AppleWebKit/605.1.15 (KHTML, like Gecko)", IPHONE = `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) ${APPLE}`;
 const MAC = `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ${APPLE} Version/18.6 Safari/605.1.15`;
@@ -13,34 +12,18 @@ const pretend = (values) => { for (const [name, value] of Object.entries(values)
 const DEVICES = {
   "an iPhone": { ...phone, browsers: {
     "Safari 18": `${IPHONE} Version/18.6 Mobile/15E148 Safari/604.1`, "Safari 26": `${IPHONE} Version/26.4 Mobile/15E148 Safari/604.1`,
+    "Safari 27": `${IPHONE} Version/27.0 Mobile/15E148 Safari/604.1`,
     Firefox: `${IPHONE} FxiOS/152.0 Mobile/15E148 Safari/604.1`, Chrome: `${IPHONE} CriOS/143.0.0.0 Mobile/15E148 Safari/604.1`,
     Edge: `${IPHONE} Version/18.0 EdgiOS/143.0.0.0 Mobile/15E148 Safari/604.1` } },
   "an iPad": { ...tablet, is: { platform: "MacIntel", maxTouchPoints: 5 }, browsers: { "Safari 18": MAC } }, // an iPad calls itself a Mac
   "a Mac": { viewport: { width: 1280, height: 800 }, is: { platform: "MacIntel", maxTouchPoints: 0 }, browsers: { "Safari 18": MAC } },
   "an Android phone": { ...phone, browsers: {
-    Chrome: `${ANDROID} Chrome/143.0.0.0 Mobile Safari/537.36`, Samsung: `${ANDROID} SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36`,
+    Chrome: `${ANDROID} Chrome/143.0.0.0 Mobile Safari/537.36`, "Samsung's browser": `${ANDROID} SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36`,
     Firefox: "Mozilla/5.0 (Android 15; Mobile; rv:146.0) Gecko/146.0 Firefox/146.0" } },
-  "an Android tablet": { ...tablet, browsers: { Chrome: `${ANDROID} Chrome/143.0.0.0 Safari/537.36` } },
+  "an Android tablet": { ...tablet, browsers: { Chrome: `${ANDROID} Chrome/143.0.0.0 Safari/537.36`, "Samsung's browser": `${ANDROID} SamsungBrowser/29.0 Chrome/136.0.0.0 Safari/537.36` } },
+  // It then calls itself a computer running Linux, but it still has a touch screen.
+  "a tablet asking for desktop sites": { ...tablet, browsers: { Chrome: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36" } },
 };
-
-export const test = mergeTests(ours, bdd).extend({
-  // The person in the scenario. open() gives them a device, and moving to another keeps what was saved.
-  person: async ({ browser, baseURL }, use) => {
-    const { defaultBrowserType, ...iPhone } = devices["iPhone 15"];
-    const usual = { ...iPhone, baseURL, timezoneId: "America/New_York", serviceWorkers: "block" }, person = { baseURL };
-    person.open = async (device, prepare, values) => {
-      await person.context?.close();
-      person.context = await browser.newContext({ ...usual, ...device, ...(process.env.EVIDENCE && { recordVideo: { dir: "test-results/situations", size: usual.viewport } }) });
-      if (prepare) await person.context.addInitScript(prepare, values);
-      person.page = await person.context.newPage();
-    };
-    await use(person);
-    await person.context?.close();
-    await person.server?.stop();
-  },
-});
-const { Given, When, Then, AfterStep } = createBdd(test);
-if (process.env.EVIDENCE) AfterStep(({ person, $step }) => person.page && step(person.page, $step.title, () => { if ($step.error) throw $step.error; })); // captions, when recording, with a tick only on what worked
 
 // ---- The Home Screen ----
 async function arrive(person, name, browser, more) {
@@ -129,7 +112,7 @@ When("they switch to dark colors", async ({ person }) => {
   await expect(person.page.locator("html")).toHaveClass(/\bdark\b/);
 });
 When("they turn the phone sideways", ({ person }) => person.page.setViewportSize({ width: 734, height: 343 }));
-Then("the {word} is just as they left it", async ({ person }, game) => {
+Then(/^the (crossword|jigsaw) is just as they left it$/, async ({ person }, game) => {
   await expect.poll(() => GAMES[game].looks(person.page)).toEqual(person.left);
 });
 
