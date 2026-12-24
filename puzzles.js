@@ -31,7 +31,8 @@ window.APP = {
   // Force a certain puzzle on a certain day (month-day: puzzle name).
   specialDays: {
     "12-24": "Christmas Word Search",
-    "12-25": "Jigsaw Puzzle"
+    "12-25": "Jigsaw Puzzle",
+    "12-26": "Hidden Pictures"
   },
 
   // The drawing on each menu (see pictures.js for the names, or use an emoji).
@@ -129,6 +130,10 @@ window.APP = {
       url: "jigsaw.html",
       time: "10 minutes", level: "Gentle",
       about: "Slide the pieces into place to finish the picture. There are several to choose from." },
+
+    { name: "Hidden Pictures", group: "Pictures and places", picture: "pixels", url: "hidden-pictures.html",
+      time: "5 minutes", level: "Gentle",
+      about: "Made just for you. Follow the numbers to fill in the squares, and see what picture comes out." },
 
     { name: "TimeGuessr", group: "Pictures and places", picture: "camera",
       url: "https://timeguessr.com/",
