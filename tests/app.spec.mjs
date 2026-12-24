@@ -2975,6 +2975,25 @@ test("Every mystery has one answer, and hints that reach it", async ({ page }) =
   }
 });
 
+test("New Year's Eve asks its own trivia", async ({ page }) => {
+  await at(page, "2026-12-31T10:00:00-05:00");
+  await page.goto("./");
+  await expect(today(page).first()).toHaveText("Trivia");
+  await at(page, "2026-12-24T10:00:00-05:00");
+  await page.goto("./");
+  await expect(today(page).first()).toHaveText("Christmas Trivia");
+});
+
+test("The same mystery doesn't come round for weeks", async ({ page }) => {
+  const asked = [];
+  for (let n = 0; n < 45; n++) {
+    await at(page, new Date(Date.UTC(2027, 5, 21 + n, 15)).toISOString()); // the summer, whose only holiday brings its own
+    await page.goto("mystery.html");
+    asked.push(await page.locator("#ask").textContent());
+  }
+  expect(new Set(asked).size).toBe(45);
+});
+
 test("A holiday has a mystery of its own", async ({ page }) => {
   for (const [day, asks] of [["2027-10-31", "Who ate all the candy corn?"], ["2027-11-25", "Who ate the last slice of pumpkin pie?"], ["2027-05-09", "Who made Mom breakfast in bed?"]]) {
     await at(page, day + "T10:00:00-05:00");
