@@ -17,31 +17,18 @@ window.APP = {
   // Say "Merry Christmas" instead of "Good morning" on these days.
   merryChristmas: ["12-24", "12-25"],
 
-  // Greetings for other days, every year. "05 Sunday 2" means the second Sunday in May.
-  greetings: {
-    "01-01": "Happy New Year",
-    "02-14": "Happy Valentine’s Day",
-    "05 Sunday 2": "Happy Mother’s Day",
-    "06 Sunday 3": "Happy Father’s Day",
-    "07-04": "Happy Fourth of July",
-    "10-31": "Happy Halloween",
-    "11 Thursday 4": "Happy Thanksgiving"
-  },
+  // The other holidays, with their greetings, looks and words, are in holidays.js.
+  // A greeting for a day of your own (month-day), such as a birthday: "06-30": "Happy Birthday"
+  greetings: {},
 
-  // Force a certain puzzle on a certain day (month-day: puzzle name). The word search has its own words on these holidays.
+  // Force a certain puzzle on a certain day (month-day: puzzle name). On other holidays it's the word search, in the holiday's own words.
   specialDays: {
     "12-24": "Christmas Word Search",
     "12-25": "Jigsaw Puzzle",
     "12-26": "Matching Tiles",
     "12-27": "Solitaire",
     "12-28": "Little Crossword",
-    "12-29": "Hidden Pictures",
-    "02-14": "Word Search",
-    "05 Sunday 2": "Word Search",
-    "06 Sunday 3": "Word Search",
-    "07-04": "Word Search",
-    "10-31": "Word Search",
-    "11 Thursday 4": "Word Search"
+    "12-29": "Hidden Pictures"
   },
 
   // The drawing on each menu (see pictures.js for the names, or use an emoji).

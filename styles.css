@@ -228,6 +228,29 @@ html{overflow-x:clip}
 .dark .card,.dark .garden,.dark .table,.dark .won{--ink:#43291D;--soft:#6B4E3D;--paper:#FFF9EF;--terracotta-deep:#A34624;--sage-deep:#55643F;--edge:#43291D40}
 .dark .garden,.dark .table{filter:brightness(.88)}
 
+/* ---- The other holidays. look.js adds "on-" and the look's name to <html>, on the dates in holidays.js. ---- */
+.occasion{margin-top:.35rem;color:var(--soft)}
+.holiday .arch .everyday{display:none}
+html[class*="on-"] body{background:radial-gradient(34rem 30rem at 50% 15rem,var(--glow),transparent) no-repeat,var(--cream)}
+.on-valentine,.dark.on-valentine .arch,.dark.on-valentine .picture{--terracotta:#D05A6C;--terracotta-deep:#A32A44;--berry:#7E1D35;--ochre:#EBA9A6;--sage:#A33A55;--glow:#FBD5D2}
+.dark.on-valentine{--terracotta:#D05A6C;--terracotta-deep:#F7A6B2;--berry:#FAC3CB;--button:#A93049;--button-down:#86213A;--glow:#4B2530}
+.on-shamrock,.dark.on-shamrock .arch,.dark.on-shamrock .picture{--terracotta:#3F8F5B;--terracotta-deep:#1F6B3E;--berry:#155030;--ochre:#E0AE4A;--sage:#8DB87A;--glow:#DDE9B9}
+.dark.on-shamrock{--terracotta:#3F8F5B;--terracotta-deep:#A6D6A9;--berry:#C3E5C4;--button:#2C7049;--button-down:#1E5636;--glow:#2C4027}
+.on-easter,.dark.on-easter .arch,.dark.on-easter .picture{--terracotta:#B48ACB;--terracotta-deep:#754491;--berry:#5A3273;--ochre:#EFCB63;--sage:#8CC4AA;--glow:#F6E3C4}
+.dark.on-easter{--terracotta:#B48ACB;--terracotta-deep:#D7B6E8;--berry:#E6D0F1;--button:#7B4B98;--button-down:#613879;--glow:#3D2C48}
+.on-mother,.dark.on-mother .arch,.dark.on-mother .picture{--terracotta:#D5647C;--terracotta-deep:#A83A56;--berry:#832A42;--ochre:#EDB266;--sage:#93B37F;--glow:#FBD9C6}
+.dark.on-mother{--terracotta:#D5647C;--terracotta-deep:#F6AABA;--berry:#FAC8D2;--button:#A93E59;--button-down:#873047;--glow:#4A2A2C}
+.on-father,.dark.on-father .arch,.dark.on-father .picture{--terracotta:#3F7390;--terracotta-deep:#2A5A75;--berry:#1E4358;--ochre:#D99A4A;--sage:#8C9B70;--glow:#E6DDC2}
+.dark.on-father{--terracotta:#3F7390;--terracotta-deep:#A4CDE2;--berry:#C5E0EE;--button:#326683;--button-down:#254F67;--glow:#26363C}
+.on-flag,.dark.on-flag .arch,.dark.on-flag .picture{--terracotta:#B8333A;--terracotta-deep:#9A232B;--berry:#741920;--ochre:#D9A95A;--sage:#3F5E90;--glow:#F7DDB9}
+.dark.on-flag{--terracotta:#B8333A;--terracotta-deep:#F5A59F;--berry:#F9C4BF;--button:#A82E35;--button-down:#872229;--glow:#2C2F45}
+.on-juneteenth,.dark.on-juneteenth .arch,.dark.on-juneteenth .picture{--terracotta:#B8333A;--terracotta-deep:#9A232B;--berry:#741920;--ochre:#E0A83A;--sage:#3C7A50;--glow:#FBDC9C}
+.dark.on-juneteenth{--terracotta:#B8333A;--terracotta-deep:#F5A59F;--berry:#F9C4BF;--button:#A82E35;--button-down:#872229;--glow:#4A331D}
+.on-halloween,.dark.on-halloween .arch,.dark.on-halloween .picture{--terracotta:#DD7424;--terracotta-deep:#9C420F;--berry:#5B3470;--ochre:#EDB04A;--sage:#6B4A86;--glow:#F9CF93}
+.dark.on-halloween{--terracotta:#DD7424;--terracotta-deep:#F7B070;--berry:#FACB9F;--button:#A8501A;--button-down:#873D11;--glow:#3F2744}
+.on-thanksgiving,.dark.on-thanksgiving .arch,.dark.on-thanksgiving .picture{--terracotta:#B5562A;--terracotta-deep:#96401A;--berry:#703012;--ochre:#DFA03F;--sage:#8C7A3F;--glow:#F8D28A}
+.dark.on-thanksgiving{--terracotta:#B5562A;--terracotta-deep:#F2AE80;--berry:#F6C8A7;--button:#A04A22;--button-down:#803815;--glow:#48301A}
+
 /* ---- Little animations. Options, or the phone's Reduce Motion, turns them all off with "still" on <html>. ---- */
 .drift{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .drift i{position:absolute;top:-2rem;opacity:.5;animation:fall 20s linear infinite}

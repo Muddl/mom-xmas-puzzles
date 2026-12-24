@@ -152,15 +152,25 @@
   function shaded(i) { return planted().some(function (f) { return clash(puzzle.beds, f, i); }); }
   function finished() { return planted().length === SIZE; } // flowers can't clash, and there's only one answer
   function say(words) { // a hint, or else how to play
-    $("say").textContent = words || "Tap once for a dot, where a flower can’t go. Tap again for a flower.";
+    $("say").textContent = named(words || "Tap once for a dot, where a flower can’t go. Tap again for a flower.");
     $("say").classList.toggle("hinting", !!words);
   }
 
-  var FLOWER = christmas ? // a poinsettia in season, a daisy the rest of the year
+  // A holiday can plant something of its own, from holidays.js, and then the words follow: "a pumpkin" instead of "a flower".
+  var crop = !christmas && window.holidayArt && window.holiday && window.holiday.flower;
+  function named(words) {
+    return crop ? words.replace(/(f)lower(s?)/gi, function (all, f, many) {
+      var name = f === "F" ? crop[0].charAt(0).toUpperCase() + crop[0].slice(1) : crop[0];
+      return many ? name.replace(/y$/, "ie") + "s" : name;
+    }) : words;
+  }
+  var FLOWER = crop ? window.holidayArt(crop[1]) : christmas ? // a poinsettia in season, a daisy the rest of the year
     each(6).map(function (n) { return '<path transform="rotate(' + n * 60 + ' 24 24)" d="M24 24C15 17 17 8 24 2c7 6 9 15 0 22z" fill="#AE2F2A" stroke="#7A1717"/>'; }).join("") +
       '<circle cx="24" cy="20.5" r="2.6" fill="#F3D48E"/><circle cx="20.8" cy="26" r="2.6" fill="#F3D48E"/><circle cx="27.2" cy="26" r="2.6" fill="#F3D48E"/>' :
     each(8).map(function (n) { return '<ellipse transform="rotate(' + n * 45 + ' 24 24)" cx="24" cy="11" rx="5.6" ry="9.5" fill="#FFFDF8" stroke="#8E3318"/>'; }).join("") +
       '<circle cx="24" cy="24" r="6.5" fill="#D99A4A" stroke="#8E3318"/>';
+
+  if (crop) document.querySelector("header p").textContent = named(document.querySelector("header p").textContent);
 
   function draw() {
     puzzle = build(daily.from(state.day * 1000 + 700 + state.round));
@@ -190,7 +200,7 @@
       b.className = "bed-" + puzzle.beds[i] + (mark ? " " + mark : "");
       if ((mark === "flower") !== !!b.firstChild) b.innerHTML = mark === "flower" ? '<svg viewBox="0 0 48 48" aria-hidden="true">' + FLOWER + "</svg>" : "";
       b.setAttribute("aria-label", "Row " + (row(i) + 1) + ", column " + (column(i) + 1) + ", bed " + (puzzle.beds[i] + 1) +
-        (mark ? ", " + { dot: "dot", flower: "flower", shade: "ruled out" }[mark] : ""));
+        (mark ? ", " + named({ dot: "dot", flower: "flower", shade: "ruled out" }[mark]) : ""));
     });
     var won = finished();
     $("hint").hidden = won;
@@ -198,8 +208,8 @@
     $("next").textContent = toTodays() ? "Today’s garden" : "New garden";
     if (!won) return;
     daily.note($("say"), { game: "Flower Beds", url: URL_HERE, title: "Your garden is planted!", today: !state.round, result: [
-      christmas ? "🌺🌺🌺🌺🌺🌺🌺🌺" : "🌼🌼🌼🌼🌼🌼🌼🌼",
-      "All 8 flowers, " + (state.hints ? state.hints + (state.hints === 1 ? " hint" : " hints") : "no hints")] });
+      each(SIZE).map(function () { return crop ? crop[2] : christmas ? "🌺" : "🌼"; }).join(""),
+      named("All 8 flowers, ") + (state.hints ? state.hints + (state.hints === 1 ? " hint" : " hints") : "no hints")] });
   }
   function set(i, mark) {
     if (mark) state.marks[i] = mark; else delete state.marks[i];

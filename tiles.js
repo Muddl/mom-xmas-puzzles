@@ -74,6 +74,10 @@
   };
 
   var daily = window.daily, christmas = window.dressPage(); // from look.js
+  // On a holiday, and the days before it, its own drawings are always in the game. They're in holidays.js.
+  var holiday = !christmas && window.holidayArt ? window.holiday : null;
+  var special = {};
+  if (holiday) holiday.art.forEach(function (art) { special[window.holidayArtName(art)] = window.holidayArt(art); });
   var $ = function (id) { return document.getElementById(id); };
   var table = $("table");
   function shuffle(list, random) {
@@ -95,6 +99,7 @@
     var names = christmas ? CHRISTMAS : EVERYDAY, layout = LAYOUTS[names[Math.floor(random() * names.length)]].join("").split("").map(Number);
     var pictures = shuffle(Object.keys(PICTURES).filter(function (p) { return !christmas || p !== "Sock"; }), random); // too like a stocking
     if (christmas) pictures = Object.keys(FESTIVE).concat(pictures);
+    else if (holiday) pictures = Object.keys(special).concat(pictures.filter(function (p) { return (holiday.without || []).indexOf(p) < 0; }));
     for (;;) {
       var high = layout.slice(), left = high.reduce(function (a, b) { return a + b; }), stacks = layout.map(function () { return []; }), pair = 0;
       while (left) {
@@ -159,7 +164,7 @@
       var picture = top(i), high = stacks[i].length;
       b.hidden = !high;
       if (!high) return;
-      if (b.picture !== picture) b.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true">' + (PICTURES[picture] || FESTIVE[picture]) + "</svg>";
+      if (b.picture !== picture) b.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true">' + (special[picture] || PICTURES[picture] || FESTIVE[picture]) + "</svg>";
       b.picture = picture;
       b.className = "high-" + high + (free(i) ? "" : " held") + (i === chosen ? " chosen" : "");
       b.setAttribute("aria-pressed", String(i === chosen));

@@ -3,6 +3,7 @@
 window.NEWS = [
   { day: "2026-12-24", changes: [
     { picture: "moon", title: "Dark colors", words: "Easier on the eyes at night. Pick Dark in Options, or let it follow your phone." },
+    { picture: "calendar", title: "Holidays all year", words: "Valentine’s Day, Halloween, Thanksgiving and more each bring their own colors, drawings and puzzles." },
     { picture: "pin", title: "Pin the Place", words: "Tap the map where you think each place is.", url: "places.html" },
     { picture: "saying", title: "Secret Saying", words: "An old saying, written in numbers.", url: "saying.html" },
     { picture: "wreath", title: "Word Wreath", words: "Slide through six letters to find the words.", url: "wreath.html" },
@@ -16,7 +17,7 @@ window.NEWS = [
   { day: "2026-12-23", changes: [
     { picture: "pixels", title: "Hidden Pictures", words: "Follow the numbers and a picture comes out.", url: "hidden-pictures.html" },
     { picture: "beds", title: "Flower Beds", words: "A little logic puzzle that never needs a guess.", url: "flower-beds.html" },
-    { picture: "jigsaw", title: "More jigsaws", words: "Sixteen pictures, and you can choose the one you like.", url: "jigsaw.html" },
+    { picture: "jigsaw", title: "More jigsaws", words: "Sixteen pictures and five for holidays. You can choose the one you like.", url: "jigsaw.html" },
     { picture: "solitaire", title: "Card games", words: "Solitaire, FreeCell and Tri Peaks. Solitaire even plays its own ending.", url: "cards.html?game=solitaire" }
   ] }
 ];

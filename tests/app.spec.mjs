@@ -88,7 +88,6 @@ test("Special days", async ({ page }) => {
   await page.goto("./");
   const days = Object.entries(await page.evaluate(() => window.APP.specialDays || {}));
   for (const [day, name] of days) {
-    if (!/^\d\d-\d\d$/.test(day)) continue; // "05 Sunday 2" and the like are in the holiday word search test
     await at(page, `2026-${day}T10:00:00-05:00`);
     await page.reload();
     await step(page, `${day} shows ${name}`, () => expect(today(page)).toHaveText(name));
@@ -234,13 +233,13 @@ test("Asking for a puzzle", async ({ page }) => {
 });
 
 test("A different kind of puzzle each day", async ({ page }) => {
-  await at(page, "2027-03-01T10:00:00-05:00"); // a stretch with no special days
+  await at(page, "2027-04-01T10:00:00-05:00"); // a stretch with no special days or holidays
   await page.goto("./");
   const daily = await page.evaluate(() => window.APP.puzzles.filter((p) => p.daily !== false && !p.christmas).map((p) => [p.name, p.group]));
   const picks = [];
   await step(page, "All the way round the list, and on to the start again", async () => {
     for (let day = 1; day <= daily.length + 1; day++) {
-      await at(page, Date.UTC(2027, 2, day, 17));
+      await at(page, Date.UTC(2027, 3, day, 17));
       await page.reload();
       picks.push(await today(page).textContent());
     }
@@ -426,27 +425,6 @@ test("The word search after Christmas", { tag: "@tablet" }, async ({ page }) => 
     await page.reload();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Word Search$/);
     await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(theme);
-  });
-});
-
-test("The word search joins in on holidays", async ({ page }) => {
-  for (const [date, holiday] of [["2027-02-14", "Valentine"], ["2027-05-09", "Mother’s Day"], ["2027-06-20", "Father’s Day"],
-    ["2027-07-04", "Fourth of July"], ["2027-10-31", "Halloween"], ["2027-11-25", "Thanksgiving"], ["2028-11-23", "Thanksgiving"]]) {
-    await step(page, `${holiday} words on ${date}, and it's the day's pick`, async () => {
-      await at(page, date + "T10:00:00-05:00");
-      await page.goto("./");
-      await expect(today(page)).toHaveText("Word Search");
-      await page.goto("./word-search.html");
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(holiday + " Word Search");
-      await expect(page.locator("#words li")).toHaveCount(8);
-    });
-  }
-  await step(page, "An extra one that day, and the next day's, have ordinary themes", async () => {
-    await page.getByRole("button", { name: "New word search" }).click();
-    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(/Thanksgiving/);
-    await at(page, "2028-11-24T10:00:00-05:00");
-    await page.reload();
-    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(/Thanksgiving/);
   });
 });
 
@@ -1385,18 +1363,127 @@ for (const [look, day] of [["Christmas look", "2026-12-24T10:00:00-05:00"], ["ev
   });
 }
 
-test("A greeting for each holiday", async ({ page }) => {
-  await page.addInitScript(() => { localStorage.name = JSON.stringify("Amy"); });
-  for (const [day, words] of [
-    ["2026-12-25", "Merry Christmas"], ["2027-01-01", "Happy New Year"], ["2027-02-14", "Happy Valentine’s Day"],
-    ["2027-05-09", "Happy Mother’s Day"], ["2028-05-14", "Happy Mother’s Day"], ["2027-06-20", "Happy Father’s Day"],
-    ["2027-11-25", "Happy Thanksgiving"], ["2028-11-23", "Happy Thanksgiving"],
-    ["2027-05-02", "Good morning"], ["2027-05-10", "Good morning"], ["2027-11-18", "Good morning"],
-  ]) {
+// ---- Holidays ----
+// Every holiday in holidays.js, on the days it really falls (from the government's lists of federal holidays, and church calendars for Easter).
+const HOLIDAYS = [
+  ["New Year’s Day", "Happy New Year", "2027-01-01"], ["Martin Luther King Jr. Day", "", "2027-01-18", "2028-01-17"],
+  ["Valentine", "Happy Valentine’s Day", "2027-02-14"], ["Presidents’ Day", "Happy Presidents’ Day", "2027-02-15", "2028-02-21"],
+  ["St. Patrick’s Day", "Happy St. Patrick’s Day", "2027-03-17"], ["Easter", "Happy Easter", "2027-03-28", "2028-04-16", "2029-04-01", "2030-04-21"],
+  ["Mother’s Day", "Happy Mother’s Day", "2027-05-09", "2028-05-14"], ["Memorial Day", "", "2027-05-31", "2028-05-29"],
+  ["Juneteenth", "Happy Juneteenth", "2027-06-19"], ["Father’s Day", "Happy Father’s Day", "2027-06-20", "2028-06-18"],
+  ["Fourth of July", "Happy Fourth of July", "2027-07-04"], ["Labor Day", "Happy Labor Day", "2027-09-06", "2028-09-04"],
+  ["Halloween", "Happy Halloween", "2027-10-31"], ["Veterans Day", "", "2027-11-11"],
+  ["Thanksgiving", "Happy Thanksgiving", "2027-11-25", "2028-11-23"], ["New Year’s Eve", "Happy New Year’s Eve", "2027-12-31"],
+];
+
+test("Every holiday has its greeting, its look and its own word search", async ({ page }) => {
+  test.slow();
+  await page.goto("./");
+  expect(await page.evaluate(() => window.HOLIDAYS.length)).toBe(HOLIDAYS.length);
+  for (const [name, greeting, ...days] of HOLIDAYS) for (const day of days) await step(page, `${name}, ${day}`, async () => {
     await at(page, day + "T10:00:00-05:00");
     await page.goto("./");
-    await step(page, `${day}: ${words}`, async () => expect((await page.locator("h1").textContent()).replace(/\s/g, " ")).toBe(words + ", Amy"));
-  }
+    expect((await page.locator("h1").textContent()).replace(/\s/g, " ")).toBe((greeting || "Good morning") + ", Amy");
+    const quiet = page.locator("#occasion"); // the solemn ones are named more quietly
+    if (greeting) await expect(quiet).toBeHidden(); else await expect(quiet).toHaveText("Today is " + name);
+    const newYear = name.startsWith("New Year"); // within the Christmas look
+    await expect(page.locator(".arch .emblem")).toHaveCount(newYear ? 0 : 1);
+    await expect(page.locator(".arch .everyday")).toBeHidden();
+    await expect(today(page)).toHaveText(newYear ? "Christmas Word Search" : "Word Search");
+    await page.goto("word-search.html");
+    await expect(page.locator("h1")).toHaveText(name + " Word Search");
+    await expect(page.locator("#words li")).toHaveCount(8);
+  });
+  await step(page, "An extra word search that day has an ordinary theme", async () => {
+    await at(page, "2027-11-25T10:00:00-05:00");
+    await page.reload();
+    await button(page, "New word search").click();
+    await expect(page.locator("h1")).not.toHaveText(/Thanksgiving/);
+  });
+  await step(page, "An ordinary day has none of it", async () => {
+    for (const day of ["2027-05-02", "2027-11-26", "2027-08-10"]) {
+      await at(page, day + "T10:00:00-05:00");
+      await page.goto("./");
+      expect((await page.locator("h1").textContent()).replace(/\s/g, " ")).toBe("Good morning, Amy");
+      await expect(page.locator(".arch .emblem")).toHaveCount(0);
+      await expect(page.locator(".arch .everyday")).toBeVisible();
+    }
+  });
+});
+
+test("Halloween in the games @tablet", { tag: "@android" }, async ({ page }) => {
+  await at(page, "2027-10-20T10:00:00-05:00");
+  await page.goto("./");
+  await step(page, "The look comes on ahead of the day, with an ordinary greeting", async () => {
+    await expect(page.locator("html")).toHaveClass(/on-halloween/);
+    expect((await page.locator("h1").textContent()).replace(/\s/g, " ")).toBe("Good morning, Amy");
+    await expect(page.locator(".drift svg").first()).toBeAttached();
+  });
+  await step(page, "Flower Beds grows pumpkins, and says so", async () => {
+    await page.goto("flower-beds.html");
+    await expect(page.locator("header p").first()).toHaveText("Plant one pumpkin in each row, column and colored bed. Pumpkins can’t touch, even at the corners.");
+    const bed = page.locator("#garden button").nth(20);
+    await bed.click();
+    await bed.click();
+    await expect(bed).toHaveAccessibleName(/, pumpkin$/);
+  });
+  await step(page, "Matching Tiles has a pumpkin, a bat, a ghost and candy corn, two of each", async () => {
+    await page.goto("tiles.html");
+    await expect(page.locator("#table button:visible").first()).toBeVisible();
+    const taps = [];
+    while (await button(page, "Give me a hint").isVisible()) { // two at a time, until they've all been seen
+      await button(page, "Give me a hint").click();
+      const two = await page.locator("#table .nudge").evaluateAll((all) => all.map((b) => [b.dataset.cell, b.getAttribute("aria-label").split(", ")[0]]));
+      expect(two.length).toBe(2);
+      for (const [cell, name] of two) { taps.push(name); await page.locator(`#table [data-cell="${cell}"]:not(.leaving)`).click(); }
+    }
+    for (const name of ["Jack-o’-lantern", "Bat", "Ghost", "Candy corn"]) expect(taps.filter((t) => t === name)).toHaveLength(2);
+  });
+  await step(page, "The jigsaw has a Halloween picture to choose before the day, and starts with it on the day", async () => {
+    await page.goto("jigsaw.html");
+    await choosing(page).click();
+    await expect(page.locator(".pictures button")).toHaveCount(11);
+    await expect(page.locator(".pictures button").first()).not.toHaveAccessibleName(/Halloween/);
+    await expect(button(page, "A crooked old house on Halloween night")).toBeVisible();
+    await at(page, "2027-10-31T10:00:00-05:00");
+    await page.goto("jigsaw.html");
+    await choosing(page).click();
+    await expect(page.locator(".pictures button").first()).toHaveAccessibleName(/Halloween night, today’s/);
+  });
+  await step(page, "On the day, the hidden picture is a pumpkin", async () => {
+    await page.goto("hidden-pictures.html");
+    await expect(page.locator("#board button").first()).toBeVisible();
+    while (await button(page, "Give me a hint").isVisible()) {
+      await button(page, "Give me a hint").click();
+      const squares = await page.locator("#board button").evaluateAll((all) => all.flatMap((b, i) => b.classList.contains("nudge") ? [i] : []));
+      for (const i of squares) await page.locator("#board button").nth(i).click();
+    }
+    await expect(page.locator(".note-done strong")).toContainText("pumpkin");
+  });
+});
+
+test("Holidays in dark colors", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("colors", '"dark"'));
+  for (const [name, , day] of HOLIDAYS) await step(page, name, async () => {
+    await at(page, day + "T19:00:00-05:00");
+    await page.goto("./");
+    expect(await corner(page)).toBeLessThan(150);
+  });
+});
+
+test("Every holiday's drawings and pictures are there", async ({ page }) => {
+  await page.goto("hidden-pictures.html");
+  const hidden = readFileSync(new URL("../hidden-pictures.js", import.meta.url), "utf8");
+  const all = await page.evaluate(() => window.HOLIDAYS.map((h) => ({ ...h, missing: h.art.concat(h.flower ? h.flower[1] : []).filter((a) => !window.holidayArt(a)) })));
+  await step(page, "Each has its art, enough words, and a hidden picture that exists", async () => {
+    for (const h of all) {
+      expect(h.missing, h.name).toEqual([]);
+      const words = h.words.split(" ");
+      expect(new Set(words).size, h.name).toBeGreaterThanOrEqual(12);
+      for (const word of words) expect(word, h.name).toMatch(/^[A-Z]{4,8}$/);
+      if (h.picture) expect(hidden).toContain(`["${h.picture}"`);
+    }
+  });
 });
 
 test("Choosing a jigsaw picture", { tag: "@tablet" }, async ({ page }) => {
@@ -1478,7 +1565,8 @@ test("The jigsaw on a phone", async ({ page }) => {
 });
 
 test("The jigsaw pictures", async ({ page }) => {
-  for (const [season, date, fewest] of [["Christmas", "2026-12-24T10:00:00-05:00", 16], ["The rest of the year", "2027-03-03T10:00:00-05:00", 10]]) {
+  for (const [season, date, fewest] of [["Christmas", "2026-12-24T10:00:00-05:00", 16], ["The rest of the year", "2027-03-03T10:00:00-05:00", 10],
+    ...[["Valentine’s Day", "2027-02-14"], ["Easter", "2027-03-28"], ["The Fourth of July", "2027-07-04"], ["Halloween", "2027-10-31"], ["Thanksgiving", "2027-11-25"]].map(([name, day]) => [name, day + "T10:00:00-05:00", 1])]) {
     await at(page, date);
     await page.goto("jigsaw.html");
     const pictures = [];
@@ -1488,10 +1576,12 @@ test("The jigsaw pictures", async ({ page }) => {
         const now = await page.locator("#guide").getAttribute("src");
         if (pictures.includes(now)) break;
         pictures.push(now);
+        if (fewest === 1) break; // a holiday's own picture comes first that day
         await anotherPicture(page);
         await expect(page.locator("#guide")).not.toHaveAttribute("src", now);
       }
       expect(pictures.length).toBeGreaterThanOrEqual(fewest);
+      if (fewest === 1) expect(pictures[0]).toMatch(/valentine|easter|fireworks|halloween|thanksgiving/);
     });
     await step(page, "No two pieces of a picture look the same", async () => {
       for (const picture of pictures) {

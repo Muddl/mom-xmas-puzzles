@@ -26,6 +26,7 @@ a server.
 | File | What it does |
 | --- | --- |
 | `puzzles.js` | The puzzle list, the Christmas dates and the special days. Most changes happen here |
+| `holidays.js` | The other American holidays: dates, greetings, drawings, and what each game does for them |
 | `index.html`, `app.js` | The home page, menus, welcome, options and install steps |
 | `styles.css` | Every color, by name and for each look, and the pieces pages share: buttons, sheets, switches, letter keys, the finished note |
 | `pieces.html`, `pieces.css`, `pieces.js` | A page that shows the shared colors, pieces and movements, in light and dark. Nothing links to it. Look there before making a new one, and add new shared ones to it |
@@ -69,6 +70,15 @@ a server.
 - Puzzles marked `christmas: true` only show while it's on, and `christmas: false` only while it's off. The Christmas
   pictures in the jigsaw, Hidden Pictures and Matching Tiles do the same, and so do the Christmas words in Little Crossword.
 - The Home Screen icon is one design all year, because iPhones seem to keep the one from the day it was added.
+
+## How the other holidays work
+
+- `holidays.js` lists each one with its date, how many days early the look begins, its colors, drawings and words. Dates that
+  move, like Easter, are worked out, so there's nothing to update. `window.holiday` is today's, or null.
+- Each has a look in `styles.css` (`on-halloween` and so on), a drawing under the rainbow, a word search on the day, and its
+  own pieces in Matching Tiles. Some also have a jigsaw, a hidden picture, or something of their own to plant in Flower Beds.
+- Days of remembrance are quieter: the page names the day under the greeting, and the petals stay.
+- During the Christmas look only New Year's joins in, and it keeps the tree.
 
 ## How the dark look works
 
