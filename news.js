@@ -12,6 +12,7 @@ window.NEWS = [
     { picture: "beds", title: "Your garden", words: "Finish any puzzle and a flower grows on the home page. Each month has its own." },
     { picture: "heart", title: "Easier to tap and read", words: "Real buttons in every game, shorter menus, and a tidy list at the bottom of the home page." },
     { picture: "tangle", title: "A drawing at the end", words: "Finish Untangle and everything glides into a picture: a new one each day, and special ones on holidays.", url: "untangle.html" },
+    { picture: "beds", title: "Flowers you can move", words: "In Flower Beds, slide a flower to another square, and your dots come back when it leaves.", url: "flower-beds.html" },
     { picture: "calendar", title: "One after another", words: "When you finish a puzzle, there’s another kind to try, one tap away." },
     { picture: "door", title: "No surprises", words: "Today’s puzzle is always one of our own now. Games on other websites have their own place in the menus." },
     { picture: "moon", title: "Dark colors", words: "Easier on the eyes at night. Pick Dark in Options, or let it follow your phone." },
