@@ -9,12 +9,16 @@
   }
   // Each picture is jigsaw/<name>.svg, four wide by three tall. To add one, also list it in sw.js.
   var PICTURES = [
-    { name: "village", about: "A snowy village at night", christmas: true },
+    { name: "village", about: "Santa flying over a snowy village", christmas: true },
     { name: "fireside", about: "A cat asleep by the fire and the Christmas tree", christmas: true },
     { name: "cardinals", about: "Two cardinals on a snowy branch", christmas: true },
     { name: "garden", about: "Butterflies over a flower garden" },
     { name: "teatime", about: "A teapot and cookies by the window" },
-    { name: "sea", about: "A whale and little fish under the sea" }
+    { name: "sea", about: "A whale and little fish under the sea" },
+    { name: "balloons", about: "Hot air balloons over the hills" },
+    { name: "fox", about: "A fox asleep in the autumn woods" },
+    { name: "lighthouse", about: "A lighthouse and little sailboats" },
+    { name: "desert", about: "A camper under the desert stars" }
   ];
   var SIZES = { 24: { cols: 6, rows: 4 }, 12: { cols: 4, rows: 3 } };
 
