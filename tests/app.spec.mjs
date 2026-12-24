@@ -4643,6 +4643,7 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
   const note = (page) => page.locator(".note-done");
 
   test("Two people get the same puzzles", async ({ page, browser }, info) => {
+    test.slow(); // every game, three times over
     const { baseURL } = info.project.use;
     const other = await browser.newContext({ baseURL, viewport: { width: 1280, height: 800 }, timezoneId: "America/Los_Angeles", serviceWorkers: "block" });
     const brother = await other.newPage();
@@ -5159,23 +5160,21 @@ test("Large text and small phones", async ({ page }) => {
 });
 
 // Browsers from before 2022, such as on an Android 6 tablet, don't know "svh" and skip any line with it.
-test("The boards show on an older tablet, upright and sideways", async ({ page }) => {
+for (const [way, width, height] of [["sideways", 1138, 640], ["upright", 712, 1040]]) test(`The boards show on an older tablet, ${way}`, async ({ page }) => {
   await page.route("**/*.css", async (route) => {
     const response = await route.fetch();
     await route.fulfill({ response, body: (await response.text()).replaceAll("svh", "unknown") });
   });
   const boards = { ...Object.fromEntries(PAGES.map((address) => [address, "#board"])), "crossword.html": "#grid", "tiles.html": "#table", "flower-beds.html": "#garden",
     "word-search.html": "#letters", "jigsaw.html": ".table", ...Object.fromEntries(PAGES.filter((a) => a.startsWith("cards")).map((a) => [a, OURS[a]])) };
-  for (const [way, width, height] of [["sideways", 1138, 640], ["upright", 712, 1040]]) {
-    await page.setViewportSize({ width, height });
-    for (const [address, board] of Object.entries(boards)) {
-      await step(page, `${address.replace(/\.html.*/, "")}, ${way}`, async () => {
-        await page.goto("./" + address);
-        const box = await page.locator(board).first().boundingBox();
-        expect(box.width).toBeGreaterThan(board.startsWith(".card") ? 50 : 300);
-        expect(box.y + box.height).toBeLessThanOrEqual(height);
-      });
-    }
+  await page.setViewportSize({ width, height });
+  for (const [address, board] of Object.entries(boards)) {
+    await step(page, `${address.replace(/\.html.*/, "")}, ${way}`, async () => {
+      await page.goto("./" + address);
+      const box = await page.locator(board).first().boundingBox();
+      expect(box.width).toBeGreaterThan(board.startsWith(".card") ? 50 : 300);
+      expect(box.y + box.height).toBeLessThanOrEqual(height);
+    });
   }
 });
 
