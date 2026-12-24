@@ -40,9 +40,9 @@ a server.
 ## How the daily puzzles work
 
 - Everything comes from the calendar date on the device, so there's no list of dates to run out.
-- **Today's pick** takes one puzzle from each menu in turn, and the day's number chooses the place in that order. Adding
-  or removing a puzzle therefore changes the picks from then on. `specialDays` overrides it on a given date. December 24
-  to 26 are set to our own games, so the first days are gentle and free of ads.
+- **Today's pick** comes from a list with each menu's puzzles spread evenly through it, and the day's number chooses the
+  place. Adding or removing a puzzle therefore changes the picks from then on. `specialDays` overrides it on a given
+  date. December 24 to 27 are set to our own games, so the first days are gentle and free of ads.
 - `daily: false` marks a puzzle that isn't the same for everyone each day. It's never today's pick.
 - **Our own games** make random numbers from the date (`daily.from`), so everyone gets the same one. Changing the numbers
   fed to it, the word list, or the dealing rules changes that day's puzzle, so people who haven't updated yet would get

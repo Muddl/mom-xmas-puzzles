@@ -117,16 +117,15 @@
     order = rotation();
   }
 
-  // Take one from each group in turn, so the kind of puzzle changes from day to day.
+  // Spread each group evenly through the list, starting at different points, so the kind of puzzle changes from day to day.
   function rotation() {
-    var piles = groups.map(function (g) {
-      return puzzles.filter(function (p) { return p.group === g && p.daily !== false; });
-    });
     var mixed = [];
-    for (var i = 0; piles.some(function (pile) { return i < pile.length; }); i++) {
-      piles.forEach(function (pile) { if (pile[i]) mixed.push(pile[i]); });
-    }
-    return mixed.length ? mixed : puzzles;
+    groups.forEach(function (g, n) {
+      var pile = puzzles.filter(function (p) { return p.group === g && p.daily !== false; });
+      pile.forEach(function (p, i) { mixed.push({ puzzle: p, place: (i + (n + .5) / groups.length) / pile.length }); });
+    });
+    mixed.sort(function (a, b) { return a.place - b.place; });
+    return mixed.length ? mixed.map(function (m) { return m.puzzle; }) : puzzles;
   }
   var skipped = 0;
   var shownDay = null;
