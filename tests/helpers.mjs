@@ -7,7 +7,7 @@ const recording = !!process.env.EVIDENCE;
 // A game made with play.js keeps its puzzle in #board.
 export const OURS = {
   "word-search.html": "#letters button", "jigsaw.html": ".piece", "flower-beds.html": "#garden button", "hidden-pictures.html": "#board button",
-  "tiles.html": "#table button:visible", "crossword.html": "#grid button", "quilt.html": "#board button", "wreath.html": "#board .letter", "saying.html": "#board button", "sudoku.html": "#board button", "mystery.html": "#board button", "untangle.html": "#board button", "sudoku.html?level=hard": "#board button", "places.html": "#board .land", "trivia.html": "#board button", "trivia.html?set=christmas": "#board button",
+  "tiles.html": "#table button:visible", "crossword.html": "#grid button", "quilt.html": "#board button", "wreath.html": "#board .letter", "saying.html": "#board button", "sudoku.html": "#board button", "mystery.html": "#board button", "untangle.html": "#board button", "sudoku.html?level=hard": "#board button", "seek.html": "#board button", "places.html": "#board .land", "trivia.html": "#board button", "trivia.html?set=christmas": "#board button",
   "cards.html?game=solitaire": ".card:visible", "cards.html?game=freecell": ".card:visible", "cards.html?game=peaks": ".card:visible",
 };
 export const PAGES = Object.keys(OURS), TABLETOP = PAGES.filter((address) => !address.startsWith("cards"));
