@@ -80,7 +80,10 @@ final class MovingTests: XCTestCase {
     sleep(2) // each list slides in, and a tap on the way misses
     tapSafari("Share")
     sleep(3)
-    if !safari.cells["Add to Home Screen"].exists && !safari.buttons["Add to Home Screen"].exists { tapSafari("View More") }
+    if !safari.cells["Add to Home Screen"].exists {
+      safari.cells["Add to Bookmarks"].firstMatch.swipeLeft() // "View More" is at the end of the row
+      tapSafari("View More")
+    }
     sleep(2)
     if find(safari, ["Add to Home Screen"], wait: 2) == nil { safari.swipeUp() }
     picture("share")
@@ -134,7 +137,19 @@ final class MovingTests: XCTestCase {
     }
     let real = "https://puzzles.wkaiser.com", local = setting("SITE")
     openConversation()
-    for (name, link) in [("tiny", real + "/letter.html#hello"), ("some", real + "/move.html#1z" + String(repeating: "aB3_x-9Q", count: 10)), ("short", setting("LINK").replacingOccurrences(of: local, with: real)), ("long", setting("LONG_LINK").replacingOccurrences(of: local, with: real))] {
+    // Messages finds the link in what's pasted. When it finds only part, the box keeps the rest as words.
+    func filler(_ length: Int, slash: Int = 0) -> String {
+      var text = "1z", n = 7
+      while text.count < length {
+        n = n * 16807 % 2147483647
+        text += slash > 0 && text.count % slash == 0 ? "/" : String(Array("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")[n % 64])
+      }
+      return text
+    }
+    var links = [150, 200, 250, 300, 400, 1700].map { ("plain-\($0)", real + "/move.html#" + filler($0)) }
+    links += [400, 1700].map { ("slashes-\($0)", real + "/move.html#" + filler($0, slash: 50)) }
+    links += [("path-400", real + "/move.html/" + filler(400)), ("query-400", real + "/move.html?c=" + filler(400)), ("words-400", "My puzzles: " + real + "/move.html#" + filler(400))]
+    for (name, link) in links {
       UIPasteboard.general.string = link
       print("STEP \(name): copied \(link.count) letters, \(link.prefix(50))")
       tap(messages, "messageBodyField")
@@ -144,11 +159,8 @@ final class MovingTests: XCTestCase {
       sleep(2)
       let typed = messages.descendants(matching: .any)["messageBodyField"].firstMatch.value as? String ?? ""
       print("STEP \(name): the box has \(typed.count) letters, \(typed.prefix(50))")
-      picture("typed-" + name)
       tap(messages, "sendButton")
-      sleep(12)
-      picture("sent-" + name)
-      transcript(name)
+      sleep(3)
     }
   }
 
@@ -164,6 +176,9 @@ final class MovingTests: XCTestCase {
     tap(safari, "Send a copy")
     sleep(4)
     picture("share-copy")
+    if find(safari, ["Messages"], wait: 3) == nil { tap(safari, "More") }
+    sleep(3)
+    picture("share-more")
     tap(safari, "Messages")
     sleep(5)
     picture("share-messages")
