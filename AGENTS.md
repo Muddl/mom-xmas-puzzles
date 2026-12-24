@@ -35,7 +35,7 @@ a server.
 | `dark.js` | Light or dark colors. It's loaded before the styles, so a dark page never flashes light |
 | `daily.js` | Shared by our own games: the day's shared puzzle, the finished note with another game to go on to, sharing a result, planting the garden, bringing a hint into sight (`reveal`) and the small movements |
 | `garden.js` | Your garden, on the home page: a flower for each day with a puzzle finished, and the twelve drawings, one a month |
-| `cards.html`, `cards.js`, `card-rules.js` | The card games. The rules and solvers are apart from the drawing code |
+| `cards.html`, `cards.js`, `card-rules.js` | The card games. The rules and solvers are apart from the drawing code. `?turn=3` is Solitaire turning three cards at a time, with its own deal each day |
 | `jigsaw.html`, `jigsaw.js`, `jigsaw/` | The jigsaw and its pictures. A test checks that no two pieces of a picture look alike |
 | `word-search.html`, `word-search.js` | The word search: Christmas words in season, a theme a day the rest of the year, and the day's own words on a holiday |
 | `flower-beds.html`, `flower-beds.css`, `flower-beds.js` | Flower Beds, the daily logic puzzle. Every garden has one answer, and never needs a guess |
@@ -107,7 +107,7 @@ a server.
   with a new copy of another. Scripts have to cope with an older neighbor. There are tests for it. It's also why the
   word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword each carry the same few lines for getting
   back to today's puzzle, rather than sharing them: a new game file would break beside an old `daily.js`.
-- **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-freecell`, `cards-peaks`,
+- **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-solitaire-three`, `cards-freecell`, `cards-peaks`, `cards-scorpion`,
   `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `mystery`, `untangle`, `pairs`, `letter`, `three`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.

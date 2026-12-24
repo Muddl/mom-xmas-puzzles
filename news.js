@@ -2,6 +2,8 @@
 //   picture  a drawing named in pictures.js        url  (optional) one of our own games, for a Play button
 window.NEWS = [
   { day: "2026-12-24", changes: [
+    { picture: "scorpion", title: "Scorpion", words: "A trickier solitaire, asked for by one of you. Move whole piles at once to put each suit in order.", url: "cards.html?game=scorpion" },
+    { picture: "solitaire", title: "Three cards at a time", words: "Solitaire, also called Klondike, can turn over three cards at once for a harder game.", url: "cards.html?game=solitaire&turn=3" },
     { picture: "sleigh", title: "Krillion Christmas", words: "Name a carol, a cookie, a toy and more, and the rarer your answer, the better. It’s in the Christmas menu until January 6." },
     { picture: "calendar", title: "Today’s three", words: "A warm-up, a thinker and a wind-down each day, with every puzzle in sight below, and your garden on the hill." },
     { picture: "envelope", title: "Make a puzzle", words: "Hide your own words in a word search, put a note inside, and send it to someone.", url: "letter.html" },

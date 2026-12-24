@@ -17,6 +17,8 @@ window.CARD_RULES = (function () {
     }
     return deck;
   }
+  // Once a column's last card is a face-down one, it's turned over.
+  function turnUp(s, col) { s.down[col] = Math.max(0, Math.min(s.down[col], s.cols[col].length - 1)); }
   // Can this card go home for good, because nothing left could still need to sit on it?
   function safe(homes, card) {
     var r = rank(card);
@@ -136,24 +138,25 @@ window.CARD_RULES = (function () {
 
   freecell.solve = function (start, tries) { return search(freecell, start, tries); };
 
-  // ---- Solitaire (Klondike), turning one card at a time, as many times round as she likes ----
+  // ---- Solitaire (Klondike), turning one card at a time or three, as many times round as she likes ----
   var klondike = {
-    deal: function (random) {
+    deal: function (random, three) {
       var deck = shuffled(random), s = { homes: [0, 0, 0, 0], cols: [], down: [0, 1, 2, 3, 4, 5, 6], waste: [] };
+      if (three) s.three = true; // turns over three at a time. Games saved before there was a choice don't have this
       for (var i = 0; i < 7; i++) s.cols.push(deck.splice(0, i + 1));
       s.stock = deck; // down: how many cards at the start of each column are face down
       return s;
     },
     // Keep dealing until there is one that we know how to win.
-    newDeal: function (random) {
+    newDeal: function (random, three) {
       for (;;) {
-        var s = klondike.deal(random), up;
+        var s = klondike.deal(random, three), up;
         while ((up = klondike.tidy(s))) s = up;
         if (klondike.solve(s, 1500)) return s;
       }
     },
     won: freecell.won,
-    // from is { col, at }, or { talon: card } for a card in the pile she turns over.
+    // from is { col, at }, or { talon: card } for a card in the pile she turns over, with turns: how many times to turn over first.
     lift: function (s, from) {
       if (from.talon !== undefined) return [from.talon];
       return from.at < s.down[from.col] ? null : s.cols[from.col].slice(from.at);
@@ -168,6 +171,7 @@ window.CARD_RULES = (function () {
     },
     move: function (s, from, to) {
       var next = copy(s), cards;
+      for (var i = 0; i < (from.turns || 0); i++) next = klondike.draw(next);
       if (from.talon !== undefined) {
         cards = [from.talon];
         [next.waste, next.stock].forEach(function (pile) {
@@ -176,16 +180,16 @@ window.CARD_RULES = (function () {
         });
       } else {
         cards = next.cols[from.col].splice(from.at);
-        next.down[from.col] = Math.max(0, Math.min(next.down[from.col], next.cols[from.col].length - 1)); // turn the next one up
+        turnUp(next, from.col);
       }
       if (to.home) next.homes[suit(cards[0])]++;
       else next.cols[to.col] = next.cols[to.col].concat(cards);
       return next;
     },
-    // Turn over the next card, or pick the whole pile up again when there are none left.
+    // Turn over the next card (or three), or pick the whole pile up again when there are none left.
     draw: function (s) {
       var next = copy(s);
-      if (next.stock.length) next.waste.push(next.stock.pop());
+      if (next.stock.length) for (var i = 0; i < (next.three ? 3 : 1) && next.stock.length; i++) next.waste.push(next.stock.pop());
       else { next.stock = next.waste.reverse(); next.waste = []; }
       return next;
     },
@@ -197,9 +201,21 @@ window.CARD_RULES = (function () {
       }
       return null;
     },
-    // Once every card is face up, the game is certain to be won. This sends up the next card from the turned-over pile.
+    // Every card that comes to the top by turning over, and how many turns it takes, once through and then round again.
+    // Turning one at a time, that's all of them. Turning three, the ones in between have to wait.
+    reach: function (s) {
+      var list = [], seen = {}, rounds = 0;
+      for (var turns = 0; rounds < 3; turns++) {
+        var card = s.waste[s.waste.length - 1];
+        if (card !== undefined && !seen[card]) { seen[card] = true; list.push({ talon: card, turns: turns }); }
+        if (!s.stock.length) rounds++;
+        s = klondike.draw(s);
+      }
+      return list;
+    },
+    // Once every card is face up, a game turning one at a time is certain to be won. This sends up the next card from the turned-over pile.
     finish: function (s) {
-      if (s.down.some(Boolean)) return null;
+      if (s.three || s.down.some(Boolean)) return null;
       var ready = s.waste.concat(s.stock).filter(function (c) { return s.homes[suit(c)] === rank(c); });
       return ready.length ? klondike.move(s, { talon: ready[0] }, { home: true }) : null;
     },
@@ -210,7 +226,7 @@ window.CARD_RULES = (function () {
       for (i = 0; i < 7; i++) if (!s.cols[i].length && from.at !== 0) places.push({ col: i });
       return places.filter(function (to) { return klondike.can(s, from, to); })[0] || null;
     },
-    // Every card in the turned-over pile can be reached, so they all count as ready to play.
+    // Every card in the pile that can be reached counts as ready to play.
     moves: function (s) {
       var list = [];
       function tryIt(from) {
@@ -222,7 +238,8 @@ window.CARD_RULES = (function () {
         }
       }
       s.cols.forEach(function (col, c) { for (var at = s.down[c]; at < col.length; at++) tryIt({ col: c, at: at }); });
-      s.waste.concat(s.stock).sort().forEach(function (card) { tryIt({ talon: card }); }); // sorted, so turning cards over never changes the answer
+      if (s.three) klondike.reach(s).forEach(tryIt);
+      else s.waste.concat(s.stock).sort().forEach(function (card) { tryIt({ talon: card }); }); // sorted, so turning cards over never changes the answer
       return list;
     },
     distance: function (s) {
@@ -235,9 +252,87 @@ window.CARD_RULES = (function () {
       });
       return score;
     },
-    key: function (s) { return s.waste.concat(s.stock).sort().join() + "|" + s.cols.map(function (c, i) { return s.down[i] + ":" + c.join(); }).sort().join("/"); }
+    pile: function (s) { return s.three ? s.waste.join() + "/" + s.stock.join() : s.waste.concat(s.stock).sort().join(); }, // turning three, the order matters
+    key: function (s) { return klondike.pile(s) + "|" + s.cols.map(function (c, i) { return s.down[i] + ":" + c.join(); }).sort().join("/"); }
   };
   klondike.solve = function (start, tries) { return search(klondike, start, tries); };
+
+  // ---- Scorpion: each suit is put in order inside the columns, from the king down to the ace ----
+  var scorpion = {
+    deal: function (random) {
+      var deck = shuffled(random), s = { homes: [0, 0, 0, 0], cols: [], down: [3, 3, 3, 3, 0, 0, 0] };
+      for (var i = 0; i < 7; i++) s.cols.push(deck.splice(0, 7));
+      s.stock = deck; // the last three cards, for the first three columns
+      return s;
+    },
+    // Keep dealing until there is one that we know how to win.
+    newDeal: function (random) {
+      for (;;) {
+        var s = scorpion.deal(random);
+        if (scorpion.solve(s, 300)) return s;
+      }
+    },
+    won: freecell.won,
+    fits: function (card, under) { return suit(under) === suit(card) && rank(under) === rank(card) + 1; },
+    // Any card that is face up can move, and everything on top of it comes along, in order or not.
+    lift: function (s, from) { return from.stock || from.at < s.down[from.col] ? null : s.cols[from.col].slice(from.at); },
+    can: function (s, from, to) {
+      if (from.stock) return s.stock.length > 0;
+      var cards = scorpion.lift(s, from);
+      if (!cards || !cards.length || to.col === undefined || to.col === from.col) return false;
+      var target = s.cols[to.col];
+      return target.length ? scorpion.fits(cards[0], target[target.length - 1]) : rank(cards[0]) === 12;
+    },
+    move: function (s, from, to) {
+      var next = copy(s);
+      if (from.stock) next.stock.splice(0).forEach(function (card, i) { next.cols[i].push(card); });
+      else {
+        var cards = next.cols[from.col].splice(from.at);
+        turnUp(next, from.col);
+        next.cols[to.col] = next.cols[to.col].concat(cards);
+      }
+      return next;
+    },
+    // A whole suit in order goes home. Returns null when there isn't one.
+    tidy: function (s) {
+      for (var c = 0; c < 7; c++) {
+        var start = s.cols[c].length - 13, run = s.cols[c].slice(-13);
+        if (start < s.down[c] || !run.every(function (card, i) { return i ? scorpion.fits(card, run[i - 1]) : rank(card) === 12; })) continue;
+        var next = copy(s);
+        next.cols[c].splice(start);
+        turnUp(next, c);
+        next.homes[suit(run[0])] = 13;
+        return next;
+      }
+      return null;
+    },
+    // A card only ever has one place to go: the next one up in its suit, or an empty column for a king.
+    best: function (s, from) {
+      for (var i = 0; i < 7; i++) if ((s.cols[i].length || from.at !== 0) && scorpion.can(s, from, { col: i })) return { col: i };
+      return null;
+    },
+    moves: function (s) {
+      var list = [];
+      s.cols.forEach(function (col, c) {
+        for (var at = s.down[c]; at < col.length; at++) {
+          var from = { col: c, at: at }, to = scorpion.best(s, from);
+          if (to) list.push({ from: from, to: to });
+        }
+      });
+      if (s.stock.length) list.push({ from: { stock: true }, to: {} });
+      return list;
+    },
+    distance: function (s) {
+      var score = s.stock.length * 2;
+      s.cols.forEach(function (col, c) {
+        score += s.down[c] * 5 + Math.max(0, col.length - 10) * 2; // shorter columns are easier to read, so hints lead that way
+        for (var i = 0; i < col.length; i++) if (!i ? rank(col[i]) !== 12 : !scorpion.fits(col[i], col[i - 1])) score += 3;
+      });
+      return score;
+    },
+    key: function (s) { return s.stock.length + "|" + s.cols.map(function (c, i) { return s.down[i] + ":" + c.join(); }).sort().join("/"); }
+  };
+  scorpion.solve = function (start, tries) { return search(scorpion, start, tries); };
 
   // Look ahead for a way to win, always trying the most promising position first.
   // Returns every move of the way there, or null if it runs out of tries.
@@ -335,5 +430,5 @@ window.CARD_RULES = (function () {
     }
   };
 
-  return { rank: rank, suit: suit, isRed: isRed, freecell: freecell, klondike: klondike, peaks: peaks };
+  return { rank: rank, suit: suit, isRed: isRed, freecell: freecell, klondike: klondike, peaks: peaks, scorpion: scorpion };
 })();

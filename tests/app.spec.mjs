@@ -881,7 +881,7 @@ const card = (page, number) => page.locator(`[data-card="${number}"]`);
 const cardGame = (page, game) => page.evaluate((g) => JSON.parse(localStorage.getItem("cards-" + g)).state, game);
 // After a move, cards nobody needs go home one by one, and touches wait until that's done.
 const tidied = (page, game) => expect.poll(async () => page.evaluate(([g, s]) =>
-  window.CARD_RULES[g === "solitaire" ? "klondike" : g].tidy(s), [game, await cardGame(page, game)]), { intervals: [20] }).toBeNull();
+  window.CARD_RULES[g.startsWith("solitaire") ? "klondike" : g].tidy(s), [game, await cardGame(page, game)]), { intervals: [20] }).toBeNull();
 
 test("FreeCell", { tag: "@tablet" }, async ({ page }) => {
   await at(page, "2026-12-24T10:00:00-05:00");
@@ -949,22 +949,23 @@ test("FreeCell", { tag: "@tablet" }, async ({ page }) => {
   });
 });
 
-test("Solitaire plays the ending itself", { tag: "@tablet" }, async ({ page }) => {
+for (const three of [false, true]) test(`Solitaire plays the ending itself, turning ${three ? "three" : "one"}`, { tag: "@tablet" }, async ({ page }) => {
+  const game = three ? "solitaire-three" : "solitaire";
   await at(page, "2026-12-29T10:00:00-05:00");
   // Everything up to the tens is home. Two kings are on the table, and a third hides under the last one.
   // Jacks and queens are still in the pile.
-  await page.addInitScript(() => localStorage.getItem("cards-solitaire") || localStorage.setItem("cards-solitaire", JSON.stringify({
-    state: { homes: [10, 10, 10, 10], cols: [[48], [49], [50, 51], [], [], [], []], down: [0, 0, 1, 0, 0, 0, 0], waste: [47, 40, 43], stock: [44, 42, 46, 41, 45], day: 20816, moves: 90 },
-    past: [{}], helped: 0 })));
-  await page.goto("cards.html?game=solitaire");
+  await page.addInitScript(([key, more]) => localStorage.getItem("cards-" + key) || localStorage.setItem("cards-" + key, JSON.stringify({
+    state: { ...more, homes: [10, 10, 10, 10], cols: [[48], [49], [50, 51], [], [], [], []], down: [0, 0, 1, 0, 0, 0, 0], waste: [47, 40, 43], stock: [44, 42, 46, 41, 45], day: 20816, moves: 90 },
+    past: [{}], helped: 0 })), [game, three ? { three } : {}]);
+  await page.goto("cards.html?game=solitaire" + (three ? "&turn=3" : ""));
   await step(page, "It waits while a card is still face down", async () => {
     await page.waitForTimeout(600);
-    expect((await cardGame(page, "solitaire")).homes).toEqual([10, 10, 10, 10]);
+    expect((await cardGame(page, game)).homes).toEqual([10, 10, 10, 10]);
   });
   await step(page, "Once every card is face up, the rest go home one after another", async () => {
     await card(page, 51).click();
     await expect(page.locator("#say strong")).toHaveText(/^You won!/);
-    expect((await cardGame(page, "solitaire")).homes).toEqual([13, 13, 13, 13]);
+    expect((await cardGame(page, game)).homes).toEqual([13, 13, 13, 13]);
   });
 });
 
@@ -1053,22 +1054,216 @@ test("Solitaire", { tag: "@tablet" }, async ({ page }) => {
   });
 });
 
+test("Solitaire, turning three at a time", { tag: "@tablet" }, async ({ page }) => {
+  await at(page, "2026-12-29T10:00:00-05:00");
+  const state = () => cardGame(page, "solitaire-three");
+  let one;
+  await step(page, "Solitaire turns one card at a time until someone chooses three", async () => {
+    await page.goto("cards.html?game=solitaire");
+    await expect(page.getByRole("link", { name: "Turn one card" })).toHaveAttribute("aria-current", "page");
+    await tidied(page, "solitaire");
+    one = await cardGame(page, "solitaire");
+    await card(page, one.stock.at(-1)).click();
+    await expect.poll(async () => (await cardGame(page, "solitaire")).waste.length).toBe(1);
+    one = await cardGame(page, "solitaire");
+    await follow(page, page.getByRole("link", { name: "Turn three" }));
+    await expect(page.getByRole("link", { name: "Turn three" })).toHaveAttribute("aria-current", "page");
+    await settled(page);
+    await tidied(page, "solitaire-three");
+  });
+  const start = await state(), solve = async () => page.evaluate((s) => window.CARD_RULES.klondike.solve(s, 40000), await state());
+  const turn = async () => {
+    const s = await state();
+    if (s.stock.length) await card(page, s.stock.at(-1)).click();
+    else await button(page, "Go through the cards again").click();
+    await expect.poll(state, { intervals: [20] }).not.toEqual(s);
+  };
+  await step(page, "Three cards turn over, side by side, and only the top one can be played", async () => {
+    await turn();
+    const { waste } = await state();
+    expect(waste).toEqual(start.stock.slice(-3).reverse());
+    await settled(page);
+    const across = [];
+    for (const c of waste) across.push((await card(page, c).boundingBox()).x);
+    expect(across[1]).toBeGreaterThan(across[0] + 8);
+    expect(across[2]).toBeGreaterThan(across[1] + 8);
+    await expect(card(page, waste[0])).toBeDisabled();
+    await expect(card(page, waste[1])).toBeDisabled();
+    await expect(card(page, waste[2])).toBeEnabled();
+    await button(page, "Undo").click();
+    expect(await state()).toEqual(start);
+  });
+  await step(page, "Going round again gives the same threes", async () => {
+    for (let i = 0; i < Math.ceil(start.stock.length / 3); i++) await turn();
+    expect((await state()).stock).toEqual([]);
+    await turn();
+    expect((await state()).stock).toEqual(start.stock);
+  });
+  await step(page, "The game that turns one card is just as it was left", async () => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await follow(page, page.getByRole("link", { name: "Turn one card" }));
+    expect(await cardGame(page, "solitaire")).toEqual(one);
+    await follow(page, page.getByRole("link", { name: "Turn three" }));
+    expect((await state()).stock).toEqual(start.stock);
+  });
+  await step(page, "Following the hints wins it", async () => {
+    expect(await solve(), "today's can be won").toBeTruthy();
+    for (let i = 0; i < 400; i++) {
+      const s = await state();
+      if (s.homes.every((h) => h === 13)) break;
+      await button(page, "Hint").click();
+      const words = await page.locator("#say").textContent();
+      if (/^Turn over the next three|^Tap the circle/.test(words)) { await turn(); continue; }
+      const found = /^Move the (\w+) of (\w+) (home|to|onto)/.exec(words);
+      expect(found, words).toBeTruthy();
+      const at = ["Ace", "2", "3", "4", "5", "6", "7", "8", "9", "10", "Jack", "Queen", "King"].indexOf(found[1]) * 4 + ["clubs", "diamonds", "hearts", "spades"].indexOf(found[2]);
+      const table = await page.locator("#table").boundingBox(), from = await middle(card(page, at));
+      const m = (await page.evaluate(([s, card]) => { // where that card can go, the way the hint says
+        const K = window.CARD_RULES.klondike, c = s.cols.findIndex((col) => col.includes(card));
+        const place = c < 0 ? { talon: card } : { col: c, at: s.cols[c].indexOf(card) };
+        return { home: K.can(s, place, { home: true }), cols: s.cols.map((col, i) => K.can(s, place, { col: i }) ? i : -1).filter((i) => i >= 0), ends: s.cols.map((col) => col.at(-1) ?? -1) };
+      }, [s, at]));
+      let col = m.cols[0];
+      if (found[3] === "onto") {
+        const [, rank, suit] = /onto the (\w+) of (\w+)/.exec(words);
+        col = m.ends.indexOf(["Ace", "2", "3", "4", "5", "6", "7", "8", "9", "10", "Jack", "Queen", "King"].indexOf(rank) * 4 + ["clubs", "diamonds", "hearts", "spades"].indexOf(suit));
+      }
+      const grab = { x: from.x, y: from.top + 9 };
+      const to = { x: table.x + ((found[3] === "home" ? 6 : col) + .5) * table.width / 7, y: table.y + (found[3] === "home" ? 30 : 160) };
+      await slide(page, grab, { x: grab.x + to.x - from.x, y: grab.y + to.y - from.y });
+      await expect.poll(state, { intervals: [20] }).not.toEqual(s);
+      await expect.poll(async () => (await state()).homes.every((h) => h === 13) || await page.evaluate((s) => !window.CARD_RULES.klondike.tidy(s) && s.down.some(Boolean), await state()), { intervals: [20] }).toBeTruthy();
+    }
+    await expect(page.locator("#say strong")).toHaveText(/^You won!/);
+  });
+});
+
+test("Scorpion", { tag: "@tablet" }, async ({ page }) => {
+  await at(page, "2026-12-24T10:00:00-05:00");
+  await page.goto("./");
+  await step(page, "Opens in the app with all 52 cards", async () => {
+    await tile(page, "Cards and tiles").click();
+    await follow(page, sheet(page).getByRole("link", { name: "Play Scorpion" }));
+    await expect(page.getByRole("heading", { name: "Scorpion" })).toBeVisible();
+    await expect(page.locator(".card:visible")).toHaveCount(52);
+    await settled(page);
+  });
+  const state = () => cardGame(page, "scorpion");
+  const count = (s) => s.stock.length + s.cols.flat().length + s.homes.reduce((a, b) => a + b);
+  const solution = async () => page.evaluate((s) => window.CARD_RULES.scorpion.solve(s, 40000), await state());
+  const touch = (number) => card(page, number).click({ position: { x: 14, y: 6 } }); // the part that shows when other cards lie on it
+  const start = await state();
+  await step(page, "Face-down cards stay a secret", async () => {
+    const hidden = start.cols.flatMap((col, c) => col.slice(0, start.down[c]));
+    expect(hidden.length).toBe(12);
+    for (const c of hidden) {
+      await expect(card(page, c)).toHaveAccessibleName("Face-down card");
+      await expect(card(page, c)).toBeDisabled();
+    }
+  });
+  await step(page, "A card that can't move says where it goes", async () => {
+    const stuck = await page.evaluate((s) => s.cols.flatMap((col, c) => col.filter((card, at) => at >= s.down[c] && card < 48 && col[at - 1] !== card + 4 && !window.CARD_RULES.scorpion.best(s, { col: c, at })))[0], start);
+    await touch(stuck);
+    await expect(page.locator("#say")).toHaveText(/^The .+ of (\w+) goes on the .+ of \1, once nothing is on top of that one\.$/);
+    expect(await state()).toEqual(start);
+  });
+  await step(page, "A card slides over with everything on top of it, and Undo puts them back", async () => {
+    const move = await page.evaluate((s) => window.CARD_RULES.scorpion.moves(s).filter((m) => !m.from.stock).sort((a, b) => (s.cols[b.from.col].length - b.from.at) - (s.cols[a.from.col].length - a.from.at))[0], start);
+    const { col, at } = move.from, pile = start.cols[col].slice(at);
+    const from = await middle(card(page, pile[0])), table = await page.locator("#table").boundingBox();
+    const grab = { x: from.x, y: from.top + 9 }, x = table.x + (move.to.col + .5) * table.width / 7;
+    await slide(page, grab, { x: grab.x + x - from.x, y: grab.y + 20 });
+    await expect.poll(async () => (await state()).cols[move.to.col]).toEqual([...start.cols[move.to.col], ...pile]);
+    await button(page, "Undo").click();
+    expect(await state()).toEqual(start);
+  });
+  await step(page, "The last three cards go on the first three columns", async () => {
+    await page.getByRole("button", { name: "Deal the last three cards" }).click();
+    await expect.poll(async () => (await state()).stock).toEqual([]);
+    expect((await state()).cols.slice(0, 3).map((col) => col.at(-1))).toEqual(start.stock);
+    await button(page, "Undo").click();
+    expect(await state()).toEqual(start);
+  });
+  await step(page, "The hint points the way", async () => {
+    await button(page, "Hint").click();
+    await expect(page.locator(".nudge")).toHaveCount(1);
+    await expect(page.locator("#say")).toHaveText(/^(Move the .+ of .+|Deal the last three cards)\.$/);
+  });
+  await step(page, "Remembers the game next time", async () => {
+    const [first] = await solution();
+    await touch(first.from.stock ? start.stock.at(-1) : start.cols[first.from.col][first.from.at]);
+    await tidied(page, "scorpion");
+    const left = await state();
+    expect(left).not.toEqual(start);
+    await page.emulateMedia({ reducedMotion: "reduce" }); // no need to wait for the cards to glide from here on
+    await page.reload();
+    expect(await state()).toEqual(left);
+  });
+  await step(page, "Can be played all the way to a win", async () => {
+    for (const move of await solution()) {
+      const s = await state();
+      if (move.from.stock) await card(page, s.stock.at(-1)).click();
+      else await touch(s.cols[move.from.col][move.from.at]);
+      await expect.poll(state, { intervals: [20] }).not.toEqual(s);
+      await tidied(page, "scorpion");
+      expect(count(await state())).toBe(52);
+    }
+    await expect(page.locator("#say strong")).toHaveText("You won! Merry Christmas, Amy.");
+  });
+  await step(page, "There is always another game", async () => {
+    await button(page, "New game").click();
+    expect((await state()).stock.length).toBe(3);
+    expect(await solution(), "the new game can be won").toBeTruthy();
+  });
+});
+
+test("Scorpion says when there are no more moves", async ({ page }) => {
+  // Hearts and spades are home. Once the last three are dealt, no card can go anywhere.
+  const run = (from, to, suit) => Array.from({ length: from - to + 1 }, (_, i) => (from - i) * 4 + suit);
+  const state = { homes: [0, 0, 13, 13], down: [0, 0, 0, 0, 0, 0, 0], stock: [4, 13, 5], day: 20816, moves: 60,
+    cols: [[...run(12, 2, 0), 0], [...run(12, 4, 1), 9], [1], [], [], [], []] };
+  await at(page, "2026-12-29T10:00:00-05:00");
+  await page.addInitScript((state) => localStorage.setItem("cards-scorpion", JSON.stringify({ state, past: [state], helped: 0 })), state);
+  await page.goto("cards.html?game=scorpion");
+  await step(page, "It says so, and Undo goes back", async () => {
+    await page.getByRole("button", { name: "Deal the last three cards" }).click();
+    await expect(page.locator("#say")).toHaveText("No more moves. Undo a few, or start a new game.");
+    await button(page, "Undo").click();
+    expect((await cardGame(page, "scorpion")).stock.length).toBe(3);
+  });
+});
+
+test("Card games beside rules saved before Scorpion", async ({ page }) => {
+  await page.route("**/card-rules.js", async (route) => {
+    const now = await (await route.fetch()).text();
+    await route.fulfill({ contentType: "text/javascript", body: now.replace(", scorpion: scorpion }", " }") });
+  });
+  for (const address of ["cards.html?game=scorpion", "cards.html?game=solitaire&turn=3"]) await step(page, `${address}: Solitaire opens for now`, async () => {
+    await page.goto(address);
+    await expect(page.locator(".card:visible")).toHaveCount(52);
+    await expect(page.getByRole("heading", { name: "Solitaire" })).toBeVisible();
+    await expect(page.locator("#turns")).toBeHidden();
+    expect(await page.evaluate(() => localStorage.getItem("cards-solitaire-three"))).toBeNull();
+  });
+});
+
 test("Card games on a phone", async ({ page }) => {
   await at(page, "2026-12-24T10:00:00-05:00");
   const buttons = async () => { const box = await button(page, "Hint").boundingBox(); return box.y + box.height; };
-  for (const [game, title] of [["solitaire", "Solitaire"], ["freecell", "FreeCell"], ["peaks", "Tri Peaks"]]) {
+  for (const [game, title] of [["solitaire", "Solitaire"], ["freecell", "FreeCell"], ["peaks", "Tri Peaks"], ["scorpion", "Scorpion"], ["solitaire&turn=3", "Solitaire, turning three"]]) {
     await page.goto("cards.html?game=" + game);
     await settled(page);
     await step(page, `${title}: Undo and Hint are on the screen from the start`, async () => {
       expect(await buttons()).toBeLessThanOrEqual(page.viewportSize().height);
       expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), "nothing to scroll").toBeLessThanOrEqual(0);
     });
-    if (game === "peaks") continue;
+    if (game === "peaks" || game.endsWith("3")) continue;
     await step(page, `${title}: every card in a long column can still be read`, async () => {
       await page.evaluate((game) => { // a game with one long run of cards
         const run = [51, 46, 43, 38, 35, 30, 27, 22, 19, 14], rest = Array.from({ length: 52 }, (_, c) => c).filter((c) => !run.includes(c));
         const state = game === "freecell"
           ? { homes: [0, 0, 0, 0], cells: [-1, -1, -1, -1], cols: [run, ...Array.from({ length: 7 }, (_, i) => rest.filter((_, at) => at % 7 === i))] }
+          : game === "scorpion" ? { homes: [0, 0, 0, 0], stock: rest.slice(39), down: [0, 1, 1, 1, 1, 1, 1], cols: [[...run, ...rest.slice(0, 25)], ...Array.from({ length: 6 }, (_, i) => rest.slice(25, 39).filter((_, at) => at % 6 === i))] }
           : { homes: [0, 0, 0, 0], stock: rest.slice(7), waste: [], down: [0, 1, 0, 0, 0, 0, 0], cols: [run, rest.slice(0, 2), ...rest.slice(2, 7).map((c) => [c])] };
         const saved = JSON.stringify({ state, past: [state] });
         addEventListener("pagehide", () => localStorage.setItem("cards-" + game, saved));
@@ -1087,7 +1282,7 @@ for (const [name, width, height] of [["small", 600, 960], ["medium", 800, 1280],
   test.describe(() => {
     test.use({ viewport: { width, height }, deviceScaleFactor: 2, userAgent: "Mozilla/5.0 (Linux; Android 14; Tablet) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36" });
     test(`Card games on a ${name} Android tablet`, { tag: "@android" }, async ({ page }) => {
-      for (const [game, title] of [["solitaire", "Solitaire"], ["freecell", "FreeCell"], ["peaks", "Tri Peaks"]]) {
+      for (const [game, title] of [["solitaire", "Solitaire"], ["freecell", "FreeCell"], ["peaks", "Tri Peaks"], ["scorpion", "Scorpion"]]) {
         await page.setViewportSize({ width, height });
         await page.goto("cards.html?game=" + game);
         await settled(page);
@@ -1102,6 +1297,10 @@ for (const [name, width, height] of [["small", 600, 960], ["medium", 800, 1280],
             if (game === "freecell") { // slide a card into a free space
               const table = await page.locator("#table").boundingBox(), space = before.cells.indexOf(-1);
               await slide(page, await middle(card(page, before.cols[3].at(-1))), { x: table.x + (space + .5) * table.width / 8, y: table.y + 30 });
+            } else if (game === "scorpion") {
+              const { from } = await page.evaluate((s) => window.CARD_RULES.scorpion.moves(s)[0], before);
+              const spot = await middle(card(page, from.stock ? before.stock.at(-1) : before.cols[from.col][from.at]));
+              await page.touchscreen.tap(spot.x, spot.top + 9);
             } else {
               const spot = await middle(card(page, before.stock.at(-1)));
               await page.touchscreen.tap(spot.x, spot.y);
@@ -4210,7 +4409,7 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
     return page.evaluate(() => {
       const saved = (key) => JSON.parse(localStorage.getItem(key));
       const which = new URLSearchParams(location.search).get("game");
-      if (which) { const { state } = saved("cards-" + which); return JSON.stringify([state.cols, state.stock, state.peaks]); }
+      if (which) { const { state } = saved("cards-" + which + (location.search.includes("turn=3") ? "-three" : "")); return JSON.stringify([state.cols, state.stock, state.peaks]); }
       if (document.querySelector(".piece")) { const j = saved("jigsaw"), g = j.games[j.picture + "-" + j.count]; return JSON.stringify([j.picture, g.tray, g.bumps]); }
       if (document.getElementById("garden")) return [...document.querySelectorAll("#garden button")].map((b) => b.className).join();
       if (document.getElementById("grid")) return [...document.querySelectorAll("#grid *")].map((b) => b.tagName).join() + document.getElementById("clue").textContent;
@@ -4883,7 +5082,7 @@ test("The page of pieces", async ({ page }) => {
 // Whatever is saved on the device, a page has to open: nobody would know how to clear it.
 test("Every page opens even when what it saved is damaged", async ({ page }) => {
   test.slow();
-  const keys = ["three", "favorites", "added", "finished", "garden", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "mystery", "untangle", "pairs", "seek", "decorate", "decorate-house"];
+  const keys = ["three", "favorites", "added", "finished", "garden", "cards-solitaire", "cards-solitaire-three", "cards-freecell", "cards-peaks", "cards-scorpion", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "mystery", "untangle", "pairs", "seek", "decorate", "decorate-house"];
   const pages = { "": "#today a", ...OURS };
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

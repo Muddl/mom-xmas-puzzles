@@ -211,8 +211,8 @@ window.APP = {
     { name: "Solitaire", group: "Cards and tiles", picture: "solitaire",
       url: "cards.html?game=solitaire",
       when: "wind-down", time: "10 minutes", level: "Gentle",
-      short: "The classic, and every deal can be won",
-      about: "The classic card game. Every deal can be won, and there’s a hint if you get stuck." },
+      short: "Klondike, and every deal can be won",
+      about: "The classic card game, also called Klondike. Turn over one card at a time, or three. Every deal can be won." },
 
     { name: "FreeCell", group: "Cards and tiles", picture: "freecell",
       url: "cards.html?game=freecell",
@@ -225,6 +225,12 @@ window.APP = {
       when: "wind-down", time: "5 minutes", level: "Gentle",
       short: "Clear the cards, one up or one down",
       about: "Clear three little mountains of cards by going one up or one down." },
+
+    { name: "Scorpion", group: "Cards and tiles", picture: "scorpion",
+      url: "cards.html?game=scorpion",
+      when: "thinker", time: "15 minutes", level: "A challenge",
+      short: "Whole piles move, suit by suit",
+      about: "A trickier solitaire. Put each suit in order, moving whole piles at once. Every deal can be won." },
 
     { name: "Matching Tiles", group: "Cards and tiles", picture: "pair", url: "tiles.html",
       when: "wind-down", time: "10 minutes", level: "Gentle",
