@@ -41,7 +41,8 @@
   var today = window.daily, URL_HERE = "jigsaw.html";
   function todays() { return daily[today.today % daily.length]; }
   var picture = choices.filter(function (p) { return p.name === saved.picture; })[0];
-  if (!picture || !underway(games[picture.name + "-" + count])) picture = todays();
+  // Each day starts with its own picture. One left from another day waits under Pictures.
+  if (!picture || !underway(games[picture.name + "-" + count]) || (saved.day && saved.day !== today.today)) picture = todays();
   var allDone = false; // set once the picture on the table is finished
 
   var game, pieces, shape, chosen = null, drag = null, loading = 0;
@@ -49,7 +50,7 @@
   function underway(g) { return !!g && g.spots.some(function (s) { return s !== "home"; }) && g.spots.some(Boolean); }
   function complete(g) { return !!g && g.spots.every(function (s) { return s === "home"; }); }
   function save() {
-    try { localStorage.setItem("jigsaw", JSON.stringify({ picture: picture.name, count: count, games: games })); } catch (e) {}
+    try { localStorage.setItem("jigsaw", JSON.stringify({ day: today.today, picture: picture.name, count: count, games: games })); } catch (e) {}
   }
   function shuffled(n, random) {
     var list = [];
