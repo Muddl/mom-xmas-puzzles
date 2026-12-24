@@ -13,7 +13,7 @@ const outsideGame = (page) => page.evaluate(() => window.APP.puzzles.find((p) =>
 // A game made with play.js keeps its puzzle in #board.
 const OURS = {
   "word-search.html": "#letters button", "jigsaw.html": ".piece", "flower-beds.html": "#garden button", "hidden-pictures.html": "#board button",
-  "tiles.html": "#table button:visible", "crossword.html": "#grid button", "quilt.html": "#board button", "wreath.html": "#board .letter", "trivia.html": "#board button", "trivia.html?set=christmas": "#board button",
+  "tiles.html": "#table button:visible", "crossword.html": "#grid button", "quilt.html": "#board button", "wreath.html": "#board .letter", "saying.html": "#board button", "places.html": "#board .land", "trivia.html": "#board button", "trivia.html?set=christmas": "#board button",
   "cards.html?game=solitaire": ".card:visible", "cards.html?game=freecell": ".card:visible", "cards.html?game=peaks": ".card:visible",
 };
 const PAGES = Object.keys(OURS), TABLETOP = PAGES.filter((address) => !address.startsWith("cards"));
@@ -2122,6 +2122,177 @@ test("Every wreath can be made from its letters", () => {
   }
 });
 
+// Each line of sayings.js is a saying and what it means.
+const SAYINGS = readFileSync(new URL("../sayings.js", import.meta.url), "utf8");
+const sayingsIn = (name) => SAYINGS.split(`window.${name} = \``)[1].split("`")[0].trim().split("\n").map((line) => line.split("|"));
+
+test("Secret Saying", { tag: "@tablet" }, async ({ page }) => {
+  await at(page, "2026-12-26T10:00:00-05:00");
+  await page.addInitScript(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
+  await page.goto("./");
+  await tile(page, "Words").click();
+  await follow(page, sheet(page).getByRole("link", { name: "Play Secret Saying" }));
+  const boxes = page.locator("#board button"), key = (letter) => page.locator("#keys").getByRole("button", { name: letter, exact: true });
+  const read = () => boxes.evaluateAll((all) => all.map((b) => ({ n: b.dataset.n, letter: b.textContent.replace(/\d+/, ""), given: b.classList.contains("given") })));
+  const start = await read(), shape = await page.locator("#board .word").evaluateAll((all) => all.map((w) => w.querySelectorAll("button").length).join());
+  const [saying, meaning] = sayingsIn("SAYINGS_CHRISTMAS").find(([s]) => {
+    const letters = s.toUpperCase().replace(/[^A-Z]/g, "");
+    return s.split(" ").map((w) => w.replace(/[^a-z]/gi, "").length).join() === shape && start.every((b, i) => !b.given || b.letter === letters[i]);
+  });
+  const answer = saying.toUpperCase().replace(/[^A-Z]/g, "");
+  await step(page, "Some letters are given, a number is the same letter all through, and it all fits", async () => {
+    for (const [i, box] of start.entries()) for (const [j, other] of start.entries()) expect(box.n === other.n, `${i} and ${j}`).toBe(answer[i] === answer[j]);
+    expect(start.some((b) => b.given)).toBe(true);
+    expect(start.some((b) => !b.letter)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+  });
+  const open = start.findIndex((b) => !b.letter);
+  await step(page, "A letter goes in every box with that number", async () => {
+    await boxes.nth(open).click();
+    await key(answer[open]).click();
+    for (const [i, box] of (await read()).entries()) if (answer[i] === answer[open]) expect(box.letter).toBe(answer[open]);
+  });
+  await step(page, "Two letters the wrong way round are counted once every box is full", async () => {
+    const left = [...new Set((await read()).map((b, i) => b.letter ? "" : answer[i]).filter(Boolean))];
+    const put = async (place, letter) => { await boxes.nth(answer.indexOf(place)).click(); await key(letter).click(); };
+    for (const letter of left.slice(2)) await put(letter, letter);
+    await put(left[0], left[1]);
+    await put(left[1], left[0]);
+    await expect(page.locator("#say")).toHaveText("So close! Two letters aren’t right yet.");
+  });
+  await step(page, "It's as she left it after coming back", async () => {
+    const before = await read();
+    await page.reload();
+    expect(await read()).toEqual(before);
+  });
+  await step(page, "Two hints put them right, and it says what the saying is from", async () => {
+    await button(page, "Give me a hint").click();
+    await button(page, "Give me a hint").click();
+    await expect(page.locator(".note-done strong")).toHaveText("You cracked it! Merry Christmas, Amy.");
+    await expect(page.locator("#meaning")).toHaveText(meaning);
+    await button(page, "Share how it went").click();
+    expect((await page.evaluate(() => window.shared)).text).toMatch(/^Secret Saying, Dec 26\n🗝️ Solved with 2 hints\nhttps?:.+saying\.html$/u);
+  });
+});
+
+test("Every secret saying fits on a phone and a small tablet, and can be solved", async ({ page }) => {
+  test.slow();
+  for (const [name, day, count] of [["SAYINGS", "2027-02-02T10:00:00-05:00", 110], ["SAYINGS_CHRISTMAS", "2026-12-24T10:00:00-05:00", 30]]) await step(page, `${name}: ${count} of them`, async () => {
+    const all = sayingsIn(name);
+    expect(new Set(all.map(([saying]) => saying)).size).toBe(count);
+    for (const [saying, meaning] of all) {
+      expect(saying).toMatch(/^[A-Za-z’,.!: -]+[.!]$/);
+      expect(meaning, saying).toMatch(/^[A-Z“].*[.”]$/);
+    }
+    await at(page, day);
+    for (const [width, height] of [[375, 553], [960, 600]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("saying.html");
+      // The longest is given to the page in place of the day's own.
+      const longest = all.map(([saying]) => saying).sort((a, b) => b.length - a.length).slice(0, 4);
+      for (const saying of longest) {
+        await page.route("**/sayings.js", (route) => route.fulfill({ contentType: "text/javascript", body: `window.${name} = ${JSON.stringify(saying + "|x")};` }));
+        await page.reload();
+        await expect(page.locator("#board .word")).toHaveCount(saying.split(" ").length);
+        expect(await page.locator(width < 400 ? "#keys" : "#next").evaluate((b) => b.getBoundingClientRect().bottom - innerHeight), `${saying} at ${width}`).toBeLessThanOrEqual(0);
+        await page.unroute("**/sayings.js");
+      }
+    }
+  });
+});
+
+// Each line of places-map.js is a place, its state or country, and where it is.
+const PLACES = readFileSync(new URL("../places-map.js", import.meta.url), "utf8");
+const placesIn = (name) => PLACES.split(`window.${name} = \``)[1].split("`")[0].trim().split("\n").map((line) => line.split("|"));
+
+test("Pin the Place", { tag: "@tablet" }, async ({ page }) => {
+  await at(page, "2026-12-26T10:00:00-05:00");
+  await page.addInitScript(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
+  await page.goto("./");
+  await tile(page, "Pictures and places").click();
+  await follow(page, sheet(page).getByRole("link", { name: "Play Pin the Place" }));
+  const board = page.locator("#board"), tells = page.locator("#tell"), all = ["PLACES", "PLACES_WORLD", "PLACES_CHRISTMAS"].flatMap((name) => placesIn(name).map((p) => [...p, name === "PLACES_WORLD" ? "world" : "us"]));
+  // Taps where a place is on the map, as much of it as is showing.
+  const tapPlace = async () => {
+    await settled(page);
+    const said = (await page.locator("#place").evaluate((h) => h.firstChild.textContent)).replace(/^Where is (.+)\?$/, "$1"), area = await page.locator("#place small").textContent();
+    const [, , lat, lon, map] = all.find((p) => p[0] === said && p[1] === area);
+    const spot = await page.evaluate(([map, lat, lon]) => {
+      const to = window.MAPS[map].to(Number(lat), Number(lon)), size = window.MAPS[map].size, now = new DOMMatrix(getComputedStyle(document.querySelector("#board g")).transform);
+      const seen = now.transformPoint(new DOMPoint(to[0], to[1])), box = document.getElementById("board").getBoundingClientRect();
+      return { x: seen.x / size[0] * box.width, y: seen.y / size[1] * box.height };
+    }, [map, lat, lon]);
+    await board.click({ position: spot }); // waits until the page has faded in and takes taps
+  };
+  const wide = await board.evaluate((b) => b.offsetWidth > 560);
+  await step(page, "The map and everything under it fits on the screen", async () => {
+    await expect(tells).toHaveText("Tap the map where you think it is.");
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+  });
+  await step(page, "A tap drops a pin, and on a phone brings the map closer", async () => {
+    await tapPlace();
+    await expect(page.locator(".pin").first()).toBeVisible();
+    if (!wide) await expect(button(page, "Whole map")).toBeVisible();
+  });
+  await step(page, "The pin can be moved before it's pinned, and then it says how near it was", async () => {
+    await settled(page);
+    const box = await board.boundingBox();
+    await board.click({ position: { x: box.width * .3, y: box.height * .3 } });
+    await tapPlace();
+    await button(page, "Pin it here").click();
+    await expect(tells).toHaveText(/^(Spot on|Right there|You found it)! Only (a mile|\d+ miles?) away\.$/);
+    await expect(page.locator(".pin.truth")).toBeVisible();
+    await expect(page.locator("#stars .hit")).toHaveCount(1);
+  });
+  await step(page, "Far off, it shows the way from the pin to the place", async () => {
+    await button(page, "Next place").click();
+    await settled(page);
+    const box = await board.boundingBox();
+    await board.click({ position: { x: 6, y: box.height - 20 } });
+    await button(page, "Pin it here").click();
+    await expect(tells).toHaveText(/^It’s over here, [\d,]+ miles from your pin\.$/);
+    expect(await page.locator(".thread").getAttribute("d")).toMatch(/^M.+L.+/);
+  });
+  await step(page, "It carries on from the next place after coming back", async () => {
+    await page.reload();
+    await expect(page.locator("#stars .now")).toHaveCount(1);
+    await expect(page.locator("#stars .hit, #stars .miss")).toHaveCount(2);
+  });
+  await step(page, "Four more, and it's done", async () => {
+    for (let i = 0; i < 4; i++) {
+      await tapPlace();
+      if (!wide) await expect(button(page, "Whole map")).toBeVisible();
+      await tapPlace();
+      await button(page, "Pin it here").click();
+      await expect(tells).toContainText("Only");
+      await button(page, i === 3 ? "See how you did" : "Next place").click();
+    }
+    await expect(page.locator(".note-done strong")).toHaveText("You know your way around! Merry Christmas, Amy.");
+    await button(page, "Share how it went").click();
+    expect((await page.evaluate(() => window.shared)).text).toMatch(/^Pin the Place, Dec 26\n📍▫️📍📍📍📍\n5 of 6 spot on, the best within .+\nhttps?:.+places\.html$/u);
+  });
+});
+
+test("Every place is on its map, on land, and asked before any comes round again", async ({ page }) => {
+  await page.goto("places.html");
+  for (const [name, map, count] of [["PLACES", "us", 66], ["PLACES_CHRISTMAS", "us", 15], ["PLACES_WORLD", "world", 57]]) await step(page, `${name}: ${count} places`, async () => {
+    const places = placesIn(name);
+    expect(new Set(places.map((p) => p[0])).size).toBe(count);
+    const lost = await page.evaluate(([map, places]) => {
+      const land = document.createElementNS("http://www.w3.org/2000/svg", "path"), svg = document.querySelector("#board svg");
+      land.setAttribute("d", window.MAPS[map].land);
+      svg.appendChild(land);
+      const near = map === "us" ? 8 : 6; // a coast is drawn a little roughly
+      return places.filter(([, , lat, lon]) => {
+        const [x, y] = window.MAPS[map].to(Number(lat), Number(lon)), [backLat, backLon] = window.MAPS[map].from(x, y);
+        const on = [0, 1, near].some((d) => [[d, 0], [-d, 0], [0, d], [0, -d]].some(([dx, dy]) => land.isPointInFill(new DOMPoint(x + dx, y + dy))));
+        return !on || Math.abs(backLat - lat) > .01 || Math.abs(backLon - lon) > .01;
+      }).map((p) => p[0]);
+    }, [map, places]);
+    expect(lost).toEqual([]);
+  });
+});
+
 // The right answer comes first on each line of trivia-questions.js.
 const TRIVIA = readFileSync(new URL("../trivia-questions.js", import.meta.url), "utf8");
 const questionsIn = (name) => TRIVIA.split(`window.${name} = \``)[1].split("`")[0].trim().split("\n").map((line) => line.split("|"));
@@ -2366,6 +2537,8 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
       if (document.getElementById("garden")) return [...document.querySelectorAll("#garden button")].map((b) => b.className).join();
       if (document.getElementById("grid")) return [...document.querySelectorAll("#grid *")].map((b) => b.tagName).join() + document.getElementById("clue").textContent;
       if (document.getElementById("table")) return [...document.querySelectorAll("#table button")].map((b) => b.getAttribute("aria-label")).join();
+      const place = document.getElementById("place"); // Pin the Place's board is a map
+      if (place) return place.textContent;
       if (document.getElementById("board")) return document.getElementById("board").textContent;
       return document.getElementById("letters").textContent;
     });
@@ -2540,6 +2713,11 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
       for (const i of [0, 1]) await page.locator("#board button:not(.set)").nth(i).click();
     }, "#count:not(:empty)"],
     ["wreath.html", "New wreath", "Today’s wreath", (page) => button(page, "Give me a hint").click(), "#words b:not(:empty)"],
+    ["saying.html", "New saying", "Today’s saying", (page) => button(page, "Give me a hint").click(), "#board :not(.given) > b:not(:empty)"],
+    ["places.html", "New places", "Today’s places", async (page) => {
+      await page.locator("#board").click();
+      await button(page, "Pin it here").click();
+    }, "#stars .hit, #stars .close, #stars .miss"],
     ["trivia.html", "New questions", "Today’s questions", (page) => page.locator("#answers button").first().click(), "#stars .hit, #stars .miss"],
     ["hidden-pictures.html", "New picture", "Today’s picture", (page) => page.locator("#board button").first().click(), "#board .fill"],
   ]) test(`Going back to today's, in ${address.split(".")[0]}`, async ({ page }) => {
@@ -2832,7 +3010,7 @@ test("The boards show on an older tablet, upright and sideways", async ({ page }
 // Whatever is saved on the device, a page has to open: nobody would know how to clear it.
 test("Every page opens even when what it saved is damaged", async ({ page }) => {
   test.slow();
-  const keys = ["favorites", "added", "finished", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath"];
+  const keys = ["favorites", "added", "finished", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places"];
   const pages = { "": "#today a", ...OURS };
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

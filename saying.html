@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" class="waiting">
+<head>
+<meta charset="utf-8">
+<!-- Only files from this site may load or run here. GitHub Pages can't send this as a header. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Secret Saying</title>
+<meta name="description" content="An old saying in a number code. Work out which letter each number stands for. A new one every day.">
+<meta property="og:site_name" content="Puzzle Corner">
+<meta property="og:title" content="Secret Saying">
+<meta property="og:description" content="An old saying in a number code. Work out which letter each number stands for. A new one every day.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://puzzles.wkaiser.com/saying.html">
+<meta property="og:image" content="https://puzzles.wkaiser.com/icons/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A rainbow over green hills, with puzzle pieces, letters and cards">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6EAD7">
+<meta name="color-scheme" content="light">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/tab-everyday.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="crossword.css">
+<link rel="stylesheet" href="saying.css">
+</head>
+<body>
+<main class="search secret">
+  <a class="back" href="./">‹ All puzzles</a>
+  <header>
+    <h1>Secret Saying</h1>
+    <p class="how">Each number is one letter, the same all through.</p>
+    <p id="day" class="day"></p>
+  </header>
+  <div id="board" class="saying" role="group" aria-label="The saying"></div>
+  <p id="meaning" class="meaning" hidden></p>
+  <div id="say" class="say" role="status"></div>
+  <div id="keys" class="keys" role="group" aria-label="Letters"></div>
+  <div class="choices">
+    <button id="hint" class="quiet" type="button">Give me a hint</button>
+    <button id="next" class="quiet" type="button">New saying</button>
+  </div>
+</main>
+<script src="puzzles.js"></script>
+<script src="look.js"></script>
+<script src="daily.js"></script>
+<script src="play.js"></script>
+<script src="sayings.js"></script>
+<script src="saying.js"></script>
+</body>
+</html>

@@ -28,6 +28,7 @@
     groups: box(5, 5, 17, 17, gold, 4) + box(26, 5, 17, 17, gold, 4) + box(5, 26, 17, 17, red, 4) + box(26, 26, 17, 17, green, 4),
     strands: line("M10 11 24 11 37 24 24 37 10 37", gold, 5) + dot(10, 11, 6, red) + dot(24, 11, 6, red) + dot(37, 24, 6, red) + dot(24, 37, 6, red) + dot(10, 37, 6, red) + dot(10, 24, 5, mid),
     quilt: box(4, 4, 40, 40, red, 8) + [gold, pale, green, pale, gold, pale, green, pale, gold].map(function (fill, i) { return box(8 + i % 3 * 11.3, 8 + Math.floor(i / 3) * 11.3, 9.6, 9.6, fill, 2.5); }).join(""),
+    saying: box(4, 6, 40, 27, gold, 8) + shape("M14 31 14 42 25 31z", gold) + box(9, 13, 9, 12, pale, 2) + box(20, 13, 9, 12, pale, 2) + box(31, 13, 9, 12, red, 2) + letter(24.5, 23, "A", 11, green) + letter(35.5, 23, "?", 11, pale),
     wreath: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(function (i) { return '<ellipse cx="24" cy="8" rx="4" ry="7.5" fill="' + (i % 2 ? green : mid) + '" transform="rotate(' + i * 30 + ' 24 24) rotate(62 24 8)"/>'; }).join("") + dot(11, 15, 3, red) + dot(37, 15, 3, red) + dot(24, 7, 3, gold) + line("M24 39 16 34 16 44 32 34 32 44z", red, 3) + dot(24, 39, 3.5, red),
     beds: box(5, 5, 18, 18, mid, 4) + box(25, 5, 18, 18, gold, 4) + box(5, 25, 18, 18, gold, 4) + box(25, 25, 18, 18, mid, 4) + '<g transform="translate(22 2) scale(.5)">' + petals(red) + dot(24, 24, 7, pale) + '</g><g transform="translate(2 22) scale(.5)">' + petals(red) + dot(24, 24, 7, pale) + "</g>",
     pixels: box(4, 4, 40, 40, gold, 6) + ["01010", "11111", "11111", "01110", "00100"].map(function (row, y) {
