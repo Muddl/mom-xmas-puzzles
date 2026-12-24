@@ -49,6 +49,23 @@
     }
   }
 
+  // Small movements, the same in every game, and off with the animations switch: "pop" when something fits, "shake" when it
+  // doesn't, "drop" to arrive, "flip" to turn over, and "swell" for things that are already held in place by a transform.
+  var STEPS = {
+    pop: [{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }],
+    shake: [0, -5, 5, -3, 0].map(function (x) { return { transform: "translateX(" + x + "px)" }; }),
+    drop: [{ transform: "translateY(-10px)", opacity: 0 }, { transform: "none", opacity: 1 }],
+    flip: [{ transform: "scaleY(1)" }, { transform: "scaleY(.1)" }, { transform: "scaleY(1)" }],
+    swell: [{ scale: "1" }, { scale: "1.08" }, { scale: "1" }]
+  };
+  function move(thing, how, delay) {
+    if (!thing || !thing.animate || document.documentElement.classList.contains("still")) return;
+    thing.animate(STEPS[how], { duration: how === "shake" ? 320 : 260, delay: delay || 0, easing: "ease-out", fill: "backwards" });
+  }
+  function moveAll(things, how, apart) {
+    [].forEach.call(things, function (t, i) { move(t, how, i * (apart || 30)); });
+  }
+
   function share(words, button) {
     if (navigator.share) return navigator.share({ text: words }).catch(function () {});
     var label = button.textContent;
@@ -85,5 +102,5 @@
     if (!document.hidden && dayNumber(new Date()) !== today) location.reload();
   });
 
-  window.daily = { today: today, from: from, done: done, finish: finish, celebrate: celebrate, note: note };
+  window.daily = { today: today, from: from, done: done, finish: finish, celebrate: celebrate, note: note, move: move, moveAll: moveAll };
 })();

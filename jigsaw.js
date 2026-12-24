@@ -211,6 +211,7 @@
     var onBoard = x > 0 && x < shape.W && y > 0 && y < shape.H;
     game.spots[n] = close ? "home" : onBoard ? [x / shape.W, y / shape.H] : null;
     settle(n);
+    if (close && today.move) today.move(pieces[n].firstChild, "pop", 160); // it clicks in as it lands
     check();
     if (allDone) today.celebrate();
   }

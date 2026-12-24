@@ -179,6 +179,8 @@
       "All " + game.pairs + " pairs, " + (state.hints ? state.hints + (state.hints === 1 ? " hint" : " hints") : "no hints")] });
   }
 
+  // Small movements. A daily.js saved before an update may not have them yet.
+  var move = window.daily.move || function () {}, moveAll = window.daily.moveAll || function () {};
   // The two that go fade away on their own, so the next tap never has to wait.
   function leave(i) {
     var b = buttons[i];
@@ -195,8 +197,7 @@
   function tap(i) {
     if (!free(i)) {
       show();
-      if (!buttons[i].animate || document.documentElement.classList.contains("still")) return say("That’s held in. Clear one beside it first.");
-      buttons[i].animate([{ transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "none" }], { duration: 90, iterations: 2 });
+      move(buttons[i], "shake");
       return say("That’s held in. Clear one beside it first.");
     }
     if (chosen === null || chosen === i || top(chosen) !== top(i)) {
@@ -244,6 +245,7 @@
     another();
     save();
     draw();
+    move(table, "drop");
     scrollTo(0, 0);
   });
 

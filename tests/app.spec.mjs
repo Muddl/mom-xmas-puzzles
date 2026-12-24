@@ -1916,6 +1916,50 @@ test("Matching Tiles", { tag: "@tablet" }, async ({ page }) => {
   await step(page, "The menu remembers she finished today's", () => expect(sheet(page).locator(".puzzle").filter({ hasText: "Matching Tiles" })).toContainText("Finished today"));
 });
 
+test("The same small movements in every game, and none with animations off", async ({ page }) => {
+  await at(page, "2026-12-26T10:00:00-05:00");
+  await page.addInitScript(() => {
+    window.moved = [];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...how) { window.moved.push(this.className?.baseVal ?? this.className ?? ""); return animate.apply(this, how); };
+  });
+  const again = (name) => () => button(page, name).click();
+  const games = {
+    "word-search.html": [again("New word search")],
+    "flower-beds.html": [again("New garden"), async () => { // a flower, and then one that's in its way
+      const square = page.locator("#garden button");
+      await square.nth(0).click();
+      await square.nth(0).click();
+      await square.nth(1).click();
+    }],
+    "hidden-pictures.html": [again("New picture"), async () => {
+      while (!(await page.locator("#board .got").count())) {
+        await button(page, "Give me a hint").click();
+        for (const cell of await page.locator("#board .nudge:not(.dot)").evaluateAll((all) => all.map((b) => b.dataset.cell))) await page.locator(`[data-cell="${cell}"]`).click();
+      }
+    }],
+    "crossword.html": [again("New crossword"), () => page.locator("#keys button").first().click()],
+    "tiles.html": [again("New tiles"), () => page.locator("#table button[aria-label$='held in']").first().click()],
+    "jigsaw.html": [again("Place one for me")],
+    "sudoku.html": [async () => { await page.locator("#board button:not(.given)").first().click(); await page.locator("#keys button").first().click(); }],
+    "mystery.html": [() => page.locator("#board button").first().click()],
+  };
+  for (const [address, moves] of Object.entries(games)) {
+    await page.goto(address);
+    for (const [n, move] of moves.entries()) {
+      await page.evaluate(() => { window.moved = []; });
+      await move();
+      expect(await page.evaluate(() => window.moved.length), `${address}, ${n}`).toBeGreaterThan(0);
+    }
+    await page.evaluate(() => { localStorage.clear(); localStorage.animations = "false"; });
+    await page.goto(address);
+    await page.evaluate(() => { window.moved = []; });
+    for (const move of moves) await move();
+    expect(await page.evaluate(() => window.moved.length), `${address}, with animations off`).toBe(0);
+    await page.evaluate(() => localStorage.clear());
+  }
+});
+
 test("Going back to today's tiles", async ({ page }) => {
   await at(page, "2026-12-26T10:00:00-05:00");
   await page.goto("tiles.html");

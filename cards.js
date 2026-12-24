@@ -389,7 +389,10 @@
     past = played ? [before] : []; // so a tap by mistake can be undone
     deal();
     say(played ? "Here’s a new game. Undo brings the last one back." : "");
+    // Dealt out one after another, rather than all at once.
+    cards.forEach(function (b) { b.style.transitionDelay = Math.random() * .25 + "s"; });
     refresh();
+    setTimeout(function () { cards.forEach(function (b) { b.style.transitionDelay = ""; }); }, 460);
   });
 
   // Tap a card, or slide it.
