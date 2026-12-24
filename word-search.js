@@ -154,7 +154,7 @@
     document.title = document.querySelector("h1").textContent = name;
     // The same day and round always give the same puzzle.
     puzzle = build(daily.from(state.day * 1000 + state.round), list.split(" "));
-    if ($("day")) $("day").textContent = state.round ? "An extra one" : "Today’s puzzle, the same for everyone";
+    if ($("day")) $("day").textContent = state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s puzzle, the same for everyone";
     grid.textContent = "";
     svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 " + SIZE + " " + SIZE);

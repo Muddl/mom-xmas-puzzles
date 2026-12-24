@@ -134,7 +134,7 @@ test("Opening a puzzle", { tag: "@tablet" }, async ({ page }) => {
     await step(page, `${group}: every puzzle has a picture and the right link`, async () => {
       await tile(page, group).click();
       for (const p of puzzles.filter((p) => p.group === group)) {
-        const row = sheet(page).locator(".puzzle").filter({ hasText: p.about });
+        const row = sheet(page).locator(".puzzle").filter({ hasText: p.short || p.about });
         const link = row.getByRole("link", { name: "Play " + p.name, exact: true });
         await link.scrollIntoViewIfNeeded();
         await expect(link).toHaveJSProperty("href", new URL(p.url, page.url()).href);
@@ -1677,7 +1677,7 @@ test("Hidden Pictures", { tag: "@tablet" }, async ({ page }) => {
     await button(page, "New picture").click();
     await expect(page.locator("#board .fill")).toHaveCount(0);
     expect(workedOut(await numbersBeside(page))).not.toEqual(answer);
-    await expect(page.locator("#day")).toHaveText("An extra one");
+    await expect(page.locator("#day")).toHaveText(/^An extra one/);
   });
   await page.goto("./");
   await tile(page, "Pictures and places").click();
@@ -1782,7 +1782,7 @@ test("Flower Beds", { tag: "@tablet" }, async ({ page }) => {
     await button(page, "New garden").click();
     await expect(page.locator("#garden .flower")).toHaveCount(0);
     expect(await garden(page)).not.toEqual(beds);
-    await expect(page.locator("#day")).toHaveText("An extra one");
+    await expect(page.locator("#day")).toHaveText(/^An extra one/);
   });
   await page.goto("./");
   await tile(page, "Trivia and logic").click();
@@ -1900,7 +1900,7 @@ test("Matching Tiles", { tag: "@tablet" }, async ({ page }) => {
   await step(page, "The note is still there when she comes back", () => expect(page.locator("#say strong")).toContainText("You cleared every tile!"));
   await step(page, "There are always more tiles", async () => {
     await button(page, "New tiles").click();
-    await expect(page.locator("#day")).toHaveText("An extra one");
+    await expect(page.locator("#day")).toHaveText(/^An extra one/);
     await expect(page.locator("#table button:visible").first()).toBeVisible();
   });
   await page.goto("./");
@@ -1959,7 +1959,7 @@ test("Going back to today's tiles", async ({ page }) => {
   const todays = await tiles(page);
   await step(page, "A new one is only one tap from today's again, even after leaving", async () => {
     await button(page, "New tiles").click();
-    await expect(page.locator("#day")).toHaveText("An extra one");
+    await expect(page.locator("#day")).toHaveText(/^An extra one/);
     await page.reload();
     await button(page, "Today’s tiles").click();
     await expect(page.locator("#day")).toHaveText(/^Today’s/);
@@ -2080,7 +2080,7 @@ test("Little Crossword", { tag: "@tablet" }, async ({ page }) => {
   await step(page, "The note is still there when she comes back", () => expect(page.locator("#say strong")).toContainText("You solved it!"));
   await step(page, "There is always another crossword", async () => {
     await button(page, "New crossword").click();
-    await expect(page.locator("#day")).toHaveText("An extra one");
+    await expect(page.locator("#day")).toHaveText(/^An extra one/);
     await expect(page.locator("#grid b:not(:empty)")).toHaveCount(0);
   });
 });
@@ -3197,7 +3197,7 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
     // Finish one on another website, since that takes a single tap.
     const finishOne = async (game) => {
       await tile(page, game.group).click();
-      const row = sheet(page).locator(".puzzle").filter({ hasText: game.about });
+      const row = sheet(page).locator(".puzzle").filter({ hasText: game.short || game.about });
       const opening = context.waitForEvent("page");
       await row.getByRole("link", { name: "Play " + game.name }).click();
       await (await opening).close();
@@ -3251,7 +3251,7 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
     await page.goto("./");
     const game = await outsideGame(page);
     await tile(page, game.group).click();
-    const row = sheet(page).locator(".puzzle").filter({ hasText: game.about });
+    const row = sheet(page).locator(".puzzle").filter({ hasText: game.short || game.about });
     const finished = row.getByRole("button", { name: "I finished it" });
     await step(page, "Nothing extra until it's been opened", () => expect(finished).toBeHidden());
     await step(page, "Then there's a button to say it's finished", async () => {
@@ -3313,7 +3313,7 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
     await expect(page.locator(left)).toHaveCount(1);
     await step(page, "A new one is only one tap from today's again", async () => {
       await button(page, again).click();
-      await expect(page.locator("#day")).toHaveText("An extra one");
+      await expect(page.locator("#day")).toHaveText(/^An extra one/);
       await expect(page.locator(left)).toHaveCount(0);
       await expect(button(page, back)).toBeVisible();
     });

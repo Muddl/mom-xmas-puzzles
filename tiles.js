@@ -144,7 +144,7 @@
   function draw() {
     game = deal(daily.from(state.day * 1000 + 800 + state.round));
     chosen = null;
-    $("day").textContent = state.round ? "An extra one" : "Today’s tiles, the same for everyone";
+    $("day").textContent = state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s tiles, the same for everyone";
     table.textContent = "";
     buttons = game.stacks.map(function (stack, i) {
       var b = document.createElement("button");

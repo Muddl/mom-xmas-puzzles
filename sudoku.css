@@ -26,7 +26,8 @@
 .sudoku .numbers button{grid-column:auto;height:50px;font-size:25px;font-variant-numeric:lining-nums}
 .sudoku .numbers.noting button{color:var(--soft);font-size:17px}
 .sudoku .numbers .used{opacity:.3}
-.tools{margin-top:.2rem}
+.choices.tools{margin-top:.2rem}
+@media (min-height:46.1rem){.choices.tools{margin-top:.5rem}}
 .tools .quiet{padding:.6rem .55rem}
 .tools [aria-pressed=true]{border-radius:.8rem;background:var(--mark);color:var(--ink);text-decoration:none}
 

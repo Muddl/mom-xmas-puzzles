@@ -50,6 +50,7 @@ window.APP = {
        time   rough length
        level  "Gentle", "Medium" or "A challenge"
        about  one plain sentence
+       short  the same in six words or so, for the menus
        tip    (optional) what to tap or know when it opens
        daily  (optional) false for one that isn't the same for everyone each day. It stays out of "Today's puzzle"
        christmas  (optional) true shows it only while the Christmas look is on, false only while it's off
@@ -59,156 +60,188 @@ window.APP = {
     { name: "Christmas Word Search", group: "Christmas", picture: "search", christmas: true,
       url: "word-search.html",
       time: "10 minutes", level: "Medium",
+      short: "Eight Christmas words to find",
       about: "Made just for you. Find eight Christmas words, with new ones every day." },
 
     { name: "Christmas Trivia", group: "Christmas", picture: "ornament", christmas: true,
       url: "trivia.html?set=christmas",
       time: "3 minutes", level: "Gentle",
+      short: "Movies, songs, food and traditions",
       about: "Made just for you. Seven questions about Christmas movies, songs, food and traditions." },
 
     { name: "Santa’s Village", group: "Christmas", picture: "santa", christmas: true, daily: false,
       url: "https://santatracker.google.com/",
       time: "As long as you like", level: "Gentle",
+      short: "Google’s Santa Tracker and little games",
       about: "Google’s Santa Tracker, with little games and a map of the sleigh on Christmas Eve.",
       tip: "Tap Play to begin." },
 
     { name: "Little Crossword", group: "Words", picture: "little", url: "crossword.html",
       time: "5 minutes", level: "Gentle",
+      short: "A small one, with friendly clues",
       about: "Made just for you. A small crossword with friendly clues, and a new one every day." },
 
     { name: "Connections", group: "Words", picture: "groups",
       url: "https://www.nytimes.com/games/connections",
       time: "5 minutes", level: "Medium",
+      short: "Sort words into four groups",
       about: "Sort sixteen words into four groups that belong together." },
 
     { name: "Strands", group: "Words", picture: "strands",
       url: "https://www.nytimes.com/games/strands",
       time: "10 minutes", level: "Gentle",
+      short: "A word search with a theme",
       about: "A word search with a theme, where every letter gets used." },
 
     { name: "Word Quilt", group: "Words", picture: "quilt", url: "quilt.html",
       time: "5 minutes", level: "Medium",
+      short: "Swap letters until every word is right",
       about: "Made just for you. Swap the letters on a little quilt until every word reads right." },
 
     { name: "Word Wreath", group: "Words", picture: "wreath", url: "wreath.html",
       time: "5 minutes", level: "Gentle",
+      short: "Find the words in six letters",
       about: "Made just for you. Slide through six letters round a wreath to find the hidden words." },
 
     { name: "Secret Saying", group: "Words", picture: "saying", url: "saying.html",
       time: "5 minutes", level: "Medium",
+      short: "An old saying in a number code",
       about: "Made just for you. An old saying in a number code: work out which letter each number is." },
 
     { name: "Ninefold", group: "Words", picture: "nine",
       url: "https://playninefold.com/",
       time: "10 minutes", level: "Medium",
+      short: "Make words from nine letters",
       about: "Make words from nine letters, and find the one that uses them all.",
       tip: "Tap “Play”." },
 
     { name: "Word Search", group: "Words", picture: "magnifier", christmas: false,
       url: "word-search.html",
       time: "10 minutes", level: "Medium",
+      short: "Eight words with a new theme each day",
       about: "Made just for you. Find eight words that go together, with a new theme every day." },
 
     { name: "Jigsaw Puzzle", group: "Pictures and places", picture: "jigsaw",
       url: "jigsaw.html",
       time: "10 minutes", level: "Gentle",
+      short: "Slide the pieces into place",
       about: "Slide the pieces into place to finish the picture. There are several to choose from." },
 
     { name: "Hidden Pictures", group: "Pictures and places", picture: "pixels", url: "hidden-pictures.html",
       time: "5 minutes", level: "Gentle",
+      short: "Follow the numbers to a picture",
       about: "Made just for you. Follow the numbers to fill in the squares, and see what picture comes out." },
 
     { name: "Matching Tiles", group: "Pictures and places", picture: "pair", url: "tiles.html",
       time: "10 minutes", level: "Gentle",
+      short: "Clear them two at a time",
       about: "Made just for you. Clear the tiles two at a time, like mahjong solitaire. You can’t get stuck." },
 
     { name: "TimeGuessr", group: "Pictures and places", picture: "camera",
       url: "https://timeguessr.com/",
       time: "10 minutes", level: "Medium",
+      short: "Where and when was the photo taken?",
       about: "Look at a photograph and guess where and when it was taken.",
       tip: "Tap “Daily”." },
 
     { name: "Pin the Place", group: "Pictures and places", picture: "pin", url: "places.html",
       time: "5 minutes", level: "Gentle",
+      short: "Tap the map where each place is",
       about: "Made just for you. Tap the map where you think each place is. Six a day, near and far." },
 
     { name: "Flower Beds", group: "Trivia and logic", picture: "beds", url: "flower-beds.html",
       time: "10 minutes", level: "Medium",
+      short: "One flower in every row and bed",
       about: "Made just for you. Plant a flower in every row, column and garden bed." },
 
     { name: "Sudoku", group: "Trivia and logic", picture: "sudoku", url: "sudoku.html",
       time: "15 minutes", level: "Gentle",
+      short: "The numbers one to nine, in three levels",
       about: "Made just for you. The numbers one to nine, in three levels, and never a need to guess." },
 
     { name: "Pips", group: "Trivia and logic", picture: "domino",
       url: "https://www.nytimes.com/games/pips",
       time: "5 minutes", level: "Gentle",
+      short: "Place dominoes to fit the rules",
       about: "Place dominoes so the dots follow the rules on the board." },
 
     { name: "Trivia", group: "Trivia and logic", picture: "question", url: "trivia.html",
       time: "3 minutes", level: "Gentle",
+      short: "Seven friendly questions a day",
       about: "Made just for you. Seven questions about a little of everything, with new ones every day." },
 
     { name: "Cozy Mystery", group: "Trivia and logic", picture: "mystery", url: "mystery.html",
       time: "10 minutes", level: "Medium",
+      short: "Follow the clues to who did it",
       about: "Made just for you. Who ate the last slice of pie? Follow the clues to find out." },
 
     { name: "Mini Murdle", group: "Trivia and logic", picture: "detective",
       url: "https://murdle.com/?mode=tutorial",
       time: "10 minutes", level: "Medium",
+      short: "A tiny whodunit",
       about: "A tiny whodunit. Use the clues to work out who, how and where." },
 
     { name: "Clues by Sam", group: "Trivia and logic", picture: "suspects",
       url: "https://cluesbysam.com/",
       time: "15 minutes", level: "A challenge",
+      short: "Who’s innocent? One clue at a time",
       about: "Work out which of twenty people are innocent, one clue at a time.",
       tip: "Tap “Start”, then tap a person." },
 
     { name: "Solitaire", group: "Card games", picture: "solitaire",
       url: "cards.html?game=solitaire",
       time: "10 minutes", level: "Gentle",
+      short: "The classic, and every deal can be won",
       about: "The classic card game. Every deal can be won, and there’s a hint if you get stuck." },
 
     { name: "FreeCell", group: "Card games", picture: "freecell",
       url: "cards.html?game=freecell",
       time: "15 minutes", level: "Medium",
+      short: "Every card face up, and four free spaces",
       about: "Solitaire with every card face up and four spaces to park cards." },
 
     { name: "Tri Peaks", group: "Card games", picture: "peaks",
       url: "cards.html?game=peaks",
       time: "5 minutes", level: "Gentle",
+      short: "Clear the cards, one up or one down",
       about: "Clear three little mountains of cards by going one up or one down." },
 
     { name: "Untangle", group: "Just for fun", picture: "tangle", url: "untangle.html",
       time: "5 minutes", level: "Gentle",
+      short: "Slide things until no strings cross",
       about: "Made just for you. Slide things around until no strings cross, and watch them bloom." },
 
     { name: "Size of Life", group: "Just for fun", picture: "butterfly",
       url: "https://neal.fun/size-of-life/",
       time: "10 minutes", level: "Gentle", daily: false,
+      short: "Living things, tiniest to largest",
       about: "Beautiful drawings of living things, from the tiniest to the largest.",
       tip: "Tap “Enter”, then the arrow." },
 
     { name: "The Deep Sea", group: "Just for fun", picture: "whale",
       url: "https://neal.fun/deep-sea/",
       time: "10 minutes", level: "Gentle", daily: false,
+      short: "Scroll down through the ocean",
       about: "Scroll down through the ocean and meet what lives at each depth." },
 
     { name: "Infinite Craft", group: "Just for fun", picture: "potion",
       url: "https://neal.fun/infinite-craft/",
       time: "As long as you like", level: "Gentle", daily: false,
+      short: "Mix water, fire, wind and earth",
       about: "Mix water, fire, wind and earth and see what you can make.",
       tip: "Drag one word up, then drop another on top of it." },
 
     { name: "Draw a Perfect Circle", group: "Just for fun", picture: "circle",
       url: "https://neal.fun/perfect-circle/",
       time: "1 minute", level: "Gentle",
+      short: "Use your finger, and get a score",
       about: "Draw a circle with your finger and get a score.",
       tip: "Tap “Go”." },
 
     { name: "The Auction Game", group: "Just for fun", picture: "gavel",
       url: "https://neal.fun/auction-game/",
       time: "5 minutes", level: "Medium", daily: false,
+      short: "Guess what works of art sold for",
       about: "Guess what nine works of art sold for.",
       tip: "Type a price, then tap the green gavel." }
 

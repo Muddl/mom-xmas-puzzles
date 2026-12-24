@@ -60,7 +60,7 @@
   }
   var LEAVES = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 17 17.5 6.5M9 6h9v9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function details(p, tag) {
-    var parts = { about: el(tag, "about", special(p) ? "Made just for you. Find eight words that suit the day." : p.about), meta: el(tag, "meta", p.time + (p.level ? " · " + p.level : "")), rest: [] };
+    var parts = { about: el(tag, "about", special(p) ? "Made just for you. Find eight words that suit the day." : tag === "span" && p.short || p.about), meta: el(tag, "meta", p.time + (p.level ? " · " + p.level : "")), rest: [] };
     var site = website(p);
     if (site) {
       var sign = el(tag, "site", "Opens " + site);
@@ -85,7 +85,7 @@
     if (window.daily && window.daily.plant) window.daily.plant();
     showGarden();
   }
-  function showGarden() { if (window.garden && $("garden")) window.garden.fillTile($("garden"), dayNumber(new Date())); }
+  function showGarden() { if (window.garden && $("garden")) window.garden.fillTile($("garden")); }
   if ($("garden")) $("garden").addEventListener("click", function () {
     openSheet("Your garden", [window.garden.months(dayNumber(new Date()))]);
   });
@@ -308,7 +308,7 @@
       heart.setAttribute("aria-pressed", String(at < 0));
       showTiles();
     });
-    [window.drawPicture(p.picture), words, play, more, heart].forEach(function (n) { li.appendChild(n); });
+    [window.drawPicture(p.picture), words, heart, play, more].forEach(function (n) { li.appendChild(n); });
     return li;
   }
 

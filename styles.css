@@ -43,7 +43,9 @@ h1{font-size:min(2.1rem,8.8vw);line-height:1.1;overflow-wrap:anywhere}
 .play,button.play{display:block;transition:transform .15s;margin-top:1.1rem;padding:.9rem 1rem;border-radius:1rem;background:var(--button);color:#fff;font-weight:700;font-size:1.35rem;text-decoration:none}
 .play:active{background:var(--button-down)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.quiet{min-height:48px;padding:.6rem 1rem;font-weight:700;color:var(--terracotta-deep);text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1.5px}
+/* A quieter button. The clear edge keeps two of them apart, and is part of what can be tapped. */
+.quiet{min-height:48px;padding:.4rem 1.1rem;border:2px solid transparent;border-radius:2rem;background:var(--tile) padding-box;font-weight:700;line-height:1.2;color:var(--terracotta-deep);text-align:center;text-decoration:none;transition:transform .15s}
+.choices .quiet,.map-buttons .quiet{background-color:var(--paper)}
 
 /* The menus, laid out like apps */
 .choose{font-size:1.45rem;margin:1.7rem 0 .8rem;text-align:center}
@@ -55,7 +57,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .tile b{display:block;font-size:1.25rem;line-height:1.15}
 .pick>.tile.garden-tile{width:100%;margin-top:.75rem;padding:.8rem 1rem .7rem;flex-direction:column;text-align:center}
 .garden-tile b{display:inline;margin-right:.4rem}
-.bed{display:flex;justify-content:space-evenly;align-items:flex-end;width:100%;height:4.2rem;margin-bottom:.4rem;border-bottom:.35rem solid var(--sage);border-radius:0 0 .3rem .3rem}
+.bed{display:flex;justify-content:center;align-items:flex-end;width:100%;height:4.2rem;margin-bottom:.4rem;border-bottom:.35rem solid var(--sage);border-radius:0 0 .3rem .3rem}
 .bed i{flex:0 1 2.8rem;height:100%}
 .flower{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 100%;animation:grow .6s cubic-bezier(.2,.9,.3,1.2) backwards}
 .flower .stem{fill:var(--sage);stroke:var(--sage);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -71,9 +73,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .sum{font-weight:700;text-align:center}
 .growing .hint{margin-top:.4rem;text-align:center}
 .count{color:var(--soft);font-size:1.05rem}
-.tile:active,.play:active,.pill:active{transform:scale(.96)}
+.tile:active,.play:active,.pill:active,.quiet:active,.back:active{transform:scale(.96)}
 .picture{flex:none;display:grid;place-items:center;width:3.1rem;height:3.1rem;font-size:2rem;line-height:1;border-radius:.9rem;background:var(--tile)}
 .picture svg{display:block;width:78%;height:78%}
+#another.quiet{margin-top:.35rem}
 #another.play{width:100%;margin:.2rem 0 .6rem}
 #today a.quiet{display:inline-block}
 #today .picture{margin:.5rem auto .3rem;width:4rem;height:4rem;border-radius:1.2rem}
@@ -94,11 +97,12 @@ dialog.closing::backdrop{opacity:0;transition:opacity .24s}
 #sheet-close{min-height:48px;padding:.4rem .8rem;font-weight:700;font-size:1.25rem;color:var(--terracotta-deep)}
 .sheet-body{container-type:inline-size;overflow:hidden auto;overscroll-behavior:contain;padding:0 1.3rem calc(env(safe-area-inset-bottom) + 1.2rem)}
 .sheet-body ul{list-style:none;padding:0}
-.sheet-body li.puzzle{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.5rem .8rem;padding:.95rem 0;border-top:1.5px solid var(--line)}
+.sheet-body li.puzzle{position:relative;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:.25rem .2rem;padding:.8rem 0;border-top:1.5px solid var(--line)}
 .sheet-body li.puzzle:first-child{border-top:0}
 .name{display:block;font-weight:700;font-size:1.3rem;line-height:1.15;overflow-wrap:anywhere}
 .puzzle .meta{display:block;margin:0;font-size:1.02rem;line-height:1.25}
-.puzzle .more{grid-column:1/3}
+.puzzle .picture{margin-right:.6rem}
+.puzzle .more{grid-column:2/-1;line-height:1.3}
 .puzzle .about,.puzzle .tip{display:block}
 .puzzle .tip,.puzzle .site{margin-top:.15rem}
 .finish{display:flex;align-items:center;justify-content:center;gap:.4rem;margin:.7rem auto 0;font-weight:700;color:var(--sage-deep)}
@@ -119,10 +123,12 @@ button.finish.got{border-color:transparent}
 
 /* Very large text: give the words the full width */
 @container (max-width:16rem){
-  .sheet-body li.puzzle{grid-template-columns:1fr auto}
-  .puzzle>span:nth-child(2){grid-row:2;grid-column:1/3}
-  .puzzle .more{grid-column:1/3}
-  .heart{justify-self:start}
+  .sheet-body li.puzzle{grid-template-columns:auto 1fr auto}
+  .puzzle>span:nth-child(2){grid-row:2;grid-column:1/-1}
+  .puzzle .more{grid-column:1/-1}
+  .puzzle .picture{margin:0}
+  .heart{justify-self:end}
+  .pill{min-width:0;padding-inline:.7rem}
   .install-top img,.glyph{display:none}
 }
 
@@ -146,7 +152,7 @@ button.finish.got{border-color:transparent}
 .news h3{margin:1.2rem 0 .1rem;font-size:1.1rem;color:var(--sage-deep)}
 .news h3:first-child{margin-top:.2rem}
 .news .how li{position:relative;animation-delay:0s}
-.unseen::after{content:"";display:inline-block;width:.6rem;height:.6rem;margin-left:.4rem;border-radius:50%;background:var(--terracotta)}
+.unseen::before{content:"";order:1;width:.6rem;height:.6rem;margin-left:.5rem;border-radius:50%;background:var(--terracotta)}
 .toggle{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;width:100%;min-height:56px;margin-top:1.1rem;padding:.6rem .9rem;border-radius:1rem;background:var(--tile);text-align:left;font-weight:700}
 .toggle span{flex:1 1 auto} /* very large words put the switch below */
 .toggle i{flex:none;width:3.2rem;height:1.95rem;padding:.16rem;border-radius:1rem;background:#8d7b69;transition:background .2s}
@@ -175,7 +181,12 @@ button.finish.got{border-color:transparent}
 .sheet-body>.quiet{display:block;margin:.6rem auto 0}
 
 footer{margin-top:2.4rem;padding-top:1.2rem;border-top:1.5px solid var(--line);text-align:center;color:var(--soft);font-size:1.05rem}
-footer p+p{margin-top:.6rem;font-weight:700}
+footer .love{margin-top:.6rem;font-weight:700}
+.list{overflow:hidden;margin-bottom:1.2rem;border-radius:1.2rem;background:var(--paper)}
+.list button{display:flex;align-items:center;width:100%;min-height:3.2rem;padding:.6rem 1.1rem;text-align:left;font-weight:500;font-size:1.2rem;line-height:1.2;color:var(--ink)}
+.list button:not([hidden])~button{border-top:1.5px solid var(--line)}
+.list button::after{content:"";order:2;flex:none;width:.6rem;height:.6rem;margin-left:auto;border:solid var(--terracotta-deep);border-width:.16rem .16rem 0 0;transform:rotate(45deg)}
+.list button:active{background:var(--tile)}
 footer .small{margin-top:.8rem;font-size:1rem}
 footer a{display:inline-block;padding:.35rem .2rem;color:inherit;text-underline-offset:.2em}
 .lost{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;min-height:80vh;text-align:center}
@@ -334,7 +345,7 @@ html[class*="on-"] body{background:radial-gradient(34rem 30rem at 50% 15rem,var(
 @media (max-height:30rem) and (orientation:landscape){.keys button{height:36px}}
 
 /* ---- The word search ---- */
-.back{display:inline-flex;align-items:center;min-height:48px;font-weight:700;color:var(--terracotta-deep);text-underline-offset:.25em}
+.back{display:inline-flex;align-items:center;min-height:48px;padding:.3rem 1.1rem .3rem .8rem;border:2px solid transparent;border-radius:2rem;background:var(--paper) padding-box;font-weight:700;color:var(--terracotta-deep);text-decoration:none;transition:transform .15s}
 @view-transition{navigation:auto}
 .search{padding-top:calc(env(safe-area-inset-top) + .4rem)}
 .search header{margin:.2rem 0 .9rem}
@@ -372,6 +383,7 @@ html[class*="on-"] body{background:radial-gradient(34rem 30rem at 50% 15rem,var(
   .word-search .choices{align-content:flex-start}
 }
 @media (min-width:40rem) and (max-height:26rem){.word-search header p{display:none}}
-.choices{display:flex;flex-wrap:wrap;justify-content:center}
+.choices{display:flex;flex-wrap:wrap;justify-content:space-evenly} /* a new puzzle well away from a hint */
+@media (min-height:44rem){.choices{margin-top:.55rem}}
 
 @media (prefers-reduced-motion:reduce){.waiting body>*{visibility:visible}@view-transition{navigation:none}}

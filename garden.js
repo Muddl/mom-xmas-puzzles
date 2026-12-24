@@ -56,16 +56,14 @@
   }
   function flowers(n) { return n === 1 ? "1 flower" : n + " flowers"; }
 
-  // The last seven days, for the home page. Nothing until the first flower.
-  function fillTile(button, today) {
+  // The last seven flowers, however long ago, for the home page. Nothing until the first one.
+  function fillTile(button) {
     var all = planted(), bed = el("span", "bed"), words = el("span");
     var days = Object.keys(all);
     button.hidden = !days.length;
-    for (var day = today - 6; day <= today; day++) {
-      var spot = el("i");
-      if (all[day]) spot.innerHTML = flower(day, all[day]);
-      bed.appendChild(spot);
-    }
+    days.map(Number).sort(function (a, b) { return a - b; }).slice(-7).forEach(function (day) {
+      bed.appendChild(el("i")).innerHTML = flower(day, all[day]);
+    });
     words.appendChild(el("b", "", "Your garden"));
     words.appendChild(document.createTextNode(" "));
     words.appendChild(el("span", "count", flowers(days.length)));
