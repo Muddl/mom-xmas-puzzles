@@ -134,7 +134,7 @@
     "flower-beds": { steps: [
       "Plant eight, so that every row, every column and every colored bed has just one.",
       "No two can touch, even at the corners.",
-      "Tap a square once for a dot, to remember that nothing can go there. Tap it again to plant.",
+      "Tap a square once for a dot, to remember that nothing can go there. Slide to dot a few. Tap a dot to plant there.",
       "<b>Give me a hint</b> shows the next square you can be sure of, and why."
     ], draw: function () {
       var beds = ["#E9C9A8", "#CFD9B4", "#E9C9A8", "#CFD9B4", "#CFD9B4", "#C3D6DE", "#E9C9A8", "#C3D6DE", "#C3D6DE"], out = "";
