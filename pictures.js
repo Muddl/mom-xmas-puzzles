@@ -54,6 +54,7 @@
     question: box(4, 6, 40, 30, red, 9) + line("M15 34v8l9-7", red, 5) + line("M18.5 17c0-7 11.5-7 11.5 0 0 4-5.7 4-5.7 8", pale, 4) + dot(24.3, 30.5, 2.4, pale),
     search: box(5, 5, 38, 38, pale, 6) + '<rect x="2" y="17" width="44" height="14" rx="7" fill="' + gold + '" transform="rotate(45 24 24)"/>' + letter(13, 18, "J", 13, green) + letter(24, 29, "O", 13, red) + letter(35, 40, "Y", 13, green) + letter(35, 18, "S", 13, mid) + letter(13, 40, "E", 13, mid),
     ornament: box(20, 5, 8, 7, gold, 2) + dot(24, 27, 16, red) + line("M9 25c5 5 10-4 15 0s10 5 15 0", gold, 3) + line("M12 34c4 3 8-3 12 0s8 3 12 0", pale, 2),
+    sleigh: box(12, 11, 12, 14, green, 2) + box(16.7, 11, 2.6, 14, gold) + box(23, 5, 11, 20, gold, 2) + box(27.2, 5, 2.6, 20, red) + shape("M4 14c6 0 6 9 12 9h18c4 0 6-3 6-8 5 1 5 17-8 18H15C6 33 8 19 4 18z", red) + line("M5 41h32c5 0 7-3 6-6M15 33v7M31 33v7", green, 3),
     santa: shape("M8 31C10 14 20 5 31 8c7 2 10 8 9 15-3-3-5-4-7-4 3 4 5 8 6 12z", red) + box(4, 29, 38, 10, pale, 5) + dot(40, 25, 5, pale),
     letters: box(4, 13, 19, 22, red, 4) + box(25, 13, 19, 22, green, 4) + letter(13.5, 30, "A", 17, pale) + letter(34.5, 30, "Z", 17, pale),
     picture: box(4, 8, 40, 32, gold, 5) + box(8, 12, 32, 24, pale, 2) + dot(32, 18, 3.5, gold) + shape("M8 36l10-14 8 9 5-5 9 10z", green),

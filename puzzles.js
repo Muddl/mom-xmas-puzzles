@@ -82,6 +82,13 @@ window.APP = {
       short: "Candy, icing and lit-up windows",
       about: "Made just for you. Cover a gingerbread house in candy, light the windows, and send the picture." },
 
+    { name: "Krillion Christmas", group: "Christmas", picture: "sleigh", christmas: true,
+      url: "https://krillionchristmas.com/",
+      time: "5 minutes", level: "Medium",
+      short: "Seven things to name, and rare answers climb highest",
+      about: "Name a carol, a cookie, a toy and more. The rarer your answer, the higher the sleigh climbs.",
+      tip: "Scroll down and tap Daily Climb for the same seven as everyone. There’s no need to sign in." },
+
     { name: "Santa’s Village", group: "Christmas", picture: "santa", christmas: true, daily: false,
       url: "https://santatracker.google.com/",
       time: "As long as you like", level: "Gentle",
