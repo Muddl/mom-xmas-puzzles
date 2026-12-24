@@ -62,6 +62,15 @@
     table.style.setProperty("--w", w + "px");
     table.style.setProperty("--h", h + "px");
   }
+  // How much height the columns get. On a phone it's what's left of the screen, so the buttons below stay in sight.
+  // Longer columns may need more than that to be readable.
+  function roomFor(most, top, need) {
+    table.style.height = table.style.height || "1px"; // an empty table lets the margins around it run together
+    var page = table.parentNode, box = table.getBoundingClientRect();
+    if (getComputedStyle(page).display === "grid") return most; // the buttons are beside the cards
+    var left = innerHeight - (box.top + scrollY) - (page.getBoundingClientRect().bottom - box.bottom) - top;
+    return Math.min(most, Math.max(left, need));
+  }
   function clear() {
     [].slice.call(table.querySelectorAll(".space")).forEach(function (n) { n.remove(); });
     cards.forEach(function (b) { b.hidden = true; b.classList.remove("nudge"); });
@@ -80,8 +89,10 @@
     },
     draw: function () {
       var W = table.clientWidth, gap = W < 420 ? 3 : 6, w = (W - gap * 7) / 8, h = w * 1.42;
-      var top = h + 14, step = w + gap, normal = h * .5, room = h + normal * 9;
+      var top = h + 14, step = w + gap, normal = h * .5;
       size(w, h);
+      var longest = Math.max.apply(null, state.cols.map(function (col) { return col.length; }));
+      var room = roomFor(h + normal * 9, top, h + h * .33 * (longest - 1));
       table.style.height = top + room + "px";
       this.shape = { w: w, h: h, step: step, top: top };
       for (var i = 0; i < 4; i++) {
@@ -144,8 +155,11 @@
     start: function (random) { return klondike.newDeal(random); },
     draw: function () {
       var W = table.clientWidth, gap = W < 420 ? 4 : 8, w = (W - gap * 6) / 7, h = w * 1.42;
-      var top = h + 14, step = w + gap, room = h * 4.9, self = this;
+      var top = h + 14, step = w + gap, self = this;
       size(w, h);
+      var room = roomFor(h * 4.9, top, Math.max.apply(null, state.cols.map(function (col, c) {
+        return h + state.down[c] * h * .15 + Math.max(0, col.length - 1 - state.down[c]) * h * .33;
+      })));
       table.style.height = top + room + "px";
       this.shape = { w: w, h: h, step: step, top: top };
 
