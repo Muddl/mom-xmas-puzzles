@@ -2683,6 +2683,25 @@ test("Every tangle can be untangled, all year", async ({ page }) => {
   }
 });
 
+test("A hint in Untangle never hides one flower under another", async ({ page }) => {
+  await page.addInitScript(() => { localStorage.animations = "false"; });
+  for (let n = 0; n < 25; n++) {
+    await at(page, new Date(Date.UTC(2026, 11, 26 + n * 17, 15)).toISOString());
+    await page.goto("untangle.html");
+    const closest = await page.evaluate(() => {
+      const spots = () => [...document.querySelectorAll("#board button")].map((b) => [parseFloat(b.style.left), parseFloat(b.style.top)]);
+      let least = 100;
+      for (let n = 0; n < 11 && !document.getElementById("hint").hidden; n++) {
+        document.getElementById("hint").click();
+        const all = spots();
+        all.forEach((p, i) => all.slice(0, i).forEach((q) => { least = Math.min(least, Math.hypot(p[0] - q[0], p[1] - q[1])); }));
+      }
+      return least;
+    });
+    expect(closest).toBeGreaterThan(8); // in hundredths of the board; a flower is about 11 wide
+  }
+});
+
 // Each line of places-map.js is a place, its state or country, and where it is.
 const PLACES = readFileSync(new URL("../places-map.js", import.meta.url), "utf8");
 const placesIn = (name) => PLACES.split(`window.${name} = \``)[1].split("`")[0].trim().split("\n").map((line) => line.split("|"));

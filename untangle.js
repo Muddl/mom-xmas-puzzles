@@ -71,7 +71,7 @@
   var crop = !christmas && window.holidayArt && window.holiday && window.holiday.flower; // a holiday's own, such as pumpkins, from holidays.js
   function drawing(i) {
     var color = COLORS[i % COLORS.length];
-    if (christmas) return '<g class="glow"><circle cx="24" cy="26" r="21" fill="' + color + '" opacity=".28"/></g><path d="M24 11c9 8 11 14 11 19a11 11 0 0 1-22 0c0-5 2-11 11-19z" class="glass" fill="' + color + '" stroke="#fffaf0" stroke-width="2"/>' +
+    if (christmas) return '<g class="glow"><circle cx="24" cy="26" r="21" fill="' + color + '" opacity=".28"/></g><path d="M24 11c9 8 11 14 11 19a11 11 0 0 1-22 0c0-5 2-11 11-19z" class="unlit"/><path d="M24 11c9 8 11 14 11 19a11 11 0 0 1-22 0c0-5 2-11 11-19z" class="glass" fill="' + color + '" stroke="#fffaf0" stroke-width="2"/>' +
       '<path d="M19.5 7h9v7h-9z" fill="#3C4A2F" stroke="#fffaf0" stroke-width="1.5"/><path class="glow" d="M19 27c0-3 1.5-5 3-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>';
     return '<circle class="bud" cx="24" cy="24" r="11" fill="#6F8455" stroke="#fffaf0" stroke-width="2"/><g class="bloom">' + (crop ? window.holidayArt(crop[1]) :
       each(7, function (turn) { return '<ellipse transform="rotate(' + turn + ' 24 24)" cx="24" cy="11.5" rx="6.5" ry="9.5" fill="' + color + '" stroke="#fffaf0" stroke-width="1.3"/>'; }) +
@@ -203,24 +203,28 @@
   });
 
   // A hint slides one to its place in the picture the tangle was made from: the one with the most to put right.
+  // One whose place is taken waits its turn, and if they all are, two trade places. So no flower hides under another.
   $("hint").addEventListener("click", function () {
     if (finished() || drag) return;
-    var spots = game.state.spots, bad = tangled(spots, puzzle.strings, .03), best = -1, most = -1;
+    var spots = game.state.spots, bad = tangled(spots, puzzle.strings, .03), best = -1, most = 0, there = -1;
     puzzle.home.forEach(function (home, i) {
       if (far(home, spots[i]) < .01) return;
       var knots = puzzle.strings.filter(function (s, n) { return bad[n] && (s[0] === i || s[1] === i); }).length;
-      if (knots > most) { most = knots; best = i; }
+      var near = -1;
+      spots.forEach(function (p, j) { if (j !== i && far(p, home) < .12 && (near < 0 || far(p, home) < far(spots[near], home))) near = j; });
+      if (near >= 0) knots -= STRINGS;
+      if (best < 0 || knots > most) { most = knots; best = i; there = near; }
     });
     game.state.hints++;
     chosen = -1;
-    glide(best, puzzle.home[best]);
+    glide(there < 0 ? [[best, puzzle.home[best]]] : [[best, puzzle.home[best]], [there, spots[best]]]);
   });
-  function glide(i, to) {
-    var from = game.state.spots[i], step = 0, mine = ++moving, steps = document.documentElement.classList.contains("still") ? 1 : 18;
+  function glide(list) { // each is which one, and where to
+    var from = list.map(function (g) { return game.state.spots[g[0]]; }), step = 0, mine = ++moving, steps = document.documentElement.classList.contains("still") ? 1 : 18;
     (function on() {
       if (mine !== moving) return;
       var t = ++step / steps, ease = 1 - Math.pow(1 - t, 3);
-      put(i, from[0] + (to[0] - from[0]) * ease, from[1] + (to[1] - from[1]) * ease);
+      list.forEach(function (g, n) { put(g[0], from[n][0] + (g[1][0] - from[n][0]) * ease, from[n][1] + (g[1][1] - from[n][1]) * ease); });
       if (step >= steps) return moved();
       show();
       requestAnimationFrame(on);

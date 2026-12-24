@@ -11,6 +11,7 @@
 .tangle .chosen{box-shadow:0 0 0 3px var(--terracotta-deep)}
 .bloom,.glow{opacity:0;transform:scale(.3);transform-origin:24px 24px;transition:transform .35s cubic-bezier(.3,1.5,.6,1),opacity .2s}
 .free .bloom,.free .glow{opacity:1;transform:none}
+.unlit{fill:var(--paper)}
 .glass{opacity:.55;transition:opacity .25s}
 .free .glass{opacity:1}
 .untangle .say{display:grid;place-items:center;min-height:2.4rem;margin:.3rem auto;text-align:center;text-wrap:balance;font-weight:700;line-height:1.25}
