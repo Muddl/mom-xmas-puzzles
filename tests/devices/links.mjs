@@ -5,7 +5,7 @@ import { runInNewContext } from "node:vm";
 
 const now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5, length = Number(process.argv[2]) || 300;
 const window = { daily: { today } }; // without CompressionStream it packs the longer way, so the length is easy to steer
-runInNewContext(readFileSync(new URL("../../saves.js", import.meta.url), "utf8"), { window, TextEncoder, TextDecoder, btoa, atob, Uint8Array, localStorage: { getItem: () => null } });
+runInNewContext(readFileSync(new URL("../../saves.js", import.meta.url), "utf8"), { window, TextEncoder, TextDecoder, URL, btoa, atob, Uint8Array, localStorage: { getItem: () => null } });
 const copy = { day: today, name: "", favorites: ["Sudoku", "Word Quilt"], garden: [today - 9, "123412341"], added: [], games: {} };
 let link = "";
 while (link.length < length) {
