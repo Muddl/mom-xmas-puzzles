@@ -98,7 +98,12 @@
     var other = left.filter(function (p) { return !here || p.group !== here.group; });
     if (other.length) left = other;
     if (!left.length) return null;
-    var p = left[(today + all.length * 5) % left.length], hunt = p.url === "seek.html" && window.huntOn && window.huntOn(now);
+    // First the rest of today's three, from the home page (app.js).
+    var three = {};
+    try { three = JSON.parse(localStorage.getItem("three")) || {}; } catch (e) {}
+    var rest = three.day === today && Array.isArray(three.urls) ? three.urls.filter(function (u) { return u !== url && all.indexOf(u) < 0; }) : [];
+    rest = ours.filter(function (p) { return rest.indexOf(p.url) >= 0; }).sort(function (a, b) { return rest.indexOf(a.url) - rest.indexOf(b.url); });
+    var p = rest[0] || left[(today + all.length * 5) % left.length], hunt = p.url === "seek.html" && window.huntOn && window.huntOn(now);
     return { url: p.url, name: hunt ? hunt[0] : p.name };
   }
 
