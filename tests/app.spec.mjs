@@ -4926,6 +4926,22 @@ test("Every page opens even when what it saved is damaged", async ({ page }) => 
   }
 });
 
+test("A page asks for its files all at once", async ({ page }) => {
+  let most = 0, now = 0;
+  await page.route("**/*.js", async (route) => {
+    most = Math.max(most, ++now);
+    await new Promise((go) => setTimeout(go, 150));
+    now--;
+    await route.continue();
+  });
+  for (const address of PAGES) await step(page, nameOf(address), async () => {
+    most = 0;
+    await page.goto(address);
+    await expect(page.locator(OURS[address]).first()).toBeVisible();
+    expect(most).toBeGreaterThan(3); // one after another, it would be 1
+  });
+});
+
 test("The same game open twice keeps what was done in both", async ({ page, context }) => {
   // The tests' browser never hides a page, so this says it has been, and dispatches what a phone would.
   const hide = (tab, hidden) => tab.evaluate((h) => { Object.defineProperty(document, "hidden", { value: h, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); }, hidden);
