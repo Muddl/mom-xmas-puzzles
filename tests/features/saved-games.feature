@@ -17,10 +17,11 @@ Feature: A game left halfway is still there
       | jigsaw    | they fly to California            |
       | jigsaw    | they turn the phone sideways      |
 
-  # Found while writing these: the copy opened first saves its own, older game over the newer one.
-  @fail
-  Scenario: Going back to another copy of the same game
-    Given someone has the crossword open twice
-    And they get further in one copy
-    When they carry on in the other copy
-    Then nothing from the first copy is lost
+  Scenario: The same game open twice keeps what was done in both
+    Given it is 10 AM on February 2, 2027
+    And they have Little Crossword open twice
+    And they get further in the second copy, with the first out of sight
+    When they go back to the first copy
+    Then it shows what was done in the second, and they can carry on
+    And it stays as it is when nothing else changed
+    And a page Safari kept in memory catches up too, on swiping back to it

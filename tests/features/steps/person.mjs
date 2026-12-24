@@ -115,22 +115,3 @@ When("they turn the phone sideways", ({ person }) => person.page.setViewportSize
 Then(/^the (crossword|jigsaw) is just as they left it$/, async ({ person }, game) => {
   await expect.poll(() => GAMES[game].looks(person.page)).toEqual(person.left);
 });
-
-Given("someone has the crossword open twice", async ({ person }) => {
-  await person.open({}, settledIn);
-  person.other = await person.context.newPage();
-  for (const page of [person.page, person.other]) await sit(person, "crossword", page);
-});
-Given("they get further in one copy", async ({ person }) => {
-  await play(person.page, "crossword", 5);
-  person.left = await GAMES.crossword.looks(person.page);
-});
-When("they carry on in the other copy", async ({ person }) => {
-  await person.other.bringToFront();
-  await play(person.other, "crossword", 1);
-});
-Then("nothing from the first copy is lost", async ({ person }) => {
-  await sit(person, "crossword");
-  const now = await GAMES.crossword.looks(person.page);
-  person.left.forEach((letter, i) => { if (/[A-Z]/.test(letter)) expect(now[i]).toBe(letter); });
-});

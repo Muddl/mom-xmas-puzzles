@@ -87,5 +87,6 @@ When("they tap {string}", ({ page }, name) => page.getByRole("button", { name, e
 // Captions, when recording, with a tick only on what worked. EVIDENCE=1 has to be there for bddgen too, or these scenarios have no person.
 if (process.env.EVIDENCE) AfterStep(async ({ person, page: own, $step }) => {
   const page = person.page || own;
-  if (page.url() !== "about:blank" && !page.isClosed()) await step(page, $step.title, () => { if ($step.error) throw $step.error; });
+  if (page.url() !== "about:blank" && !page.isClosed()) await step(page, $step.title, () => { if ($step.error) throw $step.error; })
+    .catch((error) => { if (!/context was destroyed/.test(error)) throw error; }); // the page moved on before its caption
 });

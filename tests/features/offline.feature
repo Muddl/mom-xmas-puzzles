@@ -20,3 +20,11 @@ Feature: No signal, and no room
     And a puzzle someone made works offline too
     And every one of our games works offline
     And every jigsaw picture works offline
+
+  @can-go-offline
+  Scenario: A weak signal is only waited for once
+    Given the app is saved for later, and the signal is very weak
+    Then the first page still opens, from the saved copy
+    And the next pages don't wait at all
+    And a page whose files each take a second doesn't wait for them all
+    And with a good signal again, a change shows once more
