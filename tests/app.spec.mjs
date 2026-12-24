@@ -2937,7 +2937,7 @@ test("A finished puzzle leads on to another of ours", async ({ page }) => {
   await step(page, "Every one comes up once, and then there are no more", async () => {
     expect(new Set(seen.names.map((n) => n[0])).size).toBe(seen.count - 1);
     expect(seen.names).toHaveLength(seen.count - 1);
-    for (const [name, words] of seen.names) expect(words).toBe("Next, try " + name);
+    for (const [name, words] of seen.names) expect(words).toBe("Next: " + name);
   });
   await step(page, "They're of different kinds, as long as there are any", async () => expect(seen.names.slice(0, 8).some((n) => n[2])).toBe(false));
 });
@@ -3000,8 +3000,8 @@ test("Picture Pairs @tablet", { tag: "@android" }, async ({ page }) => {
     expect((await page.evaluate(() => window.shared)).text).toMatch(/^Picture Pairs, Feb 2\n🔎 10 pairs in 11 turns, 1 peek\nhttps?:.+pairs\.html$/u);
   });
   await step(page, "And another kind of puzzle is one tap away", async () => {
-    const next = page.locator(".note-done").getByRole("link", { name: /^Next, try / });
-    const name = (await next.textContent()).replace("Next, try ", "");
+    const next = page.locator(".note-done").getByRole("link", { name: /^Next: / });
+    const name = (await next.textContent()).replace("Next: ", "");
     await follow(page, next);
     await expect(page.locator("h1")).toHaveText(name);
   });

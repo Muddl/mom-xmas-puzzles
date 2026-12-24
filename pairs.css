@@ -30,3 +30,7 @@
 @media (max-height:30rem) and (orientation:landscape){
   .twos .how{display:none}
 }
+@media (max-height:40rem) and (max-width:39.99rem) and (orientation:portrait){
+  .twos .how{display:none}
+  .cards{width:min(100%,max(15rem,80vh - 11.2rem));width:min(100%,max(15rem,80svh - 11.2rem))}
+}

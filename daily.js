@@ -103,7 +103,7 @@
   }
 
   // Fills box with the note for a finished game.
-  // what: { game: "Solitaire", url, title: "You won!", today: true for the day's own puzzle, result: ["one line", "another"] }
+  // what: { game: "Solitaire", url, title: "You won!", today: true for the day's own puzzle, result: ["one line", "another"], shareFirst: true to keep that button the big one }
   function note(box, what) {
     var who = window.APP && window.APP.name, christmas = document.documentElement.classList.contains("christmas");
     var words = document.createElement("div");
@@ -121,12 +121,16 @@
     });
     words.appendChild(button);
     var next = another(what.url);
-    if (next) {
+    if (next) { // going on comes first, unless the game says that sharing does
       var link = document.createElement("a");
-      link.className = "onward";
+      link.className = "onward " + (what.shareFirst ? "quiet" : "play");
       link.href = next.url;
-      link.textContent = "Next, try " + next.name;
-      words.appendChild(link);
+      link.textContent = "Next: " + next.name;
+      if (what.shareFirst) words.appendChild(link);
+      else {
+        button.className = "quiet";
+        words.insertBefore(link, button);
+      }
     }
     box.textContent = "";
     box.appendChild(words);
