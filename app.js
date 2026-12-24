@@ -152,7 +152,7 @@
   function pile(part) { return puzzles.filter(function (p) { return partOf(p) === part && p.daily !== false && !website(p); }); }
   var skipped = 0; // how many times "Three more" was tapped
   function threeFor(d) {
-    var day = dayNumber(d), special = specialFor(d), three = [];
+    var day = dayNumber(d), special = specialFor(d), holiday = window.holidayOn && window.holidayOn(d), three = [];
     PARTS.forEach(function (part, n) {
       var list = pile(part[0]), p;
       if (!list.length) return;
@@ -164,6 +164,8 @@
         p = list[(at + more) % list.length];
         if (more > list.length || !isMarked("urls", p)) left--;
       }
+      // Trivia has the day's own questions on a holiday, and Christmas Trivia hasn't, so New Year's asks about New Year's.
+      if (p.name === "Christmas Trivia" && holiday && holiday.today) p = puzzles.filter(function (q) { return q.name === "Trivia"; })[0] || p;
       three.push({ puzzle: p, part: part[1] });
     });
     return three;
