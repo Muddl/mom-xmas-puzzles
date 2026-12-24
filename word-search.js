@@ -13,42 +13,70 @@
     "MITTENS", "REINDEER", "STOCKING", "WREATH", "GARLAND", "SNOWMAN", "COOKIES", "PRESENT", "RIBBON",
     "BELLS", "CANDY", "ELVES", "JOLLY", "MERRY", "NUTMEG", "EGGNOG", "PINECONE", "ICICLE", "CHIMNEY",
     "SPRUCE", "SCARF", "NOEL", "GIFTS", "COZY", "FAMILY", "DRUMMER", "TURTLE", "YULETIDE", "PUDDING"];
-  var SIZE = 8, HOW_MANY = 6;
-  var DIRECTIONS = [[0, 1], [1, 0], [1, 1]]; // across, down, slanting down: never backwards
+  var SIZE = 8;
+  // Which way each of the eight words runs, as [down, right]: mostly straight, some backwards, and only two on a slant.
+  var ACROSS = [0, 1], BACK = [0, -1], DOWN = [1, 0], UP = [-1, 0], SLANTS = [[1, 1], [-1, 1], [1, -1], [-1, -1]];
+  var ENOUGH = 4; // at least this many squares belong to two words
+  // Rude words that mustn't turn up by accident, in any direction. They're spelled backwards here.
+  var NEVER = ["TIHS", "KCUF", "TNUC", "KCOC", "KCID", "GGIN", "TULS", "EPAR", "SSIP", "STIT", "ESRA"];
+  var LAYOUT = 2; // change this when the puzzles are made differently, so a saved one from before isn't mixed in
 
   var $ = function (id) { return document.getElementById(id); };
   var grid = $("letters");
   var daily = window.daily, day = daily.today, URL_HERE = "word-search.html";
   // round 0 is the day's own puzzle. found: [word, first cell, last cell]. hinted: words a hint pointed at.
-  var state = { day: day, round: 0, found: [] };
+  var state = { day: day, round: 0, found: [], layout: LAYOUT };
   try {
     var saved = JSON.parse(localStorage.getItem("wordSearch"));
-    if (saved && saved.day === day) state = saved;
+    if (saved && saved.day === day && saved.layout === LAYOUT) state = saved;
   } catch (e) {}
   function save() { try { localStorage.setItem("wordSearch", JSON.stringify(state)); } catch (e) {} }
 
   var puzzle; // { letters: [64], places: { WORD: [cells] } }
   function build(random) {
-    for (;;) {
-      var pool = WORDS.slice(), letters = [], places = {}, left = HOW_MANY;
-      while (left && pool.length) {
-        var word = pool.splice(Math.floor(random() * pool.length), 1)[0];
-        for (var tries = 0; tries < 60; tries++) {
-          var d = DIRECTIONS[Math.floor(random() * 3)];
-          var row = Math.floor(random() * (SIZE - d[0] * (word.length - 1)));
-          var col = Math.floor(random() * (SIZE - d[1] * (word.length - 1)));
-          var cells = word.split("").map(function (_, i) { return (row + d[0] * i) * SIZE + col + d[1] * i; });
-          if (cells.every(function (c, i) { return !letters[c] || letters[c] === word[i]; })) {
-            cells.forEach(function (c, i) { letters[c] = word[i]; });
-            places[word] = cells;
-            left--;
-            break;
-          }
+    function pick(list) { return list[Math.floor(random() * list.length)]; }
+    function shuffled(list) {
+      var from = list.slice(), to = [];
+      while (from.length) to.push(from.splice(Math.floor(random() * from.length), 1)[0]);
+      return to;
+    }
+    // Every place a word fits, with how many letters it would share with the words already there.
+    function fits(word, way, letters) {
+      var all = [];
+      for (var i = 0; i < SIZE * SIZE; i++) {
+        var row = Math.floor(i / SIZE) + way[0] * (word.length - 1), col = i % SIZE + way[1] * (word.length - 1), cells = [], shares = 0;
+        if (row < 0 || row >= SIZE || col < 0 || col >= SIZE) continue;
+        for (var n = 0; n < word.length; n++) {
+          var cell = i + n * (way[0] * SIZE + way[1]);
+          if (letters[cell] && letters[cell] !== word[n]) break;
+          if (letters[cell]) shares++;
+          cells.push(cell);
         }
+        if (n === word.length) all.push({ cells: cells, shares: shares });
       }
-      if (left) continue;
-      for (var c = 0; c < SIZE * SIZE; c++) letters[c] = letters[c] || "AEIOULNRSTDGBCMPHY"[Math.floor(random() * 18)];
-      return { letters: letters, places: places };
+      return all;
+    }
+    function count(word, letters) {
+      return [ACROSS, BACK, DOWN, UP].concat(SLANTS).reduce(function (sum, way) { return sum + fits(word, way, letters).length; }, 0);
+    }
+
+    for (;;) {
+      var ways = shuffled([ACROSS, ACROSS, BACK, DOWN, DOWN, UP, pick(SLANTS), pick(SLANTS)]);
+      var words = shuffled(WORDS).slice(0, ways.length), letters = [], places = {}, uses = [];
+      var placed = words.every(function (word, w) {
+        var all = fits(word, ways[w], letters), most = Math.max.apply(null, all.map(function (f) { return f.shares; }));
+        if (!all.length) return false;
+        var spot = pick(all.filter(function (f) { return f.shares === most; })); // crossing the others where it can
+        spot.cells.forEach(function (c, i) { letters[c] = word[i]; uses[c] = (uses[c] || 0) + 1; });
+        places[word] = spot.cells;
+        return true;
+      });
+      if (!placed || uses.filter(function (n) { return n > 1; }).length < ENOUGH) continue;
+      // The gaps get letters from the same words, so there are some false starts.
+      var spare = words.join("");
+      for (var c = 0; c < SIZE * SIZE; c++) letters[c] = letters[c] || pick(spare);
+      var clear = words.every(function (word) { return count(word, letters) === 1; }) && !NEVER.some(function (word) { return count(word, letters); });
+      if (clear) return { letters: letters, places: places };
     }
   }
 
@@ -188,7 +216,7 @@
     buttons[puzzle.places[word][0]].classList.add("nudge");
   });
   $("next").addEventListener("click", function () {
-    state = { day: day, round: state.round + 1, found: [] };
+    state = { day: day, round: state.round + 1, found: [], layout: LAYOUT };
     save();
     draw();
   });
