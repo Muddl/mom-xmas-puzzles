@@ -5,7 +5,7 @@
   // guesses: the letter put on each number, "" for none.
   var game = window.play({ key: "saying", url: "saying.html", game: "Secret Saying", thing: "saying",
     fresh: function () { return { guesses: [], hints: 0 }; }, draw: draw });
-  var board = $("board"), answer, order, given, chosen;
+  var board = $("board"), answer, order, given, chosen, typed = [];
 
   function lines(name) { return (window[name] || "").trim().split("\n"); }
   var LIST = lines(game.christmas && window.SAYINGS_CHRISTMAS ? "SAYINGS_CHRISTMAS" : "SAYINGS");
@@ -63,6 +63,9 @@
     board.classList.toggle("long", saying.length > 48);
     $("meaning").textContent = line[1];
     choose(empties()[0] || order[0]);
+    typed = [];
+    // On a small phone there's no room for the how-to at the top, so it's here until the first move.
+    if (empties().length === order.length - given.length && getComputedStyle(document.querySelector(".how")).display === "none") game.say("Each number stands for one letter.");
     show();
     game.moveAll(board.children, "drop", 45);
   }
@@ -105,6 +108,7 @@
     if (given.some(function (n) { return answer[n] === letter; })) return refuse(letter + " is already " + guesses.indexOf(letter) + ".");
     guesses.forEach(function (g, n) { if (g === letter) guesses[n] = ""; }); // a letter is only ever one number
     guesses[chosen] = letter;
+    typed.push(chosen);
     fill(chosen);
   }
   function fill(n) {
@@ -123,7 +127,10 @@
     game.moveAll(boxes(chosen), "shake", 1);
   }
   function rub() {
-    if (!wrong().length || given.indexOf(chosen) >= 0) return;
+    if (!wrong().length) return;
+    // Typing moves on to the next number, so erasing goes back to the last one typed.
+    while (typed.length && !game.state.guesses[chosen]) choose(typed.pop());
+    if (given.indexOf(chosen) >= 0) return;
     game.state.guesses[chosen] = "";
     game.save();
     game.say("");
@@ -142,6 +149,7 @@
     game.state.hints++;
     guesses.forEach(function (g, m) { if (g === answer[n]) guesses[m] = ""; });
     guesses[n] = answer[n];
+    typed = typed.filter(function (m) { return m !== n; }); // it's right, so erasing passes it by
     fill(n);
   });
 

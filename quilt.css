@@ -14,6 +14,7 @@
 .quilt .held{transform:scale(1.06)}
 .count{min-height:1.4em;margin:.6rem 0 0;text-align:center;color:var(--soft)}
 .word-quilt .say{text-align:center;font-weight:700}
+@media (min-width:44rem){.word-quilt .say{min-height:1.5em}}
 .word-quilt .note-done{font-weight:400}
 
 @media (min-width:44rem) and (orientation:portrait){

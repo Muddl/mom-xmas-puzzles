@@ -2816,6 +2816,43 @@ test("Secret Saying", { tag: "@tablet" }, async ({ page }) => {
   });
 });
 
+test("Erase takes back the letter just typed in Secret Saying", async ({ page }) => {
+  await at(page, "2027-02-02T10:00:00-05:00");
+  await page.goto("saying.html");
+  const typed = page.locator("#board button:not(.given) > b:not(:empty)"), given = await page.locator("#board .given b").allTextContents();
+  const [first, second] = [..."QZXJV"].filter((letter) => !given.includes(letter));
+  const key = (name) => page.locator("#keys").getByRole("button", { name, exact: true });
+  const box = await page.locator("#board .on").getAttribute("data-n");
+  await key(first).click();
+  await key(second).click();
+  await key("Erase").click();
+  expect([...new Set(await typed.allTextContents())]).toEqual([first]);
+  await key("Erase").click();
+  await expect(typed).toHaveCount(0);
+  await expect(page.locator("#board .on")).toHaveAttribute("data-n", box);
+  await key("Erase").click(); // nothing left to take back
+  await expect(typed).toHaveCount(0);
+});
+
+test("On a small phone, Word Wreath and Secret Saying say how to start until the first move", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 553 });
+  await at(page, "2027-02-02T10:00:00-05:00");
+  await page.goto("wreath.html");
+  await expect(page.locator("#word")).toHaveText("Slide or tap letters to spell a word.");
+  await button(page, "Give me a hint").click();
+  await expect(page.locator("#word")).toHaveText("");
+  await page.reload();
+  await expect(page.locator("#word")).toHaveText("");
+  await page.goto("saying.html");
+  await expect(page.locator("#say")).toHaveText("Each number stands for one letter.");
+  await button(page, "Give me a hint").click();
+  await expect(page.locator("#say")).toHaveText("");
+  await page.setViewportSize({ width: 390, height: 797 }); // here it's under the name of the game
+  await button(page, "Today’s saying").or(button(page, "New saying")).click();
+  await expect(page.locator(".how")).toBeVisible();
+  await expect(page.locator("#say")).toHaveText("");
+});
+
 test("Every secret saying fits on a phone and a small tablet, and can be solved", async ({ page }) => {
   test.slow();
   for (const [name, day, count] of [["SAYINGS", "2027-02-02T10:00:00-05:00", 185], ["SAYINGS_CHRISTMAS", "2026-12-24T10:00:00-05:00", 30]]) await step(page, `${name}: ${count} of them`, async () => {
@@ -3091,6 +3128,29 @@ test("Cozy Mystery @tablet", { tag: "@android" }, async ({ page }) => {
   });
 });
 
+test("Cozy Mystery's hints and its ending are in sight on a small phone", async ({ page }) => {
+  // Whether something is on the screen with nothing in front of it, once the page has stopped moving
+  const seen = (what) => expect.poll(() => what.evaluate((n) => {
+    const box = n.getBoundingClientRect();
+    return [box.top + 3, box.bottom - 3].every((y) => { const top = document.elementFromPoint(box.left + box.width / 2, y); return !!top && (n.contains(top) || top.contains(n)) && y > 0 && y < innerHeight; });
+  })).toBe(true);
+  for (const [width, height] of [[375, 553], [390, 664], [390, 797]]) await step(page, `On a screen of ${width} by ${height}`, async () => {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => localStorage.removeItem("mystery")).catch(() => {});
+    await at(page, "2026-12-27T10:00:00-05:00");
+    await page.goto("mystery.html");
+    await seen(page.locator("#say")); // how to mark a square
+    for (let n = 0; n < 3; n++) {
+      await button(page, "Give me a hint").click();
+      await expect(page.locator("#say")).toContainText(/tells us|From the marks/);
+      await seen(page.locator("#say"));
+      await seen(page.locator("#board .look"));
+    }
+    while (await button(page, "Give me a hint").isVisible()) await button(page, "Give me a hint").click();
+    await seen(page.locator(".note-done strong"));
+  });
+});
+
 // ---- Hide and Seek ----
 const spotted = (page) => page.locator("#board button");
 test("Hide and Seek @tablet", { tag: "@android" }, async ({ page }) => {
@@ -3143,6 +3203,18 @@ test("Hide and Seek @tablet", { tag: "@android" }, async ({ page }) => {
     await button(page, "Share how it went").click();
     expect((await page.evaluate(() => window.shared)).text).toMatch(/^Hide and Seek, Apr 7\n🔍 Found all 8, 2 hints\nhttps?:.+\/seek\.html$/);
   });
+});
+
+test("Finding something else in Hide and Seek leaves it clear what the circle is for", async ({ page }) => {
+  await at(page, "2027-04-07T10:00:00-04:00");
+  await page.goto("seek.html");
+  await button(page, "Give me a hint").click();
+  const wanted = (await page.locator("#say").textContent()).match(/^Look for the (.+) inside the circle\.$/)[1];
+  await settled(page);
+  // The buttons go from left to right, not in the order of the list, and the first isn't the one in the circle that day.
+  await page.locator("#board button").first().click();
+  await expect(page.locator(".around")).toBeVisible();
+  await expect(page.locator("#say")).toHaveText(new RegExp(`^You found the .+! 7 to go\\. Look for the ${wanted} inside the circle\\.$`));
 });
 
 test("Holidays have hunts of their own", async ({ page }) => {
@@ -3667,10 +3739,22 @@ test("Pin the Place", { tag: "@tablet" }, async ({ page }) => {
       await expect(tells).toContainText("Only");
       await button(page, i === 3 ? "See how you did" : "Next place").click();
     }
-    await expect(page.locator(".note-done strong")).toHaveText("You know your way around! Merry Christmas, Amy.");
+    await expect(page.locator(".note-done strong")).toHaveText("You know your way around! 5 of 6 spot on. Merry Christmas, Amy.");
     await button(page, "Share how it went").click();
     expect((await page.evaluate(() => window.shared)).text).toMatch(/^Pin the Place, Dec 26\n📍▫️📍📍📍📍\n5 of 6 spot on, the best within .+\nhttps?:.+places\.html$/u);
   });
+});
+
+test("A double tap in Pin the Place doesn't skip the answer", async ({ page }) => {
+  await at(page, "2027-02-02T10:00:00-05:00");
+  await page.goto("places.html");
+  await page.locator("#board").click();
+  await settled(page);
+  await page.locator("#on").dblclick();
+  await expect(page.locator("#on")).toHaveText("Next place");
+  await expect(page.locator(".pin.truth")).toBeVisible();
+  await button(page, "Next place").click();
+  await expect(page.locator("#on")).toHaveText("Pin it here");
 });
 
 test("Every place is on its map, on land, and asked before any comes round again", async ({ page }) => {
