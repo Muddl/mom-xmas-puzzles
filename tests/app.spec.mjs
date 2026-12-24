@@ -1624,6 +1624,27 @@ test.describe("Home Screen guide", () => {
     });
   }
 
+  // Safari follows the page's own link to the icon. Firefox on an iPhone passes on only the address, so the iPhone looks at the top of the site.
+  test("The icon for the Home Screen", async ({ page, request }) => {
+    const icon = async (address) => {
+      const answer = await request.get(address);
+      expect(answer.status(), address).toBe(200);
+      return (await answer.body()).toString("base64");
+    };
+    await page.goto("./");
+    await step(page, "The page says where its icon is, and how big", async () => {
+      const link = page.locator('link[rel="apple-touch-icon"]');
+      await expect(link).toHaveAttribute("sizes", "180x180");
+      const size = await page.evaluate(async (png) => {
+        const image = new Image(); image.src = "data:image/png;base64," + png; await image.decode();
+        return [image.naturalWidth, image.naturalHeight];
+      }, await icon(await link.evaluate((l) => l.href)));
+      expect(size).toEqual([180, 180]);
+    });
+    await step(page, "The same icon is at the top of the site, for browsers that don't pass that on", async () =>
+      expect(await icon("/apple-touch-icon.png")).toBe(await icon("/icons/apple-touch-icon.png")));
+  });
+
   test("Opened from the Home Screen", async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
     await page.goto("./");
