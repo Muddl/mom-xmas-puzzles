@@ -4926,6 +4926,40 @@ test("Every page opens even when what it saved is damaged", async ({ page }) => 
   }
 });
 
+test("The same game open twice keeps what was done in both", async ({ page, context }) => {
+  // The tests' browser never hides a page, so this says it has been, and dispatches what a phone would.
+  const hide = (tab, hidden) => tab.evaluate((h) => { Object.defineProperty(document, "hidden", { value: h, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); }, hidden);
+  const other = await context.newPage();
+  for (const tab of [page, other]) { await at(tab, "2027-02-02T10:00:00-05:00"); await tab.goto("crossword.html"); }
+  const filled = (tab) => tab.locator("#grid b:not(:empty)"), hint = (tab) => button(tab, "Give me a hint").click();
+  await hide(page, true);
+  for (let i = 0; i < 4; i++) await hint(other);
+  const had = await filled(other).count();
+  expect(had).toBeGreaterThan(1);
+  await hide(other, true);
+  await step(page, "Coming back to the first shows what was done in the other", async () => {
+    await hide(page, false);
+    await expect(filled(page)).toHaveCount(had);
+    await hint(page);
+    await expect.poll(() => filled(page).count()).toBeGreaterThan(had);
+  });
+  await step(page, "And it stays as it is when nothing else changed", async () => {
+    await page.evaluate(() => { window.same = true; });
+    await hide(page, true);
+    await hide(page, false);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.same)).toBe(true);
+  });
+  await step(page, "So does a page Safari kept in memory, on swiping back to it", async () => {
+    const now = await filled(page).count();
+    await page.evaluate(() => { dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true })); });
+    await other.reload();
+    await hint(other);
+    await page.evaluate(() => { dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })); });
+    await expect.poll(() => filled(page).count()).toBeGreaterThan(now);
+  });
+});
+
 test.describe("Offline", () => {
   test.use({ serviceWorkers: "allow" });
 
