@@ -49,8 +49,8 @@ window.APP = {
 
     { name: "Christmas Word Search", group: "Christmas", picture: "search", christmas: true,
       url: "word-search.html",
-      time: "5 minutes", level: "Gentle",
-      about: "Made just for you. Find six Christmas words, with new ones every day." },
+      time: "10 minutes", level: "Medium",
+      about: "Made just for you. Find eight Christmas words, with new ones every day." },
 
     { name: "Christmas Trivia", group: "Christmas", picture: "ornament", christmas: true,
       url: "https://giftlist.com/tools/christmas-trivia",

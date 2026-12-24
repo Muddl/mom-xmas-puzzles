@@ -228,6 +228,14 @@ test.describe("On a computer", () => {
   });
 });
 
+// Every place a word can be read in the grid, in all eight directions, as lists of cells.
+const findWord = (letters, word) => letters.flatMap((_, cell) => [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]].map(([down, right]) => {
+  const row = Math.floor(cell / 8) + down * (word.length - 1), col = cell % 8 + right * (word.length - 1);
+  if (row < 0 || row > 7 || col < 0 || col > 7) return null;
+  const cells = [...word].map((_, i) => cell + i * (down * 8 + right));
+  return cells.every((c, i) => letters[c] === word[i]) ? cells : null;
+}).filter(Boolean));
+
 test("Christmas word search", { tag: "@tablet" }, async ({ page }) => {
   await at(page, "2026-12-24T10:00:00-05:00");
   await page.goto("./");
@@ -241,12 +249,8 @@ test("Christmas word search", { tag: "@tablet" }, async ({ page }) => {
   const words = await page.locator("#words li").allTextContents();
   const letters = await page.locator("#letters button").allTextContents();
   const ends = (word) => {
-    for (let cell = 0; cell < 64; cell++) for (const [down, right] of [[0, 1], [1, 0], [1, 1]]) {
-      const last = [Math.floor(cell / 8) + down * (word.length - 1), (cell % 8) + right * (word.length - 1)];
-      if (last[0] > 7 || last[1] > 7) continue;
-      if ([...word].every((l, i) => letters[cell + i * (down * 8 + right)] === l)) return [cell, last[0] * 8 + last[1]];
-    }
-    throw new Error(word + " is not in the grid");
+    const cells = findWord(letters, word)[0];
+    return [cells[0], cells.at(-1)];
   };
   await step(page, "Sliding across a word finds it", async () => {
     const [from, to] = ends(words[0]);
@@ -274,7 +278,7 @@ test("Christmas word search", { tag: "@tablet" }, async ({ page }) => {
   await step(page, "The result to share shows which word needed the hint", async () => {
     await page.evaluate(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
     await page.getByRole("button", { name: "Share how it went" }).click();
-    expect((await page.evaluate(() => window.shared)).text).toMatch(/^Christmas Word Search, Dec 24\n(?=.*💡)(🎄|💡){6}\nAll 6 words, 1 hint\nhttps?:/);
+    expect((await page.evaluate(() => window.shared)).text).toMatch(/^Christmas Word Search, Dec 24\n(?=.*💡)(🎄|💡){8}\nAll 8 words, 1 hint\nhttps?:/);
   });
   await step(page, "There is always another one", async () => {
     await page.getByRole("button", { name: "New word search" }).click();
@@ -284,6 +288,44 @@ test("Christmas word search", { tag: "@tablet" }, async ({ page }) => {
   await step(page, "The link at the top goes back", async () => {
     await follow(page, page.getByRole("link", { name: "All puzzles" }));
     await expect(today(page)).toBeVisible();
+  });
+});
+
+test("The word search is a fair challenge every day", async ({ page }) => {
+  await page.goto("./word-search.html");
+  const boards = [];
+  for (let i = 0; i < 60; i++) { // "New word search" makes them the same way as each day's own
+    boards.push(await page.evaluate(() => [...document.querySelectorAll("#letters button, #words li")].map((x) => x.textContent)));
+    await page.locator("#next").evaluate((b) => b.click());
+  }
+  const used = { across: 0, backwards: 0, down: 0, up: 0, slanting: 0 };
+  for (const board of boards) {
+    const letters = board.slice(0, 64), words = board.slice(64), times = {};
+    expect(words).toHaveLength(8);
+    let slanting = 0;
+    for (const word of words) {
+      const places = findWord(letters, word);
+      expect(places, `${word} can be found, in one place only`).toHaveLength(1);
+      const way = { 1: "across", [-1]: "backwards", 8: "down", [-8]: "up" }[places[0][1] - places[0][0]] || "slanting";
+      used[way]++;
+      if (way === "slanting") slanting++;
+      for (const cell of places[0]) times[cell] = (times[cell] || 0) + 1;
+    }
+    expect(slanting, "most words aren't on a slant").toBeLessThanOrEqual(3);
+    expect(Object.values(times).filter((n) => n > 1).length, "words cross and share letters").toBeGreaterThanOrEqual(4);
+  }
+  for (const way in used) expect(used[way], way).toBeGreaterThan(20);
+});
+
+test("A word search saved before they got harder", async ({ page }) => {
+  await at(page, "2026-12-24T10:00:00-05:00");
+  await page.addInitScript(() => localStorage.setItem("wordSearch",
+    JSON.stringify({ day: Math.floor(Date.UTC(2026, 11, 24) / 864e5), round: 0, found: [["NUTMEG", 34, 39], ["STAR", 8, 32]], hinted: ["STAR"] })));
+  await page.goto("./word-search.html");
+  await step(page, "Starts the new puzzle fresh, with no stray marks", async () => {
+    await expect(page.locator("#words li")).toHaveCount(8);
+    await expect(page.locator("#words .got")).toHaveCount(0);
+    await expect(page.locator("#letters .found")).toHaveCount(0);
   });
 });
 
