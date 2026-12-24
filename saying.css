@@ -26,6 +26,12 @@
 
 /* In Safari on a phone the keyboard needs the room more than the how-to does. */
 @media (max-height:37rem) and (max-width:43.99rem) and (orientation:portrait){.secret .how{display:none}}
+/* A phone with room to spare, as most have once the app is on the Home Screen */
+@media (min-height:48rem) and (max-width:43.99rem) and (orientation:portrait){
+  .saying button,.saying.long button{width:26px;width:min(26px,6.5vw)}
+  .saying b,.saying i,.saying.long b,.saying.long i{height:32px;font-size:22px;line-height:32px}
+  .saying small,.saying.long small{font-size:14px;line-height:17px}
+}
 @media (min-width:44rem) and (orientation:portrait){
   .secret{max-width:42rem}
   .saying{max-width:none;gap:14px 24px;margin:1rem auto}

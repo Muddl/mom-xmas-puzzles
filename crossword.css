@@ -19,6 +19,11 @@
 /* In Safari on a phone the keyboard needs the room more than the how-to does. */
 @media (max-height:43.75rem) and (max-width:43.99rem) and (orientation:portrait){.crossword header p:not(.day){display:none}}
 
+/* A phone with room to spare, as most have once the app is on the Home Screen */
+@media (min-height:48rem) and (max-width:43.99rem) and (orientation:portrait){
+  .grid{width:min(100%,max(304px,min(344px,100vh - 31rem)))}
+}
+
 /* Tablets: a bigger grid, and sideways everything else sits beside it */
 @media (min-width:44rem) and (orientation:portrait){
   .crossword{max-width:40rem}

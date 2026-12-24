@@ -1343,6 +1343,7 @@ for (const [look, day] of [["Christmas look", "2026-12-24T10:00:00-05:00"], ["ev
   test.describe(() => {
     test.use({ deviceScaleFactor: 1, isMobile: true });
     test(`Tablet sizes in the ${look}`, { tag: "@android" }, async ({ page }) => {
+      test.slow(); // over a hundred pages, one after another
       await at(page, day);
       for (const [size, width, height] of [["7 inch", 600, 960], ["8 inch", 800, 1280], ["12 inch", 900, 1440]]) {
         for (const [way, w, h] of [["upright", width, height], ["sideways", height, width]]) {
@@ -2382,6 +2383,22 @@ test("Every secret saying fits on a phone and a small tablet, and can be solved"
       }
     }
   });
+});
+
+test("On a tall phone, the small letters and numbers use the room", async ({ page }) => {
+  test.slow();
+  for (const [width, height] of [[375, 812], [430, 932]]) for (let n = 0; n < 6; n++) {
+    await page.setViewportSize({ width, height });
+    await at(page, new Date(Date.UTC(2026, 11, 26 + n * 17, 15)).toISOString());
+    for (const [address, what, size] of [["saying.html", "#board small", 14], ["crossword.html", "#grid b", 26], ["wreath.html", ".finds b", 19]]) {
+      await page.goto(address);
+      await settled(page);
+      expect(parseFloat(await page.locator(what).first().evaluate((e) => getComputedStyle(e).fontSize)), address).toBeGreaterThanOrEqual(size);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), address).toBeLessThanOrEqual(0);
+      const choices = await page.locator(".choices").boundingBox();
+      expect(choices.y + choices.height, address).toBeLessThanOrEqual(height - 81); // what an iPhone keeps for itself at the top and bottom
+    }
+  }
 });
 
 // ---- Sudoku ----
