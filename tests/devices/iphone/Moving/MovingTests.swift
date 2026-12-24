@@ -53,6 +53,8 @@ final class MovingTests: XCTestCase {
     if find(safari, ["Add to Home Screen"], wait: 5) == nil { safari.swipeUp() }
     tap(safari, "Add to Home Screen", "View More")
     tap(safari, "Add")
+    sleep(3)
+    XCUIDevice.shared.press(.home)
     see(home, "Puzzles")
 
     open(setting("LINK"))
@@ -89,8 +91,9 @@ final class MovingTests: XCTestCase {
 
   func test2ALongLinkInMessages() {
     let body = setting("LONG_LINK").addingPercentEncoding(withAllowedCharacters: .alphanumerics)!
-    XCUIDevice.shared.system.open(URL(string: "sms:+15555550100&body=" + body)!)
+    XCUIDevice.shared.system.open(URL(string: "sms:8885551212&body=" + body)!)
     XCTAssert(messages.wait(for: .runningForeground, timeout: 60), "Messages didn't open")
+    if find(messages, ["Continue"], wait: 5) != nil { tap(messages, "Continue") } // a new phone explains its keyboard
     tap(messages, "Send", "sendButton")
     sleep(5)
     lost(messages, "Looking at what Messages shows")

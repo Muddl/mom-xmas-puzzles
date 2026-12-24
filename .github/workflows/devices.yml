@@ -71,8 +71,6 @@ jobs:
           profile: pixel_7
           script: bash tests/devices/android.sh
       - if: always()
-        run: for p in phone/*.png; do convert "$p" -resize x900 -quality 50 /tmp/p.jpg && echo "PICTURE $(basename "$p" .png) $(base64 -w0 /tmp/p.jpg)"; done
-      - if: always()
         uses: actions/upload-artifact@v7
         with:
           name: android

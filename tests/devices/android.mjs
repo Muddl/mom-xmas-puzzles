@@ -47,7 +47,12 @@ try {
     const image = new Image();
     image.src = "data:image/png;base64," + drawn;
     await image.decode();
-    return (await new BarcodeDetector({ formats: ["qr_code"] }).detect(image)).map((c) => c.rawValue).join();
+    for (let tries = 0; tries < 12; tries++) { // a new phone fetches its reader the first time
+      const found = await new BarcodeDetector({ formats: ["qr_code"] }).detect(image).catch((e) => [{ rawValue: String(e) }]);
+      if (found.length) return found[0].rawValue;
+      await new Promise((done) => setTimeout(done, 5000));
+    }
+    return "";
   }, drawn);
   console.log("READ Android's own reader: " + (read.startsWith(site + "/move.html#1") ? "read it, " + read.length + " letters" : read || "nothing"));
   await context.close();
@@ -58,8 +63,13 @@ try {
   await wait(5);
   adb("shell", "am start -a android.intent.action.MAIN -c android.intent.category.APP_MESSAGING");
   await wait(10);
-  picture("messages");
+  if (words().includes("Use Messages without an account")) await phone.tap({ text: "Use Messages without an account" });
+  await wait(5);
   console.log("SCREEN " + JSON.stringify(words()));
+  await phone.tap({ text: /555.*0100/ });
+  await wait(5);
+  picture("messages");
+  console.log("SCREEN " + layout().replace(/<node/g, "\nSCREEN <node"));
 } catch (e) {
   picture("lost");
   try { console.log("SCREEN " + JSON.stringify(words())); } catch {}
