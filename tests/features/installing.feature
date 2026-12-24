@@ -15,6 +15,7 @@ Feature: Putting Puzzle Nook on the Home Screen
       | Edge      | an iPhone | Tap the Share button                       |
       | Safari 18 | an iPad   | Tap the Share button                       |
 
+    @android
     Examples: Android
       | browser           | device                            | first step                    |
       | Chrome            | an Android phone                  | Tap the three dots at the top |

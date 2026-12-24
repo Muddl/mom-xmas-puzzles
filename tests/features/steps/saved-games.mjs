@@ -6,8 +6,7 @@ const hide = (tab, hidden) => tab.evaluate((h) => { Object.defineProperty(docume
 const filled = (tab) => tab.locator("#grid b:not(:empty)"), hint = (tab) => tab.getByRole("button", { name: "Give me a hint" }).click();
 
 Given("they have Little Crossword open twice", async ({ page, context, kept }) => {
-  kept.other = await context.newPage();
-  await kept.other.clock.setFixedTime(new Date(await page.evaluate(() => Date.now())));
+  kept.other = await context.newPage(); // it shares the first one's clock
   for (const tab of [page, kept.other]) await tab.goto("crossword.html");
 });
 Given("they get further in the second copy, with the first out of sight", async ({ page, kept }) => {

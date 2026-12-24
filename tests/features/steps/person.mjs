@@ -71,7 +71,9 @@ const GAMES = {
   },
 };
 async function sit(person, game, page = person.page, address = "./") {
-  await page.clock.setFixedTime(DAY);
+  // Once for each device: every tab shares it, and WebKit can't set it while a new tab is still empty.
+  if (person.timed !== person.context) await page.clock.setFixedTime(DAY);
+  person.timed = person.context;
   await page.goto(address + GAMES[game].address);
   await expect(page.locator("#grid button, .piece").first()).toBeVisible();
 }
