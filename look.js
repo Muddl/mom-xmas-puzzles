@@ -1,4 +1,4 @@
-// Shared by every page: the name typed on this device, whether things move, and the Christmas look.
+// Shared by every page: the name typed on this device, whether things move, and the look for the season.
 (function () {
   "use strict";
   function saved(key) {
@@ -27,11 +27,16 @@ window.isChristmasSeason = function (d) {
                               : day >= look.from || day <= look.to; // runs past New Year
 };
 
-// Puts on the Christmas look when it's the season, and says whether it did.
+// Puts on the Christmas look when it's the season, and says whether it did. window.holiday is today's holiday, from holidays.js, or null.
 window.dressPage = function () {
   var christmas = window.isChristmasSeason(new Date());
   document.documentElement.classList.toggle("christmas", christmas);
   document.querySelector('link[rel="icon"]').href = "icons/tab-" + (christmas ? "christmas" : "everyday") + ".png";
+  // The look for a holiday, or for the days before it. New Year's keeps the Christmas one.
+  var page = document.documentElement;
+  window.holiday = window.holidayOn ? window.holidayOn(new Date()) : null;
+  page.className = page.className.replace(/\s*\bon-[a-z]+/g, "").trim();
+  if (window.holiday) page.classList.add("on-" + window.holiday.look);
   if (window.wearColors) window.wearColors(); // from dark.js
   return christmas;
 };

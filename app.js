@@ -151,6 +151,8 @@
 
   function startIndex(d) {
     var days = app.specialDays || {}, special = days[monthDay(d)] || days[weekdayOfMonth(d)];
+    var holiday = window.holidayOn && window.holidayOn(d);
+    if (!special && holiday && holiday.today) special = window.isChristmasSeason(d) ? "Christmas Word Search" : "Word Search";
     for (var i = 0; i < order.length; i++) if (order[i].name === special) return i;
     return dayNumber(d) % order.length;
   }
@@ -160,9 +162,15 @@
     var hour = now.getHours();
     var part = hour < 4 || hour >= 17 ? "Good\u00a0evening" : hour < 12 ? "Good\u00a0morning" : "Good\u00a0afternoon";
     var wishes = app.greetings || {}, wish = wishes[monthDay(now)] || wishes[weekdayOfMonth(now)];
-    if (wish) part = wish.replace(" ", "\u00a0");
+    var holiday = window.holidayOn && window.holidayOn(now);
+    if (!wish && holiday && holiday.today) wish = holiday.greeting;
+    if (wish) part = wish.length > 16 ? wish : wish.replace(" ", "\u00a0");
     if ((app.merryChristmas || []).indexOf(monthDay(now)) >= 0) part = "Merry\u00a0Christmas";
     $("greeting").textContent = part + (app.name ? ", " + app.name : "");
+    if ($("occasion")) {
+      $("occasion").hidden = !holiday || !holiday.today || !!wish;
+      $("occasion").textContent = holiday ? "Today is " + holiday.name : "";
+    }
     document.title = app.name ? app.name + "’s Puzzles" : "Puzzle Corner";
 
     if (shownDay !== dayNumber(now)) {
@@ -172,6 +180,7 @@
       choosePuzzles(christmas);
       showTiles();
       showDrift(christmas);
+      showEmblem(christmas);
     }
     var p = onTop();
     var box = $("today");
@@ -454,18 +463,29 @@
     petal: '<path d="M12 2c7 6 7 14 0 20C5 16 5 8 12 2z" fill="currentColor"/>'
   };
   function showDrift(christmas) {
-    var kind = christmas ? "flake" : "petal", box = $("drift");
+    var kind = christmas ? "flake" : "petal", box = $("drift"), art = window.holiday && window.holidayArt ? window.holiday.art : [];
+    if (art.length > 1 && window.holiday.greeting) kind = "small"; // the holiday's own little drawings. The solemn days keep the petals
     if (!box) return;
     box.textContent = "";
     for (var i = 0; i < 12; i++) {
       var d = el("i", kind);
-      d.innerHTML = '<svg viewBox="0 0 24 24">' + DRIFTERS[kind] + "</svg>";
+      d.innerHTML = kind === "small" ? '<svg viewBox="0 0 48 48">' + window.holidayArt(art[1 + i % (art.length - 1)]) + "</svg>" :
+        '<svg viewBox="0 0 24 24">' + DRIFTERS[kind] + "</svg>";
       d.style.left = (i * 37 + 4) % 100 + "%";                    // spread out, not in a row
       d.style.fontSize = 0.8 + i % 4 * 0.25 + "rem";
       d.style.animationDuration = 16 + i * 5 % 13 + "s";
       d.style.animationDelay = -(i * 7 % 29) + "s";               // already falling when the page opens
       box.appendChild(d);
     }
+  }
+
+  // The holiday's drawing takes the sun's place under the rainbow. The Christmas tree stays where it is.
+  function showEmblem(christmas) {
+    var arch = document.querySelector(".arch"), old = arch.querySelector(".emblem");
+    if (old) arch.removeChild(old);
+    document.documentElement.classList.toggle("holiday", !!window.holiday && !christmas);
+    if (!window.holiday || christmas || !window.holidayArt) return;
+    arch.insertAdjacentHTML("beforeend", '<g class="emblem"><g transform="translate(137 98) scale(1.8)">' + window.holidayArt(window.holiday.art[0]) + "</g></g>");
   }
 
   // ---- The welcome: a name for this device, then how it works ----

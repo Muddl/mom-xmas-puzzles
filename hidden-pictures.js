@@ -153,6 +153,8 @@
     var list = christmas ? CHRISTMAS : PICTURES;
     // The extra ones start halfway round the list, so they don't give away the next few days.
     picture = list[(state.day + (state.round ? Math.floor(list.length / 2) + state.round : 0)) % list.length];
+    var holiday = !state.round && !christmas && window.holiday; // on the day itself, a picture that suits it
+    if (holiday && holiday.today && holiday.picture) picture = list.filter(function (p) { return p[0] === holiday.picture; })[0] || picture;
     picture = { name: picture[0], colors: picture[1].replace(/ /g, "").split("") };
     numbers = LINES.map(function (squares) { return runs(squares.map(function (i) { return picture.colors[i] !== "."; })); });
     $("day").textContent = state.round ? "An extra one" : "Today’s picture, the same for everyone";

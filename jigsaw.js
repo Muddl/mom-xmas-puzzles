@@ -25,7 +25,13 @@
     { name: "desert", about: "A camper under the desert stars" },
     { name: "cottage", about: "A cottage with apples and flowers" },
     { name: "owls", about: "Four owls in the moonlight" },
-    { name: "farm", about: "Sheep, a cow and a red barn on the farm" }
+    { name: "farm", about: "Sheep, a cow and a red barn on the farm" },
+    // For the holidays in holidays.js, by their names there. They come out with the holiday's look, and are the day's picture on the day itself.
+    { name: "valentine", about: "Two birds on a bench with heart balloons", holiday: "Valentine’s Day" },
+    { name: "easter", about: "Bunnies, chicks and eggs in the meadow", holiday: "Easter" },
+    { name: "fireworks", about: "Fireworks and sailboats on the lake", holiday: "Fourth of July" },
+    { name: "halloween", about: "A crooked old house on Halloween night", holiday: "Halloween" },
+    { name: "thanksgiving", about: "Turkeys beside the pie stand in the fall", holiday: "Thanksgiving" }
   ];
   var SIZES = { 24: { cols: 6, rows: 4 }, 12: { cols: 4, rows: 3 } };
 
@@ -34,15 +40,15 @@
   var table = $("table"), guide = $("guide");
 
   // In season the Christmas pictures come first; the rest of the year they stay away.
-  var choices = PICTURES.filter(function (p) { return christmas || !p.christmas; });
-  var daily = choices.filter(function (p) { return !!p.christmas === christmas; });
+  var choices = PICTURES.filter(function (p) { return p.holiday ? window.holiday && window.holiday.name === p.holiday : christmas || !p.christmas; });
+  var daily = choices.filter(function (p) { return !!p.christmas === christmas && !p.holiday; }), special = choices.filter(function (p) { return p.holiday && window.holiday.today; })[0];
 
   // Every picture keeps its own progress, so changing pictures never loses any.
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem("jigsaw")) || {}; } catch (e) {}
   var games = saved.games || {}, count = SIZES[saved.count] ? saved.count : 24;
   var today = window.daily, URL_HERE = "jigsaw.html";
-  function todays() { return daily[today.today % daily.length]; }
+  function todays() { return special || daily[today.today % daily.length]; }
   var picture = choices.filter(function (p) { return p.name === saved.picture; })[0];
   // Each day starts with its own picture. One left from another day waits under Pictures.
   if (!picture || !underway(games[picture.name + "-" + count]) || (saved.day && saved.day !== today.today)) picture = todays();

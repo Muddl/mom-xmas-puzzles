@@ -40,20 +40,6 @@
     "Game Night": "CHECKERS CHESS DOMINO CARDS DICE BINGO JIGSAW RIDDLE TRIVIA SCORE WINNER TEAMS BOARD TOKEN SPINNER CHARADES PUZZLE RUMMY",
     Cozy: "BLANKET SLIPPERS TEAPOT CANDLE PILLOW NOVEL SWEATER COCOA QUILT CUSHION ARMCHAIR LANTERN PAJAMAS NAPS SOUP COTTAGE"
   };
-  // The day's own puzzle on these days, every year. "05 Sunday 2" means the second Sunday in May.
-  var HOLIDAYS = {
-    "02-14": ["Valentine", "HEART ROSES CUPID ARROW FLOWERS CANDY DARLING KISSES SWEET LOVE CARDS RIBBON LACE POETRY ROMANCE BOUQUET TRUFFLE BELOVED"],
-    "05 Sunday 2": ["Mother’s Day", "BRUNCH FLOWERS HUGS FAMILY LOVE TULIPS BOUQUET CARD GARDEN TEACUP CORSAGE THANKS KINDNESS PERFUME LOCKET SPRING QUEEN LAUGHTER"],
-    "06 Sunday 3": ["Father’s Day", "NECKTIE GRILL FISHING GOLF TOOLBOX HAMMOCK BASEBALL JOKES STEAK HAMMER CAMPING FAMILY HUGS CARD THANKS HERO SLIPPERS ROOTBEER"],
-    "07-04": ["Fourth of July", "SPARKLER PARADE PICNIC FLAG STRIPES LIBERTY EAGLE FREEDOM BANNER ROCKET BARBECUE BAND SUMMER LEMONADE ANTHEM DRUMS"],
-    "10-31": ["Halloween", "PUMPKIN GHOST WITCH COSTUME CANDY SPIDER COBWEB LANTERN GOBLIN BROOM OWLS CAULDRON MASK TREATS MOONLIT POTION MONSTER SCARY"],
-    "11 Thursday 4": ["Thanksgiving", "TURKEY GRAVY STUFFING PUMPKIN YAMS PILGRIM HARVEST FAMILY GRATEFUL FEAST CORN THANKS PARADE AUTUMN ACORN BISCUIT SQUASH PLATTER"]
-  };
-  function holiday(day) {
-    var d = new Date(day * 86400000), month = ("0" + (d.getUTCMonth() + 1)).slice(-2), date = d.getUTCDate();
-    var weekday = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getUTCDay()];
-    return HOLIDAYS[month + "-" + ("0" + date).slice(-2)] || HOLIDAYS[month + " " + weekday + " " + Math.ceil(date / 7)];
-  }
   var SIZE = 8;
   // Which way each of the eight words runs, as [down, right]: mostly straight, some backwards, and only two on a slant.
   var ACROSS = [0, 1], BACK = [0, -1], DOWN = [1, 0], UP = [-1, 0], SLANTS = [[1, 1], [-1, 1], [1, -1], [-1, -1]];
@@ -161,12 +147,13 @@
 
   function draw() {
     var themes = Object.keys(THEMES), theme = themes[(state.day + state.round) % themes.length], list = THEMES[theme];
-    var special = !christmas && !state.round && holiday(state.day);
-    if (special) { theme = special[0]; list = special[1]; }
-    name = (christmas ? "Christmas" : theme) + " Word Search";
+    var special = !state.round && window.holiday && window.holiday.today && window.holiday; // the day's own puzzle, from holidays.js
+    if (christmas) { theme = "Christmas"; list = CHRISTMAS; }
+    if (special) { theme = special.title || special.name; list = special.words; }
+    name = theme + " Word Search";
     document.title = document.querySelector("h1").textContent = name;
     // The same day and round always give the same puzzle.
-    puzzle = build(daily.from(state.day * 1000 + state.round), (christmas ? CHRISTMAS : list).split(" "));
+    puzzle = build(daily.from(state.day * 1000 + state.round), list.split(" "));
     if ($("day")) $("day").textContent = state.round ? "An extra one" : "Today’s puzzle, the same for everyone";
     grid.textContent = "";
     svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
