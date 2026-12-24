@@ -3,6 +3,7 @@
 var CACHE = "mom-puzzles";
 var FILES = ["./", "styles.css", "app.js", "puzzles.js", "pictures.js", "look.js", "daily.js",
   "word-search.html", "word-search.js", "flower-beds.html", "flower-beds.css", "flower-beds.js", "cards.html", "cards.css", "card-rules.js", "cards.js", "jigsaw.html", "jigsaw.css", "jigsaw.js",
+  "jigsaw/gingerbread.svg", "jigsaw/penguins.svg", "jigsaw/reindeer.svg",
   "jigsaw/village.svg", "jigsaw/fireside.svg", "jigsaw/cardinals.svg", "jigsaw/garden.svg", "jigsaw/teatime.svg", "jigsaw/sea.svg",
   "jigsaw/balloons.svg", "jigsaw/fox.svg", "jigsaw/lighthouse.svg", "jigsaw/desert.svg",
   "manifest.webmanifest",

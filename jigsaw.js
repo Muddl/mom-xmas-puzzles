@@ -8,7 +8,11 @@
     return document.head.appendChild(missing);
   }
   // Each picture is jigsaw/<name>.svg, four wide by three tall. To add one, also list it in sw.js.
+  // The day's picture goes round in this order.
   var PICTURES = [
+    { name: "gingerbread", about: "A gingerbread house for Christmas", christmas: true },
+    { name: "penguins", about: "Penguins skating on a snowy night", christmas: true },
+    { name: "reindeer", about: "Reindeer in the snow under the northern lights", christmas: true },
     { name: "village", about: "Santa flying over a snowy village", christmas: true },
     { name: "fireside", about: "A cat asleep by the fire and the Christmas tree", christmas: true },
     { name: "cardinals", about: "Two cardinals on a snowy branch", christmas: true },
