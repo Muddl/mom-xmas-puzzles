@@ -9,11 +9,12 @@
 //   picture   that day's hidden picture, by its name in hidden-pictures.js
 //   mystery   that day's case in Cozy Mystery: [who did it?, what was found]
 //   hunt      what hides in Hide and Seek: [the day's name for it, a drawing, what ten are called, an emoji]
+//   fireworks true for some with the confetti when a puzzle is finished
 //   without   everyday tiles to leave out of Matching Tiles
 window.HOLIDAYS = [
-  { name: "New Year’s Eve", hunt: ["Clock Hunt", "clock", "clocks", "🕛"], mystery: ["Who set the clocks ahead?", "A paper party hat was found"], on: "12-31", early: 0, look: "newyear", greeting: "Happy New Year’s Eve", art: ["clock", "sparkle"],
+  { name: "New Year’s Eve", fireworks: true, hunt: ["Clock Hunt", "clock", "clocks", "🕛"], mystery: ["Who set the clocks ahead?", "A paper party hat was found"], on: "12-31", early: 0, look: "newyear", greeting: "Happy New Year’s Eve", art: ["clock", "sparkle"],
     words: "MIDNIGHT TOAST CLOCK CONFETTI PARTY JANUARY WISHES CHEERS BALLOONS FRIENDS MUSIC SPARKLE DANCING CALENDAR STREAMER EVENING" },
-  { name: "New Year’s Day", hunt: ["Clock Hunt", "clock", "clocks", "🕛"], mystery: ["Who popped the last balloon?", "A scrap of balloon was found"], on: "01-01", early: 0, look: "newyear", greeting: "Happy New Year", art: ["clock", "sparkle"],
+  { name: "New Year’s Day", fireworks: true, hunt: ["Clock Hunt", "clock", "clocks", "🕛"], mystery: ["Who popped the last balloon?", "A scrap of balloon was found"], on: "01-01", early: 0, look: "newyear", greeting: "Happy New Year", art: ["clock", "sparkle"],
     words: "MIDNIGHT TOAST CLOCK CONFETTI PARTY JANUARY WISHES CHEERS BALLOONS FRIENDS MUSIC SPARKLE DANCING CALENDAR PARADE HOPE" },
   { name: "Martin Luther King Jr. Day", on: "01 Monday 3", early: 0, look: "flag", art: ["dove"], without: ["Watermelon"],
     words: "DREAM JUSTICE PEACE FREEDOM HOPE MARCH COURAGE EQUALITY UNITY SERVICE DIGNITY LEADER SPEECH FAITH PROGRESS ATLANTA" },
@@ -38,7 +39,7 @@ window.HOLIDAYS = [
   { name: "Father’s Day", hunt: ["Necktie Hunt", "tie", "neckties", "👔"], mystery: ["Who borrowed Dad’s toolbox?", "The tape measure was found"], on: "06 Sunday 3", early: 2, look: "father", greeting: "Happy Father’s Day", art: ["tie", "hammer"],
     picture: "A trophy",
     words: "NECKTIE GRILL FISHING GOLF TOOLBOX HAMMOCK BASEBALL JOKES STEAK HAMMER CAMPING FAMILY HUGS CARD THANKS HERO SLIPPERS ROOTBEER" },
-  { name: "Fourth of July", hunt: ["Star Hunt", "star", "stars", "⭐"], mystery: ["Who lit the first sparkler?", "A burnt match was found"], on: "07-04", early: 3, look: "flag", greeting: "Happy Fourth of July", art: ["fireworks", "flag", "star"],
+  { name: "Fourth of July", fireworks: true, hunt: ["Star Hunt", "star", "stars", "⭐"], mystery: ["Who lit the first sparkler?", "A burnt match was found"], on: "07-04", early: 3, look: "flag", greeting: "Happy Fourth of July", art: ["fireworks", "flag", "star"],
     picture: "A rocket",
     words: "SPARKLER PARADE PICNIC FLAG STRIPES LIBERTY EAGLE FREEDOM BANNER ROCKET BARBECUE BAND SUMMER LEMONADE ANTHEM DRUMS" },
   { name: "Labor Day", mystery: ["Who burned the hot dogs?", "The long tongs were found"], on: "09 Monday 1", early: 2, look: "flag", greeting: "Happy Labor Day", art: ["basket", "hammer", "star"],

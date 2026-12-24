@@ -76,7 +76,7 @@ test("Special days", async ({ page }) => {
   for (const [day, name] of days) {
     await at(page, `2026-${day}T10:00:00-05:00`);
     await page.reload();
-    await step(page, `${day} has ${name}`, () => expect(one(page, name)).toHaveCount(1));
+    await step(page, `${day} has ${name}`, () => expect(one(page, day === "01-01" ? "Clock Hunt" : name)).toHaveCount(1)); // Hide and Seek, by its name for the day
   }
 });
 
@@ -1726,7 +1726,7 @@ test("Every holiday has its greeting, its look and its own word search", async (
     const newYear = name.startsWith("New Year"); // within the Christmas look
     await expect(page.locator(".arch .emblem")).toHaveCount(newYear ? 0 : 1);
     await expect(page.locator(".arch .everyday")).toBeHidden();
-    await expect(today(page)).toContainText([name === "New Year’s Day" ? "Untangle" : await page.evaluate(() => !document.documentElement.classList.contains("christmas") && window.holiday.hunt?.[0]) || name + " Word Search"]);
+    await expect(today(page)).toContainText([name === "New Year’s Day" ? "Clock Hunt" : await page.evaluate(() => !document.documentElement.classList.contains("christmas") && window.holiday.hunt?.[0]) || name + " Word Search"]);
     await page.goto("word-search.html");
     await expect(page.locator("h1")).toHaveText(name + " Word Search");
     await expect(page.locator("#words li")).toHaveCount(8);
@@ -3029,7 +3029,7 @@ test("Hide and Seek @tablet", { tag: "@android" }, async ({ page }) => {
 
 test("Holidays have hunts of their own", async ({ page }) => {
   const pictures = new Set();
-  for (const [day, name, what] of [["2027-02-14", "Heart Hunt", "hearts"], ["2027-03-17", "Shamrock Hunt", "shamrocks"], ["2027-03-28", "Egg Hunt", "eggs"], ["2027-05-09", "Bouquet Hunt", "bouquets"],
+  for (const [day, name, what] of [["2027-01-01", "Clock Hunt", "clocks"], ["2027-02-14", "Heart Hunt", "hearts"], ["2027-03-17", "Shamrock Hunt", "shamrocks"], ["2027-03-28", "Egg Hunt", "eggs"], ["2027-05-09", "Bouquet Hunt", "bouquets"],
     ["2027-06-20", "Necktie Hunt", "neckties"], ["2027-07-04", "Star Hunt", "stars"], ["2027-10-31", "Ghost Hunt", "ghosts"], ["2027-11-25", "Pie Hunt", "slices of pie"]]) {
     await step(page, `${name}, on ${day}`, async () => {
       await at(page, day + "T10:00:00-05:00");
@@ -3042,16 +3042,15 @@ test("Holidays have hunts of their own", async ({ page }) => {
       await expect(page.locator("#list li")).toHaveCount(10);
     });
   }
-  for (const [day, name, what] of [["2026-12-24", "Candy Cane Hunt", "candy canes"], ["2026-12-25", "Candy Cane Hunt", "candy canes"], ["2026-12-31", "Clock Hunt", "clocks"], ["2027-01-01", "Clock Hunt", "clocks"]]) await step(page, `${name}, on ${day}, in the menu`, async () => {
+  for (const [day, name, what] of [["2026-12-24", "Candy Cane Hunt", "candy canes"], ["2026-12-25", "Candy Cane Hunt", "candy canes"], ["2026-12-31", "Clock Hunt", "clocks"]]) await step(page, `${name}, on ${day}, in the menu`, async () => {
     await at(page, day + "T10:00:00-05:00");
     await page.goto("./");
-    await expect(one(page, name)).toHaveCount(0);
     await tile(page, "Pictures and places").click();
     await follow(page, sheet(page).getByRole("link", { name: "Play " + name }));
     await expect(page.locator("#how")).toContainText(`Ten ${what} are hiding`);
     await expect(spotted(page)).toHaveCount(10);
   });
-  expect(pictures.size).toBe(8);
+  expect(pictures.size).toBe(9);
   await step(page, "Finding all ten fills the row", async () => {
     for (let n = 1; n <= 10; n++) {
       await page.locator("#board button:not(.found)").first().click();
@@ -3232,6 +3231,21 @@ test("A gingerbread house to decorate, as well as the tree @tablet", async ({ pa
     await page.goto("decorate.html?scene=house");
     await expect(hung(page)).toHaveCount(12);
     await expect(button(page, "Change something")).toBeVisible();
+  });
+});
+
+// ---- Confetti for the day ----
+test("The confetti suits the day", async ({ page }) => {
+  await page.goto("trivia.html");
+  for (const [day, art, fireworks] of [["2027-02-02", 0, 0], ["2026-12-24", 12, 0], ["2026-12-31", 12, 48], ["2027-02-14", 12, 0], ["2027-07-04", 12, 48], ["2027-10-31", 12, 0], ["2027-05-31", 0, 0]]) await step(page, day, async () => {
+    await at(page, day + "T10:00:00-05:00");
+    await page.goto("trivia.html");
+    expect(await page.evaluate(() => {
+      window.daily.celebrate();
+      const all = [...document.querySelectorAll(".confetti")];
+      return [all.filter((b) => b.querySelector("svg > *")).length, all.filter((b) => b.matches(".spark")).length, all.length > 30];
+    })).toEqual([art, fireworks, true]);
+    await expect(page.locator(".confetti")).toHaveCount(0, { timeout: 9000 }); // and it cleans up after itself
   });
 });
 

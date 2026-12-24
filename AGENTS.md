@@ -88,7 +88,7 @@ a server.
 - `holidays.js` lists each one with its date, how many days early the look begins, its colors, drawings and words. Dates that
   move, like Easter, are worked out, so there's nothing to update. `window.holiday` is today's, or null.
 - Each has a look in `styles.css` (`on-halloween` and so on), a drawing under the rainbow, a word search on the day, seven trivia questions and a secret saying, often a hunt in Hide and Seek, and its
-  own pieces in Matching Tiles. Some also have a jigsaw, a hidden picture, a case in Cozy Mystery, or
+  own pieces in Matching Tiles. Its drawings come down with the confetti too, and New Year’s and the Fourth of July have fireworks (`fireworks`). Some also have a jigsaw, a hidden picture, a case in Cozy Mystery, or
   something of their own to grow in Flower Beds and Untangle. `pieces.html` can put on any of the looks.
 - Days of remembrance are quieter: the page names the day under the greeting, and the petals stay.
 - During the Christmas look only New Year's joins in, and it keeps the tree.

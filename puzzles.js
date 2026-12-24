@@ -29,7 +29,7 @@ window.APP = {
     "12-27": "Solitaire",
     "12-28": "Little Crossword",
     "12-29": "Hidden Pictures",
-    "01-01": "Untangle"
+    "01-01": "Hide and Seek"
   },
 
   // The drawing on each menu (see pictures.js for the names, or use an emoji).
