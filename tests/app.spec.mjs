@@ -1717,6 +1717,8 @@ test("Matching Tiles", { tag: "@tablet" }, async ({ page }) => {
     await button(page, "Share how it went").click();
     expect((await page.evaluate(() => window.shared)).text).toMatch(new RegExp(`^Matching Tiles, Dec 28\\n.+\\nAll ${pairs} pairs, 1 hint\\nhttps?:.+tiles\\.html$`, "u"));
   });
+  await page.reload();
+  await step(page, "The note is still there when she comes back", () => expect(page.locator("#say strong")).toContainText("You cleared every tile!"));
   await step(page, "There are always more tiles", async () => {
     await button(page, "New tiles").click();
     await expect(page.locator("#day")).toHaveText("An extra one");

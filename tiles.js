@@ -151,7 +151,7 @@
       return b;
     });
     show();
-    say("");
+    if (!finished()) say("");
   }
   function show() {
     stacks = game.stacks.map(function (s) { return s.filter(function (p) { return state.gone.indexOf(p) < 0; }); });
