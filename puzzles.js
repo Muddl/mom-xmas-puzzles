@@ -75,6 +75,12 @@ window.APP = {
       short: "Decorate it, and send the picture",
       about: "Made just for you. Hang what you like on a Christmas tree, light it up, and send the picture." },
 
+    { name: "Gingerbread House", group: "Christmas", picture: "gingerbread", christmas: true, daily: false,
+      url: "decorate.html?scene=house",
+      time: "5 minutes", level: "Gentle",
+      short: "Candy, icing and lit-up windows",
+      about: "Made just for you. Cover a gingerbread house in candy, light the windows, and send the picture." },
+
     { name: "Santa’s Village", group: "Christmas", picture: "santa", christmas: true, daily: false,
       url: "https://santatracker.google.com/",
       time: "As long as you like", level: "Gentle",

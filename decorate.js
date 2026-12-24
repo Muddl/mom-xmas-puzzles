@@ -2,10 +2,16 @@
 // There's no wrong way to do it. It stays up until she starts again, and can be sent as a picture.
 (function () {
   "use strict";
-  var $ = function (id) { return document.getElementById(id); }, board = $("board"), daily = window.daily, KEY = "decorate", MOST = 60;
+  var $ = function (id) { return document.getElementById(id); }, board = $("board"), daily = window.daily, KEY = "decorate", MOST = 60, address = "decorate.html";
   window.dressPage(); // from look.js
   // An older copy of holidays.js, saved before an update, doesn't say what the day brings yet.
   var craft = window.craftOn ? window.craftOn(new Date()) : window.isChristmasSeason(new Date()) ? { scene: "tree", name: "Trim the Tree" } : { scene: "cake", name: "Decorate a Cake" };
+  // The gingerbread house has its own address, and is kept apart from the rest.
+  if (/[?&]scene=house\b/.test(location.search) && window.DECORATE.house) {
+    craft = { scene: "house", name: "Gingerbread House" };
+    KEY = "decorate-house";
+    address = "decorate.html?scene=house";
+  }
   var scene = window.DECORATE[craft.scene]; // from holidays.js and decorate-scenes.js
   var things = scene.things(window.holidayOn(new Date()));
   document.title = $("title").textContent = craft.name;
@@ -211,8 +217,8 @@
     image.src = "data:image/svg+xml," + encodeURIComponent(picture());
   }
   function end(now) {
-    var name = craft.name.toLowerCase().replace(/ /g, "-") + ".png", link = new URL("decorate.html", location.href).href;
-    daily.note($("say"), { game: craft.name, url: "decorate.html", title: scene.praise, today: true, result: [] });
+    var name = craft.name.toLowerCase().replace(/ /g, "-") + ".png", link = new URL(address, location.href).href;
+    daily.note($("say"), { game: craft.name, url: address, title: scene.praise, today: true, result: [] });
     var note = document.querySelector(".note-done"), old = note.querySelector("button"), send = old.cloneNode(true);
     note.querySelector("span").textContent = "It stays just like this until you start again.";
     note.replaceChild(send, old);
@@ -241,7 +247,7 @@
     state.done = true;
     changed();
     draw();
-    daily.finish("decorate.html");
+    daily.finish(address);
     end(true);
   });
   $("change").addEventListener("click", function () {

@@ -58,6 +58,7 @@
     letters: box(4, 13, 19, 22, red, 4) + box(25, 13, 19, 22, green, 4) + letter(13.5, 30, "A", 17, pale) + letter(34.5, 30, "Z", 17, pale),
     picture: box(4, 8, 40, 32, gold, 5) + box(8, 12, 32, 24, pale, 2) + dot(32, 18, 3.5, gold) + shape("M8 36l10-14 8 9 5-5 9 10z", green),
     bulb: dot(24, 19, 14, gold) + box(17, 31, 14, 5, green, 2) + box(19, 37, 10, 5, green, 2) + line("M20 19l4 4 4-4M24 23v8", pale, 2.5),
+    gingerbread: shape("M9 22L24 9l15 13v21H9z", "#C4824A") + shape("M24 3L3 22c2 5 6 3 8 0 2 3 5 2 6-2 3 2 5 0 7-4 2 4 4 6 7 4 1 4 4 5 6 2 2 3 6 5 8 0z", "#FFFDF8") + box(20, 30, 8, 13, "#8A4F2B") + dot(14, 30, 2.4, gold) + dot(34, 30, 2.4, green) + dot(24, 24, 2.6, red) + dot(24, 9, 2.6, red),
     tree: shape("M24 4l10 13h-5l8 10h-5l8 11H8l8-11h-5l8-10h-5z", green) + box(21, 38, 6, 7, red) + dot(24, 6, 4, gold) + dot(21, 24, 2.4, red) + dot(28, 32, 2.4, gold) + dot(18, 34, 2.4, red),
     pair: box(17, 15, 27, 29, mid, 4) + box(15, 13, 27, 29, gold, 4) + box(6, 6, 27, 29, mid, 4) + box(4, 4, 27, 29, pale, 4) + heartAt(17.5, 18.5, 1.2),
     little: [[0, 0], [1, 0], [2, 0], [0, 1], [2, 1], [0, 2], [1, 2], [2, 2]].map(function (at, i) { return box(5 + at[0] * 13.5, 5 + at[1] * 13.5, 11.5, 11.5, i === 2 ? red : i % 3 ? pale : gold, 3); }).join("") + line("M18.5 24.2h11", green, 3),
