@@ -6,9 +6,12 @@
   }
   if (window.APP) window.APP.name = saved("name") || "";
 
+  // Text follows the size set on the phone. The very largest sizes leave no room for whole words, so it stops at about double.
+  var page = document.documentElement, most = Math.min(innerWidth, innerHeight) / 12;
+  if (parseFloat(getComputedStyle(page).fontSize) > most) page.style.fontSize = most + "px";
+
   // Animations follow the phone's Reduce Motion setting until someone picks for themselves in Options.
   var choice = saved("animations");
-  var page = document.documentElement;
   page.classList.toggle("still", choice === null ? matchMedia("(prefers-reduced-motion: reduce)").matches : !choice);
   addEventListener("pageswap", function (e) { if (e.viewTransition && page.classList.contains("still")) e.viewTransition.skipTransition(); });
 })();
