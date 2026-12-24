@@ -1583,7 +1583,7 @@ test("The jigsaw on a phone", async ({ page }) => {
 
 test("The jigsaw pictures", async ({ page }) => {
   for (const [season, date, fewest] of [["Christmas", "2026-12-24T10:00:00-05:00", 22], ["The rest of the year", "2027-03-03T10:00:00-05:00", 16],
-    ...[["Valentine’s Day", "2027-02-14"], ["Easter", "2027-03-28"], ["The Fourth of July", "2027-07-04"], ["Halloween", "2027-10-31"], ["Thanksgiving", "2027-11-25"]].map(([name, day]) => [name, day + "T10:00:00-05:00", 1])]) {
+    ...[["New Year’s Eve", "2026-12-31"], ["New Year’s Day", "2027-01-01"], ["Valentine’s Day", "2027-02-14"], ["St. Patrick’s Day", "2027-03-17"], ["Easter", "2027-03-28"], ["Mother’s Day", "2027-05-09"], ["The Fourth of July", "2027-07-04"], ["Halloween", "2027-10-31"], ["Thanksgiving", "2027-11-25"]].map(([name, day]) => [name, day + "T10:00:00-05:00", 1])]) {
     await at(page, date);
     await page.goto("jigsaw.html");
     const pictures = [];
@@ -1598,7 +1598,7 @@ test("The jigsaw pictures", async ({ page }) => {
         await expect(page.locator("#guide")).not.toHaveAttribute("src", now);
       }
       expect(pictures.length).toBeGreaterThanOrEqual(fewest);
-      if (fewest === 1) expect(pictures[0]).toMatch(/valentine|easter|fireworks|halloween|thanksgiving/);
+      if (fewest === 1) expect(pictures[0]).toMatch(/newyear|shamrock|mother|valentine|easter|fireworks|halloween|thanksgiving/);
     });
     await step(page, "No two pieces of a picture look the same", async () => {
       for (const picture of pictures) {
@@ -2913,6 +2913,27 @@ test("A gingerbread house to decorate, as well as the tree @tablet", async ({ pa
     await page.goto("decorate.html?scene=house");
     await expect(hung(page)).toHaveCount(12);
     await expect(button(page, "Change something")).toBeVisible();
+  });
+});
+
+// ---- Keeping what's saved ----
+test("An installed copy asks the phone to keep what's saved", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.asked = 0;
+    Object.defineProperty(navigator, "standalone", { get: () => sessionStorage.getItem("home") === "yes" });
+    Object.defineProperty(navigator, "storage", { get: () => sessionStorage.getItem("old") ? undefined : { persist: () => { window.asked++; return Promise.reject(new Error("no")); } } });
+  });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const asked = async () => { await page.goto("tiles.html"); return page.evaluate(() => window.asked); };
+  await step(page, "Not in a browser tab", async () => expect(await asked()).toBe(0));
+  await page.evaluate(() => sessionStorage.setItem("home", "yes"));
+  await step(page, "Once it's on the Home Screen", async () => expect(await asked()).toBe(1));
+  await page.evaluate(() => sessionStorage.setItem("old", "yes"));
+  await step(page, "A phone too old to be asked still opens the game", async () => {
+    expect(await asked()).toBe(0);
+    await expect(page.locator("h1")).toBeVisible();
+    expect(errors).toEqual([]);
   });
 });
 

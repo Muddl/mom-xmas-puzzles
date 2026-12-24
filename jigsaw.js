@@ -33,6 +33,9 @@
     { name: "bakery", about: "Pies and cookies in the kitchen" },
     { name: "flowershop", about: "A bicycle outside the flower shop" },
     // For the holidays in holidays.js, by their names there. They come out with the holiday's look, and are the day's picture on the day itself.
+    { name: "newyear", about: "The town clock at midnight, with fireworks", holiday: ["New Year’s Eve", "New Year’s Day"] },
+    { name: "shamrock", about: "A cottage, a rainbow and a pot of gold", holiday: "St. Patrick’s Day" },
+    { name: "mother", about: "Tea and cake under the roses, with ducklings", holiday: "Mother’s Day" },
     { name: "valentine", about: "Two birds on a bench with heart balloons", holiday: "Valentine’s Day" },
     { name: "easter", about: "Bunnies, chicks and eggs in the meadow", holiday: "Easter" },
     { name: "fireworks", about: "Fireworks and sailboats on the lake", holiday: "Fourth of July" },
@@ -46,7 +49,7 @@
   var table = $("table"), guide = $("guide");
 
   // In season the Christmas pictures come first; the rest of the year they stay away.
-  var choices = PICTURES.filter(function (p) { return p.holiday ? window.holiday && window.holiday.name === p.holiday : christmas || !p.christmas; });
+  var choices = PICTURES.filter(function (p) { return p.holiday ? window.holiday && [].concat(p.holiday).indexOf(window.holiday.name) > -1 : christmas || !p.christmas; });
   var daily = choices.filter(function (p) { return !!p.christmas === christmas && !p.holiday; }), special = choices.filter(function (p) { return p.holiday && window.holiday.today; })[0];
 
   // Every picture keeps its own progress, so changing pictures never loses any.
