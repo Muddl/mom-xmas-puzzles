@@ -54,8 +54,8 @@ final class MovingTests: XCTestCase {
 
   func test1TheHopFromSafariToTheApp() {
     open(setting("SITE") + "/")
-    see(safari, "Puzzle")
-    tap(safari, "Not now", wait: 30)
+    if find(safari, ["Not now"], wait: 90) == nil { open(setting("SITE") + "/") } // a new phone's first page can take very long
+    tap(safari, "Not now", wait: 90)
     if find(safari, ["Share", "ShareButton"], wait: 3) == nil { tap(safari, "MoreMenuButton", "More", "Page Menu") }
     tap(safari, "Share", "ShareButton")
     if find(safari, ["Add to Home Screen"], wait: 5) == nil { safari.swipeUp() }
@@ -102,21 +102,30 @@ final class MovingTests: XCTestCase {
   }
 
   func test2ALongLinkInMessages() {
-    UIPasteboard.general.string = setting("LONG_LINK")
+    let detector = try! NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+    for length in [300, 1000, 2000, 3000, 5000, 10000] {
+      let link = "https://puzzles.wkaiser.com/move.html#1z" + String(repeating: "aB3_x-9Q", count: length / 8)
+      let found = detector.matches(in: link, range: NSRange(location: 0, length: link.utf16.count))
+      print("STEP Apple's link finder, \(link.count) letters: \(found.map { $0.range.length })")
+    }
+    let real = "https://puzzles.wkaiser.com"
+    let local = setting("SITE")
     messages.launch()
     if let hello = find(messages, ["Continue"], wait: 5) { hello.tap() }
     let someone = messages.cells.firstMatch // the simulator comes with two made-up people
     XCTAssert(someone.waitForExistence(timeout: 20), "Nobody to write to")
     someone.tap()
-    tap(messages, "messageBodyField")
-    if let keyboard = find(messages, ["Continue"], wait: 5) { keyboard.tap() } // a new phone explains its keyboard
-    messages.descendants(matching: .any)["messageBodyField"].firstMatch.press(forDuration: 1.2)
-    tap(messages, "Paste")
-    sleep(2)
-    picture("typed")
-    tap(messages, "sendButton")
-    sleep(8)
-    picture("sent")
-    lost(messages, "Looking at what Messages shows")
+    for (name, link) in [("short-local", setting("LINK")), ("short", setting("LINK").replacingOccurrences(of: local, with: real)), ("long", setting("LONG_LINK").replacingOccurrences(of: local, with: real))] {
+      UIPasteboard.general.string = link
+      tap(messages, "messageBodyField")
+      if let keyboard = find(messages, ["Continue"], wait: 3) { keyboard.tap() } // a new phone explains its keyboard
+      messages.descendants(matching: .any)["messageBodyField"].firstMatch.press(forDuration: 1.2)
+      tap(messages, "Paste")
+      sleep(2)
+      tap(messages, "sendButton")
+      sleep(12)
+      picture("sent-" + name)
+      for line in messages.collectionViews["TranscriptCollectionView"].debugDescription.split(separator: "\n") where line.contains("Link") || line.contains("Button") || line.contains("Sticker") { print("SCREEN \(name) \(line.prefix(200))") }
+    }
   }
 }

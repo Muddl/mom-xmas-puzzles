@@ -9,7 +9,12 @@ mkdirSync(pictures, { recursive: true });
 const adb = (...args) => execFileSync("adb", args, { encoding: "utf8" });
 const wait = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
 const picture = (name) => writeFileSync(`${pictures}/${name}.png`, execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 5e7 }));
-const layout = () => { try { adb("shell", "uiautomator", "dump", "/sdcard/screen.xml"); } catch { return ""; } return adb("shell", "cat", "/sdcard/screen.xml"); };
+function layout() { // what's on the screen, as text. It can't always be had while something moves.
+  try {
+    adb("shell", "uiautomator", "dump", "/sdcard/screen.xml");
+    return adb("shell", "cat", "/sdcard/screen.xml");
+  } catch { return ""; }
+}
 const words = () => [...layout().matchAll(/(?:text|content-desc)="([^"]+)"/g)].map((m) => m[1]);
 const openMessages = () => adb("shell", "am start -a android.intent.action.MAIN -c android.intent.category.APP_MESSAGING");
 async function tap(pattern, seconds = 90) { // whatever on the screen says this, once it does
