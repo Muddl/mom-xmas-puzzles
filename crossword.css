@@ -1,10 +1,10 @@
 /* Little Crossword */
 .crossword header p{font-size:1.1rem}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:min(100%,clamp(248px,40svh,304px));margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.grid{container-type:inline-size;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:min(100%,clamp(248px,40svh,304px));margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .grid button,.grid i{aspect-ratio:1;min-width:0}
-.grid button{container-type:size;position:relative;padding:0;border-radius:6px;background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px #43291d59;font-family:inherit;font-weight:700;line-height:1}
-.grid b{position:absolute;inset:14% 0 0;display:grid;place-items:center;font-size:26px;font-size:62cqh}
-.grid [data-number]::before{content:attr(data-number);position:absolute;top:6%;left:9%;font-size:10px;font-size:26cqh;font-weight:500;color:var(--soft)}
+.grid button{position:relative;padding:0;border-radius:6px;background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px #43291d59;font-family:inherit;font-weight:700;line-height:1}
+.grid b{position:absolute;inset:14% 0 0;display:grid;place-items:center;font-size:24px;font-size:8.4cqw}
+.grid [data-number]::before{content:attr(data-number);position:absolute;top:6%;left:9%;font-size:10px;font-size:max(9px,3.5cqw);font-weight:500;color:var(--soft)}
 .grid .word{background:#F6E0B0}
 .grid .here{background:#E9B94F;box-shadow:inset 0 0 0 2.5px var(--ink)}
 .grid .wrong b{color:#AE2F2A;text-decoration:line-through}

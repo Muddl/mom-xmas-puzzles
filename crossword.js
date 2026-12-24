@@ -250,7 +250,7 @@
   var eraser = document.createElement("button");
   eraser.type = "button";
   eraser.className = "rub";
-  eraser.textContent = "⌫";
+  eraser.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8.5 5.5H21v13H8.5L2.5 12zM12 9l6 6M18 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   eraser.setAttribute("aria-label", "Erase");
   eraser.addEventListener("click", rub);
   $("keys").appendChild(eraser);
