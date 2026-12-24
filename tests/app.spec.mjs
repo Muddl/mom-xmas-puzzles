@@ -1301,6 +1301,33 @@ test("Choosing a jigsaw picture", { tag: "@tablet" }, async ({ page }) => {
   });
 });
 
+test("A jigsaw left overnight", async ({ page }) => {
+  await at(page, "2026-12-24T20:00:00-05:00");
+  await page.goto("jigsaw.html");
+  const home = page.locator(".piece.home"), guide = page.locator("#guide");
+  for (let i = 0; i < 3; i++) await button(page, "Place one for me").click();
+  await expect(home).toHaveCount(3);
+  await step(page, "It's still there later the same evening", async () => {
+    await at(page, "2026-12-24T22:00:00-05:00");
+    await page.reload();
+    await expect(home).toHaveCount(3);
+  });
+  const eve = await guide.getAttribute("src");
+  await step(page, "Christmas morning starts with its own picture", async () => {
+    await at(page, "2026-12-25T08:00:00-05:00");
+    await page.reload();
+    await expect(page.locator("#day")).toContainText("Today’s picture");
+    await expect(guide).not.toHaveAttribute("src", eve);
+    await expect(home).toHaveCount(0);
+  });
+  await step(page, "And last night's is kept under Pictures, marked Started", async () => {
+    await choosing(page).click();
+    await page.locator(".pictures button").filter({ hasText: "Started" }).click();
+    await expect(guide).toHaveAttribute("src", eve);
+    await expect(home).toHaveCount(3);
+  });
+});
+
 test("The jigsaw on a phone", async ({ page }) => {
   await at(page, "2026-12-25T10:00:00-05:00");
   await page.setViewportSize({ width: 393, height: 760 }); // what the installed app has between the clock and the bottom edge
