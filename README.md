@@ -14,9 +14,10 @@ on a phone or tablet like any other app.
 
 - **A puzzle for today.** A new pick waits at the top each day, the same for everyone, and the kind of puzzle changes
   from day to day.
-- **Eight games of its own**, with no ads, that work offline: Solitaire, FreeCell, Tri Peaks, a jigsaw, a word search,
+- **Nine games of its own**, with no ads, that work offline: Solitaire, FreeCell, Tri Peaks, a jigsaw, a word search,
   a logic puzzle called Flower Beds, Hidden Pictures, where numbers say which squares to fill until a picture appears,
-  and Matching Tiles, a mahjong solitaire with little drawings that nobody can get stuck in. The word search has Christmas words in season, and a new theme each day the rest of the year.
+  Matching Tiles, a mahjong solitaire with little drawings that nobody can get stuck in, and a Little Crossword. The
+  word search has Christmas words in season, and a new theme each day the rest of the year.
 - **About two dozen more around the web.** They're good free ones, and each says which website it opens.
 - **A daily game to compare.** Each of its own games starts with one that's the same for everyone that day, and the
   result can be shared without giving anything away.
@@ -50,6 +51,8 @@ Some of the more interesting parts:
   same reasoning gives the hints.
 - **A mahjong that can't be lost.** [`tiles.js`](tiles.js) deals by taking the stacks apart two tiles at a time, with each
   picture on exactly two. So any pair you clear can only open things up, and it needs no solver, undo or reshuffle.
+- **A crossword a day from one list of words.** [`crossword.js`](crossword.js) fills a new grid from about 630 friendly
+  words and clues, stepping back whenever it gets stuck. Words take turns sitting out, so none comes back too soon.
 - **A jigsaw cut on the spot.** [`jigsaw.js`](jigsaw.js) cuts each picture into interlocking pieces in the browser,
   sized for the screen, and moves the loose pieces beside the picture when a tablet is turned.
 
@@ -103,6 +106,7 @@ GitHub, even from a phone.
 | The puzzles, the Christmas dates, the holiday greetings, and who gets a text when someone asks for a puzzle | `puzzles.js` |
 | The small drawing for a puzzle (an emoji works too) | `pictures.js` |
 | The words and themes in the word search | the top of `word-search.js` |
+| The words and clues in the Little Crossword | `crossword-words.js` |
 | The small pictures in Hidden Pictures | the top of `hidden-pictures.js` |
 | The drawings and table shapes in Matching Tiles | the top of `tiles.js` |
 | The jigsaw pictures | `jigsaw/`, listed at the top of `jigsaw.js` and in `sw.js` |

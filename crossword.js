@@ -1,0 +1,295 @@
+// Little Crossword: eight or ten short words, with a new one every day. The words and clues are in crossword-words.js.
+(function () {
+  "use strict";
+  var SIZE = 7, URL_HERE = "crossword.html";
+
+  // Where the letters go. Every word is 3 to 5 letters and crosses at least two others.
+  var SHAPES = [
+    "..ooooo ..o...o ..o.ooo o.o.o.o ooo.o.. o...o.. ooooo..",
+    "....ooo ....o.o o.ooooo o.o.o.o ooooo.o o.o.... ooo....",
+    "...oooo ....o.o ..ooooo o.o.o.o ooooo.. o.o.... oooo...",
+    "..ooooo ....o.o o.ooooo o.o.o.o ooooo.o o.o.... ooooo..",
+    "ooooo.. o...o.. ooo.ooo o.o.o.o ooo.ooo ..o...o ..ooooo",
+    "ooooo.. o...o.. o..oooo o.o.o.o oooo..o ..o...o ..ooooo",
+    "oooo... o.o.... o.ooooo o.o.o.o ooooo.o ....o.o ...oooo",
+    "ooooo.. o...o.. o...ooo o.o.o.o ooo...o ..o...o ..ooooo",
+    "ooo.... o.o.... o.ooooo o.o.o.o ooooo.o ....o.o ....ooo"
+  ];
+
+  var daily = window.daily, christmas = window.dressPage(); // from look.js
+  var $ = function (id) { return document.getElementById(id); };
+  var grid = $("grid");
+
+  // ---- Making a crossword ----
+  function read(text) {
+    var clues = {};
+    text.trim().split("\n").forEach(function (line) {
+      var parts = line.split("|");
+      if (parts.length === 2) clues[parts[0].trim()] = parts[1].trim();
+    });
+    return clues;
+  }
+  var CLUES = read(window.CROSSWORD), FESTIVE = christmas ? read(window.CROSSWORD_CHRISTMAS) : {};
+  function clueFor(word) { return FESTIVE[word] || CLUES[word]; }
+  function shuffle(list, random) {
+    for (var i = list.length - 1; i > 0; i--) {
+      var j = Math.floor(random() * (i + 1)), swap = list[i];
+      list[i] = list[j];
+      list[j] = swap;
+    }
+    return list;
+  }
+
+  // The places for words: { across: true, cells: [square numbers], number }.
+  function places(open) {
+    var found = [];
+    [true, false].forEach(function (across) {
+      for (var line = 0; line < SIZE; line++) {
+        var cells = [];
+        for (var n = 0; n <= SIZE; n++) {
+          var i = across ? line * SIZE + n : n * SIZE + line;
+          if (n < SIZE && open[i]) { cells.push(i); continue; }
+          if (cells.length > 1) found.push({ across: across, cells: cells });
+          cells = [];
+        }
+      }
+    });
+    var number = 0, numbers = {};
+    open.forEach(function (o, i) {
+      if (found.some(function (p) { return p.cells[0] === i; })) numbers[i] = ++number;
+    });
+    found.forEach(function (p) { p.number = numbers[p.cells[0]]; });
+    return found;
+  }
+  // BELL and BELLS, or SNOW and SNOWY, shouldn't meet.
+  function alike(a, b) { return a.indexOf(b) === 0 || b.indexOf(a) === 0; }
+
+  // Each word sits out two days of every three, so none comes back too soon.
+  function isIn(word, turn) {
+    var sum = turn;
+    for (var i = 0; i < word.length; i++) sum += word.charCodeAt(i) * (i + 1);
+    return sum % 3 === 0;
+  }
+
+  function build(random, turn) {
+    var festive = Object.keys(FESTIVE);
+    for (;;) {
+      var open = SHAPES[Math.floor(random() * SHAPES.length)].replace(/ /g, "").split("").map(function (c) { return c === "o"; });
+      var all = places(open), letters = [], used = [], tries = 0;
+      var words = shuffle(Object.keys(CLUES).filter(function (w) { return !(w in FESTIVE); }).concat(festive).filter(function (w) { return isIn(w, turn); }), random);
+      var fits = function (place, word) {
+        return word.length === place.cells.length && !used.some(function (u) { return alike(u, word); }) &&
+          place.cells.every(function (i, n) { return !letters[i] || letters[i] === word[n]; });
+      };
+      // Fill the place with the fewest choices first, and step back when one has none.
+      var fill = function (left) {
+        if (!left.length) return true;
+        if (++tries > 400) return false;
+        var best = null, choices = null;
+        left.forEach(function (p) {
+          // At Christmas, two that don't cross are festive for certain.
+          var some = words.filter(function (w) { return fits(p, w) && (!p.festive || w in FESTIVE); });
+          if (!choices || some.length < choices.length) { best = p; choices = some; }
+        });
+        return choices.some(function (word) {
+          var before = best.cells.map(function (i) { return letters[i]; });
+          best.cells.forEach(function (i, n) { letters[i] = word[n]; });
+          used.push(word);
+          best.word = word;
+          if (fill(left.filter(function (p) { return p !== best; }))) return true;
+          used.pop();
+          best.cells.forEach(function (i, n) { letters[i] = before[n]; });
+          return false;
+        });
+      };
+      if (festive.length) shuffle(all.filter(function (p) { return p.across; }), random).slice(0, 2).forEach(function (p) { p.festive = true; });
+      if (!fill(all)) continue;
+      // Start over if a clue has another answer in it.
+      var clues = " " + all.map(function (p) { return clueFor(p.word); }).join(" ").toUpperCase().replace(/[^A-Z]+/g, " ") + " ";
+      if (!used.some(function (w) { return clues.indexOf(" " + w + " ") >= 0; })) return { places: all, letters: letters };
+    }
+  }
+
+  // ---- Playing ----
+  // state.letters: what's been typed, by square. Everyone gets the same one each day, and round counts the extra ones.
+  function fresh(round) { return { day: daily.today, round: round, letters: {}, hints: 0 }; }
+  var state = null, puzzle, cells = {}, here = 0, word = null, wrong = -1;
+  try { state = JSON.parse(localStorage.getItem("crossword")); } catch (e) {}
+  if (!state || state.day !== daily.today || !state.letters) state = fresh(daily.done(URL_HERE) ? 1 : 0);
+  function save() { try { localStorage.setItem("crossword", JSON.stringify(state)); } catch (e) {} }
+  // From an extra one, the button goes back to today's until that's finished. kept: today's, as it was left.
+  function toTodays() { return state.round > 0 && !daily.done(URL_HERE); }
+  function another() {
+    var before = state;
+    if (toTodays()) state = before.kept || fresh(0);
+    else {
+      state = fresh(Math.max(before.round, before.last || 0) + 1);
+      if (!before.round) state.kept = before;
+    }
+    state.last = Math.max(before.round, state.round); // so an extra one never comes up twice
+  }
+
+  function squares() { return Object.keys(cells).map(Number); }
+  function isEmpty(i) { return !state.letters[i]; }
+  function isRight(i) { return state.letters[i] === puzzle.letters[i]; }
+  function finished() { return squares().every(isRight); }
+  function wordsAt(i) { return puzzle.places.filter(function (p) { return p.cells.indexOf(i) >= 0; }); }
+  function named(p) { return p.number + " " + (p.across ? "across" : "down"); }
+  function say(words) { $("say").textContent = words; }
+
+  function go(i, place) {
+    here = i;
+    word = place || wordsAt(i).filter(function (p) { return p === word || (word && p.across === word.across); })[0] || wordsAt(i)[0];
+    show();
+  }
+  // Start a word at its first empty square.
+  function begin(place) {
+    var empty = place.cells.filter(isEmpty);
+    go(empty.length ? empty[0] : place.cells[0], place);
+  }
+  function step(by) {
+    var all = puzzle.places;
+    begin(all[(all.indexOf(word) + by + all.length) % all.length]);
+  }
+
+  function draw() {
+    puzzle = build(daily.from(state.day * 1000 + 900 + state.round), state.day + state.round);
+    $("day").textContent = state.round ? "An extra one" : "Today’s crossword, the same for everyone";
+    grid.textContent = "";
+    cells = {};
+    for (var i = 0; i < SIZE * SIZE; i++) {
+      var open = !!puzzle.letters[i], box = document.createElement(open ? "button" : "i");
+      grid.appendChild(box);
+      if (!open) continue;
+      box.type = "button";
+      box.setAttribute("data-cell", i);
+      box.innerHTML = "<b></b>";
+      cells[i] = box;
+    }
+    puzzle.places.forEach(function (p) { cells[p.cells[0]].setAttribute("data-number", p.number); });
+    wrong = -1;
+    say("");
+    word = null;
+    begin(puzzle.places.filter(function (p) { return p.cells.some(isEmpty); })[0] || puzzle.places[0]);
+  }
+
+  function show() {
+    squares().forEach(function (i) {
+      var box = cells[i], letter = state.letters[i] || "";
+      box.lastChild.textContent = letter;
+      box.className = i === here ? "here" : word.cells.indexOf(i) >= 0 ? "word" : "";
+      if (i === wrong) box.className += " wrong";
+      box.setAttribute("aria-pressed", String(i === here));
+      box.setAttribute("aria-label", (letter || "Empty") + ", row " + (Math.floor(i / SIZE) + 1) + ", column " + (i % SIZE + 1) + ", " +
+        wordsAt(i).map(named).join(" and "));
+    });
+    $("clue").textContent = "";
+    var label = document.createElement("b");
+    label.textContent = named(word).replace("a", "A").replace("d", "D");
+    $("clue").appendChild(label);
+    $("clue").appendChild(document.createTextNode(clueFor(word.word)));
+
+    var won = finished();
+    $("clues").hidden = $("keys").hidden = $("hint").hidden = won;
+    if (won && !state.round) daily.finish(URL_HERE);
+    $("next").textContent = toTodays() ? "Today’s crossword" : "New crossword";
+    if (!won) return;
+    squares().forEach(function (i) { cells[i].className = ""; });
+    daily.note($("say"), { game: "Little Crossword", url: URL_HERE, title: "You solved it!", today: !state.round, result: [
+      puzzle.places.map(function () { return christmas ? "🎄" : "✏️"; }).join(""),
+      "All " + puzzle.places.length + " words, " + (state.hints ? state.hints + (state.hints === 1 ? " hint" : " hints") : "no hints")] });
+  }
+
+  // Put a letter in the square, and go on to the next one that's empty.
+  function put(letter) {
+    if (finished()) return;
+    if (here === wrong) wrong = -1;
+    state.letters[here] = letter;
+    save();
+    say("");
+    if (finished()) {
+      show();
+      return daily.celebrate();
+    }
+    var after = word.cells.slice(word.cells.indexOf(here) + 1).concat(word.cells), next = after.filter(isEmpty)[0];
+    if (next !== undefined) return go(next, word);
+    var order = puzzle.places, from = order.indexOf(word);
+    var open = order.slice(from).concat(order).filter(function (p) { return p.cells.some(isEmpty); })[0];
+    if (open) return begin(open);
+    show();
+    say("It’s full, but a letter or two isn’t right. A hint will find it.");
+  }
+  function rub() {
+    if (finished()) return;
+    say("");
+    if (isEmpty(here)) here = word.cells[Math.max(0, word.cells.indexOf(here) - 1)];
+    if (here === wrong) wrong = -1;
+    delete state.letters[here];
+    save();
+    show();
+  }
+
+  grid.addEventListener("click", function (e) {
+    var box = e.target.closest("[data-cell]");
+    if (!box || finished()) return;
+    var i = Number(box.getAttribute("data-cell")), other = wordsAt(i).filter(function (p) { return p !== word; })[0];
+    say("");
+    go(i, i === here ? other || word : null); // a second tap turns the corner
+  });
+
+  ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"].forEach(function (row) {
+    row.split("").forEach(function (letter) {
+      var key = document.createElement("button");
+      key.type = "button";
+      key.textContent = letter;
+      if (letter === "A" || letter === "Z") key.className = letter.toLowerCase();
+      key.addEventListener("click", function () { put(letter); });
+      $("keys").appendChild(key);
+    });
+  });
+  var eraser = document.createElement("button");
+  eraser.type = "button";
+  eraser.className = "rub";
+  eraser.textContent = "⌫";
+  eraser.setAttribute("aria-label", "Erase");
+  eraser.addEventListener("click", rub);
+  $("keys").appendChild(eraser);
+
+  // A computer's or tablet's own keyboard works too.
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || finished()) return;
+    var arrow = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -SIZE, ArrowDown: SIZE }[e.key];
+    if (/^[a-z]$/i.test(e.key)) put(e.key.toUpperCase());
+    else if (e.key === "Backspace") rub();
+    else if (arrow) {
+      var to = here + arrow, across = Math.abs(arrow) === 1;
+      if (!cells[to] || (across && Math.floor(to / SIZE) !== Math.floor(here / SIZE))) return;
+      go(to, wordsAt(to).filter(function (p) { return p.across === across; })[0]);
+    } else return;
+    e.preventDefault();
+  });
+
+  $("back").addEventListener("click", function () { step(-1); });
+  $("on").addEventListener("click", function () { step(1); });
+  $("hint").addEventListener("click", function () {
+    state.hints++;
+    var bad = squares().filter(function (i) { return !isEmpty(i) && !isRight(i); })[0];
+    if (bad !== undefined) {
+      save();
+      wrong = bad;
+      go(bad);
+      return say("This letter isn’t right. Type another over it.");
+    }
+    if (!isEmpty(here)) begin(word.cells.some(isEmpty) ? word : puzzle.places.filter(function (p) { return p.cells.some(isEmpty); })[0]);
+    put(puzzle.letters[here]);
+  });
+  $("next").addEventListener("click", function () {
+    another();
+    save();
+    draw();
+    scrollTo(0, 0);
+  });
+
+  draw();
+  document.documentElement.classList.remove("waiting"); // drawn, so nothing will jump
+})();
