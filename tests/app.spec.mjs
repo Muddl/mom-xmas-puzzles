@@ -1971,6 +1971,18 @@ test("Trivia", { tag: "@tablet" }, async ({ page }) => {
   });
 });
 
+test("The longest trivia questions fit on a small tablet held sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 600 });
+  await page.goto("trivia.html");
+  for (const [question, ...answers] of questionsIn("TRIVIA").concat(questionsIn("TRIVIA_CHRISTMAS")).sort((a, b) => b[0].length - a[0].length).slice(0, 6)) {
+    await page.evaluate(([question, answers]) => {
+      document.getElementById("question").textContent = question;
+      document.querySelectorAll("#answers button").forEach((b, i) => { b.textContent = answers[i]; });
+    }, [question, answers]);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), question).toBeLessThanOrEqual(0);
+  }
+});
+
 test("Every trivia question is asked before one comes round again", async ({ page }) => {
   for (const name of ["TRIVIA", "TRIVIA_CHRISTMAS"]) await step(page, `${name}: a question and four different answers on every line`, () => {
     const all = questionsIn(name);

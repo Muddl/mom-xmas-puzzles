@@ -20,7 +20,7 @@ What does Ralphie want for Christmas in “A Christmas Story”?|A BB gun|A bicy
 Which singer made “White Christmas” a hit in 1942?|Bing Crosby|Frank Sinatra|Nat King Cole|Dean Martin
 Who wrote the song “White Christmas”?|Irving Berlin|Cole Porter|George Gershwin|Johnny Marks
 In “Elf,” which city does Buddy travel to?|New York|Chicago|Boston|Philadelphia
-What are the four main food groups for elves, according to Buddy: candy, candy canes, candy corn and what?|Syrup|Cookies|Sprinkles|Marshmallows
+Buddy’s four food groups in “Elf” are candy, candy canes, candy corns and what?|Syrup|Cookies|Sprinkles|Marshmallows
 Who recorded “All I Want for Christmas Is You” in 1994?|Mariah Carey|Whitney Houston|Celine Dion|Amy Grant
 Which plant do people kiss under?|Mistletoe|Holly|Ivy|Poinsettia
 Which country does the poinsettia come from?|Mexico|Brazil|Spain|Kenya
