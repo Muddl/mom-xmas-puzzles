@@ -74,10 +74,9 @@ window.APP = {
       about: "Made just for you. Find eight Christmas words, with new ones every day." },
 
     { name: "Christmas Trivia", group: "Christmas", picture: "ornament", christmas: true,
-      url: "https://giftlist.com/tools/christmas-trivia",
-      time: "5 minutes", level: "Gentle", daily: false,
-      about: "Ten questions about Christmas movies, music, food and traditions.",
-      tip: "Tap “Start the Quiz”." },
+      url: "trivia.html?set=christmas",
+      time: "3 minutes", level: "Gentle",
+      about: "Made just for you. Seven questions about Christmas movies, songs, food and traditions." },
 
     { name: "Naughty or Nice?", group: "Christmas", picture: "stocking", christmas: true,
       url: "https://www.merriam-webster.com/games/naughty-or-nice",
@@ -173,11 +172,9 @@ window.APP = {
       time: "5 minutes", level: "Gentle",
       about: "Place dominoes so the dots follow the rules on the board." },
 
-    { name: "Krillion", group: "Trivia and logic", picture: "waves",
-      url: "https://krillion.io/",
-      time: "4 minutes", level: "Medium",
-      about: "Seven quick questions against the clock. Unusual answers score the most.",
-      tip: "Tap “Begin Descent”." },
+    { name: "Trivia", group: "Trivia and logic", picture: "question", url: "trivia.html",
+      time: "3 minutes", level: "Gentle",
+      about: "Made just for you. Seven questions about a little of everything, with new ones every day." },
 
     { name: "Catfishing", group: "Trivia and logic", picture: "fish",
       url: "https://catfishing.net/",
