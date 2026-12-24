@@ -57,7 +57,7 @@
   function pickedBy(id) {
     var now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
     var pick = (Array.isArray(window.PICKS) ? window.PICKS : []).filter(function (p) {
-      return p && Date.parse(p.from) <= today && String(p.link).split("#")[1] === id;
+      return p && p.link && Date.parse(p.from) <= today && String(p.link).split("#")[1] === id;
     })[0];
     return pick && (pick.by || window.APP && window.APP.helper || "Someone");
   }

@@ -52,6 +52,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .one .picture{background:var(--paper);width:3.3rem;height:3.3rem;max-width:20vw;max-height:20vw}
 .words-of{flex:1 1 6.6rem;min-width:0}
 .today .one h3{margin:0;font-family:inherit;font-weight:700;font-size:1.3rem;line-height:1.1;overflow-wrap:anywhere}
+/* Someone's pick, above the three */
+#pick .one{width:100%;margin:.2rem 0 1.1rem;box-shadow:inset 0 0 0 2px var(--gold,#D9A441)}
+#pick b{display:block;font-size:1.3rem;line-height:1.1;overflow-wrap:anywhere}
+#pick .picture{margin:0}
 .one .meta{display:block;margin-top:.1rem;font-size:1.02rem;line-height:1.2}
 .one .go{flex:none;margin-left:auto;padding:.5rem 1.05rem;border-radius:2rem;background:var(--button);color:#fff;font-weight:700}
 .one.got .go{padding:0 .5rem;background:none;color:var(--good)}
@@ -74,8 +78,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .tile:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;text-align:left;gap:.9rem;padding:.7rem 1rem}
 .tile:last-child:nth-child(odd) .picture{width:3.4rem;height:3.4rem;margin:0}
 .tile b{display:block;font-size:1.25rem;line-height:1.15}
-.pick-tile{flex-direction:row;gap:.9rem;margin-top:1rem;padding:.7rem 1rem;text-align:left}
-.pick-tile .picture{width:3.4rem;height:3.4rem;margin:0}
 .pick>.tile.garden-tile{width:100%;margin-top:.75rem;padding:.8rem 1rem .7rem;flex-direction:column;text-align:center}
 .garden-tile b{display:inline;margin-right:.4rem}
 .bed{display:flex;justify-content:center;align-items:flex-end;width:100%;height:4.2rem;margin-bottom:.4rem;border-bottom:.35rem solid var(--sage);border-radius:0 0 .3rem .3rem}
@@ -232,7 +234,7 @@ footer a{display:inline-block;padding:.35rem .2rem;color:inherit;text-underline-
   main:not(.search)>header,main:not(.search)>footer{grid-column:1/-1}
   main:not(.search) h1{font-size:2.8rem}
   .pick .choose{margin-top:.4rem}
-  main:not(.search)>.today,main:not(.search)>.pick-tile{grid-column:1}
+  main:not(.search)>.today{grid-column:1}
   main:not(.search)>.pick{grid-column:2;grid-row:2/span 3}
 }
 @media (hover:hover){
@@ -241,7 +243,7 @@ footer a{display:inline-block;padding:.35rem .2rem;color:inherit;text-underline-
 }
 /* With room beside it, today's three stays in view while the list goes by. */
 @media (min-width:46rem) and (min-height:48rem){
-  main:not(.search):not(:has(>.pick-tile:not([hidden])))>.today{grid-row:2/span 3;position:sticky;top:1rem;align-self:start}
+  main:not(.search)>.today{grid-row:2/span 3;position:sticky;top:1rem;align-self:start}
 }
 
 /* ---- The Christmas look. app.js adds "christmas" to <html> on the dates in puzzles.js. ---- */

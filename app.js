@@ -152,7 +152,7 @@
   function pile(part) { return puzzles.filter(function (p) { return partOf(p) === part && p.daily !== false && !website(p); }); }
   var skipped = 0; // how many times "Three more" was tapped
   function threeFor(d) {
-    var day = dayNumber(d), special = specialFor(d), three = [];
+    var day = dayNumber(d), special = specialFor(d), holiday = window.holidayOn && window.holidayOn(d), three = [];
     PARTS.forEach(function (part, n) {
       var list = pile(part[0]), p;
       if (!list.length) return;
@@ -164,6 +164,8 @@
         p = list[(at + more) % list.length];
         if (more > list.length || !isMarked("urls", p)) left--;
       }
+      // Trivia has the day's own questions on a holiday, and Christmas Trivia hasn't, so New Year's asks about New Year's.
+      if (p.name === "Christmas Trivia" && holiday && holiday.today) p = puzzles.filter(function (q) { return q.name === "Trivia"; })[0] || p;
       three.push({ puzzle: p, part: part[1] });
     });
     return three;
@@ -434,21 +436,45 @@
   function showPick() {
     var spot = $("pick"), today = dayNumber(new Date());
     if (!spot) return;
-    var now = (Array.isArray(window.PICKS) ? window.PICKS : []).filter(function (p) {
+    if (spot.tagName === "A") { // a copy of the page saved before the pick moved up under the rainbow
+      spot.parentNode.removeChild(spot);
+      spot = el("div");
+      spot.id = "pick";
+      $("today").parentNode.insertBefore(spot, $("today").parentNode.firstChild);
+    }
+    var game, now = (Array.isArray(window.PICKS) ? window.PICKS : []).filter(function (p) {
       var first = Date.parse(p && p.from) / 86400000; // the same count of days as dayNumber
-      return today >= first && today < first + (p.days || 7) && /#[\w-]+Z$/.test(p.link);
+      return today >= first && today < first + (p.days || 7) && (/#[\w-]+Z$/.test(p.link) || gameNamed(p.game));
     }).sort(function (a, b) { return a.from < b.from ? -1 : 1; }).pop();
     spot.hidden = !now;
-    if (!now) return;
-    var id = now.link.replace(/^[^#]*#/, "").replace(/[^\w-]/g, ""), words = el("span");
-    var done = (load("letter", {}).games || []).some(function (g) { return g && g.id === id && g.done; });
-    spot.href = "letter.html#" + id;
     spot.textContent = "";
-    words.appendChild(el("b", "", (now.by || app.helper || "Someone") + "’s pick"));
-    words.appendChild(el("span", "count", done ? "You finished it" : "A word search with a note inside"));
-    spot.appendChild(window.drawPicture("envelope"));
-    spot.appendChild(words);
+    if (!now) return;
+    var whose = (now.by || app.helper || "Someone") + "’s pick", words = el("span", "words-of"), row, done;
+    if (game = gameNamed(now.game)) {
+      // One from the list opens its details first, with what to tap when it's on another website.
+      row = el("button", "one");
+      row.type = "button";
+      row.setAttribute("aria-haspopup", "dialog");
+      row.addEventListener("click", function () { openSheet(whose, [rows([game])], showPick); });
+      done = isMarked("urls", game);
+      row.appendChild(pictureOf(game));
+      words.appendChild(el("b", "", called(game)));
+      words.appendChild(el("span", "meta", done ? "Finished" : whose));
+    } else {
+      var id = now.link.replace(/^[^#]*#/, "").replace(/[^\w-]/g, "");
+      done = (load("letter", {}).games || []).some(function (g) { return g && g.id === id && g.done; });
+      row = el("a", "one");
+      row.href = "letter.html#" + id;
+      row.appendChild(window.drawPicture("envelope"));
+      words.appendChild(el("b", "", whose));
+      words.appendChild(el("span", "meta", done ? "You finished it" : "A word search with a note inside"));
+    }
+    row.appendChild(words);
+    row.appendChild(el("span", "go", done ? "" : "Open"));
+    if (done) { row.classList.add("got"); row.lastChild.innerHTML = CHECK; }
+    spot.appendChild(row);
   }
+  function gameNamed(name) { return puzzles.filter(function (p) { return p.name === name; })[0]; }
 
   // To the page for making a word search out of your own words, and sending it.
   function letterTile() {
