@@ -1165,25 +1165,22 @@ test.describe("Home Screen guide", () => {
 });
 
 // Her Android tablet. Chrome there can ask to install the app; other browsers get steps to follow.
-test("Chrome's setting to darken websites leaves the colors alone", { tag: ["@tablet", "@android"] }, async ({ page, context }) => {
-  // How bright the corner of the page is, from 0 to 765.
-  const brightness = async () => {
-    const shot = (await page.screenshot()).toString("base64");
-    return page.evaluate(async (png) => {
-      const image = new Image(); image.src = "data:image/png;base64," + png; await image.decode();
-      const pen = document.createElement("canvas").getContext("2d"); pen.drawImage(image, 0, 0);
-      const [red, green, blue] = pen.getImageData(2, 2, 1, 1).data;
-      return red + green + blue;
-    }, shot);
-  };
-  await page.goto("./");
-  await (await context.newCDPSession(page)).send("Emulation.setAutoDarkModeOverride", { enabled: true });
+// The cut-down Chromium that tests normally use always darkens, so this one starts the whole browser.
+test("Chrome's setting to darken websites leaves the colors alone", { tag: "@android" }, async ({ playwright, baseURL }) => {
+  const browser = await playwright.chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : { channel: "chromium" });
+  const page = await browser.newPage({ baseURL, serviceWorkers: "block" });
+  await (await page.context().newCDPSession(page)).send("Emulation.setAutoDarkModeOverride", { enabled: true });
   for (const address of ["./", "jigsaw.html", "hidden-pictures.html"]) {
     await page.goto(address);
-    // Right after the setting changes, a picture can come out before the page has been drawn again.
-    await step(page, `${address === "./" ? "The home page" : address.split(".")[0]} stays light`, () =>
-      expect(async () => expect(await brightness()).toBeGreaterThan(500)).toPass({ timeout: 10000 }));
+    const picture = (await page.screenshot()).toString("base64");
+    const [red, green, blue] = await page.evaluate(async (png) => {
+      const image = new Image(); image.src = "data:image/png;base64," + png; await image.decode();
+      const pen = document.createElement("canvas").getContext("2d"); pen.drawImage(image, 0, 0);
+      return [...pen.getImageData(2, 2, 1, 1).data];
+    }, picture);
+    expect(red + green + blue, `${address} stays light in the corner`).toBeGreaterThan(500);
   }
+  await browser.close();
 });
 
 test.describe("On an Android tablet", { tag: ["@tablet", "@android"] }, () => {
