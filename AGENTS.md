@@ -31,7 +31,7 @@ a server.
 | `daily.js` | Shared by our own games: the day's shared puzzle, the finished note and sharing a result |
 | `cards.html`, `cards.js`, `card-rules.js` | The card games. The rules and solvers are apart from the drawing code |
 | `jigsaw.html`, `jigsaw.js`, `jigsaw/` | The jigsaw and its pictures. A test checks that no two pieces of a picture look alike |
-| `word-search.html`, `word-search.js` | The word search: Christmas words in season, a theme a day the rest of the year |
+| `word-search.html`, `word-search.js` | The word search: Christmas words in season, a theme a day the rest of the year, and its own words on six holidays |
 | `flower-beds.html`, `flower-beds.css`, `flower-beds.js` | Flower Beds, the daily logic puzzle. Every garden has one answer, and never needs a guess |
 | `hidden-pictures.html`, `hidden-pictures.css`, `hidden-pictures.js` | Hidden Pictures. The pictures are drawn in letters at the top of the script, and a test checks each can be worked out from its numbers |
 | `tiles.html`, `tiles.css`, `tiles.js` | Matching Tiles, like mahjong solitaire. Each picture is on exactly two tiles, and that is why nobody can get stuck |

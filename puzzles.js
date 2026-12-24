@@ -28,14 +28,20 @@ window.APP = {
     "11 Thursday 4": "Happy Thanksgiving"
   },
 
-  // Force a certain puzzle on a certain day (month-day: puzzle name).
+  // Force a certain puzzle on a certain day (month-day: puzzle name). The word search has its own words on these holidays.
   specialDays: {
     "12-24": "Christmas Word Search",
     "12-25": "Jigsaw Puzzle",
     "12-26": "Matching Tiles",
     "12-27": "Solitaire",
     "12-28": "Little Crossword",
-    "12-29": "Hidden Pictures"
+    "12-29": "Hidden Pictures",
+    "02-14": "Word Search",
+    "05 Sunday 2": "Word Search",
+    "06 Sunday 3": "Word Search",
+    "07-04": "Word Search",
+    "10-31": "Word Search",
+    "11 Thursday 4": "Word Search"
   },
 
   // The drawing on each menu (see pictures.js for the names, or use an emoji).

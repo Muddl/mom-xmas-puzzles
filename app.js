@@ -149,7 +149,7 @@
   }
 
   function startIndex(d) {
-    var special = (app.specialDays || {})[monthDay(d)];
+    var days = app.specialDays || {}, special = days[monthDay(d)] || days[weekdayOfMonth(d)];
     for (var i = 0; i < order.length; i++) if (order[i].name === special) return i;
     return dayNumber(d) % order.length;
   }

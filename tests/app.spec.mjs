@@ -79,6 +79,7 @@ test("Special days", async ({ page }) => {
   await page.goto("./");
   const days = Object.entries(await page.evaluate(() => window.APP.specialDays || {}));
   for (const [day, name] of days) {
+    if (!/^\d\d-\d\d$/.test(day)) continue; // "05 Sunday 2" and the like are in the holiday word search test
     await at(page, `2026-${day}T10:00:00-05:00`);
     await page.reload();
     await step(page, `${day} shows ${name}`, () => expect(today(page)).toHaveText(name));
@@ -224,13 +225,13 @@ test("Asking for a puzzle", async ({ page }) => {
 });
 
 test("A different kind of puzzle each day", async ({ page }) => {
-  await at(page, "2027-02-01T10:00:00-05:00");
+  await at(page, "2027-03-01T10:00:00-05:00"); // a stretch with no special days
   await page.goto("./");
   const daily = await page.evaluate(() => window.APP.puzzles.filter((p) => p.daily !== false && !p.christmas).map((p) => [p.name, p.group]));
   const picks = [];
   await step(page, "All the way round the list, and on to the start again", async () => {
     for (let day = 1; day <= daily.length + 1; day++) {
-      await at(page, Date.UTC(2027, 1, day, 17));
+      await at(page, Date.UTC(2027, 2, day, 17));
       await page.reload();
       picks.push(await today(page).textContent());
     }
@@ -416,6 +417,27 @@ test("The word search after Christmas", { tag: "@tablet" }, async ({ page }) => 
     await page.reload();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Word Search$/);
     await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(theme);
+  });
+});
+
+test("The word search joins in on holidays", async ({ page }) => {
+  for (const [date, holiday] of [["2027-02-14", "Valentine"], ["2027-05-09", "Mother’s Day"], ["2027-06-20", "Father’s Day"],
+    ["2027-07-04", "Fourth of July"], ["2027-10-31", "Halloween"], ["2027-11-25", "Thanksgiving"], ["2028-11-23", "Thanksgiving"]]) {
+    await step(page, `${holiday} words on ${date}, and it's the day's pick`, async () => {
+      await at(page, date + "T10:00:00-05:00");
+      await page.goto("./");
+      await expect(today(page)).toHaveText("Word Search");
+      await page.goto("./word-search.html");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(holiday + " Word Search");
+      await expect(page.locator("#words li")).toHaveCount(8);
+    });
+  }
+  await step(page, "An extra one that day, and the next day's, have ordinary themes", async () => {
+    await page.getByRole("button", { name: "New word search" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(/Thanksgiving/);
+    await at(page, "2028-11-24T10:00:00-05:00");
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(/Thanksgiving/);
   });
 });
 
