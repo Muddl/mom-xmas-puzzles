@@ -43,21 +43,30 @@ try {
   await page.goto(site + "/move.html");
   await page.getByText("2 favorites").waitFor();
   step("Still there on another page of the site");
-  await context.close();
 
-  // A real incoming text. The emulator only takes short ones, so this asks one thing: is the link something to tap?
-  const short = execFileSync("node", ["tests/devices/links.mjs", "300"], { encoding: "utf8" }).trim();
-  adb("emu", "sms", "send", "5555550100", short);
+  // A real incoming text, tapped in Messages.
+  const text = execFileSync("node", ["tests/devices/links.mjs", "800"], { encoding: "utf8" }).trim();
+  adb("emu", "sms", "send", "5555550100", text);
   await wait(5);
   adb("shell", "am start -a android.intent.action.MAIN -c android.intent.category.APP_MESSAGING");
   await wait(10);
   if (words().includes("Use Messages without an account")) tap(/^Use Messages without an account$/);
   await wait(5);
-  console.log("SCREEN " + JSON.stringify(words()));
   tap(/555.*0100/);
   await wait(5);
   picture("messages");
-  console.log("SCREEN " + layout().replace(/<node/g, "\nSCREEN <node"));
+  tap(/^http:/);
+  let texted;
+  for (let tries = 0; tries < 20 && !texted; tries++) {
+    await wait(1);
+    texted = context.pages().find((p) => p.url().includes("move.html#"));
+  }
+  if (!texted) throw new Error("Tapping the link in the text didn't open it");
+  if (texted.url() !== text) throw new Error("The text kept " + texted.url().length + " of " + text.length + " letters");
+  await texted.getByRole("heading", { name: "Bring this in?" }).waitFor();
+  picture("from-messages");
+  step("A link in a text opened whole, " + text.length + " letters");
+  await context.close();
 } catch (e) {
   picture("lost");
   try { console.log("SCREEN " + JSON.stringify(words())); } catch {}
