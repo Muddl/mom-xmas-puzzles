@@ -310,6 +310,14 @@ test("Something not working? on an Android tablet lets them pick how to send it"
   expect(await page.evaluate(() => window.sent)).toBe("Something isn’t working in my puzzles (Android, Chrome). What happened: ");
 });
 
+test("Holding a button doesn't select its words", async ({ page }) => {
+  for (const address of PAGES) await step(page, nameOf(address), async () => {
+    await page.goto(address);
+    await settled(page);
+    expect(await page.locator("button").evaluateAll((all) => all.filter((b) => getComputedStyle(b).userSelect !== "none" && getComputedStyle(b).webkitUserSelect !== "none").length)).toBe(0);
+  });
+});
+
 test("Menus have our own games first, then the ones on other websites", async ({ page }) => {
   await page.goto("./");
   const menus = await page.evaluate(() => [...document.querySelectorAll("[data-menu]")].map((b) => b.dataset.menu).filter((name) => window.APP.puzzles.some((p) => p.group === name)));

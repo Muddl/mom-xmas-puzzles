@@ -42,7 +42,7 @@ h1{font-size:min(2.1rem,8.8vw);line-height:1.1;overflow-wrap:anywhere}
 
 .play,button.play{display:block;transition:transform .15s;margin-top:1.1rem;padding:.9rem 1rem;border-radius:1rem;background:var(--button);color:#fff;font-weight:700;font-size:1.35rem;text-decoration:none}
 .play:active{background:var(--button-down)}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 /* A quieter button. The clear edge keeps two of them apart, and is part of what can be tapped. */
 .quiet{min-height:48px;padding:.4rem 1.1rem;border:2px solid transparent;border-radius:2rem;background:var(--tile) padding-box;font-weight:700;line-height:1.2;color:var(--terracotta-deep);text-align:center;text-decoration:none;transition:transform .15s}
 .choices .quiet,.map-buttons .quiet{background-color:var(--paper)}
