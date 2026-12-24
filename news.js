@@ -11,7 +11,7 @@ window.NEWS = [
     { picture: "calendar", title: "One after another", words: "When you finish a puzzle, there’s another kind to try, one tap away." },
     { picture: "door", title: "No surprises", words: "Today’s puzzle is always one of our own now. Games on other websites have their own place in the menus." },
     { picture: "moon", title: "Dark colors", words: "Easier on the eyes at night. Pick Dark in Options, or let it follow your phone." },
-    { picture: "calendar", title: "Holidays all year", words: "Valentine’s Day, Halloween, Thanksgiving and more each bring their own colors, drawings, word games and trivia." },
+    { picture: "calendar", title: "Holidays all year", words: "Valentine’s Day, Halloween, Thanksgiving and more each bring their own colors, drawings, word games, trivia and confetti." },
     { picture: "jigsaw", title: "Six new jigsaws", words: "The beach, a steam train, frogs on a pond, a flower shop, a kitchen full of pies, and a kitten in the knitting.", url: "jigsaw.html" },
     { picture: "question", title: "More trivia and places", words: "Hundreds of new questions, and new places to pin, join in the day after Christmas." },
     { picture: "tangle", title: "Untangle", words: "Slide things around until no strings cross.", url: "untangle.html" },

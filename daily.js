@@ -45,23 +45,50 @@
     };
   }
 
+  // What comes down with the confetti: a holiday's own drawings, or snowflakes at Christmas. A day of remembrance, which has no greeting, has none.
+  var FLAKE = '<g fill="none" stroke="#5F93A8" stroke-width="3.6" stroke-linecap="round">' + [0, 60, 120, 180, 240, 300].map(function (n) { return '<path transform="rotate(' + n + ' 24 24)" d="M24 24V4M18 7l6 6 6-6"/>'; }).join("") + "</g>";
+  function treats() {
+    var holiday = window.holiday;
+    if (holiday && holiday.greeting && window.holidayArt) return holiday.art.filter(function (name) { return name !== "flag"; }).map(window.holidayArt).filter(Boolean); // the flag never falls
+    return document.documentElement.classList.contains("christmas") ? [FLAKE] : [];
+  }
+  // One firework: sparks fly out from a spot, and fade.
+  function firework(x, y, color, delay) {
+    for (var i = 0; i < 16; i++) {
+      var spark = document.createElement("i"), turn = i / 16 * 2 * Math.PI, far = i % 2 ? 62 : 104;
+      spark.className = "confetti spark";
+      spark.setAttribute("aria-hidden", "true");
+      spark.style.cssText = "position:fixed;z-index:200;pointer-events:none;left:" + x + "%;top:" + y + "%;width:9px;height:9px;border-radius:9px;background:" + color;
+      document.body.appendChild(spark);
+      var there = Math.round(Math.cos(turn) * far) + "px,", down = Math.round(Math.sin(turn) * far);
+      spark.animate([{ transform: "scale(.4)", opacity: 0 }, { opacity: 1, offset: .08 }, { transform: "translate(" + there + down + "px) scale(1)", opacity: 1, offset: .6, easing: "ease-in" },
+        { transform: "translate(" + there + (down + 34) + "px) scale(.2)", opacity: 0 }], { duration: 1500, delay: delay, easing: "cubic-bezier(.1,.7,.3,1)", fill: "both" }).onfinish = spark.remove.bind(spark);
+    }
+  }
+
   // A handful of confetti. Its look is set here, so it works even beside a stylesheet saved before an update.
   function celebrate() {
     var words = document.querySelector(".note-done"), still = document.documentElement.classList.contains("still");
     if (words) words.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
     if (still || !document.body.animate) return;
-    var colors = ["#D9A441", "#AE2F2A", "#5E8262", "#B9532F", "#F3D9A6"];
+    var falling = treats(), colors = ["#D9A441", "#AE2F2A", "#5E8262", "#B9532F", "#F3D9A6"];
     for (var i = 0; i < 36; i++) {
       var bit = document.createElement("i"), wide = 7 + i % 4 * 2;
       bit.className = "confetti";
       bit.setAttribute("aria-hidden", "true");
       bit.style.cssText = "position:fixed;z-index:200;top:-20px;pointer-events:none;left:" + (i * 29 + 3) % 100 + "%;width:" + wide +
         "px;height:" + (i % 3 ? wide * 1.6 : wide) + "px;border-radius:" + (i % 3 ? 2 : 9) + "px;background:" + colors[i % 5];
+      if (falling.length && i % 3 === 0) {
+        bit.innerHTML = '<svg viewBox="0 0 48 48" width="100%" height="100%">' + falling[i / 3 % falling.length] + "</svg>";
+        bit.style.width = bit.style.height = "30px";
+        bit.style.background = "none";
+      }
       document.body.appendChild(bit);
       bit.animate([{ transform: "none", opacity: 1 }, { opacity: 1, offset: .75 },
         { transform: "translate(" + (i % 7 - 3) * 22 + "px," + (innerHeight * .75 + i % 5 * 40) + "px) rotate(" + (i % 2 ? 540 : -620) + "deg)", opacity: 0 }],
         { duration: 1900 + i % 6 * 260, delay: i % 9 * 70, easing: "cubic-bezier(.2,.5,.5,1)", fill: "both" }).onfinish = bit.remove.bind(bit);
     }
+    if (window.holiday && window.holiday.fireworks) [[26, 24], [74, 34], [48, 16]].forEach(function (at, n) { firework(at[0], at[1], ["#C93B4E", "#E3B24A", "#4F7CA6"][n], 200 + n * 480); });
   }
 
   // Small movements, the same in every game, and off with the animations switch: "pop" when something fits, "shake" when it
