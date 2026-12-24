@@ -104,10 +104,10 @@
     return line;
   }
 
-  // Christmas puzzles are only offered while the Christmas look is on.
+  // Some puzzles are only offered while the Christmas look is on, and some only while it's off.
   var puzzles = [], groups = [], order = [];
   function choosePuzzles(christmas) {
-    puzzles = app.puzzles.filter(function (p) { return christmas || !p.christmas; });
+    puzzles = app.puzzles.filter(function (p) { return p.christmas === undefined || p.christmas === christmas; });
     groups = [];
     puzzles.forEach(function (p) { if (groups.indexOf(p.group) < 0) groups.push(p.group); });
     order = rotation();

@@ -8,11 +8,26 @@
     return document.head.appendChild(missing);
   }
 
-  // Add or remove words here: 4 to 8 letters, capitals, no spaces.
-  var WORDS = ["SANTA", "SLEIGH", "HOLLY", "CANDLE", "ANGEL", "STAR", "TINSEL", "COCOA", "CAROLS",
-    "MITTENS", "REINDEER", "STOCKING", "WREATH", "GARLAND", "SNOWMAN", "COOKIES", "PRESENT", "RIBBON",
-    "BELLS", "CANDY", "ELVES", "JOLLY", "MERRY", "NUTMEG", "EGGNOG", "PINECONE", "ICICLE", "CHIMNEY",
-    "SPRUCE", "SCARF", "NOEL", "GIFTS", "COZY", "FAMILY", "DRUMMER", "TURTLE", "YULETIDE", "PUDDING"];
+  // Add or remove words here: 4 to 8 letters, capitals, no spaces, at least a dozen to a theme.
+  // The Christmas ones are used while the Christmas look is on. After that, each day takes the next theme.
+  var CHRISTMAS = "SANTA SLEIGH HOLLY CANDLE ANGEL STAR TINSEL COCOA CAROLS MITTENS REINDEER STOCKING WREATH GARLAND SNOWMAN " +
+    "COOKIES PRESENT RIBBON BELLS CANDY ELVES JOLLY MERRY NUTMEG EGGNOG PINECONE ICICLE CHIMNEY SPRUCE SCARF NOEL GIFTS COZY " +
+    "FAMILY DRUMMER TURTLE YULETIDE PUDDING";
+  var THEMES = {
+    Garden: "DAISY TULIP ROSE TROWEL SEEDS BLOOM PETAL LILAC PANSY ZINNIA SPROUT BASKET LADYBUG WATERING MARIGOLD LAVENDER SUNSHINE HEDGE PEONY IRIS",
+    Kitchen: "SPOON WHISK KETTLE APRON RECIPE SKILLET PANTRY SPICES TEACUP PLATTER LADLE BAKING TIMER OVEN COLANDER BLENDER SAUCEPAN TOASTER GRATER",
+    Bird: "ROBIN WREN FINCH CARDINAL BLUEBIRD SPARROW HERON PUFFIN PELICAN FEATHER WARBLER ORIOLE FALCON SWAN GOOSE EAGLE STORK NEST THRUSH",
+    Seaside: "SHELLS SEAGULL LAGOON BEACH OCEAN TIDES DOLPHIN STARFISH SANDALS UMBRELLA PEBBLES HARBOR SAILBOAT SURF CORAL ANCHOR LOBSTER BREEZE",
+    Woodland: "ACORN MAPLE WILLOW BIRCH FERN MOSS SQUIRREL HEDGEHOG TRAIL CABIN BROOK CHIPMUNK MUSHROOM TIMBER MEADOW BADGER CEDAR BRANCH",
+    Baking: "FLOUR SUGAR BUTTER VANILLA MUFFIN SCONE BISCUIT BROWNIE CINNAMON FROSTING PASTRY DOUGH COOKIE CUPCAKE CARAMEL YEAST GINGER TART",
+    Fruit: "APPLE PEACH CHERRY MANGO BANANA LEMON GRAPES PAPAYA APRICOT COCONUT RHUBARB CURRANT ORANGE PLUM MELON LIME QUINCE GUAVA",
+    Music: "PIANO VIOLIN MELODY GUITAR RHYTHM CHORUS TRUMPET BALLAD HARMONY CELLO FLUTE BANJO TEMPO LYRICS DRUMS HARP CLARINET SONG",
+    Weather: "RAINBOW THUNDER BREEZE DRIZZLE SUNNY CLOUDS FROST BLIZZARD HUMID FOGGY SHOWERS TORNADO SLEET WINDY PUDDLE MIST FORECAST HAIL",
+    Crafting: "QUILT THREAD NEEDLE CROCHET KNITTING RIBBON BUTTON FABRIC POTTERY STITCH SCISSORS YARN PATCHES FELT BEADS WEAVING THIMBLE CANVAS",
+    Travel: "SUITCASE PASSPORT TICKET AIRPLANE TRAIN HOTEL MUSEUM POSTCARD COMPASS LUGGAGE CAMERA JOURNEY ISLAND VOYAGE CRUISE DETOUR SOUVENIR",
+    Animal: "RABBIT TURTLE GIRAFFE ELEPHANT KITTEN PUPPY PANDA KOALA OTTER ZEBRA PENGUIN LLAMA HAMSTER MONKEY DONKEY LEOPARD BEAVER CAMEL",
+    Cozy: "BLANKET SLIPPERS TEAPOT CANDLE PILLOW NOVEL SWEATER COCOA QUILT CUSHION ARMCHAIR LANTERN PAJAMAS NAPS SOUP COTTAGE"
+  };
   var SIZE = 8;
   // Which way each of the eight words runs, as [down, right]: mostly straight, some backwards, and only two on a slant.
   var ACROSS = [0, 1], BACK = [0, -1], DOWN = [1, 0], UP = [-1, 0], SLANTS = [[1, 1], [-1, 1], [1, -1], [-1, -1]];
@@ -21,6 +36,7 @@
   var NEVER = ["TIHS", "KCUF", "TNUC", "KCOC", "KCID", "GGIN", "TULS", "EPAR", "SSIP", "STIT", "ESRA"];
   var LAYOUT = 2; // change this when the puzzles are made differently, so a saved one from before isn't mixed in
 
+  var christmas = window.dressPage(), emoji = christmas ? "🎄" : "🌼", name; // from look.js
   var $ = function (id) { return document.getElementById(id); };
   var grid = $("letters");
   var daily = window.daily, day = daily.today, URL_HERE = "word-search.html";
@@ -33,7 +49,7 @@
   function save() { try { localStorage.setItem("wordSearch", JSON.stringify(state)); } catch (e) {} }
 
   var puzzle; // { letters: [64], places: { WORD: [cells] } }
-  function build(random) {
+  function build(random, list) {
     function pick(list) { return list[Math.floor(random() * list.length)]; }
     function shuffled(list) {
       var from = list.slice(), to = [];
@@ -62,7 +78,7 @@
 
     for (;;) {
       var ways = shuffled([ACROSS, ACROSS, BACK, DOWN, DOWN, UP, pick(SLANTS), pick(SLANTS)]);
-      var words = shuffled(WORDS).slice(0, ways.length), letters = [], places = {}, uses = [];
+      var words = shuffled(list).slice(0, ways.length), letters = [], places = {}, uses = [];
       var placed = words.every(function (word, w) {
         var all = fits(word, ways[w], letters), most = Math.max.apply(null, all.map(function (f) { return f.shares; }));
         if (!all.length) return false;
@@ -105,7 +121,11 @@
   function isFound(word) { return state.found.some(function (f) { return f[0] === word; }); }
 
   function draw() {
-    puzzle = build(daily.from(state.day * 1000 + state.round)); // the same day and round always give the same puzzle
+    var themes = Object.keys(THEMES), theme = themes[(state.day + state.round) % themes.length];
+    name = (christmas ? "Christmas" : theme) + " Word Search";
+    document.title = document.querySelector("h1").textContent = name;
+    // The same day and round always give the same puzzle.
+    puzzle = build(daily.from(state.day * 1000 + state.round), (christmas ? CHRISTMAS : THEMES[theme]).split(" "));
     if ($("day")) $("day").textContent = state.round ? "An extra one" : "Today’s puzzle, the same for everyone";
     grid.textContent = "";
     svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -140,8 +160,8 @@
     else {
       var hinted = state.hinted || [];
       if (!state.round) daily.finish(URL_HERE);
-      daily.note($("done"), { game: "Christmas Word Search", url: URL_HERE, title: "You found them all!", today: !state.round, result: [
-        state.found.map(function (f) { return hinted.indexOf(f[0]) < 0 ? "🎄" : "💡"; }).join(""),
+      daily.note($("done"), { game: name, url: URL_HERE, title: "You found them all!", today: !state.round, result: [
+        state.found.map(function (f) { return hinted.indexOf(f[0]) < 0 ? emoji : "💡"; }).join(""),
         "All " + all.length + " words, " + (hinted.length ? hinted.length + (hinted.length === 1 ? " hint" : " hints") : "no hints")] });
     }
     $("hint").hidden = finished;

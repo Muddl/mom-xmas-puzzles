@@ -7,6 +7,10 @@ on:
     branches: [main]
 permissions:
   contents: read
+# A newer commit on a pull request stops the checks still running for the older one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   code:
     name: Security scan (${{ matrix.language }})
