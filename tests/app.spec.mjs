@@ -484,6 +484,25 @@ test("FreeCell", { tag: "@tablet" }, async ({ page }) => {
   });
 });
 
+test("Solitaire plays the ending itself", { tag: "@tablet" }, async ({ page }) => {
+  await at(page, "2026-12-29T10:00:00-05:00");
+  // Everything up to the tens is home. Two kings are on the table, and a third hides under the last one.
+  // Jacks and queens are still in the pile.
+  await page.addInitScript(() => localStorage.getItem("cards-solitaire") || localStorage.setItem("cards-solitaire", JSON.stringify({
+    state: { homes: [10, 10, 10, 10], cols: [[48], [49], [50, 51], [], [], [], []], down: [0, 0, 1, 0, 0, 0, 0], waste: [47, 40, 43], stock: [44, 42, 46, 41, 45], day: 20816, moves: 90 },
+    past: [{}], helped: 0 })));
+  await page.goto("cards.html?game=solitaire");
+  await step(page, "It waits while a card is still face down", async () => {
+    await page.waitForTimeout(600);
+    expect((await cardGame(page, "solitaire")).homes).toEqual([10, 10, 10, 10]);
+  });
+  await step(page, "Once every card is face up, the rest go home one after another", async () => {
+    await card(page, 51).click();
+    await expect(page.locator("#say strong")).toHaveText(/^You won!/);
+    expect((await cardGame(page, "solitaire")).homes).toEqual([13, 13, 13, 13]);
+  });
+});
+
 test("Solitaire", { tag: "@tablet" }, async ({ page }) => {
   await at(page, "2026-12-24T10:00:00-05:00");
   await page.goto("./");
@@ -556,7 +575,9 @@ test("Solitaire", { tag: "@tablet" }, async ({ page }) => {
     for (const move of await solution()) {
       await play(move);
       await tidied(page, "solitaire");
-      expect(count(await state())).toBe(52);
+      const now = await state();
+      expect(count(now)).toBe(52);
+      if (!now.down.some(Boolean)) break; // every card is face up, so it plays the rest itself
     }
     await expect(page.locator("#say strong")).toHaveText("You won! Merry Christmas, Amy.");
   });
@@ -583,7 +604,7 @@ test("Card games on a phone", async ({ page }) => {
         const run = [51, 46, 43, 38, 35, 30, 27, 22, 19, 14], rest = Array.from({ length: 52 }, (_, c) => c).filter((c) => !run.includes(c));
         const state = game === "freecell"
           ? { homes: [0, 0, 0, 0], cells: [-1, -1, -1, -1], cols: [run, ...Array.from({ length: 7 }, (_, i) => rest.filter((_, at) => at % 7 === i))] }
-          : { homes: [0, 0, 0, 0], stock: rest.slice(6), waste: [], down: [0, 0, 0, 0, 0, 0, 0], cols: [run, ...rest.slice(0, 6).map((c) => [c])] };
+          : { homes: [0, 0, 0, 0], stock: rest.slice(7), waste: [], down: [0, 1, 0, 0, 0, 0, 0], cols: [run, rest.slice(0, 2), ...rest.slice(2, 7).map((c) => [c])] };
         const saved = JSON.stringify({ state, past: [state] });
         addEventListener("pagehide", () => localStorage.setItem("cards-" + game, saved));
       }, game);

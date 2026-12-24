@@ -197,6 +197,12 @@ window.CARD_RULES = (function () {
       }
       return null;
     },
+    // Once every card is face up, the game is certain to be won. This sends up the next card from the turned-over pile.
+    finish: function (s) {
+      if (s.down.some(Boolean)) return null;
+      var ready = s.waste.concat(s.stock).filter(function (c) { return s.homes[suit(c)] === rank(c); });
+      return ready.length ? klondike.move(s, { talon: ready[0] }, { home: true }) : null;
+    },
     // Where a tapped card should go: home, then onto a card, then (kings) an empty column.
     best: function (s, from) {
       var places = [{ home: true }], i;
