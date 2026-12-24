@@ -3592,6 +3592,15 @@ test("The page of pieces", async ({ page }) => {
     await page.getByRole("radio", { name: "Dark", exact: true }).check();
     expect(await corner(page)).toBeLessThan(150);
   });
+  await step(page, "It can put on any holiday, and take it off again", async () => {
+    await expect(page.locator("#holidays button:has(svg *)")).toHaveCount(16);
+    await button(page, "Halloween").click();
+    await expect(page.locator("html")).toHaveClass(/on-halloween/);
+    await button(page, "Easter").click();
+    await expect(page.locator("html")).not.toHaveClass(/on-halloween/);
+    await button(page, "Easter").click();
+    await expect(page.locator("html")).not.toHaveClass(/on-/);
+  });
   await step(page, "Without changing the app itself", async () => {
     await page.goto("./");
     expect(await corner(page)).toBeGreaterThan(500);

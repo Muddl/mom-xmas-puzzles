@@ -25,4 +25,8 @@
 .swatches .wrong{background:var(--wrong)}
 .moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.5rem,1fr));gap:.6rem}
 .moves button{min-height:4rem;border-radius:1rem;background:var(--paper);font-weight:700}
+.holidays{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr));gap:.6rem}
+.holidays button{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.7rem .4rem;border-radius:1rem;background:var(--paper);font-size:1rem;font-weight:700;line-height:1.15}
+.holidays svg{width:2.8rem;height:2.8rem}
+.holidays [aria-pressed=true]{box-shadow:0 0 0 3px var(--button)}
 @media (min-width:44rem){.pieces{max-width:40rem}}

@@ -33,10 +33,10 @@ a server.
 | `news.js` | The "What’s new" list in the footer. Add a line for anything people can see or play, and nothing else |
 | `look.js` | Shared by every page: the saved name, animations on or off, and the Christmas look |
 | `dark.js` | Light or dark colors. It's loaded before the styles, so a dark page never flashes light |
-| `daily.js` | Shared by our own games: the day's shared puzzle, the finished note and sharing a result |
+| `daily.js` | Shared by our own games: the day's shared puzzle, the finished note, sharing a result and the small movements |
 | `cards.html`, `cards.js`, `card-rules.js` | The card games. The rules and solvers are apart from the drawing code |
 | `jigsaw.html`, `jigsaw.js`, `jigsaw/` | The jigsaw and its pictures. A test checks that no two pieces of a picture look alike |
-| `word-search.html`, `word-search.js` | The word search: Christmas words in season, a theme a day the rest of the year, and its own words on six holidays |
+| `word-search.html`, `word-search.js` | The word search: Christmas words in season, a theme a day the rest of the year, and the day's own words on a holiday |
 | `flower-beds.html`, `flower-beds.css`, `flower-beds.js` | Flower Beds, the daily logic puzzle. Every garden has one answer, and never needs a guess |
 | `hidden-pictures.html`, `hidden-pictures.css`, `hidden-pictures.js` | Hidden Pictures. The pictures are drawn in letters at the top of the script, and a test checks each can be worked out from its numbers |
 | `tiles.html`, `tiles.css`, `tiles.js` | Matching Tiles, like mahjong solitaire. Each picture is on exactly two tiles, and that is why nobody can get stuck |
@@ -49,7 +49,7 @@ a server.
 | `sudoku.html`, `sudoku.css`, `sudoku.js` | Sudoku, in three levels (`?level=medium`, `?level=hard`). Each is made by taking numbers away for as long as it can still be worked out without guessing, and the same steps give the hints |
 | `mystery.html`, `mystery.css`, `mystery.js` | Cozy Mystery, a who-did-it with four people, places and things. Each can be worked out one clue at a time, and the same steps give the hints |
 | `untangle.html`, `untangle.css`, `untangle.js` | Untangle. Each tangle starts as a picture with no crossings, then gets mixed up, so there's always a way |
-| `play.js` | Shared by the games from trivia on: saving, today's and extra puzzles, the letter keys and small movements. Start a new game with it |
+| `play.js` | Shared by the games from trivia on: saving, today's and extra puzzles, and the letter keys. Start a new game with it |
 | `sw.js` | Offline use |
 | `tests/` | `app.spec.mjs` is the whole suite |
 
@@ -79,7 +79,8 @@ a server.
 - `holidays.js` lists each one with its date, how many days early the look begins, its colors, drawings and words. Dates that
   move, like Easter, are worked out, so there's nothing to update. `window.holiday` is today's, or null.
 - Each has a look in `styles.css` (`on-halloween` and so on), a drawing under the rainbow, a word search on the day, and its
-  own pieces in Matching Tiles. Some also have a jigsaw, a hidden picture, or something of their own to plant in Flower Beds.
+  own pieces in Matching Tiles. Some also have a jigsaw, a hidden picture, a case in Cozy Mystery, or
+  something of their own to grow in Flower Beds and Untangle. `pieces.html` can put on any of the looks.
 - Days of remembrance are quieter: the page names the day under the greeting, and the petals stay.
 - During the Christmas look only New Year's joins in, and it keeps the tree.
 
