@@ -8,6 +8,7 @@ var FILES = ["./", "styles.css", "app.js", "news.js", "puzzles.js", "pictures.js
   "jigsaw/balloons.svg", "jigsaw/fox.svg", "jigsaw/lighthouse.svg", "jigsaw/desert.svg", "jigsaw/cottage.svg", "jigsaw/owls.svg", "jigsaw/farm.svg",
   "jigsaw/beach.svg", "jigsaw/knitting.svg", "jigsaw/train.svg", "jigsaw/pond.svg", "jigsaw/bakery.svg", "jigsaw/flowershop.svg",
   "jigsaw/valentine.svg", "jigsaw/easter.svg", "jigsaw/fireworks.svg", "jigsaw/halloween.svg", "jigsaw/thanksgiving.svg",
+  "move.html", "move.css", "move.js", "saves.js", "qr.js",
   "pieces.html", "pieces.css", "pieces.js", "manifest.webmanifest",
   "fonts/Caprasimo-400.woff2", "fonts/AlegreyaSans-400.woff2", "fonts/AlegreyaSans-500.woff2",
   "fonts/AlegreyaSans-700.woff2", "icons/icon-192.png", "icons/tab-christmas.png", "icons/tab-everyday.png", "icons/apple-touch-icon.png"];

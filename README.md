@@ -27,7 +27,8 @@ opened it from a QR code in her card. I liked it too much to stop there.
 - **Light or dark**, or the same as the phone.
 - **Made for people who aren't technical.** It has big buttons and short sentences, and follows the iPhone's text
   size and the device's Reduce Motion setting.
-- **For the whole family.** Each person's name, favorites and saved games stay on their own device.
+- **For the whole family.** Each person's name, favorites and saved games stay on their own device, and can be moved to
+  another with a link or a code to scan. There's no account, because the link itself holds everything.
 
 | | Its own games |
 | --- | --- |

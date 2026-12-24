@@ -634,7 +634,9 @@
     var how = el("button", "quiet", "How it works");
     how.type = "button";
     how.addEventListener("click", function () { showHowTo("Got it"); });
-    openSheet("Options", [form, colorChoice(), toggle, how]);
+    var move = el("a", "quiet", "Move to another device");
+    move.href = "move.html";
+    openSheet("Options", [form, colorChoice(), toggle, how, move]);
   }
   if ($("options")) $("options").addEventListener("click", showOptions);
 

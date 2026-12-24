@@ -3,7 +3,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { test, expect, step, OURS, PAGES, nameOf } from "./helpers.mjs";
 
-const EVERY = ["./", ...PAGES, "404.html", "pieces.html"];
+const EVERY = ["./", ...PAGES, "404.html", "pieces.html", "move.html"];
 const LOOKS = [["Christmas", "2026-12-24T10:00:00-05:00"], ["everyday", "2027-03-03T10:00:00-05:00"]];
 const HOLIDAYS = ["2027-01-01", "2027-01-18", "2027-02-14", "2027-03-17", "2027-03-28", "2027-05-09", "2027-05-31", "2027-06-19", "2027-06-20", "2027-07-04", "2027-09-06", "2027-10-31", "2027-11-11", "2027-11-25"];
 const label = (address) => address === "./" ? "home" : nameOf(address);
@@ -60,6 +60,28 @@ for (const [look, time] of LOOKS) for (const colors of ["light", "dark"]) {
     });
   });
 }
+
+test("Moving to another device follows the rules at every step", async ({ page }) => {
+  test.setTimeout(120000);
+  const saved = { garden: { 20800: 1, 20811: 3 }, favorites: ["Solitaire"], decorate: { scene: "tree", color: 0, on: [["Gold star", 304, 58, 104, 0]], done: false } };
+  await page.addInitScript((all) => { if (!sessionStorage.seeded) for (const k in all) localStorage.setItem(k, JSON.stringify(all[k])); sessionStorage.seeded = 1; }, saved);
+  for (const [look, time] of LOOKS) for (const colors of ["light", "dark"]) await step(page, `${look}, ${colors}`, async () => {
+    await open(page, "./move.html", time, colors);
+    await check(page, "sending");
+    const text = await page.evaluate(() => { const c = saves.collect(); c.games.decorate.color = 1; return saves.pack(c); });
+    await page.getByRole("button", { name: "Show a code to scan" }).click();
+    await check(page, "the code");
+    await page.getByRole("button", { name: "Back" }).click();
+    await page.evaluate((t) => { location.hash = t; }, text);
+    await expect(page.getByRole("button", { name: "Copy it" })).toBeVisible();
+    await check(page, "in Safari");
+    await page.getByRole("button", { name: "Use it here in Safari" }).click();
+    await expect(page.getByRole("group", { name: /Which should stay/ })).toBeVisible();
+    await check(page, "looking it over");
+    await page.getByRole("button", { name: "Bring it in" }).click();
+    await check(page, "done");
+  });
+});
 
 test("Every holiday's colors can be read", async ({ page }) => {
   test.setTimeout(240000);
