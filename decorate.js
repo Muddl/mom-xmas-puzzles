@@ -218,7 +218,7 @@
   }
   function end(now) {
     var name = craft.name.toLowerCase().replace(/ /g, "-") + ".png", link = new URL(address, location.href).href;
-    daily.note($("say"), { game: craft.name, url: address, title: scene.praise, today: true, result: [] });
+    daily.note($("say"), { game: craft.name, url: address, title: scene.praise, today: true, result: [], shareFirst: true });
     var note = document.querySelector(".note-done"), old = note.querySelector("button"), send = old.cloneNode(true);
     note.querySelector("span").textContent = "It stays just like this until you start again.";
     note.replaceChild(send, old);
