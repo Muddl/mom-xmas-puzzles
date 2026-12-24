@@ -1803,7 +1803,7 @@ test("Halloween in the games @tablet", { tag: "@android" }, async ({ page }) => 
   await step(page, "The jigsaw has a Halloween picture to choose before the day, and starts with it on the day", async () => {
     await page.goto("jigsaw.html");
     await choosing(page).click();
-    await expect(page.locator(".pictures button")).toHaveCount(17);
+    await expect(page.locator(".pictures button")).toHaveCount(21);
     await expect(page.locator(".pictures button").first()).not.toHaveAccessibleName(/Halloween/);
     await expect(button(page, "A crooked old house on Halloween night")).toBeVisible();
     await at(page, "2027-10-31T10:00:00-05:00");
