@@ -2304,10 +2304,32 @@ test("Word Wreath takes a real word that isn't on the list as an extra, and work
   await expect(page.locator("#words .found")).toHaveCount(0);
 });
 
+test("Word Quilt and Word Wreath have a holiday's own words", async ({ page }) => {
+  await at(page, "2027-02-02T10:00:00-05:00");
+  await page.goto("quilt.html");
+  const own = await page.evaluate(() => window.CROSSWORD_HOLIDAYS), wreaths = wreathsIn("WREATH_HOLIDAYS"), names = Object.keys(own);
+  expect(wreaths.map(([name]) => name).sort()).toEqual([...names].sort());
+  for (const [day, name] of [["2026-12-31", "New Year’s Eve"], ["2027-01-18", "Martin Luther King Jr. Day"], ["2027-02-14", "Valentine’s Day"], ["2027-02-15", "Presidents’ Day"], ["2027-03-17", "St. Patrick’s Day"], ["2027-03-28", "Easter"], ["2027-05-09", "Mother’s Day"], ["2027-05-31", "Memorial Day"],
+    ["2027-06-19", "Juneteenth"], ["2027-06-20", "Father’s Day"], ["2027-07-04", "Fourth of July"], ["2027-09-06", "Labor Day"], ["2027-10-31", "Halloween"], ["2027-11-11", "Veterans Day"], ["2027-11-25", "Thanksgiving"]]) await step(page, name, async () => {
+    await at(page, day + "T10:00:00-05:00");
+    await page.goto("quilt.html");
+    const letters = await page.evaluate(() => {
+      while (!document.getElementById("hint").hidden) document.getElementById("hint").click();
+      return [...document.querySelectorAll("#board > *")].map((b) => b.textContent);
+    });
+    const known = own[name].trim().split("\n").map((line) => line.split("|")[0]);
+    expect(quiltWords(letters).some((w) => known.includes(w)), quiltWords(letters).join()).toBe(true);
+    await page.goto("wreath.html");
+    const [, base, words] = wreaths.find(([n]) => n === name);
+    expect((await page.locator("#board .letter").allTextContents()).sort()).toEqual([...base].sort());
+    await expect(page.locator("#words li")).toHaveCount(words.split(" ").length);
+  });
+});
+
 test("Every wreath can be made from its letters", () => {
   const lists = [wreathsIn("WREATH"), wreathsIn("WREATH_CHRISTMAS")];
   expect(lists.map((l) => l.length)).toEqual([154, 28]);
-  for (const [base, line] of lists.flat()) {
+  for (const [base, line] of [...lists.flat(), ...wreathsIn("WREATH_HOLIDAYS").map((l) => l.slice(1))]) {
     const words = line.split(" ");
     expect(base).toMatch(/^[A-Z]{6}$/);
     expect(words).toContain(base);
