@@ -1885,6 +1885,39 @@ test("Choosing a jigsaw picture", { tag: "@tablet" }, async ({ page }) => {
   });
 });
 
+test("A jigsaw picture that's slow to come", async ({ page }) => {
+  await at(page, "2026-12-24T10:00:00-05:00");
+  let asked = 0, still = null;
+  await page.goto("jigsaw.html");
+  await button(page, "Place one for me").click();
+  await expect(page.locator(".piece.home")).toHaveCount(1);
+  await page.evaluate(() => { // asks afresh each time, as a phone does once its own copy is gone
+    const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+    let n = 0;
+    Object.defineProperty(HTMLImageElement.prototype, "src", { get: src.get, set(to) { src.set.call(this, to + (/gingerbread/.test(to) ? "?" + n++ : "")); } });
+  });
+  await page.route(/gingerbread\.svg/, (route) => { // the sheet's small one comes first, and then the one for the table
+    if (++asked === 1) return route.continue();
+    if (asked === 2) return route.abort();
+    still = route;
+  });
+  await step(page, "Until it comes, nothing on the table can be moved", async () => {
+    await choosing(page).click();
+    await page.getByRole("button", { name: "A gingerbread house for Christmas" }).click();
+    await expect.poll(() => !!still).toBe(true); // it was lost once, and is asked for again
+    await button(page, "Place one for me").click();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("jigsaw")).games["gingerbread-24"].spots.filter(Boolean).length)).toBe(0);
+  });
+  await step(page, "Then it's there to play, and the first is as it was", async () => {
+    await still.continue();
+    await expect(page.locator("#guide")).toHaveAttribute("src", /gingerbread/);
+    await button(page, "Place one for me").click();
+    await expect(page.locator(".piece.home")).toHaveCount(1);
+    const games = await page.evaluate(() => JSON.parse(localStorage.getItem("jigsaw")).games);
+    expect([games["village-24"], games["gingerbread-24"]].map((g) => g.spots.filter((s) => s === "home").length)).toEqual([1, 1]);
+  });
+});
+
 test("A jigsaw left overnight", async ({ page }) => {
   await at(page, "2026-12-24T20:00:00-05:00");
   await page.goto("jigsaw.html");

@@ -97,10 +97,10 @@
     games[key].spots = games[key].spots || games[key].tray.map(function () { return null; });
     if ($("day")) $("day").textContent = mine ? "Today’s picture, the same for everyone" : "An extra picture";
     game = games[key];
-    chosen = drag = null;
+    chosen = drag = pieces = null; // the last picture's pieces can't be moved while this one is on its way
     $("size").textContent = count === 24 ? "Bigger pieces" : "Smaller pieces";
     save();
-    var turn = ++loading, image = new Image();
+    var turn = ++loading, image = new Image(), from = "jigsaw/" + picture.name + ".svg", again = 0;
     image.onload = function () {
       if (turn !== loading) return;
       guide.src = image.src;
@@ -109,8 +109,13 @@
       refresh();
       ready();
     };
-    image.onerror = function () { ready(); say("The picture didn’t load. Try another one."); };
-    image.src = "jigsaw/" + picture.name + ".svg";
+    image.onerror = function () {
+      if (turn !== loading) return;
+      if (!again++) return setTimeout(function () { if (turn === loading) image.src = from; }, 600); // a weak signal often comes back
+      ready();
+      say("The picture didn’t load. Try another one.");
+    };
+    image.src = from;
   }
 
   // ---- Cutting the picture into pieces ----
@@ -230,6 +235,7 @@
   }
   function choose(n) {
     chosen = n;
+    if (!pieces) return;
     pieces.forEach(function (b, i) { b.classList.toggle("chosen", i === n); });
   }
 
@@ -273,6 +279,7 @@
     if (e.detail === 0 && b && e.pointerType !== "touch" && e.pointerType !== "mouse") sendHome(Number(b.getAttribute("data-piece")));
   });
   function sendHome(n) {
+    if (!pieces) return;
     var home = homeOf(n);
     choose(null);
     pieces[n].style.zIndex = 10;
