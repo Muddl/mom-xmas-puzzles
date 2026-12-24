@@ -42,7 +42,7 @@ window.APP = {
        level  "Gentle", "Medium" or "A challenge"
        about  one plain sentence
        tip    (optional) what to tap or know when it opens
-       daily  (optional) false keeps it out of "Today's puzzle"
+       daily  (optional) false for one that isn't the same for everyone each day. It stays out of "Today's puzzle"
        christmas  (optional) true shows it only while the Christmas look is on
      To add one, copy a whole { ... }, block. To remove one, delete its block. */
   puzzles: [
@@ -54,7 +54,7 @@ window.APP = {
 
     { name: "Christmas Trivia", group: "Christmas", picture: "ornament", christmas: true,
       url: "https://giftlist.com/tools/christmas-trivia",
-      time: "5 minutes", level: "Gentle",
+      time: "5 minutes", level: "Gentle", daily: false,
       about: "Ten questions about Christmas movies, music, food and traditions.",
       tip: "Tap “Start the Quiz”." },
 
@@ -182,7 +182,7 @@ window.APP = {
 
     { name: "Infinite Craft", group: "Just for fun", picture: "potion",
       url: "https://neal.fun/infinite-craft/",
-      time: "As long as you like", level: "Gentle",
+      time: "As long as you like", level: "Gentle", daily: false,
       about: "Mix water, fire, wind and earth and see what you can make.",
       tip: "Drag one word up, then drop another on top of it." },
 
@@ -194,7 +194,7 @@ window.APP = {
 
     { name: "The Auction Game", group: "Just for fun", picture: "gavel",
       url: "https://neal.fun/auction-game/",
-      time: "5 minutes", level: "Medium",
+      time: "5 minutes", level: "Medium", daily: false,
       about: "Guess what nine works of art sold for.",
       tip: "Type a price, then tap the green gavel." }
 

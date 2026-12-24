@@ -1,5 +1,12 @@
-(function () {
+(function begin() {
   "use strict";
+  // Right after an update, a saved copy of the page may not ask for daily.js yet.
+  if (!window.daily) {
+    var missing = document.createElement("script");
+    missing.src = "daily.js";
+    missing.onload = begin;
+    return document.head.appendChild(missing);
+  }
 
   // Add or remove words here: 4 to 8 letters, capitals, no spaces.
   var WORDS = ["SANTA", "SLEIGH", "HOLLY", "CANDLE", "ANGEL", "STAR", "TINSEL", "COCOA", "CAROLS",
@@ -11,24 +18,14 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var grid = $("letters");
-  var now = new Date();
-  var day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
-  var state = { day: day, round: 0, found: [] }; // found: [word, first cell, last cell]
+  var daily = window.daily, day = daily.today, URL_HERE = "word-search.html";
+  // round 0 is the day's own puzzle. found: [word, first cell, last cell]. hinted: words a hint pointed at.
+  var state = { day: day, round: 0, found: [] };
   try {
     var saved = JSON.parse(localStorage.getItem("wordSearch"));
     if (saved && saved.day === day) state = saved;
   } catch (e) {}
   function save() { try { localStorage.setItem("wordSearch", JSON.stringify(state)); } catch (e) {} }
-
-  // The same day and round always give the same puzzle.
-  function randomFrom(seed) {
-    return function () {
-      seed = (seed + 0x6D2B79F5) | 0;
-      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
 
   var puzzle; // { letters: [64], places: { WORD: [cells] } }
   function build(random) {
@@ -80,7 +77,8 @@
   function isFound(word) { return state.found.some(function (f) { return f[0] === word; }); }
 
   function draw() {
-    puzzle = build(randomFrom(state.day * 1000 + state.round));
+    puzzle = build(daily.from(state.day * 1000 + state.round)); // the same day and round always give the same puzzle
+    if ($("day")) $("day").textContent = state.round ? "An extra one" : "Today’s puzzle, the same for everyone";
     grid.textContent = "";
     svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 " + SIZE + " " + SIZE);
@@ -110,8 +108,14 @@
       list.appendChild(li);
     });
     var finished = all.every(isFound);
-    var name = window.APP && window.APP.name;
-    $("done").textContent = finished ? "You found them all! Merry Christmas" + (name ? ", " + name : "") + "." : "";
+    if (!finished) $("done").textContent = "";
+    else {
+      var hinted = state.hinted || [];
+      if (!state.round) daily.finish(URL_HERE);
+      daily.note($("done"), { game: "Christmas Word Search", url: URL_HERE, title: "You found them all!", today: !state.round, result: [
+        state.found.map(function (f) { return hinted.indexOf(f[0]) < 0 ? "🎄" : "💡"; }).join(""),
+        "All " + all.length + " words, " + (hinted.length ? hinted.length + (hinted.length === 1 ? " hint" : " hints") : "no hints")] });
+    }
     $("hint").hidden = finished;
   }
 
@@ -126,6 +130,7 @@
       save();
       mark(from, to, "found");
       showWords();
+      if (Object.keys(puzzle.places).every(isFound)) daily.celebrate();
     });
   }
 
@@ -178,6 +183,8 @@
   $("hint").addEventListener("click", function () {
     var word = Object.keys(puzzle.places).filter(function (w) { return !isFound(w); })[0];
     setStart(null);
+    state.hinted = (state.hinted || []).filter(function (w) { return w !== word; }).concat(word);
+    save();
     buttons[puzzle.places[word][0]].classList.add("nudge");
   });
   $("next").addEventListener("click", function () {

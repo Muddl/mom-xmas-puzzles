@@ -269,7 +269,12 @@ test("Christmas word search", { tag: "@tablet" }, async ({ page }) => {
   });
   await step(page, "Finding them all says Merry Christmas", async () => {
     for (const word of words.slice(2)) for (const cell of ends(word)) await letter(cell).click();
-    await expect(page.locator("#done")).toHaveText("You found them all! Merry Christmas, Amy.");
+    await expect(page.locator("#done strong")).toHaveText("You found them all! Merry Christmas, Amy.");
+  });
+  await step(page, "The result to share shows which word needed the hint", async () => {
+    await page.evaluate(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
+    await page.getByRole("button", { name: "Share how it went" }).click();
+    expect((await page.evaluate(() => window.shared)).text).toMatch(/^Christmas Word Search, Dec 24\n(?=.*💡)(🎄|💡){6}\nAll 6 words, 1 hint\nhttps?:/);
   });
   await step(page, "There is always another one", async () => {
     await page.getByRole("button", { name: "New word search" }).click();
@@ -371,7 +376,7 @@ test("FreeCell", { tag: "@tablet" }, async ({ page }) => {
       await expect.poll(async () => JSON.stringify(await state()), { intervals: [20] }).not.toBe(now);
       await tidied(page, "freecell");
     }
-    await expect(page.locator("#say")).toHaveText("You won! Merry Christmas, Amy.");
+    await expect(page.locator("#say strong")).toHaveText("You won! Merry Christmas, Amy.");
   });
   await step(page, "There is always another game", async () => {
     await button(page, "New game").click();
@@ -454,7 +459,7 @@ test("Solitaire", { tag: "@tablet" }, async ({ page }) => {
       await tidied(page, "solitaire");
       expect(count(await state())).toBe(52);
     }
-    await expect(page.locator("#say")).toHaveText("You won! Merry Christmas, Amy.");
+    await expect(page.locator("#say strong")).toHaveText("You won! Merry Christmas, Amy.");
   });
   await step(page, "There is always another game", async () => {
     await button(page, "New game").click();
@@ -525,7 +530,7 @@ test("Tri Peaks", { tag: "@tablet" }, async ({ page }) => {
   });
   await step(page, "Can be played all the way to a win", async () => {
     for (const move of await solution()) await play(await state(), move);
-    await expect(page.locator("#say")).toHaveText("You won! Merry Christmas, Amy.");
+    await expect(page.locator("#say strong")).toHaveText("You won! Merry Christmas, Amy.");
   });
 });
 
@@ -592,7 +597,7 @@ test("Jigsaw", { tag: "@tablet" }, async ({ page }) => {
       await slide(page, from, await target(n, true));
       await expect(pieces.nth(n)).toHaveClass(/home/);
     }
-    await expect(page.locator("#say")).toHaveText("You finished it! Merry Christmas, Amy.");
+    await expect(page.locator("#say strong")).toHaveText("You finished it! Merry Christmas, Amy.");
     await expect(guide).toHaveCSS("opacity", "1");
   });
   await at(page, "2027-02-02T10:00:00-05:00");
@@ -1102,6 +1107,229 @@ test.describe("Games on other websites", { tag: "@tablet" }, () => {
       expect(context.pages()).toHaveLength(1);
     });
   });
+});
+
+// ---- The same puzzle for everyone each day, and finishing it ----
+test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
+  const GAMES = ["word-search.html", "jigsaw.html", "cards.html?game=solitaire", "cards.html?game=freecell", "cards.html?game=peaks"];
+  // What is on the table, however the page keeps it.
+  const dealt = async (page, address) => {
+    await page.goto(address);
+    await expect(page.locator("#letters button, .piece, .card:visible").first()).toBeVisible();
+    return page.evaluate(() => {
+      const saved = (key) => JSON.parse(localStorage.getItem(key));
+      const which = new URLSearchParams(location.search).get("game");
+      if (which) { const { state } = saved("cards-" + which); return JSON.stringify([state.cols, state.stock, state.peaks]); }
+      if (document.querySelector(".piece")) { const j = saved("jigsaw"), g = j.games[j.picture + "-" + j.count]; return JSON.stringify([j.picture, g.tray, g.bumps]); }
+      return document.getElementById("letters").textContent;
+    });
+  };
+  const share = (page) => page.addInitScript(() => {
+    navigator.share = (what) => { window.shared = what; return Promise.resolve(); };
+  });
+  const finishJigsaw = async (page) => {
+    await expect(page.locator(".piece")).toHaveCount(24);
+    for (let i = 0; i < 24; i++) await button(page, "Place one for me").click();
+  };
+  const note = (page) => page.locator(".note-done");
+
+  test("Two people get the same puzzles", async ({ page, browser }, info) => {
+    const { baseURL } = info.project.use;
+    const other = await browser.newContext({ baseURL, viewport: { width: 1280, height: 800 }, timezoneId: "America/Los_Angeles", serviceWorkers: "block" });
+    const brother = await other.newPage();
+    await at(page, "2026-12-26T21:00:00-05:00");
+    await at(brother, "2026-12-26T09:00:00-08:00");
+    const first = {};
+    for (const address of GAMES) {
+      await step(page, `${address}: the same on a phone and a computer, all day`, async () => {
+        first[address] = await dealt(page, address);
+        expect(await dealt(brother, address)).toBe(first[address]);
+        await expect(page.locator("#day")).toHaveText(/^Today’s .+, the same for everyone$/);
+      });
+    }
+    await step(page, "The puzzle at the top is the same too", async () => {
+      await page.goto("./");
+      await brother.goto("./");
+      expect(await today(page).textContent()).toBe(await brother.locator("#today h3").textContent());
+    });
+    await other.close();
+    await at(page, "2026-12-27T09:00:00-05:00");
+    for (const address of GAMES) await step(page, `${address}: a different one tomorrow`, async () =>
+      expect(await dealt(page, address)).not.toBe(first[address]));
+  });
+
+  for (const [look, day, wish] of [["Christmas look", "2026-12-25T10:00:00-05:00", "Merry Christmas"], ["everyday look", "2027-02-02T10:00:00-05:00", "Well done"]]) {
+    test(`Finishing today's puzzle, in the ${look}`, async ({ page }) => {
+      await share(page);
+      await at(page, day);
+      await page.goto("jigsaw.html");
+      await finishJigsaw(page);
+      await step(page, `A note says so, with a little confetti (${look})`, async () => {
+        await expect(note(page).locator("strong")).toHaveText(`You finished it! ${wish}, Amy.`);
+        await expect(note(page)).toContainText("the same one everyone gets");
+        await expect(page.locator(".confetti").first()).toBeAttached();
+      });
+      await step(page, "Share sends the result, the date and the link, but no name", async () => {
+        await button(page, "Share how it went").click();
+        const { text } = await page.evaluate(() => window.shared);
+        const lines = text.split("\n");
+        expect(lines[0]).toBe("Jigsaw Puzzle, " + (look === "Christmas look" ? "Dec 25" : "Feb 2"));
+        expect(lines.slice(1, 5)).toEqual(Array(4).fill("💡".repeat(6)));
+        expect(lines[5]).toBe("24 pieces, 24 placed for me");
+        expect(lines[6]).toMatch(/^https?:\/\/.+\/jigsaw\.html$/);
+        expect(text).not.toContain("Amy");
+      });
+      await step(page, "The note is still there later that day, without the confetti", async () => {
+        await page.reload();
+        await expect(note(page)).toBeVisible();
+        await expect(page.locator(".confetti")).toHaveCount(0);
+      });
+      await step(page, "And the menus say it's finished", async () => {
+        await page.goto("./");
+        await tile(page, "Pictures and places").click();
+        await expect(sheet(page).locator(".puzzle").filter({ hasText: "Jigsaw" })).toContainText("Finished today");
+        await expect(sheet(page).getByText("Finished today")).toHaveCount(1);
+      });
+      await step(page, "The next day starts fresh", async () => {
+        await page.clock.setFixedTime(new Date(+new Date(day) + 864e5));
+        await page.goto("jigsaw.html");
+        await expect(page.locator(".piece")).toHaveCount(24);
+        await expect(note(page)).toHaveCount(0);
+        await expect(page.locator(".piece.home")).toHaveCount(0);
+        await page.goto("./");
+        await expect(page.getByText("Finished today").and(page.locator(":visible"))).toHaveCount(0);
+      });
+    });
+  }
+
+  test("Finishing the puzzle at the top of the page", async ({ page }) => {
+    await at(page, "2026-12-25T10:00:00-05:00"); // the jigsaw, on Christmas Day
+    await page.goto("jigsaw.html");
+    await finishJigsaw(page);
+    await step(page, "The home page congratulates her", async () => {
+      await follow(page, page.getByRole("link", { name: "All puzzles" }));
+      await expect(page.locator("#today")).toContainText("You finished today’s puzzle!");
+    });
+  });
+
+  test("A puzzle on another website", async ({ page, context }) => {
+    await at(page, "2026-12-24T10:00:00-05:00");
+    await page.goto("./");
+    await tile(page, "Words").click();
+    const waffle = sheet(page).locator(".puzzle").filter({ hasText: "Waffle" });
+    const finished = waffle.getByRole("button", { name: "I finished it" });
+    await step(page, "Nothing extra until it's been opened", () => expect(finished).toBeHidden());
+    await step(page, "Then there's a button to say it's finished", async () => {
+      const opening = context.waitForEvent("page");
+      await waffle.getByRole("link", { name: "Play Waffle" }).click();
+      await (await opening).close();
+      await finished.click();
+      await expect(waffle).toContainText("Finished today");
+      expect(context.pages(), "the button doesn't open the website again").toHaveLength(1);
+    });
+    await step(page, "A tap by mistake can be taken back", async () => {
+      await waffle.getByRole("button", { name: "Finished today" }).click();
+      await expect(finished).toBeVisible();
+      await finished.click();
+    });
+    await step(page, "It's remembered that day, and forgotten the next", async () => {
+      await page.reload();
+      await tile(page, "Words").click();
+      await expect(waffle).toContainText("Finished today");
+      await at(page, "2026-12-26T10:00:00-05:00");
+      await page.reload();
+      await tile(page, "Words").click();
+      await expect(waffle).toBeVisible();
+      await expect(waffle.locator(".finish")).toBeHidden();
+    });
+  });
+
+  test("A card game already under way", async ({ page }) => {
+    await at(page, "2026-12-24T10:00:00-05:00");
+    await page.goto("cards.html?game=peaks");
+    const old = await page.evaluate(() => { // a game saved by the app before every day had its own
+      const start = window.CARD_RULES.peaks.newDeal(Math.random), next = window.CARD_RULES.peaks.draw(start);
+      const saved = JSON.stringify({ state: next, past: [start] });
+      addEventListener("pagehide", () => localStorage.setItem("cards-peaks", saved));
+      return next;
+    });
+    await page.reload();
+    await step(page, "Is still there after the update", async () => {
+      expect((await cardGame(page, "peaks")).peaks).toEqual(old.peaks);
+      await expect(page.locator("#day")).toHaveText("An extra game");
+    });
+    await step(page, "Today's game is one tap away, and Undo brings the old one back", async () => {
+      await button(page, "Today’s game").click();
+      await expect(page.locator("#day")).toHaveText(/^Today’s game/);
+      await expect(button(page, "New game")).toBeVisible();
+      await button(page, "Undo").click();
+      expect((await cardGame(page, "peaks")).peaks).toEqual(old.peaks);
+    });
+  });
+
+  test("Winning a card game", async ({ page }) => {
+    await share(page);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await at(page, "2026-12-24T10:00:00-05:00");
+    await page.goto("cards.html?game=peaks");
+    const win = async () => {
+      const steps = await page.evaluate(() => window.CARD_RULES.peaks.solve(JSON.parse(localStorage.getItem("cards-peaks")).state, 200000));
+      for (const move of steps) {
+        const s = await cardGame(page, "peaks");
+        await card(page, move === "draw" ? s.stock.at(-1) : s.peaks[move]).click();
+      }
+      return steps.length;
+    };
+    await step(page, "The result counts the moves and hints", async () => {
+      await button(page, "Hint").click();
+      const moves = await win();
+      await button(page, "Share how it went").click();
+      const { text } = await page.evaluate(() => window.shared);
+      expect(text).toMatch(new RegExp(`^Tri Peaks, Dec 24\n⛰️⛰️⛰️\nWon in ${moves} moves, 1 hint\nhttps?://.+/cards\\.html\\?game=peaks$`));
+    });
+    await step(page, "Animations are off, so there's no confetti", () => expect(page.locator(".confetti")).toHaveCount(0));
+    await step(page, "The note waits there until a new game is wanted", async () => {
+      await page.reload();
+      await expect(note(page)).toBeVisible();
+      await button(page, "New game").click();
+      await expect(note(page)).toHaveCount(0);
+      await expect(page.locator("#day")).toHaveText("An extra game");
+    });
+    await step(page, "Winning an extra one says so, and shares no date", async () => {
+      await win();
+      await expect(note(page)).toContainText("That was an extra one.");
+      await button(page, "Share how it went").click();
+      expect((await page.evaluate(() => window.shared)).text).toMatch(/^Tri Peaks\n/);
+    });
+  });
+});
+
+test("Sharing a result from a computer that can't share", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: undefined });
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: (words) => { window.copied = words; return Promise.resolve(); } } });
+  });
+  await at(page, "2026-12-24T10:00:00-05:00");
+  await page.goto("jigsaw.html");
+  await expect(page.locator(".piece")).toHaveCount(24);
+  for (let i = 0; i < 24; i++) await button(page, "Place one for me").click();
+  await step(page, "Copies it instead", async () => {
+    await button(page, "Share how it went").click();
+    await expect(button(page, "Copied")).toBeVisible();
+    expect(await page.evaluate(() => window.copied)).toMatch(/^Jigsaw Puzzle, Dec 24\n/);
+  });
+});
+
+test("Games caught halfway through an update", async ({ page }) => {
+  await page.route("**/*.html*", async (route) => { // a page saved before daily.js existed, with newer scripts
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()).replace(/<script src="daily.js".*/, "").replace(/<p id="day".*/, "") });
+  });
+  for (const [address, thing] of [["word-search.html", "#letters button"], ["jigsaw.html", ".piece"], ["cards.html?game=freecell", ".card:visible"]])
+    await step(page, `${address.split(".")[0]} still opens`, async () => {
+      await page.goto(address);
+      await expect(page.locator(thing).first()).toBeVisible();
+    });
 });
 
 test.describe("Sharing", () => {

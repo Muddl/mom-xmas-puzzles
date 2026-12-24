@@ -79,6 +79,13 @@ dialog.closing::backdrop{opacity:0;transition:opacity .24s}
 .puzzle .more{grid-column:1/3}
 .puzzle .about,.puzzle .tip{display:block}
 .puzzle .tip,.puzzle .site{margin-top:.15rem}
+.finish{display:flex;align-items:center;justify-content:center;gap:.4rem;margin:.7rem auto 0;font-weight:700;color:var(--sage-deep)}
+.finish svg{flex:none}
+button.finish{position:relative;z-index:1;min-height:44px;padding:.3rem 1rem;border:2px solid var(--line);border-radius:2rem}
+button.finish:not(.got) svg{display:none}
+button.finish.got{border-color:transparent}
+.puzzle .finish{width:fit-content;justify-content:flex-start;margin:.3rem 0 0}
+.puzzle button.finish.got{padding-left:0}
 .puzzle .site{justify-content:flex-start;line-height:1.25}
 .pill{min-width:4.4rem;padding:.55rem .9rem;border-radius:2rem;background:var(--tile);color:var(--terracotta-deep);font-weight:700;text-align:center;text-decoration:none;transition:transform .15s}
 .pill::after{content:"";position:absolute;inset:0} /* the whole row opens the puzzle */
@@ -213,6 +220,13 @@ html{overflow-x:clip}
 .words li{border:0;justify-content:center;text-align:center;font-weight:700;font-size:1.25rem;letter-spacing:.04em}
 .words .got{color:var(--soft);font-weight:400;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--sage)}
 .done{font-family:Caprasimo,Georgia,serif;font-size:1.5rem;line-height:1.2;text-align:center;margin:.8rem 0;color:var(--terracotta-deep)}
+.search header .day{min-height:1.4em;margin-top:.1rem;font-weight:700;color:var(--sage-deep);font-size:1.05rem}
+/* The note when a game is finished */
+.note-done{max-width:24rem;margin:.6rem auto;padding:1.2rem 1.2rem 1.1rem;border-radius:1.4rem;background:var(--paper);text-align:center;font-family:"Alegreya Sans",sans-serif;font-size:1.15rem;line-height:1.35;color:var(--soft);animation:arrive .5s backwards}
+.note-done svg{display:block;margin:0 auto .4rem}
+.note-done strong{display:block;margin-bottom:.3rem;font-family:Caprasimo,Georgia,serif;font-weight:400;font-size:1.5rem;line-height:1.2;text-wrap:balance;color:var(--terracotta-deep)}
+.note-done span{text-wrap:balance}
+.note-done .play{width:100%}
 /* Tablets: a bigger grid, and sideways the words sit beside it so nothing scrolls */
 @media (min-width:44rem) and (orientation:portrait){
   .word-search{max-width:min(46rem,calc(100svh - 24rem))}

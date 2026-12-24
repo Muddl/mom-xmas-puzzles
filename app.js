@@ -46,7 +46,7 @@
       a.target = "_blank";
       a.rel = "noopener";
       a.addEventListener("click", function (e) {
-        if (navigator.onLine !== false) return;
+        if (navigator.onLine !== false) return markToday("opened", p, true);
         e.preventDefault();
         showOffline();
       });
@@ -63,7 +63,45 @@
       parts.rest.push(sign);
     }
     if (p.tip) parts.rest.push(el(tag, "tip", p.tip));
+    parts.rest.push(finishLine(p, tag === "p"));
     return parts;
+  }
+
+  // ---- What was opened and finished today, by address. Our own games add theirs in daily.js. ----
+  function todaysRecord() {
+    var saved = load("finished", {});
+    return saved.day === dayNumber(new Date()) ? saved : { day: dayNumber(new Date()), urls: [] };
+  }
+  function isMarked(list, p) { return (todaysRecord()[list] || []).indexOf(p.url) >= 0; }
+  function markToday(list, p, on) {
+    var all = todaysRecord();
+    all[list] = (all[list] || []).filter(function (u) { return u !== p.url; }).concat(on ? p.url : []);
+    save("finished", all);
+    [].forEach.call(document.querySelectorAll(".finish"), function (n) { n.update(); });
+  }
+  // "Finished today". We can't see another website's puzzle being finished, so once it's been opened there's a button to say so.
+  var CHECK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7 12.5l3.5 3.5L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function finishLine(p, isToday) {
+    var site = website(p), line = el(site ? "button" : "span", "finish"), words = el("span");
+    if (site) {
+      line.type = "button";
+      line.addEventListener("click", function () {
+        var on = !isMarked("urls", p);
+        markToday("urls", p, on);
+        if (on && window.daily) window.daily.celebrate();
+      });
+    }
+    line.innerHTML = CHECK;
+    line.appendChild(words);
+    line.update = function () {
+      var got = isMarked("urls", p);
+      line.hidden = !got && !(site && p.daily !== false && isMarked("opened", p));
+      line.classList.toggle("got", got);
+      words.textContent = !got ? "I finished it" : isToday && !skipped ? "You finished today’s puzzle!" : "Finished today";
+      if (site) line.setAttribute("aria-pressed", String(got));
+    };
+    line.update();
+    return line;
   }
 
   // Christmas puzzles are only offered while the Christmas look is on.
@@ -151,9 +189,11 @@
     setTimeout(function () {
       sheet.classList.remove("closing");
       sheet.close();
+      closed();
     }, still() ? 0 : 230);
   }
-  sheet.addEventListener("close", function () { if (whenClosed) whenClosed(); whenClosed = null; });
+  function closed() { var then = whenClosed; whenClosed = null; if (then) then(); }
+  sheet.addEventListener("close", closed);
   sheet.addEventListener("cancel", function (e) { e.preventDefault(); closeSheet(); });
   sheet.addEventListener("click", function (e) { if (e.target === sheet) closeSheet(); }); // beside the sheet
   $("sheet-close").addEventListener("click", closeSheet);
@@ -569,6 +609,7 @@
 
   // A Home Screen app can stay open for days, so freshen up when she comes back.
   document.addEventListener("visibilitychange", function () { if (!document.hidden) showToday(); });
+  addEventListener("pageshow", function (e) { if (e.persisted) showToday(); });
 
   showToday();
   ready();

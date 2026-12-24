@@ -1,7 +1,14 @@
-(function () {
+(function begin() {
   "use strict";
+  // Right after an update, a saved copy of the page may not ask for daily.js yet.
+  if (!window.daily) {
+    var missing = document.createElement("script");
+    missing.src = "daily.js";
+    missing.onload = begin;
+    return document.head.appendChild(missing);
+  }
   var rules = window.CARD_RULES, free = rules.freecell, klondike = rules.klondike, peaks = rules.peaks;
-  var christmas = window.dressPage(); // from look.js
+  window.dressPage(); // from look.js
 
   var $ = function (id) { return document.getElementById(id); };
   var table = $("table");
@@ -15,7 +22,8 @@
     "M12 2s9 7 9 12.5a4.5 4.5 0 0 1-7.8 3L15 22H9l1.8-4.5a4.5 4.5 0 0 1-7.8-3C3 9 12 2 12 2z"];
   function suitPicture(s, className) { return '<svg class="' + className + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + SUITS[s] + '"/></svg>'; }
 
-  var past = [], state = null, finished = false;
+  // state.day is set on the day's own game, and state.moves counts the moves so far.
+  var past = [], state = null, finished = false, helped = 0;
 
   // ---- The cards themselves: 52 buttons that slide from place to place ----
   var cards = [];
@@ -61,11 +69,11 @@
 
   // ---- FreeCell ----
   var freecellGame = {
-    title: "FreeCell", tall: 1.16, // the height of the table for its width
+    title: "FreeCell", picture: "♠️♥️♣️♦️", tall: 1.16, // the height of the table for its width
     how: "Build each suit up from the ace. Tap a card to move it, or slide it where you like.",
-    start: function () {
+    start: function (random) {
       for (;;) { // only offer deals we know how to win
-        var s = free.newDeal(Math.random), up;
+        var s = free.newDeal(random), up;
         while ((up = free.tidy(s))) s = up;
         if (free.solve(s, 6000)) return s;
       }
@@ -131,9 +139,9 @@
 
   // ---- Solitaire ----
   var solitaireGame = {
-    title: "Solitaire", tall: 1.2,
+    title: "Solitaire", picture: "♠️♥️♣️♦️", tall: 1.2,
     how: "Build each suit up from the ace. Tap a card to move it, or slide it where you like.",
-    start: function () { return klondike.newDeal(Math.random); },
+    start: function (random) { return klondike.newDeal(random); },
     draw: function () {
       var W = table.clientWidth, gap = W < 420 ? 4 : 8, w = (W - gap * 6) / 7, h = w * 1.42;
       var top = h + 14, step = w + gap, room = h * 4.9, self = this;
@@ -221,9 +229,9 @@
   // ---- Tri Peaks ----
   var ROWS = [3, 6, 9, 10];
   var peaksGame = {
-    title: "Tri Peaks", tall: .75,
+    title: "Tri Peaks", picture: "⛰️⛰️⛰️", tall: .75,
     how: "Tap a card one higher or one lower than the card at the bottom. Kings and aces go together.",
-    start: function () { return peaks.newDeal(Math.random); },
+    start: function (random) { return peaks.newDeal(random); },
     draw: function () {
       var W = table.clientWidth, gap = 2, w = (W - gap * 9) / 10, h = w * 1.6, step = w + gap, rise = h * .62;
       size(w, h);
@@ -274,12 +282,23 @@
   var games = { solitaire: solitaireGame, freecell: freecellGame, peaks: peaksGame };
   var which = (/[?&]game=(\w+)/.exec(location.search) || [])[1];
   if (!games[which]) which = "solitaire";
-  var game = games[which];
+  var game = games[which], daily = window.daily, address = "cards.html?game=" + which;
+
+  // Everyone gets the same first game each day. After that, every game is a new one.
+  function isTodays() { return state.day === daily.today; }
+  function deal() {
+    var todays = !daily.done(address) && !(state && isTodays());
+    state = game.start(todays ? daily.from(daily.today * 1000 + 600 + Object.keys(games).indexOf(which)) : Math.random);
+    if (todays) state.day = daily.today;
+    state.moves = helped = 0;
+  }
+  var shown = null; // the screen size, once the page is up
   var quick = document.documentElement.classList.contains("still"), busy = false;
 
-  function save() { try { localStorage.setItem("cards-" + which, JSON.stringify({ state: state, past: past.slice(-200) })); } catch (e) {} }
+  function save() { try { localStorage.setItem("cards-" + which, JSON.stringify({ state: state, past: past.slice(-200), helped: helped })); } catch (e) {} }
   function change(next) {
     past.push(state);
+    if (state.moves >= 0) next.moves = state.moves + 1;
     state = next;
     say("");
     refresh();
@@ -287,17 +306,24 @@
   // On a big screen, make the cards as large as will fit without scrolling. Phones use the full width.
   function fit() {
     var beside = getComputedStyle(table.parentNode).display === "grid";
-    table.style.maxWidth = Math.max(420, (innerHeight - (beside ? 40 : 290)) / game.tall) + "px";
+    table.style.maxWidth = Math.max(420, (innerHeight - (beside ? 40 : 320)) / game.tall) + "px";
   }
   function refresh() {
+    var before = finished;
     clear();
     fit();
     game.draw();
     finished = game.won();
+    table.style.overflow = finished && game.shape ? "hidden" : "";
     if (finished) {
-      var who = window.APP && window.APP.name;
-      say("You won! " + (christmas ? "Merry Christmas" : "Well done") + (who ? ", " + who : "") + ".");
+      if (game.shape) table.style.height = game.shape.h + 14 + "px"; // only the four finished suits are left
+      if (isTodays()) daily.finish(address);
+      daily.note($("say"), { game: game.title, url: address, title: "You won!", today: isTodays(), result: [game.picture,
+        "Won" + (state.moves >= 0 ? " in " + state.moves + " moves" : "") + ", " + (helped ? helped + (helped === 1 ? " hint" : " hints") : "no hints")] });
+      if (shown && !before) daily.celebrate();
     }
+    if ($("day")) $("day").textContent = isTodays() ? "Today’s game, the same for everyone" : "An extra game";
+    $("new").textContent = isTodays() || daily.done(address) ? "New game" : "Today’s game";
     $("say").classList.toggle("won", finished);
     $("undo").disabled = !past.length;
     $("hint").hidden = finished;
@@ -342,12 +368,12 @@
     say("");
     refresh();
   });
-  $("hint").addEventListener("click", function () { if (!busy) game.hint(); });
+  $("hint").addEventListener("click", function () { if (busy) return; helped++; game.hint(); save(); });
   $("new").addEventListener("click", function () {
     if (busy) return;
     var before = state, played = past.length && !finished;
     past = played ? [before] : []; // so a tap by mistake can be undone
-    state = game.start();
+    deal();
     say(played ? "Here’s a new game. Undo brings the last one back." : "");
     refresh();
   });
@@ -401,12 +427,13 @@
   makeCards();
   try {
     var saved = JSON.parse(localStorage.getItem("cards-" + which));
-    if (saved && saved.state) { state = saved.state; past = saved.past || []; }
+    if (saved && saved.state) { state = saved.state; past = saved.past || []; helped = saved.helped || 0; }
   } catch (e) {}
-  if (!state || game.won()) { state = game.start(); past = []; }
+  // Carry on with a game in progress, or show the one finished today. Otherwise it's time for a new one.
+  if (!state || !(game.won() ? isTodays() : past.length || isTodays() || daily.done(address))) { deal(); past = []; }
   refresh();
   if (game.tidyUp) game.tidyUp(); // in case she left mid-move
-  var shown = [innerWidth, innerHeight];
+  shown = [innerWidth, innerHeight];
   addEventListener("resize", function () {
     // A phone's address bar coming and going changes the height a little. That shouldn't move the cards.
     if (busy || drag || (innerWidth === shown[0] && Math.abs(innerHeight - shown[1]) < 120)) return;
