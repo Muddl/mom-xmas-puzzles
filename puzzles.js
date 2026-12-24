@@ -32,7 +32,8 @@ window.APP = {
   specialDays: {
     "12-24": "Christmas Word Search",
     "12-25": "Jigsaw Puzzle",
-    "12-26": "Hidden Pictures"
+    "12-26": "Hidden Pictures",
+    "12-27": "Solitaire"
   },
 
   // The drawing on each menu (see pictures.js for the names, or use an emoji).

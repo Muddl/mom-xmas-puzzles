@@ -222,6 +222,25 @@ test("Asking for a puzzle", async ({ page }) => {
   });
 });
 
+test("A different kind of puzzle each day", async ({ page }) => {
+  await at(page, "2027-02-01T10:00:00-05:00");
+  await page.goto("./");
+  const daily = await page.evaluate(() => window.APP.puzzles.filter((p) => p.daily !== false && !p.christmas).map((p) => [p.name, p.group]));
+  const picks = [];
+  await step(page, "All the way round the list, and on to the start again", async () => {
+    for (let day = 1; day <= daily.length + 1; day++) {
+      await at(page, Date.UTC(2027, 1, day, 17));
+      await page.reload();
+      picks.push(await today(page).textContent());
+    }
+  });
+  await step(page, "Every daily puzzle gets its turn", () => expect(new Set(picks)).toEqual(new Set(daily.map(([name]) => name))));
+  await step(page, "It's never the same kind two days running", () => {
+    const kinds = picks.map((pick) => daily.find(([name]) => name === pick)[1]);
+    expect(kinds.filter((kind, i) => kind === kinds[i - 1])).toEqual([]);
+  });
+});
+
 test.describe("On a computer", () => {
   test.use({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1, userAgent: "Mozilla/5.0 (Windows NT 10.0)" });
 
