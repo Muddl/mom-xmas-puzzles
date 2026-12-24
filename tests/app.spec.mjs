@@ -2491,6 +2491,25 @@ test("Every page opens even when what it saved is damaged", async ({ page }) => 
 test.describe("Offline", () => {
   test.use({ serviceWorkers: "allow" });
 
+  test("A phone with no room left", async ({ page, context, browserName }) => {
+    test.skip(browserName === "webkit", "Playwright can't reach inside WebKit's service worker");
+    await page.goto("./");
+    test.skip(!(await page.evaluate(() => isSecureContext)), "Offline use needs HTTPS, which isn't on for this address yet");
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    // Nothing new can be saved, and the crossword was never saved.
+    await page.evaluate(async () => {
+      const cache = await caches.open("mom-puzzles");
+      for (const file of ["crossword.html", "crossword.css", "crossword.js", "crossword-words.js"]) await cache.delete(file);
+    });
+    await context.serviceWorkers()[0].evaluate(() => { Cache.prototype.put = () => Promise.reject(new DOMException("Full", "QuotaExceededError")); });
+    await page.goto("./crossword.html");
+    await step(page, "A new puzzle still opens from the internet", () => expect(page.locator("#clue")).toHaveText(/^1 Across.+/));
+    await context.serviceWorkers()[0].evaluate(() => { caches.open = () => Promise.reject(new Error("Storage is broken")); });
+    await page.goto("./flower-beds.html");
+    await step(page, "And so does everything if the saved copies can't be reached at all", () => expect(page.locator("#garden button")).toHaveCount(64));
+  });
+
   test("Opening with no signal", async ({ page, context, browserName }) => {
     // Playwright's WebKit can't open a page while it plays at being offline, so there a small server of our own goes away instead.
     const own = browserName === "webkit" && await serveFolder();

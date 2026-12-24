@@ -28,12 +28,13 @@ self.addEventListener("fetch", function (event) {
     return cache.match(key).then(function (saved) {
       var fresh = fetch(request.url, { cache: "no-cache" }).then(function (response) {
         if (!response.ok) return saved || response;
-        return cache.put(key, response.clone()).then(function () { return response; });
+        function show() { return response; } // even when the phone has no room to save it
+        return cache.put(key, response.clone()).then(show, show);
       });
       if (!saved) return fresh;
       event.waitUntil(fresh.catch(function () {}));
       var slow = new Promise(function (resolve) { setTimeout(resolve, 1500, saved); });
       return Promise.race([fresh.catch(function () { return saved; }), slow]);
     });
-  }));
+  }).catch(function () { return fetch(request); })); // the saved copies can't be reached
 });
