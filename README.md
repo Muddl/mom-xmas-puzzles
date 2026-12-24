@@ -110,7 +110,7 @@ the site's certificate. The one thing that has to stay paid is the `wkaiser.com`
 | An outside game disappears, or starts asking for money | Delete its block in `puzzles.js`. Nothing else needs changing |
 | The page says the puzzles are "taking a little rest" | `puzzles.js` has a typo, usually a missing comma or quote. Fix it, or open the last merged pull request and tap **Revert** |
 | An update breaks something | Open its pull request and tap **Revert**, then merge that. The site goes back in a minute or two |
-| A check gets stuck or stops while installing a browser | GitHub's machine was slow. Open the check and choose **Re-run failed jobs** |
+| A check takes far longer than usual, or stops while installing a browser | GitHub's downloads are slow. Give it up to an hour, then open the check and choose **Re-run failed jobs** |
 | Every check fails months later, before the tests start | The test tools have aged. Run `npm install -D @playwright/test@latest`, and use the newest versions of the actions named in `.github/workflows/` |
 | `Security scan (packages)` fails | A test tool needs an update: `npm audit fix`. The site itself doesn't use any packages |
 | Any other check fails | Open it to see which test failed, and what it expected. Nothing is live until you merge |
