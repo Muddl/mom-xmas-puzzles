@@ -2220,9 +2220,9 @@ test("Pin the Place", { tag: "@tablet" }, async ({ page }) => {
     const spot = await page.evaluate(([map, lat, lon]) => {
       const to = window.MAPS[map].to(Number(lat), Number(lon)), size = window.MAPS[map].size, now = new DOMMatrix(getComputedStyle(document.querySelector("#board g")).transform);
       const seen = now.transformPoint(new DOMPoint(to[0], to[1])), box = document.getElementById("board").getBoundingClientRect();
-      return { x: box.left + seen.x / size[0] * box.width, y: box.top + seen.y / size[1] * box.height };
+      return { x: seen.x / size[0] * box.width, y: seen.y / size[1] * box.height };
     }, [map, lat, lon]);
-    await page.mouse.click(spot.x, spot.y);
+    await board.click({ position: spot }); // waits until the page has faded in and takes taps
   };
   const wide = await board.evaluate((b) => b.offsetWidth > 560);
   await step(page, "The map and everything under it fits on the screen", async () => {
@@ -2237,7 +2237,7 @@ test("Pin the Place", { tag: "@tablet" }, async ({ page }) => {
   await step(page, "The pin can be moved before it's pinned, and then it says how near it was", async () => {
     await settled(page);
     const box = await board.boundingBox();
-    await page.mouse.click(box.x + box.width * .3, box.y + box.height * .3);
+    await board.click({ position: { x: box.width * .3, y: box.height * .3 } });
     await tapPlace();
     await button(page, "Pin it here").click();
     await expect(tells).toHaveText(/^(Spot on|Right there|You found it)! Only (a mile|\d+ miles?) away\.$/);
@@ -2248,7 +2248,7 @@ test("Pin the Place", { tag: "@tablet" }, async ({ page }) => {
     await button(page, "Next place").click();
     await settled(page);
     const box = await board.boundingBox();
-    await page.mouse.click(box.x + 6, box.y + box.height - 20);
+    await board.click({ position: { x: 6, y: box.height - 20 } });
     await button(page, "Pin it here").click();
     await expect(tells).toHaveText(/^It’s over here, [\d,]+ miles from your pin\.$/);
     expect(await page.locator(".thread").getAttribute("d")).toMatch(/^M.+L.+/);
