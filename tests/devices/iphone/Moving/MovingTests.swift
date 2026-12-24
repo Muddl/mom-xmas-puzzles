@@ -12,13 +12,15 @@ final class MovingTests: XCTestCase {
 
   override func setUp() { continueAfterFailure = false }
 
-  // Whatever is on the screen under any of these names, whichever comes first.
+  // Whatever is on the screen under any of these names, whichever comes first. Buttons and links win over words that only mention them.
   func find(_ app: XCUIApplication, _ names: [String], wait: Double = 20) -> XCUIElement? {
     let until = Date().addingTimeInterval(wait)
     repeat {
       for name in names {
-        let found = app.descendants(matching: .any).matching(NSPredicate(format: "label ==[c] %@ OR identifier == %@", name, name))
-        for i in 0..<min(found.count, 4) where found.element(boundBy: i).isHittable { return found.element(boundBy: i) }
+        for kind in [app.buttons, app.links, app.descendants(matching: .any)] {
+          let found = kind.matching(NSPredicate(format: "label ==[c] %@ OR identifier == %@", name, name))
+          for i in 0..<min(found.count, 4) where found.element(boundBy: i).isHittable { return found.element(boundBy: i) }
+        }
       }
       RunLoop.current.run(until: Date().addingTimeInterval(0.5))
     } while Date() < until
