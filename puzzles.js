@@ -65,12 +65,6 @@ window.APP = {
       time: "3 minutes", level: "Gentle",
       about: "Made just for you. Seven questions about Christmas movies, songs, food and traditions." },
 
-    { name: "Naughty or Nice?", group: "Christmas", picture: "stocking", christmas: true,
-      url: "https://www.merriam-webster.com/games/naughty-or-nice",
-      time: "5 minutes", level: "Medium",
-      about: "A playful word quiz from the dictionary people.",
-      tip: "Tap “Start the Quiz”." },
-
     { name: "Santa’s Village", group: "Christmas", picture: "santa", christmas: true, daily: false,
       url: "https://santatracker.google.com/",
       time: "As long as you like", level: "Gentle",
@@ -109,12 +103,6 @@ window.APP = {
       about: "Make words from nine letters, and find the one that uses them all.",
       tip: "Tap “Play”." },
 
-    { name: "Squaredle", group: "Words", picture: "trail",
-      url: "https://squaredle.app/",
-      time: "15 minutes", level: "Medium",
-      about: "Slide your finger from letter to letter to find the hidden words.",
-      tip: "A short practice comes first." },
-
     { name: "Word Search", group: "Words", picture: "magnifier", christmas: false,
       url: "word-search.html",
       time: "10 minutes", level: "Medium",
@@ -147,6 +135,10 @@ window.APP = {
       time: "10 minutes", level: "Medium",
       about: "Made just for you. Plant a flower in every row, column and garden bed." },
 
+    { name: "Sudoku", group: "Trivia and logic", picture: "sudoku", url: "sudoku.html",
+      time: "15 minutes", level: "Gentle",
+      about: "Made just for you. The numbers one to nine, in three levels, and never a need to guess." },
+
     { name: "Pips", group: "Trivia and logic", picture: "domino",
       url: "https://www.nytimes.com/games/pips",
       time: "5 minutes", level: "Gentle",
@@ -156,11 +148,9 @@ window.APP = {
       time: "3 minutes", level: "Gentle",
       about: "Made just for you. Seven questions about a little of everything, with new ones every day." },
 
-    { name: "Catfishing", group: "Trivia and logic", picture: "fish",
-      url: "https://catfishing.net/",
-      time: "10 minutes", level: "A challenge",
-      about: "Guess ten people, places and things from the categories they belong to.",
-      tip: "Tap “Play today”." },
+    { name: "Cozy Mystery", group: "Trivia and logic", picture: "mystery", url: "mystery.html",
+      time: "10 minutes", level: "Medium",
+      about: "Made just for you. Who ate the last slice of pie? Follow the clues to find out." },
 
     { name: "Mini Murdle", group: "Trivia and logic", picture: "detective",
       url: "https://murdle.com/?mode=tutorial",
@@ -187,6 +177,10 @@ window.APP = {
       url: "cards.html?game=peaks",
       time: "5 minutes", level: "Gentle",
       about: "Clear three little mountains of cards by going one up or one down." },
+
+    { name: "Untangle", group: "Just for fun", picture: "tangle", url: "untangle.html",
+      time: "5 minutes", level: "Gentle",
+      about: "Made just for you. Slide things around until no strings cross, and watch them bloom." },
 
     { name: "Size of Life", group: "Just for fun", picture: "butterfly",
       url: "https://neal.fun/size-of-life/",

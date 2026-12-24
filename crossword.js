@@ -200,6 +200,14 @@
       "All " + puzzle.places.length + " words, " + (state.hints ? state.hints + (state.hints === 1 ? " hint" : " hints") : "no hints")] });
   }
 
+  // Small movements. A daily.js saved before an update may not have them yet.
+  var move = window.daily.move || function () {}, moveAll = window.daily.moveAll || function () {};
+  // A letter lands, and a word that's now full ripples, right or not.
+  function land(i) {
+    move(cells[i].lastChild, "pop");
+    wordsAt(i).forEach(function (p) { if (!p.cells.some(isEmpty)) moveAll(p.cells.map(function (c) { return cells[c].lastChild; }), "pop", 45); });
+  }
+
   // Put a letter in the square, and go on to the next one that's empty.
   function put(letter) {
     if (finished()) return;
@@ -207,6 +215,8 @@
     state.letters[here] = letter;
     save();
     say("");
+    cells[here].lastChild.textContent = letter;
+    land(here);
     if (finished()) {
       show();
       return daily.celebrate();
@@ -287,6 +297,7 @@
     another();
     save();
     draw();
+    move(grid, "drop");
     scrollTo(0, 0);
   });
 

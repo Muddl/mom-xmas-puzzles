@@ -60,20 +60,9 @@ window.play = function (what) {
     if (now) daily.celebrate();
   };
 
-  // Small movements, off with the animations switch: "pop" when something fits, "shake" when it doesn't, "drop" to arrive.
-  game.move = function (thing, how, delay) {
-    if (!thing || !thing.animate || document.documentElement.classList.contains("still")) return;
-    var steps = {
-      pop: [{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }],
-      shake: [0, -5, 5, -3, 0].map(function (x) { return { transform: "translateX(" + x + "px)" }; }),
-      drop: [{ transform: "translateY(-10px)", opacity: 0 }, { transform: "none", opacity: 1 }],
-      flip: [{ transform: "scaleY(1)" }, { transform: "scaleY(.1)" }, { transform: "scaleY(1)" }]
-    }[how];
-    thing.animate(steps, { duration: how === "shake" ? 320 : 260, delay: delay || 0, easing: "ease-out", fill: "backwards" });
-  };
-  game.moveAll = function (things, how, apart) {
-    [].forEach.call(things, function (t, i) { game.move(t, how, i * (apart || 30)); });
-  };
+  // Small movements, from daily.js. A copy of it saved before an update may not have them yet.
+  game.move = daily.move || function () {};
+  game.moveAll = daily.moveAll || function () {};
 
   // Our own letter keys, which leave more room than the phone's. put(letter) and rub() are the game's.
   game.keys = function (put, rub) {

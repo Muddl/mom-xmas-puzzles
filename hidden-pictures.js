@@ -150,6 +150,7 @@
   }
 
   function draw() {
+    settled = false;
     var list = christmas ? CHRISTMAS : PICTURES;
     // The extra ones start halfway round the list, so they don't give away the next few days.
     picture = list[(state.day + (state.round ? Math.floor(list.length / 2) + state.round : 0)) % list.length];
@@ -187,10 +188,16 @@
     show();
   }
 
+  var settled = false; // true once the picture so far is up, so only new things move
   function show() {
     var won = finished(), done = LINES.map(function (squares, line) { return matches(line); });
     board.classList.toggle("won", won);
-    clues.forEach(function (clue, line) { clue.classList.remove("look"); clue.classList.toggle("got", done[line]); });
+    clues.forEach(function (clue, line) {
+      clue.classList.remove("look");
+      if (settled && done[line] && !clue.classList.contains("got")) move(clue, "pop"); // its numbers are all there now
+      clue.classList.toggle("got", done[line]);
+    });
+    settled = true;
     buttons.forEach(function (b, i) {
       var r = Math.floor(i / SIZE), c = i % SIZE;
       // The rest of a line whose numbers are all there gets faint dots.
@@ -206,6 +213,8 @@
     daily.note($("say"), { game: "Hidden Pictures", url: URL_HERE, title: "It’s " + picture.name.charAt(0).toLowerCase() + picture.name.slice(1) + "!", today: !state.round, result: [
       "🖼️ Found with " + (state.hints ? state.hints + (state.hints === 1 ? " hint" : " hints") : "no hints")] });
   }
+  // Small movements. A daily.js saved before an update may not have them yet.
+  var move = window.daily.move || function () {}, moveAll = window.daily.moveAll || function () {};
   function set(i, mark) {
     if (mark) state.marks[i] = mark; else delete state.marks[i];
   }
@@ -301,6 +310,7 @@
     another();
     save();
     draw();
+    move(board, "drop");
     scrollTo(0, 0);
   });
 

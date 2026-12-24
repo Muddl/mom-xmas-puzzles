@@ -1,0 +1,35 @@
+/* Untangle */
+.untangle header{margin-bottom:.6rem}
+.tangle{position:relative;width:100%;width:min(100%,max(17rem,100vh - 19rem));width:min(100%,max(17rem,100svh - 19rem));aspect-ratio:1;margin:0 auto;border-radius:1.4rem;background:var(--paper);touch-action:none;user-select:none;-webkit-user-select:none}
+.tangle>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tangle line{stroke:var(--sage);stroke-width:3.5;stroke-linecap:round;vector-effect:non-scaling-stroke;transition:stroke .2s}
+.tangle .knot{stroke:var(--terracotta);stroke-width:2;stroke-dasharray:3 6}
+.tangle button{position:absolute;width:50px;height:50px;margin:-25px;padding:0;border-radius:50%;background:none;touch-action:none;-webkit-touch-callout:none}
+.tangle button svg{display:block;width:100%;height:100%;overflow:visible;transition:transform .15s;filter:drop-shadow(0 1px 2px var(--shade))}
+.tangle .held{z-index:2}
+.tangle .held svg{transform:scale(1.2)}
+.tangle .chosen{box-shadow:0 0 0 3px var(--terracotta-deep)}
+.bloom,.glow{opacity:0;transform:scale(.3);transform-origin:24px 24px;transition:transform .35s cubic-bezier(.3,1.5,.6,1),opacity .2s}
+.free .bloom,.free .glow{opacity:1;transform:none}
+.glass{opacity:.55;transition:opacity .25s}
+.free .glass{opacity:1}
+.untangle .say{display:grid;place-items:center;min-height:2.4rem;margin:.3rem auto;text-align:center;text-wrap:balance;font-weight:700;line-height:1.25}
+.untangle .note-done{font-weight:400}
+@media (min-width:44rem) and (orientation:portrait){
+  .untangle{max-width:50rem}
+  .tangle{width:min(100%,66vh);width:min(100%,66svh)}
+}
+@media (min-width:44rem) and (min-height:34rem){
+  .tangle button{width:68px;height:68px;margin:-34px}
+}
+@media (min-width:40rem) and (orientation:landscape){
+  .untangle{max-width:none;display:grid;grid-template-columns:auto min(20rem,38vw);grid-template-rows:auto auto auto auto 1fr;column-gap:2.2rem;justify-content:center;padding-bottom:.6rem}
+  .untangle>*{grid-column:2}
+  .untangle .back{justify-self:start}
+  .untangle .tangle{grid-column:1;grid-row:1/-1;align-self:start;width:min(100vh - 1.6rem,56vw,46rem);width:min(100svh - 1.6rem,56vw,46rem)}
+  .untangle .choices{align-content:flex-start}
+}
+@media (max-height:30rem) and (orientation:landscape){
+  .untangle .how{display:none}
+  .tangle button{width:44px;height:44px;margin:-22px}
+}

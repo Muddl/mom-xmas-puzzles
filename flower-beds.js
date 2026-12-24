@@ -211,6 +211,8 @@
       each(SIZE).map(function () { return crop ? crop[2] : christmas ? "🌺" : "🌼"; }).join(""),
       named("All 8 flowers, ") + (state.hints ? state.hints + (state.hints === 1 ? " hint" : " hints") : "no hints")] });
   }
+  // Small movements. A daily.js saved before an update may not have them yet.
+  var move = window.daily.move || function () {}, moveAll = window.daily.moveAll || function () {};
   function set(i, mark) {
     if (mark) state.marks[i] = mark; else delete state.marks[i];
     save();
@@ -220,11 +222,16 @@
   function tap(i) {
     if (finished()) return;
     var mark = state.marks[i];
-    if (mark !== "flower" && shaded(i)) return say("A flower can’t go there. It’s in line with another, touching it, or in the same bed.");
+    if (mark !== "flower" && shaded(i)) {
+      planted().forEach(function (f) { if (clash(puzzle.beds, f, i)) move(buttons[f].firstChild, "shake"); }); // the ones in the way
+      return say("A flower can’t go there. It’s in line with another, touching it, or in the same bed.");
+    }
     set(i, !mark ? "dot" : mark === "dot" ? "flower" : "");
     say("");
     show();
-    if (finished()) daily.celebrate();
+    if (!finished()) return;
+    moveAll(planted().map(function (f) { return buttons[f].firstChild; }), "pop", 70);
+    daily.celebrate();
   }
 
   // Sliding across squares dots them, or clears them when it starts on a dot.
@@ -292,6 +299,7 @@
     another();
     save();
     draw();
+    move(garden, "drop");
     scrollTo(0, 0);
   });
 

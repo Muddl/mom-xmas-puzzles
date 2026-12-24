@@ -174,7 +174,9 @@
     showWords();
   }
 
-  function showWords() {
+  // Small movements. A daily.js saved before an update may not have them yet.
+  var move = window.daily.move || function () {}, moveAll = window.daily.moveAll || function () {};
+  function showWords(just) {
     var list = $("words"), all = Object.keys(puzzle.places);
     list.textContent = "";
     all.forEach(function (word) {
@@ -182,6 +184,7 @@
       li.textContent = word;
       if (isFound(word)) { li.className = "got"; li.setAttribute("aria-label", word + ", found"); }
       list.appendChild(li);
+      if (word === just) move(li, "pop");
     });
     var finished = all.every(isFound);
     if (!finished) $("done").textContent = "";
@@ -206,7 +209,8 @@
       state.found.push([word, from, to]);
       save();
       mark(from, to, "found");
-      showWords();
+      showWords(word);
+      moveAll(cells.map(function (c) { return buttons[c]; }), "pop", 40);
       if (Object.keys(puzzle.places).every(isFound)) daily.celebrate();
     });
   }
@@ -268,6 +272,7 @@
     another();
     save();
     draw();
+    move(grid, "drop");
     scrollTo(0, 0);
   });
 

@@ -13,7 +13,7 @@ const outsideGame = (page) => page.evaluate(() => window.APP.puzzles.find((p) =>
 // A game made with play.js keeps its puzzle in #board.
 const OURS = {
   "word-search.html": "#letters button", "jigsaw.html": ".piece", "flower-beds.html": "#garden button", "hidden-pictures.html": "#board button",
-  "tiles.html": "#table button:visible", "crossword.html": "#grid button", "quilt.html": "#board button", "wreath.html": "#board .letter", "saying.html": "#board button", "places.html": "#board .land", "trivia.html": "#board button", "trivia.html?set=christmas": "#board button",
+  "tiles.html": "#table button:visible", "crossword.html": "#grid button", "quilt.html": "#board button", "wreath.html": "#board .letter", "saying.html": "#board button", "sudoku.html": "#board button", "mystery.html": "#board button", "untangle.html": "#board button", "sudoku.html?level=hard": "#board button", "places.html": "#board .land", "trivia.html": "#board button", "trivia.html?set=christmas": "#board button",
   "cards.html?game=solitaire": ".card:visible", "cards.html?game=freecell": ".card:visible", "cards.html?game=peaks": ".card:visible",
 };
 const PAGES = Object.keys(OURS), TABLETOP = PAGES.filter((address) => !address.startsWith("cards"));
@@ -1916,6 +1916,50 @@ test("Matching Tiles", { tag: "@tablet" }, async ({ page }) => {
   await step(page, "The menu remembers she finished today's", () => expect(sheet(page).locator(".puzzle").filter({ hasText: "Matching Tiles" })).toContainText("Finished today"));
 });
 
+test("The same small movements in every game, and none with animations off", async ({ page }) => {
+  await at(page, "2026-12-26T10:00:00-05:00");
+  await page.addInitScript(() => {
+    window.moved = [];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...how) { window.moved.push(this.className?.baseVal ?? this.className ?? ""); return animate.apply(this, how); };
+  });
+  const again = (name) => () => button(page, name).click();
+  const games = {
+    "word-search.html": [again("New word search")],
+    "flower-beds.html": [again("New garden"), async () => { // a flower, and then one that's in its way
+      const square = page.locator("#garden button");
+      await square.nth(0).click();
+      await square.nth(0).click();
+      await square.nth(1).click();
+    }],
+    "hidden-pictures.html": [again("New picture"), async () => {
+      while (!(await page.locator("#board .got").count())) {
+        await button(page, "Give me a hint").click();
+        for (const cell of await page.locator("#board .nudge:not(.dot)").evaluateAll((all) => all.map((b) => b.dataset.cell))) await page.locator(`[data-cell="${cell}"]`).click();
+      }
+    }],
+    "crossword.html": [again("New crossword"), () => page.locator("#keys button").first().click()],
+    "tiles.html": [again("New tiles"), () => page.locator("#table button[aria-label$='held in']").first().click()],
+    "jigsaw.html": [again("Place one for me")],
+    "sudoku.html": [async () => { await page.locator("#board button:not(.given)").first().click(); await page.locator("#keys button").first().click(); }],
+    "mystery.html": [() => page.locator("#board button").first().click()],
+  };
+  for (const [address, moves] of Object.entries(games)) {
+    await page.goto(address);
+    for (const [n, move] of moves.entries()) {
+      await page.evaluate(() => { window.moved = []; });
+      await move();
+      expect(await page.evaluate(() => window.moved.length), `${address}, ${n}`).toBeGreaterThan(0);
+    }
+    await page.evaluate(() => { localStorage.clear(); localStorage.animations = "false"; });
+    await page.goto(address);
+    await page.evaluate(() => { window.moved = []; });
+    for (const move of moves) await move();
+    expect(await page.evaluate(() => window.moved.length), `${address}, with animations off`).toBe(0);
+    await page.evaluate(() => localStorage.clear());
+  }
+});
+
 test("Going back to today's tiles", async ({ page }) => {
   await at(page, "2026-12-26T10:00:00-05:00");
   await page.goto("tiles.html");
@@ -2340,6 +2384,295 @@ test("Every secret saying fits on a phone and a small tablet, and can be solved"
   });
 });
 
+// ---- Sudoku ----
+const SUDOKU_GROUPS = [...Array(9).keys()].flatMap((g) => [[...Array(9).keys()].map((n) => g * 9 + n), [...Array(9).keys()].map((n) => n * 9 + g),
+  [...Array(9).keys()].map((n) => Math.floor(g / 3) * 27 + g % 3 * 3 + Math.floor(n / 3) * 9 + n % 3)]);
+// Every answer to a sudoku, up to two, worked out apart from the app.
+const sudokuAnswers = (cells) => {
+  const found = [], grid = [...cells], near = grid.map((_, i) => [...new Set(SUDOKU_GROUPS.filter((g) => g.includes(i)).flat())].filter((j) => j !== i));
+  const go = () => {
+    let best = -1, options = null;
+    for (let i = 0; i < 81; i++) if (!grid[i]) {
+      const can = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((v) => !near[i].some((j) => grid[j] === v));
+      if (!options || can.length < options.length) { best = i; options = can; }
+      if (!can.length) return;
+    }
+    if (best < 0) return found.push([...grid]);
+    for (const v of options) { grid[best] = v; go(); if (found.length > 1) return; }
+    grid[best] = 0;
+  };
+  go();
+  return found;
+};
+const numbersIn = (page) => page.locator("#board button").evaluateAll((all) => all.map((b) => Number(b.querySelector("b")?.textContent || 0)));
+
+test("Every sudoku has one answer, and never needs a guess", async ({ page }) => {
+  test.slow();
+  for (const [level, address, fewest, most] of [["Gentle", "sudoku.html", 36, 40], ["Medium", "sudoku.html?level=medium", 28, 34], ["Harder", "sudoku.html?level=hard", 24, 32]]) {
+    await step(page, `${level}: thirty days of them`, async () => {
+      const seen = new Set();
+      for (let n = 0; n < 30; n++) {
+        await at(page, new Date(Date.UTC(2026, 11, 24 + n * 37, 15)).toISOString());
+        await page.goto(address);
+        const cells = await numbersIn(page), given = cells.filter(Boolean).length;
+        expect(cells).toHaveLength(81);
+        expect(given).toBeGreaterThanOrEqual(fewest);
+        expect(given).toBeLessThanOrEqual(most);
+        expect(sudokuAnswers(cells)).toHaveLength(1);
+        seen.add(cells.join(""));
+      }
+      expect(seen.size).toBe(30);
+    });
+  }
+});
+
+test("Sudoku @tablet", { tag: "@android" }, async ({ page }) => {
+  await at(page, "2026-12-26T10:00:00-05:00");
+  await page.addInitScript(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
+  await page.goto("./");
+  await tile(page, "Trivia and logic").click();
+  await follow(page, sheet(page).getByRole("link", { name: "Play Sudoku" }));
+  const square = (i) => page.locator("#board button").nth(i), key = (n) => page.locator("#keys button").nth(n - 1);
+  const start = await numbersIn(page), [answer] = sudokuAnswers(start), empty = start.flatMap((v, i) => v ? [] : [i]);
+  await step(page, "Tap a square, then a number", async () => {
+    await key(5).click();
+    await expect(page.locator("#say")).toHaveText("Tap a square first, then a number.");
+    await square(empty[0]).click();
+    await key(answer[empty[0]]).click();
+    expect((await numbersIn(page))[empty[0]]).toBe(answer[empty[0]]);
+  });
+  await step(page, "The numbers it came with stay put", async () => {
+    await square(start.findIndex(Boolean)).click();
+    await key(1).click();
+    await expect(page.locator("#say")).toHaveText("That one came with the puzzle, so it stays.");
+  });
+  await step(page, "Two of the same in a line show at once, and one can be erased", async () => {
+    const i = empty[1], twin = start.find((v, j) => v && j !== i && Math.floor(j / 9) === Math.floor(i / 9));
+    await square(i).click();
+    await key(twin).click();
+    await expect(square(i)).toHaveClass(/clash/);
+    await button(page, "Erase").click();
+    expect((await numbersIn(page))[i]).toBe(0);
+  });
+  await step(page, "Notes keep small numbers in a square, and tidy themselves", async () => {
+    const i = empty[1], [a, b] = [answer[i], answer[i] % 9 + 1];
+    await button(page, "Notes").click();
+    await key(a).click();
+    await key(b).click();
+    await expect(square(i).locator("small").filter({ hasText: /\d/ })).toHaveText([a, b].sort().map(String));
+    await button(page, "Notes").click();
+    const other = empty.find((j) => j !== i && j !== empty[0] && answer[j] === a);
+    await square(other).click();
+    await key(a).click(); // somewhere else, so the note may stay
+    await square(i).click();
+    await key(a).click();
+    expect((await numbersIn(page))[i]).toBe(a);
+  });
+  await step(page, "A hint points to a certain square and says why", async () => {
+    await button(page, "Hint").click();
+    await expect(page.locator("#say")).toHaveText(/^In this (box|row|column), an? \d can only go here\.$|^Only an? \d fits here/);
+    await expect(page.locator("#board .here")).toHaveCount(1);
+  });
+  await step(page, "It's as they left it after coming back", async () => {
+    const before = await numbersIn(page);
+    await page.reload();
+    expect(await numbersIn(page)).toEqual(before);
+  });
+  await step(page, "The last number finishes it", async () => {
+    const now = await numbersIn(page);
+    for (const i of empty.filter((j) => !now[j])) { await square(i).click(); await key(answer[i]).click(); }
+    await expect(page.locator(".note-done strong")).toHaveText("Every number’s in place! Merry Christmas, Amy.");
+    await button(page, "Share how it went").click();
+    expect((await page.evaluate(() => window.shared)).text).toMatch(/^Sudoku, Dec 26\n🔢 Solved with 1 hint\nhttps?:.+sudoku\.html$/u);
+  });
+  await step(page, "The other levels have puzzles of their own, still to do", async () => {
+    await follow(page, page.getByRole("link", { name: "Harder" }));
+    await expect(page.locator("#day")).toHaveText("Today’s sudoku, the same for everyone");
+    await expect(page.getByRole("link", { name: "Harder" })).toHaveAttribute("aria-current", "page");
+    expect(await numbersIn(page)).not.toEqual(start);
+  });
+});
+
+test("Hints alone can finish the hardest sudoku", async ({ page }) => {
+  await at(page, "2027-03-03T10:00:00-05:00");
+  await page.goto("sudoku.html?level=hard");
+  await step(page, "Following them one at a time fills it in", async () => {
+    while (await button(page, "Hint").isVisible()) {
+      await button(page, "Hint").click();
+      const n = Number(/\b(\d) (can|fits)/.exec(await page.locator("#say").textContent())[1]);
+      await page.locator("#keys button").nth(n - 1).click();
+    }
+    await expect(page.locator(".note-done strong")).toContainText("Every number’s in place!");
+  });
+});
+
+// ---- Cozy Mystery ----
+// Works a mystery out from the words on the page alone, apart from the app: every way it could have been that fits the clues.
+const mysteryAnswers = (page) => page.evaluate(() => {
+  const text = (at) => [...document.querySelectorAll(at)].map((n) => n.textContent.toLowerCase());
+  const people = text("#board .who"), items = text("#board .item"), orders = [];
+  const add = (done) => done.length === 4 ? orders.push(done) : [0, 1, 2, 3].forEach((n) => done.includes(n) || add([...done, n]));
+  add([]);
+  // Whether each person is with an item (0 to 7) in one way it could have been
+  const fits = (clue, way) => {
+    const has = (p, i) => way[i > 3 ? 1 : 0][p] === i % 4;
+    const named = people.map((name, p) => [clue.search(new RegExp(`\\b${name}\\b`)), p]).filter(([i]) => i >= 0).map(([, p]) => p);
+    const about = items.map((item, i) => [clue.search(new RegExp(`\\b${item}\\b`)), i]).filter(([i]) => i >= 0).map(([, i]) => i);
+    if (clue.startsWith("neither")) return named.every((p) => !has(p, about[0]));
+    if (clue.startsWith("of ")) return named.some((p) => has(p, about[0]) && named.some((q) => q !== p && has(q, about[1])));
+    if (clue.startsWith("whoever")) return [0, 1, 2, 3].some((p) => has(p, about[0]) && has(p, about[1])) === !clue.includes("wasn’t");
+    return about.some((i) => has(named[0], i));
+  };
+  const clues = text("#clues button"), ways = orders.flatMap((a) => orders.map((b) => [a, b])).filter((way) => clues.every((clue) => fits(clue, way)));
+  const evidence = document.getElementById("evidence").textContent.toLowerCase(), found = items.findIndex((item) => evidence.includes(` the ${item}.`));
+  return { clues: clues.length, people, ways, who: ways.map((way) => people[way[found > 3 ? 1 : 0].indexOf(found % 4)]) };
+});
+
+test("Every mystery has one answer, and hints that reach it", async ({ page }) => {
+  test.slow();
+  for (let n = 0; n < 40; n++) {
+    await at(page, new Date(Date.UTC(2026, 11, 24 + n * 23, 15)).toISOString());
+    await page.goto("mystery.html");
+    const { clues, ways, who } = await mysteryAnswers(page);
+    expect(ways).toHaveLength(1);
+    expect(clues).toBeGreaterThanOrEqual(4);
+    expect(clues).toBeLessThanOrEqual(6);
+    if (n % 8) continue;
+    while (await button(page, "Give me a hint").isVisible()) await button(page, "Give me a hint").click();
+    expect((await page.locator(".note-done strong").textContent()).toLowerCase()).toContain(`it was ${who[0]}!`);
+  }
+});
+
+test("Cozy Mystery @tablet", { tag: "@android" }, async ({ page }) => {
+  await at(page, "2027-02-02T10:00:00-05:00");
+  await page.addInitScript(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
+  await page.goto("./");
+  await tile(page, "Trivia and logic").click();
+  await follow(page, sheet(page).getByRole("link", { name: "Play Cozy Mystery" }));
+  const { ways: [way], who: [who] } = await mysteryAnswers(page);
+  const cell = (kind, person, item) => page.locator("#board button").nth(kind * 16 + item * 4 + person); // row by row
+  await step(page, "One tap is a cross, two a check, and three clears it", async () => {
+    await cell(0, 0, 0).click();
+    await expect(cell(0, 0, 0)).toHaveAccessibleName(/: no$/);
+    await cell(0, 0, 0).click();
+    await expect(cell(0, 0, 0)).toHaveAccessibleName(/: yes$/);
+    await expect(page.locator("#board .no")).toHaveCount(6); // the rest of its row and column cross themselves off
+    await cell(0, 0, 0).click();
+    await expect(page.locator("#board .no, #board .yes")).toHaveCount(0);
+  });
+  await step(page, "A clue can be crossed off, and it's all there after coming back", async () => {
+    await cell(1, 2, 1).click();
+    await page.locator("#clues button").first().click();
+    await page.reload();
+    await expect(page.locator("#clues button").first()).toHaveAttribute("aria-pressed", "true");
+    await expect(cell(1, 2, 1)).toHaveClass(/no/);
+    await cell(1, 2, 1).click();
+    await cell(1, 2, 1).click();
+  });
+  const check = async (kind, person, item) => { while (!/yes/.test(await cell(kind, person, item).getAttribute("class"))) await cell(kind, person, item).click(); };
+  await step(page, "All filled in but not quite right, it says which clue doesn't fit", async () => {
+    for (let p = 0; p < 4; p++) await check(0, p, way[0][p]);
+    for (let p = 0; p < 4; p++) await check(1, p, way[1][(p + 1) % 4]);
+    await expect(page.locator("#say")).toHaveText(/^Almost\. That doesn’t fit clue [1-6]\.$/);
+  });
+  await step(page, "A hint finds the mark that's wrong", async () => {
+    await button(page, "Give me a hint").click();
+    await expect(page.locator("#say")).toHaveText("This mark isn’t right. Tap it to change it.");
+    await expect(page.locator("#board .look")).toHaveCount(1);
+  });
+  await step(page, "Put right, it says who did it", async () => {
+    for (let p = 0; p < 4; p++) await check(1, p, way[1][p]);
+    await expect(page.locator(".note-done strong")).toHaveText(new RegExp(`^It was ${who}! Well done, Amy\\.$`, "i"));
+    await button(page, "Share how it went").click();
+    expect((await page.evaluate(() => window.shared)).text).toMatch(/^Cozy Mystery, Feb 2\n🔎 Solved with 1 hint\nhttps?:.+mystery\.html$/u);
+  });
+});
+
+// ---- Untangle ----
+// Which strings on the page cross, from where they're drawn, apart from the app's own sums.
+const crossings = (page) => page.locator("#board line").evaluateAll((all) => {
+  const lines = all.map((l) => ["x1", "y1", "x2", "y2"].map((k) => Number(l.getAttribute(k))));
+  const side = (a, b, c, d, x, y) => Math.sign((c - a) * (y - b) - (d - b) * (x - a));
+  let count = 0;
+  lines.forEach((s, i) => lines.slice(i + 1).forEach((t) => {
+    const shared = [[0, 1], [2, 3]].some(([a, b]) => [[0, 1], [2, 3]].some(([c, d]) => s[a] === t[c] && s[b] === t[d]));
+    if (!shared && side(...s, t[0], t[1]) !== side(...s, t[2], t[3]) && side(...t, s[0], s[1]) !== side(...t, s[2], s[3])) count++;
+  }));
+  return count;
+});
+
+test("Untangle @tablet", { tag: "@android" }, async ({ page }) => {
+  await at(page, "2027-04-09T10:00:00-05:00");
+  await page.addInitScript(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
+  await page.goto("./");
+  await tile(page, "Just for fun").click();
+  await follow(page, sheet(page).getByRole("link", { name: "Play Untangle" }));
+  await settled(page);
+  const board = page.locator("#board"), knob = (i) => board.locator("button").nth(i);
+  const spot = async (i) => { const b = await knob(i).boundingBox(), a = await board.boundingBox(); return [(b.x + b.width / 2 - a.x) / a.width, (b.y + b.height / 2 - a.y) / a.height]; };
+  await step(page, "It starts in a tangle, with nothing in bloom", async () => {
+    expect(await crossings(page)).toBeGreaterThan(10);
+    await expect(board.locator(".free")).toHaveCount(0);
+  });
+  await step(page, "A flower slides to where it's let go, with its strings", async () => {
+    const box = await board.boundingBox(), from = await middle(knob(0));
+    await slide(page, from, { x: box.x + box.width * .5, y: box.y + box.height * .5 });
+    const [x, y] = await spot(0);
+    expect(Math.abs(x - .5) + Math.abs(y - .5)).toBeLessThan(.03);
+  });
+  await step(page, "Or tap it, and then tap where it goes", async () => {
+    await knob(1).click();
+    await expect(knob(1)).toHaveClass(/chosen/);
+    const box = await board.boundingBox();
+    await board.click({ position: { x: box.width * .3, y: box.height * .62 } });
+    const [x, y] = await spot(1);
+    expect(Math.abs(x - .3) + Math.abs(y - .62)).toBeLessThan(.03);
+  });
+  await step(page, "It never leaves the board", async () => {
+    const from = await middle(knob(0)), box = await board.boundingBox();
+    await slide(page, from, { x: box.x + box.width * .5, y: box.y - 60 });
+    expect((await spot(0))[1]).toBeCloseTo(.07, 1);
+  });
+  await step(page, "It's as they left it after coming back", async () => {
+    const before = [await spot(0), await spot(1)];
+    await page.reload();
+    await settled(page);
+    expect([await spot(0), await spot(1)]).toEqual(before);
+  });
+  await step(page, "Moved to their places, everything blooms", async () => {
+    for (let n = 0; n < 11 && await button(page, "Move one for me").isVisible(); n++) {
+      const was = await page.evaluate(() => JSON.parse(localStorage.untangle).moves);
+      await button(page, "Move one for me").click();
+      await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.untangle).moves)).toBe(was + 1);
+    }
+    expect(await crossings(page)).toBe(0);
+    await expect(board.locator(".free")).toHaveCount(11);
+    await expect(page.locator(".note-done strong")).toHaveText("Everything’s in bloom! Well done, Amy.");
+    await button(page, "Share how it went").click();
+    expect((await page.evaluate(() => window.shared)).text).toMatch(/^Untangle, Apr 9\n🌸 Untangled in \d+ moves, \d+ hints\nhttps?:.+untangle\.html$/u);
+  });
+});
+
+test("Untangle joins in on a holiday", async ({ page }) => {
+  await at(page, "2027-10-31T10:00:00-04:00");
+  await page.goto("untangle.html");
+  await expect(page.locator("#how")).toContainText("turns into a pumpkin");
+  const pumpkin = await page.evaluate(() => { const g = document.createElement("div"); g.innerHTML = `<svg>${window.holidayArt("lantern")}</svg>`; return g.firstChild.innerHTML; });
+  expect(await page.locator("#board .bloom").evaluateAll((all) => all.map((g) => g.innerHTML))).toEqual(Array(11).fill(pumpkin));
+});
+
+test("Every tangle can be untangled, all year", async ({ page }) => {
+  await page.addInitScript(() => { localStorage.animations = "false"; });
+  for (let n = 0; n < 25; n++) {
+    await at(page, new Date(Date.UTC(2026, 11, 24 + n * 31, 15)).toISOString());
+    await page.goto("untangle.html");
+    expect(await crossings(page)).toBeGreaterThan(8);
+    await page.evaluate(() => { for (let n = 0; n < 11 && !document.getElementById("hint").hidden; n++) document.getElementById("hint").click(); });
+    expect(await crossings(page)).toBe(0);
+    await expect(page.locator(".note-done")).toBeVisible();
+  }
+});
+
 // Each line of places-map.js is a place, its state or country, and where it is.
 const PLACES = readFileSync(new URL("../places-map.js", import.meta.url), "utf8");
 const placesIn = (name) => PLACES.split(`window.${name} = \``)[1].split("`")[0].trim().split("\n").map((line) => line.split("|"));
@@ -2678,6 +3011,8 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
       if (document.getElementById("table")) return [...document.querySelectorAll("#table button")].map((b) => b.getAttribute("aria-label")).join();
       const place = document.getElementById("place"); // Pin the Place's board is a map
       if (place) return place.textContent;
+      const strings = document.querySelectorAll("#board line"); // Untangle
+      if (strings.length) return [...strings].map((l) => l.outerHTML).join();
       if (document.getElementById("board")) return document.getElementById("board").textContent;
       return document.getElementById("letters").textContent;
     });
@@ -2857,6 +3192,15 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
       await page.locator("#board").click();
       await button(page, "Pin it here").click();
     }, "#stars .hit, #stars .close, #stars .miss"],
+    ["sudoku.html", "New sudoku", "Today’s sudoku", async (page) => {
+      await page.locator("#board button:not(.given)").first().click();
+      await page.locator("#keys button").first().click();
+    }, "#board :not(.given) > b"],
+    ["untangle.html", "New tangle", "Today’s tangle", async (page) => {
+      await page.locator("#board button").first().focus();
+      for (let n = 0; n < 20; n++) await page.keyboard.press("ArrowLeft"); // all the way to the side, where none of them start
+    }, "#board button[style*='left: 7%']"],
+    ["mystery.html", "New mystery", "Today’s mystery", (page) => page.locator("#board button").first().click(), "#board .no"],
     ["trivia.html", "New questions", "Today’s questions", (page) => page.locator("#answers button").first().click(), "#stars .hit, #stars .miss"],
     ["hidden-pictures.html", "New picture", "Today’s picture", (page) => page.locator("#board button").first().click(), "#board .fill"],
   ]) test(`Going back to today's, in ${address.split(".")[0]}`, async ({ page }) => {
@@ -3247,7 +3591,7 @@ test("The page of pieces", async ({ page }) => {
 // Whatever is saved on the device, a page has to open: nobody would know how to clear it.
 test("Every page opens even when what it saved is damaged", async ({ page }) => {
   test.slow();
-  const keys = ["favorites", "added", "finished", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places"];
+  const keys = ["favorites", "added", "finished", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "mystery", "untangle"];
   const pages = { "": "#today a", ...OURS };
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
