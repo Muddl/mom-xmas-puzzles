@@ -6,6 +6,7 @@ window.NEWS = [
     { picture: "seek", title: "Hide and Seek", words: "Spot the small things hidden in a picture. Find ten candy canes at Christmas, eggs at Easter, ghosts at Halloween and more.", url: "seek.html" },
     { picture: "beds", title: "Your garden", words: "Finish any puzzle and a flower grows on the home page. Each month has its own." },
     { picture: "heart", title: "Easier to tap and read", words: "Real buttons in every game, shorter menus, and a tidy list at the bottom of the home page." },
+    { picture: "door", title: "No surprises", words: "Today’s puzzle is always one of our own now. Games on other websites have their own place in the menus." },
     { picture: "moon", title: "Dark colors", words: "Easier on the eyes at night. Pick Dark in Options, or let it follow your phone." },
     { picture: "calendar", title: "Holidays all year", words: "Valentine’s Day, Halloween, Thanksgiving and more each bring their own colors, drawings, puzzles and trivia." },
     { picture: "jigsaw", title: "Six new jigsaws", words: "The beach, a steam train, frogs on a pond, a flower shop, a kitchen full of pies, and a kitten in the knitting.", url: "jigsaw.html" },

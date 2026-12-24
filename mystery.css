@@ -4,7 +4,7 @@
 .case h2{margin:0;font-size:1.15rem;line-height:1.2;text-align:center;text-wrap:balance}
 #evidence{margin:.1rem 0 .3rem;color:var(--terracotta-deep);font-weight:700;line-height:1.25;text-align:center;text-wrap:balance}
 .clues{counter-reset:clue;margin:0;padding:0;list-style:none;font-variant-numeric:lining-nums}
-.clues button{display:flex;gap:.5rem;width:100%;padding:.22rem .1rem;border-radius:.5rem;background:none;color:inherit;font-weight:500;font-size:1.02rem;line-height:1.2;text-align:left;transition:opacity .2s}
+.clues button{display:flex;gap:.5rem;width:100%;padding:.22rem .1rem;border-radius:.5rem;background:none;color:inherit;font-weight:500;font-size:1.1rem;line-height:1.2;text-align:left;transition:opacity .2s}
 .clues button::before{counter-increment:clue;content:counter(clue);flex:none;width:.7rem;color:var(--terracotta-deep);font-weight:700}
 .clues [aria-pressed=true]{text-decoration:line-through;opacity:.55}
 .grid{display:grid;grid-template-columns:minmax(4.6rem,1.25fr) repeat(4,minmax(0,1fr));gap:4px;max-width:27rem;margin:0 auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -21,8 +21,12 @@
 .mystery .say{display:grid;place-items:center;min-height:2.5rem;margin:.1rem auto;text-align:center;text-wrap:balance;font-weight:700;line-height:1.25}
 .mystery .note-done{font-weight:400}
 
+/* On a phone the grid can go below the screen, so the clues stay in sight while it slides by. */
+@media (min-height:34rem) and (max-width:43.99rem) and (orientation:portrait){
+  .case{position:sticky;top:env(safe-area-inset-top);z-index:1;box-shadow:0 .5rem 1rem -.6rem var(--shade)}
+}
+@media (max-height:52rem) and (max-width:43.99rem) and (orientation:portrait){.mystery .how{display:none}}
 @media (max-height:46rem) and (max-width:43.99rem) and (orientation:portrait){
-  .mystery .how{display:none}
   .mystery .say{min-height:2rem}
   .grid{gap:3px}
   .grid button{height:33px}

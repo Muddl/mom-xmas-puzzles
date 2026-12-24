@@ -1,6 +1,5 @@
 /* The card table */
 .cards{max-width:46rem}
-.cards header p{font-size:1.1rem}
 .cards{padding-left:max(.6rem,env(safe-area-inset-left));padding-right:max(.6rem,env(safe-area-inset-right))}
 .table{position:relative;margin:.4rem auto 0;user-select:none;-webkit-user-select:none}
 .card,.space{position:absolute;left:0;top:0;width:var(--w);height:var(--h);border-radius:calc(var(--w)*.13)}

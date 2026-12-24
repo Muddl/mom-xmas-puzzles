@@ -1,5 +1,4 @@
 /* Matching Tiles */
-.matching header p{font-size:1.1rem}
 .table{position:relative;aspect-ratio:100/104;margin:.6rem 0 0 .35rem;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .table button{position:absolute;width:13.3%;height:13.3%;padding:0;border-radius:7px;background:#FFF9EF;box-shadow:inset 0 0 0 1px #c9a98599,2px 2px 0 #CFA873,3px 4px 4px var(--shade)}
 /* Each layer sits a little up and to the left, over the edges of the ones under it. */
