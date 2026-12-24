@@ -154,11 +154,9 @@ window.APP = {
       time: "3 minutes", level: "Gentle",
       about: "Made just for you. Seven questions about a little of everything, with new ones every day." },
 
-    { name: "Catfishing", group: "Trivia and logic", picture: "fish",
-      url: "https://catfishing.net/",
-      time: "10 minutes", level: "A challenge",
-      about: "Guess ten people, places and things from the categories they belong to.",
-      tip: "Tap “Play today”." },
+    { name: "Cozy Mystery", group: "Trivia and logic", picture: "mystery", url: "mystery.html",
+      time: "10 minutes", level: "Medium",
+      about: "Made just for you. Who ate the last slice of pie? Follow the clues to find out." },
 
     { name: "Mini Murdle", group: "Trivia and logic", picture: "detective",
       url: "https://murdle.com/?mode=tutorial",

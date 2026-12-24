@@ -13,7 +13,7 @@ const outsideGame = (page) => page.evaluate(() => window.APP.puzzles.find((p) =>
 // A game made with play.js keeps its puzzle in #board.
 const OURS = {
   "word-search.html": "#letters button", "jigsaw.html": ".piece", "flower-beds.html": "#garden button", "hidden-pictures.html": "#board button",
-  "tiles.html": "#table button:visible", "crossword.html": "#grid button", "quilt.html": "#board button", "wreath.html": "#board .letter", "saying.html": "#board button", "sudoku.html": "#board button", "sudoku.html?level=hard": "#board button", "places.html": "#board .land", "trivia.html": "#board button", "trivia.html?set=christmas": "#board button",
+  "tiles.html": "#table button:visible", "crossword.html": "#grid button", "quilt.html": "#board button", "wreath.html": "#board .letter", "saying.html": "#board button", "sudoku.html": "#board button", "mystery.html": "#board button", "sudoku.html?level=hard": "#board button", "places.html": "#board .land", "trivia.html": "#board button", "trivia.html?set=christmas": "#board button",
   "cards.html?game=solitaire": ".card:visible", "cards.html?game=freecell": ".card:visible", "cards.html?game=peaks": ".card:visible",
 };
 const PAGES = Object.keys(OURS), TABLETOP = PAGES.filter((address) => !address.startsWith("cards"));
@@ -2462,6 +2462,88 @@ test("Hints alone can finish the hardest sudoku", async ({ page }) => {
   });
 });
 
+// ---- Cozy Mystery ----
+// Works a mystery out from the words on the page alone, apart from the app: every way it could have been that fits the clues.
+const mysteryAnswers = (page) => page.evaluate(() => {
+  const text = (at) => [...document.querySelectorAll(at)].map((n) => n.textContent.toLowerCase());
+  const people = text("#board .who"), items = text("#board .item"), orders = [];
+  const add = (done) => done.length === 4 ? orders.push(done) : [0, 1, 2, 3].forEach((n) => done.includes(n) || add([...done, n]));
+  add([]);
+  // Whether each person is with an item (0 to 7) in one way it could have been
+  const fits = (clue, way) => {
+    const has = (p, i) => way[i > 3 ? 1 : 0][p] === i % 4;
+    const named = people.map((name, p) => [clue.search(new RegExp(`\\b${name}\\b`)), p]).filter(([i]) => i >= 0).map(([, p]) => p);
+    const about = items.map((item, i) => [clue.search(new RegExp(`\\b${item}\\b`)), i]).filter(([i]) => i >= 0).map(([, i]) => i);
+    if (clue.startsWith("neither")) return named.every((p) => !has(p, about[0]));
+    if (clue.startsWith("of ")) return named.some((p) => has(p, about[0]) && named.some((q) => q !== p && has(q, about[1])));
+    if (clue.startsWith("whoever")) return [0, 1, 2, 3].some((p) => has(p, about[0]) && has(p, about[1])) === !clue.includes("wasn’t");
+    return about.some((i) => has(named[0], i));
+  };
+  const clues = text("#clues button"), ways = orders.flatMap((a) => orders.map((b) => [a, b])).filter((way) => clues.every((clue) => fits(clue, way)));
+  const evidence = document.getElementById("evidence").textContent.toLowerCase(), found = items.findIndex((item) => evidence.includes(` the ${item}.`));
+  return { clues: clues.length, people, ways, who: ways.map((way) => people[way[found > 3 ? 1 : 0].indexOf(found % 4)]) };
+});
+
+test("Every mystery has one answer, and hints that reach it", async ({ page }) => {
+  test.slow();
+  for (let n = 0; n < 40; n++) {
+    await at(page, new Date(Date.UTC(2026, 11, 24 + n * 23, 15)).toISOString());
+    await page.goto("mystery.html");
+    const { clues, ways, who } = await mysteryAnswers(page);
+    expect(ways).toHaveLength(1);
+    expect(clues).toBeGreaterThanOrEqual(4);
+    expect(clues).toBeLessThanOrEqual(6);
+    if (n % 8) continue;
+    while (await button(page, "Give me a hint").isVisible()) await button(page, "Give me a hint").click();
+    expect((await page.locator(".note-done strong").textContent()).toLowerCase()).toContain(`it was ${who[0]}!`);
+  }
+});
+
+test("Cozy Mystery @tablet", { tag: "@android" }, async ({ page }) => {
+  await at(page, "2027-02-02T10:00:00-05:00");
+  await page.addInitScript(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
+  await page.goto("./");
+  await tile(page, "Trivia and logic").click();
+  await follow(page, sheet(page).getByRole("link", { name: "Play Cozy Mystery" }));
+  const { ways: [way], who: [who] } = await mysteryAnswers(page);
+  const cell = (kind, person, item) => page.locator("#board button").nth(kind * 16 + item * 4 + person); // row by row
+  await step(page, "One tap is a cross, two a check, and three clears it", async () => {
+    await cell(0, 0, 0).click();
+    await expect(cell(0, 0, 0)).toHaveAccessibleName(/: no$/);
+    await cell(0, 0, 0).click();
+    await expect(cell(0, 0, 0)).toHaveAccessibleName(/: yes$/);
+    await expect(page.locator("#board .no")).toHaveCount(6); // the rest of its row and column cross themselves off
+    await cell(0, 0, 0).click();
+    await expect(page.locator("#board .no, #board .yes")).toHaveCount(0);
+  });
+  await step(page, "A clue can be crossed off, and it's all there after coming back", async () => {
+    await cell(1, 2, 1).click();
+    await page.locator("#clues button").first().click();
+    await page.reload();
+    await expect(page.locator("#clues button").first()).toHaveAttribute("aria-pressed", "true");
+    await expect(cell(1, 2, 1)).toHaveClass(/no/);
+    await cell(1, 2, 1).click();
+    await cell(1, 2, 1).click();
+  });
+  const check = async (kind, person, item) => { while (!/yes/.test(await cell(kind, person, item).getAttribute("class"))) await cell(kind, person, item).click(); };
+  await step(page, "All filled in but not quite right, it says which clue doesn't fit", async () => {
+    for (let p = 0; p < 4; p++) await check(0, p, way[0][p]);
+    for (let p = 0; p < 4; p++) await check(1, p, way[1][(p + 1) % 4]);
+    await expect(page.locator("#say")).toHaveText(/^Almost\. That doesn’t fit clue [1-6]\.$/);
+  });
+  await step(page, "A hint finds the mark that's wrong", async () => {
+    await button(page, "Give me a hint").click();
+    await expect(page.locator("#say")).toHaveText("This mark isn’t right. Tap it to change it.");
+    await expect(page.locator("#board .look")).toHaveCount(1);
+  });
+  await step(page, "Put right, it says who did it", async () => {
+    for (let p = 0; p < 4; p++) await check(1, p, way[1][p]);
+    await expect(page.locator(".note-done strong")).toHaveText(new RegExp(`^It was ${who}! Well done, Amy\\.$`, "i"));
+    await button(page, "Share how it went").click();
+    expect((await page.evaluate(() => window.shared)).text).toMatch(/^Cozy Mystery, Feb 2\n🔎 Solved with 1 hint\nhttps?:.+mystery\.html$/u);
+  });
+});
+
 // Each line of places-map.js is a place, its state or country, and where it is.
 const PLACES = readFileSync(new URL("../places-map.js", import.meta.url), "utf8");
 const placesIn = (name) => PLACES.split(`window.${name} = \``)[1].split("`")[0].trim().split("\n").map((line) => line.split("|"));
@@ -2983,6 +3065,7 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
       await page.locator("#board button:not(.given)").first().click();
       await page.locator("#keys button").first().click();
     }, "#board :not(.given) > b"],
+    ["mystery.html", "New mystery", "Today’s mystery", (page) => page.locator("#board button").first().click(), "#board .no"],
     ["trivia.html", "New questions", "Today’s questions", (page) => page.locator("#answers button").first().click(), "#stars .hit, #stars .miss"],
     ["hidden-pictures.html", "New picture", "Today’s picture", (page) => page.locator("#board button").first().click(), "#board .fill"],
   ]) test(`Going back to today's, in ${address.split(".")[0]}`, async ({ page }) => {
