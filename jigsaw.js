@@ -299,6 +299,7 @@
       if (p === picture) return;
       picture = p;
       open();
+      scrollTo(0, 0);
     });
     return button;
   }
