@@ -36,6 +36,7 @@ jobs:
           # The same site under another name, to tell the two icons apart.
           rsync -a --exclude .git --exclude old --exclude chrome --exclude phone ./ chrome/
           sed -i '' 's/apple-mobile-web-app-title" content="Puzzles"/apple-mobile-web-app-title" content="Chrome"/' chrome/index.html
+          sed -i '' 's/"short_name": "Puzzles"/"short_name": "Chrome"/' chrome/manifest.webmanifest
           (cd chrome && python3 tests/server.py 4175 > ../phone/chrome.log 2>&1) &
           # The site as it was when Firefox left the icon out: a link to it, but nothing at the top of the site.
           rsync -a --exclude .git --exclude old --exclude chrome --exclude phone ./ old/
