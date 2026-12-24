@@ -1833,6 +1833,11 @@ test("Little Crossword", { tag: "@tablet" }, async ({ page }) => {
     await expect(box(page, first.cells[1])).toHaveText(first.words[0][1]);
     await expect(box(page, first.cells[2])).toHaveClass("here");
   });
+  await step(page, "Each letter is big, and inside its square", async () => {
+    const [square, letter] = await box(page, first.cells[0]).evaluate((b) => [b.getBoundingClientRect().height, parseFloat(getComputedStyle(b.querySelector("b")).fontSize)]);
+    expect(letter / square).toBeGreaterThan(.45);
+    expect(letter / square).toBeLessThan(.75);
+  });
   await step(page, "A hint finds a wrong letter first", async () => {
     await button(page, "Give me a hint").click();
     await expect(page.locator("#say")).toContainText("isn’t right");
