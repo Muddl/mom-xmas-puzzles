@@ -80,6 +80,7 @@
     suspects: [0, 1, 2, 3].map(function (i) { var x = 5 + i % 2 * 20, y = 5 + Math.floor(i / 2) * 20, c = i === 2 ? red : green; return box(x, y, 18, 18, pale, 4) + dot(x + 9, y + 7, 3.4, c) + shape("M" + (x + 3) + " " + (y + 17) + "c0-7 12-7 12 0z", c); }).join(""),
     heart: shape("M24 41S6 30 6 17.5A9.5 9.5 0 0 1 24 13a9.5 9.5 0 0 1 18 4.5C42 30 24 41 24 41z", red),
     door: box(10, 4, 28, 40, green, 5) + box(15, 9, 18, 13, gold, 3) + dot(32, 28, 2.6, gold),
+    envelope: box(4, 10, 40, 29, pale, 5) + line("M6 36 19 25M42 36 29 25", gold, 2.4) + shape("M5 13c0-2 2-3 4-3h30c2 0 4 1 4 3L26 27c-1 1-3 1-4 0z", gold) + dot(24, 26, 6.5, red) + heartAt(24, 26, .62),
     pencil: box(6, 9, 30, 34, pale, 5) + line("M12 18h16M12 25h12M12 32h8", mid, 3) + '<g transform="rotate(40 34 22)">' + box(30, 6, 9, 24, red, 2) + shape("M30 30h9l-4.5 8z", gold) + "</g>"
   };
 
