@@ -46,9 +46,14 @@ final class InstallTests: Phone {
 
   // From the open share sheet to the Home Screen.
   func add(from app: XCUIApplication, name: String, picture called: String) {
-    if find(app, ["Add to Home Screen"], wait: 8) == nil, let more = find(app, ["View More"], wait: 2) { more.tap() }
+    sleep(3) // a tap while the list is still sliding in misses
+    picture(called + "-share")
+    if find(app, ["Add to Home Screen"], wait: 5) == nil, let more = find(app, ["View More"], wait: 2) {
+      print("STEP it was under View More")
+      more.tap()
+    }
     for _ in 0..<3 where find(app, ["Add to Home Screen"], wait: 3) == nil { app.swipeUp() }
-    sleep(2) // a tap while the list is still sliding in misses
+    sleep(2)
     tap(app, "Add to Home Screen")
     let add = app.buttons["Add"].firstMatch
     if !add.waitForExistence(timeout: 20) { return lost(app, "No Add button") }
@@ -58,8 +63,9 @@ final class InstallTests: Phone {
     XCTAssert(add.waitForNonExistence(timeout: 20), "Add didn't add it")
     sleep(3)
     XCUIDevice.shared.press(.home)
-    for _ in 0..<4 where find(home, [name], wait: 4) == nil { home.swipeLeft() }
-    if find(home, [name], wait: 4) == nil { return lost(home, "\(name) isn't on the Home Screen") }
+    let icon = home.icons[name].firstMatch
+    for _ in 0..<4 where !(icon.waitForExistence(timeout: 4) && icon.isHittable) { home.swipeLeft() }
+    if !icon.isHittable { return lost(home, "\(name) isn't on the Home Screen") }
     picture(called + "-home")
   }
 

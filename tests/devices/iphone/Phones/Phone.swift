@@ -9,13 +9,17 @@ class Phone: XCTestCase {
 
   override func setUp() { continueAfterFailure = false }
 
-  // Whatever is on the screen under any of these names, whichever comes first.
+  // A button or a row in a list under any of these names, whichever comes first. Only those, because our own
+  // install steps have the words Share, Add to Home Screen and Add on the page.
   func find(_ app: XCUIApplication, _ names: [String], wait: Double = 20) -> XCUIElement? {
     let until = Date().addingTimeInterval(wait)
     repeat {
       for name in names {
-        let found = app.descendants(matching: .any).matching(NSPredicate(format: "label ==[c] %@ OR identifier == %@", name, name))
-        for i in 0..<min(found.count, 4) where found.element(boundBy: i).isHittable { return found.element(boundBy: i) }
+        let named = NSPredicate(format: "label ==[c] %@ OR identifier == %@", name, name)
+        for kind in [app.buttons, app.cells] {
+          let found = kind.matching(named)
+          for i in 0..<min(found.count, 4) where found.element(boundBy: i).isHittable { return found.element(boundBy: i) }
+        }
       }
       RunLoop.current.run(until: Date().addingTimeInterval(0.5))
     } while Date() < until
