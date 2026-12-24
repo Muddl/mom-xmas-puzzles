@@ -334,6 +334,11 @@ test.describe("On a computer", () => {
       expect(right.x).toBeGreaterThan(left.x + left.width);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
+    await step(page, "Today's three stay in view while the list goes by", async () => {
+      await page.evaluate(() => scrollTo(0, 400));
+      await expect(page.locator("#today .one").first()).toBeInViewport({ ratio: 1 });
+      await page.evaluate(() => scrollTo(0, 0));
+    });
     await step(page, "Menus open in the middle of the screen", async () => {
       await tile(page, "Words").click();
       await page.waitForTimeout(450);
