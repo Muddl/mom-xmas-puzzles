@@ -94,7 +94,7 @@ GitHub, even from a phone.
 
 | To change | Look in |
 | --- | --- |
-| The puzzles, the Christmas dates, and who gets a text when someone asks for a puzzle | `puzzles.js` |
+| The puzzles, the Christmas dates, the holiday greetings, and who gets a text when someone asks for a puzzle | `puzzles.js` |
 | The small drawing for a puzzle (an emoji works too) | `pictures.js` |
 | The words and themes in the word search | the top of `word-search.js` |
 | The jigsaw pictures | `jigsaw/`, listed at the top of `jigsaw.js` and in `sw.js` |

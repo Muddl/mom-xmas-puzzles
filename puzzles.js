@@ -17,6 +17,17 @@ window.APP = {
   // Say "Merry Christmas" instead of "Good morning" on these days.
   merryChristmas: ["12-24", "12-25"],
 
+  // Greetings for other days, every year. "05 Sunday 2" means the second Sunday in May.
+  greetings: {
+    "01-01": "Happy New Year",
+    "02-14": "Happy Valentine’s Day",
+    "05 Sunday 2": "Happy Mother’s Day",
+    "06 Sunday 3": "Happy Father’s Day",
+    "07-04": "Happy Fourth of July",
+    "10-31": "Happy Halloween",
+    "11 Thursday 4": "Happy Thanksgiving"
+  },
+
   // Force a certain puzzle on a certain day (month-day: puzzle name).
   specialDays: {
     "12-24": "Christmas Word Search",

@@ -1135,6 +1135,20 @@ for (const [look, day] of [["Christmas look", "2026-12-24T10:00:00-05:00"], ["ev
   });
 }
 
+test("A greeting for each holiday", async ({ page }) => {
+  await page.addInitScript(() => { localStorage.name = JSON.stringify("Amy"); });
+  for (const [day, words] of [
+    ["2026-12-25", "Merry Christmas"], ["2027-01-01", "Happy New Year"], ["2027-02-14", "Happy Valentine’s Day"],
+    ["2027-05-09", "Happy Mother’s Day"], ["2028-05-14", "Happy Mother’s Day"], ["2027-06-20", "Happy Father’s Day"],
+    ["2027-11-25", "Happy Thanksgiving"], ["2028-11-23", "Happy Thanksgiving"],
+    ["2027-05-02", "Good morning"], ["2027-05-10", "Good morning"], ["2027-11-18", "Good morning"],
+  ]) {
+    await at(page, day + "T10:00:00-05:00");
+    await page.goto("./");
+    await step(page, `${day}: ${words}`, async () => expect((await page.locator("h1").textContent()).replace(/\s/g, " ")).toBe(words + ", Amy"));
+  }
+});
+
 test("The jigsaw pictures", async ({ page }) => {
   for (const [season, date, fewest] of [["Christmas", "2026-12-24T10:00:00-05:00", 10], ["The rest of the year", "2027-03-03T10:00:00-05:00", 7]]) {
     await at(page, date);
