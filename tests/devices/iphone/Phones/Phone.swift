@@ -18,7 +18,10 @@ class Phone: XCTestCase {
         let named = NSPredicate(format: "label ==[c] %@ OR identifier == %@", name, name)
         for kind in [app.buttons, app.cells] {
           let found = kind.matching(named)
-          for i in 0..<min(found.count, 4) where found.element(boundBy: i).isHittable { return found.element(boundBy: i) }
+          for i in 0..<min(found.count, 4) {
+            let one = found.element(boundBy: i)
+            if one.exists, one.frame.width > 0, one.frame.width < 2000, one.isHittable { return one } // asking about one with no place on the screen is an error
+          }
         }
       }
       RunLoop.current.run(until: Date().addingTimeInterval(0.5))

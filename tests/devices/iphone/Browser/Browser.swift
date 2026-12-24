@@ -16,6 +16,7 @@ final class OnlyAddressAndTitle: WKWebView {
 }
 
 final class Tab: UIViewController, WKNavigationDelegate {
+  var given: WKWebView? // kept, because the iPhone goes on asking it things after the list of actions has closed
   let page = WKWebView(), share = UIButton(type: .system)
   let address = URL(string: ProcessInfo.processInfo.environment["SITE"] ?? "about:blank")!
   let name = ProcessInfo.processInfo.environment["NAME"]
@@ -24,9 +25,9 @@ final class Tab: UIViewController, WKNavigationDelegate {
     share.setTitle("Share this page", for: .normal)
     share.isEnabled = false
     share.addAction(UIAction { [unowned self] _ in
-      var given: WKWebView = page
-      if let name { given = OnlyAddressAndTitle(address, name) }
-      let sheet = UIActivityViewController(activityItems: [address, given], applicationActivities: nil)
+      let item = name.map { OnlyAddressAndTitle(address, $0) as WKWebView } ?? page
+      given = item
+      let sheet = UIActivityViewController(activityItems: [address, item], applicationActivities: nil)
       sheet.popoverPresentationController?.sourceView = share
       present(sheet, animated: true)
     }, for: .touchUpInside)

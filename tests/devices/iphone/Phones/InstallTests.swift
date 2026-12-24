@@ -13,7 +13,7 @@ final class InstallTests: Phone {
     if let tip = find(safari, ["Close"], wait: 6) { tip.tap() } // a new phone explains Safari's buttons, on top of them
     if find(safari, ["Share", "ShareButton"], wait: 3) == nil { tap(safari, "MoreMenuButton", "More", "Page Menu") }
     tap(safari, "Share", "ShareButton")
-    add(from: safari, name: "Puzzles", picture: "safari")
+    if !add(from: safari, name: "Puzzles", picture: "safari") { return lost(safari, "No Add button") }
     XCTAssertLessThan(difference("Puzzles"), 0.15, "That isn't our icon")
   }
 
@@ -36,27 +36,31 @@ final class InstallTests: Phone {
   func install(_ site: String, _ name: String, asFirefox: Bool = true) {
     let browser = XCUIApplication()
     browser.launchEnvironment = asFirefox ? ["SITE": site, "NAME": name] : ["SITE": site]
-    browser.launch()
-    let share = browser.buttons["Share this page"]
-    XCTAssert(share.waitForExistence(timeout: 30))
-    expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: share)
-    waitForExpectations(timeout: 120)
-    share.tap()
-    add(from: browser, name: name, picture: name)
+    for go in 1...3 {
+      browser.launch()
+      let share = browser.buttons["Share this page"]
+      XCTAssert(share.waitForExistence(timeout: 30))
+      expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: share)
+      waitForExpectations(timeout: 120)
+      share.tap()
+      if add(from: browser, name: name, picture: name) { return }
+      print("STEP the iPhone's own sheet came up empty, try \(go)") // the simulator does this now and then
+    }
+    lost(browser, "No Add button in three tries")
   }
 
   // From the open share sheet to the Home Screen.
-  func add(from app: XCUIApplication, name: String, picture called: String) {
+  @discardableResult func add(from app: XCUIApplication, name: String, picture called: String) -> Bool { // false if there was no Add button
     sleep(3) // a tap while the list is still sliding in misses
     picture(called + "-share")
     if find(app, ["Add to Home Screen"], wait: 5) == nil, let more = find(app, ["View More"], wait: 2) {
-      print("STEP it was under View More")
+      print("STEP it may be under View More")
       more.tap()
     }
     for _ in 0..<3 where find(app, ["Add to Home Screen"], wait: 3) == nil { app.swipeUp() }
     sleep(2)
     tap(app, "Add to Home Screen")
-    if find(app, ["Add"], wait: 60) == nil { return lost(app, "No Add button") } // the first time, this sheet can come up empty for a while
+    if find(app, ["Add"], wait: 30) == nil { return false }
     sleep(6) // it needs a moment to fetch the icon
     picture(called + "-add")
     tap(app, "Add")
@@ -65,8 +69,9 @@ final class InstallTests: Phone {
     XCUIDevice.shared.press(.home)
     let icon = home.icons[name].firstMatch
     for _ in 0..<4 where !(icon.waitForExistence(timeout: 4) && icon.isHittable) { home.swipeLeft() }
-    if !icon.isHittable { return lost(home, "\(name) isn't on the Home Screen") }
+    if !icon.isHittable { lost(home, "\(name) isn't on the Home Screen") }
     picture(called + "-home")
+    return true
   }
 
   // How far the icon on the Home Screen is from ours: 0 is the same, 1 is as different as can be.

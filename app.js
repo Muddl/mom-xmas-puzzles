@@ -815,7 +815,7 @@
       step("Tap <b>Install</b>", "check")];
     if (/CriOS|FxiOS/.test(agent)) return [ // Chrome and Firefox on an iPhone or iPad
       step("Tap the <b>Share</b> button", "share", "It’s at the end of the web address."),
-      step("Tap <b>Add to Home Screen</b>", "plus", "You may need to scroll down, or tap <b>View More</b> first."),
+      step("Tap <b>Add to Home Screen</b>", "plus", "You may need to scroll down, or tap <b>More</b> first."),
       step("Tap <b>Add</b>", "check")];
     if (iosVersion >= 27) return [
       step("Tap the <b>three lines</b> beside the web address", "lines"),
@@ -825,7 +825,7 @@
     if (iosVersion === 26) return [
       step("Tap the <b>three dots</b> beside the web address", "dots"),
       step("Tap <b>Share</b>", "share", "If you already see this button, just tap it."),
-      step("Tap <b>View More</b>, then <b>Add to Home Screen</b>", "plus"),
+      step("Tap <b>View More</b>, then <b>Add to Home Screen</b>", "plus", "It may just say <b>More</b>."),
       step("Tap <b>Add</b>", "check")];
     return [
       step("Tap the <b>Share</b> button", "share"),

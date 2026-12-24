@@ -1620,6 +1620,8 @@ test.describe("Home Screen guide", () => {
         await page.goto("./");
         await step(page, `iOS ${version} starts with “${first}”`, () =>
           expect(sheet(page).getByRole("listitem").first()).toContainText(first));
+        if (version === 26) await step(page, "The button in the list can say More or View More", () =>
+          expect(sheet(page).getByRole("listitem").nth(2)).toContainText("It may just say More."));
       });
     });
   }
@@ -1636,9 +1638,9 @@ test.describe("Home Screen guide", () => {
         await page.goto("./");
         const steps = sheet(page).getByRole("listitem");
         await step(page, "Share is at the end of the web address", () => expect(steps.first()).toHaveText("Tap the Share buttonIt’s at the end of the web address."));
-        await step(page, "Then Add to Home Screen, which can be under View More", async () => {
+        await step(page, "Then Add to Home Screen, which can be under More", async () => {
           await expect(steps.nth(1)).toContainText("Tap Add to Home Screen");
-          await expect(steps.nth(1)).toContainText("tap View More first");
+          await expect(steps.nth(1)).toContainText("tap More first");
           await expect(steps.last()).toHaveText("Tap Add");
         });
       });
