@@ -2975,8 +2975,8 @@ test("Hide and Seek @tablet", { tag: "@android" }, async ({ page }) => {
 
 test("Holidays have hunts of their own", async ({ page }) => {
   const pictures = new Set();
-  for (const [day, name, what] of [["2027-01-01", "Clock Hunt", "clocks"], ["2027-02-14", "Heart Hunt", "hearts"], ["2027-03-17", "Shamrock Hunt", "shamrocks"], ["2027-03-28", "Egg Hunt", "eggs"], ["2027-05-09", "Bouquet Hunt", "bouquets"],
-    ["2027-06-20", "Necktie Hunt", "neckties"], ["2027-07-04", "Star Hunt", "stars"], ["2027-10-31", "Ghost Hunt", "ghosts"], ["2027-11-25", "Pie Hunt", "slices of pie"]]) {
+  for (const [day, name, what] of [["2027-01-01", "Clock Hunt", "clocks"], ["2027-02-14", "Heart Hunt", "hearts"], ["2027-02-15", "Top Hat Hunt", "top hats"], ["2027-03-17", "Shamrock Hunt", "shamrocks"], ["2027-03-28", "Egg Hunt", "eggs"], ["2027-05-09", "Bouquet Hunt", "bouquets"],
+    ["2027-06-20", "Necktie Hunt", "neckties"], ["2027-07-04", "Star Hunt", "stars"], ["2027-09-06", "Picnic Hunt", "picnic baskets"], ["2027-10-31", "Ghost Hunt", "ghosts"], ["2027-11-25", "Pie Hunt", "slices of pie"]]) {
     await step(page, `${name}, on ${day}`, async () => {
       await at(page, day + "T10:00:00-05:00");
       await page.goto("./");
@@ -2998,7 +2998,7 @@ test("Holidays have hunts of their own", async ({ page }) => {
     await expect(page.locator("#how")).toContainText(`Ten ${what} are hiding`);
     await expect(spotted(page)).toHaveCount(10);
   });
-  expect(pictures.size).toBe(9);
+  expect(pictures.size).toBe(11);
   await step(page, "Finding all ten fills the row", async () => {
     for (let n = 1; n <= 10; n++) {
       await page.locator("#board button:not(.found)").first().click();
