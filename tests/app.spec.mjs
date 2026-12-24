@@ -4948,6 +4948,38 @@ test.describe("Offline", () => {
     await step(page, "And so does everything if the saved copies can't be reached at all", () => expect(page.locator("#garden button")).toHaveCount(64));
   });
 
+  test("A weak signal is only waited for once", async ({ page, context, browserName }) => {
+    test.skip(browserName === "webkit", "Playwright can't reach inside WebKit's service worker");
+    await page.goto("./");
+    test.skip(!(await page.evaluate(() => isSecureContext)), "Offline use needs HTTPS, which isn't on for this address yet");
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    const worker = context.serviceWorkers()[0];
+    await worker.evaluate(() => { self.quick = self.fetch; self.fetch = (...what) => new Promise((go) => setTimeout(go, 6000)).then(() => self.quick(...what)); });
+    const opens = async (address, shows) => { const start = Date.now(); await page.goto(address); await expect(page.locator(shows).first()).toBeVisible(); return Date.now() - start; };
+    await step(page, "The first page still opens, from the saved copy", async () => { expect(await opens("./crossword.html", "#grid button")).toBeLessThan(6000); });
+    await step(page, "The next ones don't wait at all", async () => {
+      expect(await opens("./quilt.html", "#board button")).toBeLessThan(1400);
+      expect(await opens("./trivia.html", "#board button")).toBeLessThan(1400);
+    });
+    await step(page, "Nor does a page whose files each take a second", async () => {
+      await worker.evaluate(() => { self.fetch = self.quick; });
+      await page.goto("./sudoku.html"); // a good signal, for now
+      await page.waitForTimeout(500);
+      await worker.evaluate(() => { self.fetch = (...what) => new Promise((go) => setTimeout(go, 1000)).then(() => self.quick(...what)); });
+      expect(await opens("./mystery.html", "#board button")).toBeLessThan(3000);
+    });
+    await step(page, "With a good signal again, a change shows once more", async () => {
+      await worker.evaluate(() => { self.fetch = self.quick; });
+      await page.waitForTimeout(1500); // the slow ones still on their way
+      await page.goto("./quilt.html"); // finds the signal is back
+      await page.waitForTimeout(500);
+      await worker.evaluate(() => { self.fetch = async (...what) => { const page = await self.quick(...what); return String(what[0]).includes("quilt.html") ? new Response((await page.text()).replace("<h1>Word Quilt", "<h1>Newer Quilt"), { headers: page.headers }) : page; }; });
+      await page.goto("./quilt.html");
+      await expect(page.locator("h1")).toHaveText("Newer Quilt");
+    });
+  });
+
   test("Opening with no signal", async ({ page, context, browserName }) => {
     // Playwright's WebKit can't open a page while it plays at being offline, so there a small server of our own goes away instead.
     const own = browserName === "webkit" && await serveFolder();

@@ -103,6 +103,8 @@ a server.
 ## Things that will catch you out
 
 - **A new file has to be listed in `sw.js`,** or it won't work offline. No version number needs changing.
+- **A weak signal is waited for once.** `sw.js` asks the internet first, for up to a second and a half. A page is a dozen
+  files, one after another, so once a file has been slow the rest come from the saved copies for a minute, and are fetched in the background.
 - **Old and new files can mix.** On a slow connection right after an update, a device may use a saved copy of one file
   with a new copy of another. Scripts have to cope with an older neighbor. There are tests for it. It's also why the
   word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword each carry the same few lines for getting
