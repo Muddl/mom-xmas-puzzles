@@ -1624,6 +1624,27 @@ test.describe("Home Screen guide", () => {
     });
   }
 
+  // Chrome and Firefox keep Share beside the address on every iPhone, whatever Safari does. On an iPad they can ask for the computer version of a page.
+  for (const [browser, userAgent] of [
+    ["Chrome", "Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.7499.92 Mobile/15E148 Safari/604.1"],
+    ["Firefox", "Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/146.0 Mobile/15E148 Safari/604.1"],
+    ["Chrome on an iPad", "Mozilla/5.0 (iPad; CPU OS 26_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.7499.92 Version/26.2 Safari/605.1.15"],
+  ]) {
+    test.describe(() => {
+      test.use({ userAgent });
+      test(`Steps for ${browser}`, async ({ page }) => {
+        await page.goto("./");
+        const steps = sheet(page).getByRole("listitem");
+        await step(page, "Share is at the end of the web address", () => expect(steps.first()).toHaveText("Tap the Share buttonIt’s at the end of the web address."));
+        await step(page, "Then Add to Home Screen, which can be under View More", async () => {
+          await expect(steps.nth(1)).toContainText("Tap Add to Home Screen");
+          await expect(steps.nth(1)).toContainText("tap View More first");
+          await expect(steps.last()).toHaveText("Tap Add");
+        });
+      });
+    });
+  }
+
   // Safari follows the page's own link to the icon. Firefox on an iPhone passes on only the address, so the iPhone looks at the top of the site.
   test("The icon for the Home Screen", async ({ page, request }) => {
     const icon = async (address) => {

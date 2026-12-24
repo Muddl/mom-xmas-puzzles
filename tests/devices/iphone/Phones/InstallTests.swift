@@ -1,0 +1,87 @@
+// Adding the app to the Home Screen on Apple's own iPhone software, and looking at the icon that comes out.
+// When an iPhone can't find an icon it draws a letter on a plain tile, so the picture itself is compared with ours.
+import UIKit
+import XCTest
+
+final class InstallTests: Phone {
+  func testFromSafari() {
+    let site = setting("SITE")
+    XCUIDevice.shared.system.open(URL(string: site)!)
+    XCTAssert(safari.wait(for: .runningForeground, timeout: 60), "Safari didn't open")
+    if find(safari, ["Not now"], wait: 90) == nil { XCUIDevice.shared.system.open(URL(string: site)!) } // a new phone's first page can take very long
+    tap(safari, "Not now", wait: 90)
+    if find(safari, ["Share", "ShareButton"], wait: 3) == nil { tap(safari, "MoreMenuButton", "More", "Page Menu") }
+    tap(safari, "Share", "ShareButton")
+    add(from: safari, name: "Puzzles", picture: "safari")
+    XCTAssertLessThan(difference("Puzzles"), 0.15, "That isn't our icon")
+  }
+
+  func testTheWayChromeDoes() {
+    install(setting("CHROME_SITE"), "Chrome", asFirefox: false)
+    XCTAssertLessThan(difference("Chrome"), 0.15, "That isn't our icon")
+  }
+
+  func testTheWayFirefoxDoes() {
+    install(setting("SITE"), "Firefox")
+    XCTAssertLessThan(difference("Firefox"), 0.15, "That isn't our icon")
+  }
+
+  // The site as it was before the fix, to be sure this would notice a letter on a plain tile.
+  func testAMissingIconIsNoticed() {
+    install(setting("OLD_SITE"), "Without")
+    XCTAssertGreaterThan(difference("Without"), 0.15, "This can't tell a missing icon from ours")
+  }
+
+  func install(_ site: String, _ name: String, asFirefox: Bool = true) {
+    let browser = XCUIApplication()
+    browser.launchEnvironment = asFirefox ? ["SITE": site, "NAME": name] : ["SITE": site]
+    browser.launch()
+    let share = browser.buttons["Share this page"]
+    XCTAssert(share.waitForExistence(timeout: 30))
+    expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: share)
+    waitForExpectations(timeout: 120)
+    share.tap()
+    add(from: browser, name: name, picture: name)
+  }
+
+  // From the open share sheet to the Home Screen.
+  func add(from app: XCUIApplication, name: String, picture called: String) {
+    if find(app, ["Add to Home Screen"], wait: 8) == nil, let more = find(app, ["View More"], wait: 2) { more.tap() }
+    for _ in 0..<3 where find(app, ["Add to Home Screen"], wait: 3) == nil { app.swipeUp() }
+    sleep(2) // a tap while the list is still sliding in misses
+    tap(app, "Add to Home Screen")
+    let add = app.buttons["Add"].firstMatch
+    if !add.waitForExistence(timeout: 20) { return lost(app, "No Add button") }
+    sleep(6) // it needs a moment to fetch the icon
+    picture(called + "-add")
+    add.tap()
+    XCTAssert(add.waitForNonExistence(timeout: 20), "Add didn't add it")
+    sleep(3)
+    XCUIDevice.shared.press(.home)
+    for _ in 0..<4 where find(home, [name], wait: 4) == nil { home.swipeLeft() }
+    if find(home, [name], wait: 4) == nil { return lost(home, "\(name) isn't on the Home Screen") }
+    picture(called + "-home")
+  }
+
+  // How far the icon on the Home Screen is from ours: 0 is the same, 1 is as different as can be.
+  func difference(_ name: String) -> Double {
+    let icon = home.icons[name].firstMatch, screen = XCUIScreen.main.screenshot().image, side = icon.frame.width
+    let ours = UIImage(contentsOfFile: Bundle(for: Self.self).path(forResource: "apple-touch-icon", ofType: "png")!)!
+    let there = colors(screen, CGRect(x: icon.frame.minX, y: icon.frame.minY, width: side, height: side))
+    let here = colors(ours, CGRect(origin: .zero, size: ours.size))
+    let apart = zip(there, here).map { abs(Double($0) - Double($1)) / 255 }.reduce(0, +) / Double(here.count)
+    print("STEP \(name) is \(String(format: "%.3f", apart)) away from our icon")
+    return apart
+  }
+  func colors(_ image: UIImage, _ part: CGRect) -> [UInt8] { // the middle, as 12 by 12 dots, without the rounded corners
+    let inside = part.insetBy(dx: part.width * 0.18, dy: part.height * 0.18), dots = 12
+    var bytes = [UInt8](repeating: 0, count: dots * dots * 4)
+    let pen = CGContext(data: &bytes, width: dots, height: dots, bitsPerComponent: 8, bytesPerRow: dots * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    pen.interpolationQuality = .high
+    let scale = image.scale
+    let cut = image.cgImage!.cropping(to: CGRect(x: inside.minX * scale, y: inside.minY * scale, width: inside.width * scale, height: inside.height * scale))!
+    pen.draw(cut, in: CGRect(x: 0, y: 0, width: dots, height: dots))
+    return bytes.enumerated().filter { $0.offset % 4 != 3 }.map(\.element)
+  }
+}

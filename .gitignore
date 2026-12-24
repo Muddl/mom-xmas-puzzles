@@ -2,3 +2,7 @@ node_modules/
 test-results/
 evidence/
 .lighthouseci/
+phone/
+old/
+chrome/
+tests/devices/iphone/*.xcodeproj/

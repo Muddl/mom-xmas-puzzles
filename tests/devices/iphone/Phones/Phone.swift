@@ -1,0 +1,43 @@
+// What every check on the iPhone simulator uses: finding things on the screen, tapping them, and showing what was there when one goes wrong.
+import UIKit
+import XCTest
+
+class Phone: XCTestCase {
+  let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+  let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+  func setting(_ name: String) -> String { ProcessInfo.processInfo.environment[name] ?? "" }
+
+  override func setUp() { continueAfterFailure = false }
+
+  // Whatever is on the screen under any of these names, whichever comes first.
+  func find(_ app: XCUIApplication, _ names: [String], wait: Double = 20) -> XCUIElement? {
+    let until = Date().addingTimeInterval(wait)
+    repeat {
+      for name in names {
+        let found = app.descendants(matching: .any).matching(NSPredicate(format: "label ==[c] %@ OR identifier == %@", name, name))
+        for i in 0..<min(found.count, 4) where found.element(boundBy: i).isHittable { return found.element(boundBy: i) }
+      }
+      RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+    } while Date() < until
+    return nil
+  }
+  func tap(_ app: XCUIApplication, _ names: String..., wait: Double = 20) {
+    guard let it = find(app, names, wait: wait) else { return lost(app, "Couldn't find \(names)") }
+    print("STEP tapped \(names[0])")
+    it.tap()
+  }
+  // Says and shows in the log what was on the screen, since that's the first thing anyone will ask.
+  func lost(_ app: XCUIApplication, _ why: String) {
+    print("LOST \(why)")
+    picture("lost")
+    for line in app.debugDescription.split(separator: "\n") where line.contains("label:") && !line.contains("Key,") && !line.contains("scroll bar") { print("SCREEN \(line)") }
+    XCTFail(why)
+  }
+  func picture(_ name: String) { // small enough to go in the log
+    let image = XCUIScreen.main.screenshot().image, size = CGSize(width: 402, height: 402 * image.size.height / image.size.width)
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let small = UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.5) { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
+    print("PICTURE \(name) \(small.base64EncodedString())")
+  }
+}

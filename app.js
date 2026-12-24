@@ -813,6 +813,10 @@
       step("Tap the <b>three dots</b> at the top", "dots"),
       step("Tap <b>Add to Home screen</b>", "plus", "It may say <b>Install app</b> instead."),
       step("Tap <b>Install</b>", "check")];
+    if (/CriOS|FxiOS/.test(agent)) return [ // Chrome and Firefox on an iPhone or iPad
+      step("Tap the <b>Share</b> button", "share", "It’s at the end of the web address."),
+      step("Tap <b>Add to Home Screen</b>", "plus", "You may need to scroll down, or tap <b>View More</b> first."),
+      step("Tap <b>Add</b>", "check")];
     if (iosVersion >= 27) return [
       step("Tap the <b>three lines</b> beside the web address", "lines"),
       step("Tap <b>Share</b>", "share"),

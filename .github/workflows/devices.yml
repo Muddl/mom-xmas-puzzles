@@ -1,0 +1,62 @@
+# Tries the app on real phone software, not only in the browsers' engines. Runs when something about adding it to the Home Screen changes,
+# or by hand from the Actions tab. It isn't needed for a merge. The log says each STEP, and the pictures are under "Artifacts".
+name: Phones
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [index.html, manifest.webmanifest, apple-touch-icon.png, icons/**, tests/devices/**, .github/workflows/devices.yml]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  iphone:
+    name: iPhone simulator (${{ matrix.mac }})
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26, macos-15] # GitHub sometimes has none of one kind free
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.2.app
+      # A name each, because iPhones remember a site's icon by its name.
+      TEST_RUNNER_SITE: http://now.test:4173/
+      TEST_RUNNER_CHROME_SITE: http://chrome.test:4175/
+      TEST_RUNNER_OLD_SITE: http://old.test:4174/
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install --quiet xcodegen
+      - name: Start the phone and the site
+        run: |
+          echo "127.0.0.1 now.test chrome.test old.test" | sudo tee -a /etc/hosts
+          mkdir -p phone old chrome
+          python3 tests/server.py 4173 > phone/now.log 2>&1 &
+          # The same site under another name, to tell the two icons apart.
+          rsync -a --exclude .git --exclude old --exclude chrome --exclude phone ./ chrome/
+          sed -i '' 's/apple-mobile-web-app-title" content="Puzzles"/apple-mobile-web-app-title" content="Chrome"/' chrome/index.html
+          (cd chrome && python3 tests/server.py 4175 > ../phone/chrome.log 2>&1) &
+          # The site as it was when Firefox left the icon out: a link to it, but nothing at the top of the site.
+          rsync -a --exclude .git --exclude old --exclude chrome --exclude phone ./ old/
+          rm old/apple-touch-icon.png
+          sed -i '' 's/rel="apple-touch-icon" sizes="180x180"/rel="apple-touch-icon"/' old/index.html
+          (cd old && python3 tests/server.py 4174 > ../phone/old.log 2>&1) &
+          PHONE="$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS-26-2")) | .value[] | select(.name == "iPhone 17") | .udid] | last')"
+          echo "PHONE=$PHONE" >> "$GITHUB_ENV"
+          xcrun simctl boot "$PHONE"
+          xcrun simctl bootstatus "$PHONE" >/dev/null
+      - name: Add it to the Home Screen
+        run: |
+          cd tests/devices/iphone && xcodegen --quiet
+          set -o pipefail
+          xcodebuild test -project Phones.xcodeproj -scheme Phones -destination "platform=iOS Simulator,id=$PHONE" -resultBundlePath ../../../phone/result.xcresult 2>&1 | grep -E "^(STEP|LOST|SCREEN|PICTURE|Test|\*\*)|error:|Executed"
+      - name: What the iPhone asked the site for
+        if: always()
+        run: grep -HE "icon" phone/*.log || true
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: iphone-${{ matrix.mac }}
+          path: phone/
+          retention-days: 30
