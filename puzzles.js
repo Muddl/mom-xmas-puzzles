@@ -223,6 +223,11 @@ window.APP = {
       short: "Clear the cards, one up or one down",
       about: "Clear three little mountains of cards by going one up or one down." },
 
+    { name: "Picture Pairs", group: "Just for fun", picture: "twins", url: "pairs.html",
+      time: "3 minutes", level: "Gentle",
+      short: "Turn over two that match",
+      about: "Made just for you. Turn over two cards at a time and remember where the matching pictures are." },
+
     { name: "Untangle", group: "Just for fun", picture: "tangle", url: "untangle.html",
       time: "5 minutes", level: "Gentle",
       short: "Slide things until no strings cross",
