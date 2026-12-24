@@ -33,7 +33,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - if: matrix.video
-        run: sudo apt-get install -y ffmpeg
+        run: sudo timeout 120 apt-get install -y ffmpeg || sudo timeout 300 apt-get install -y ffmpeg # sometimes stalls, so it gets a second try
       - run: ${{ matrix.run }}
       - name: Keep the video
         if: always() && matrix.video
