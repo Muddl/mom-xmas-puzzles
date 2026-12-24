@@ -24,6 +24,7 @@
 
   // state.day is set on the day's own game, and state.moves counts the moves so far.
   var past = [], state = null, finished = false, helped = 0;
+  var kept = null; // today's game, left partway for an extra one: { state, past, helped }
 
   // ---- The cards themselves: 52 buttons that slide from place to place ----
   var cards = [];
@@ -72,6 +73,7 @@
     return Math.min(most, Math.max(left, need));
   }
   function clear() {
+    hinted = null;
     [].slice.call(table.querySelectorAll(".space")).forEach(function (n) { n.remove(); });
     cards.forEach(function (b) { b.hidden = true; b.classList.remove("nudge"); });
   }
@@ -142,7 +144,7 @@
       return null;
     },
     tap: function (card) {
-      var from = this.find(card), to = from && free.best(state, from);
+      var from = this.find(card), to = from && (hintedMove(card) || free.best(state, from));
       if (to) return this.go(from, to);
       shake(card);
       say(free.lift(state, from) ? "That card can’t go anywhere just now." : "The cards on top of it need to move first.");
@@ -157,6 +159,7 @@
       var s = this.shape, from = this.find(card), c = Math.max(0, Math.min(7, Math.floor(x / s.step))), to;
       if (y < s.top - 4) to = c < 4 ? { cell: c } : { home: true };
       else to = { col: c };
+      if (to.col !== undefined ? to.col === from.col : to.cell !== undefined && to.cell === from.cell) return null; // put back where it was
       if (!free.can(state, from, to)) return false;
       this.go(from, to);
       return true;
@@ -168,7 +171,7 @@
       var card = m.from.cell !== undefined ? state.cells[m.from.cell] : state.cols[m.from.col][m.from.at];
       var where = m.to.home ? "home" : m.to.cell !== undefined ? "to a free space" :
         state.cols[m.to.col].length ? "onto the " + name(state.cols[m.to.col].slice(-1)[0]) : "to an empty column";
-      nudge(card);
+      nudge(card, m);
       say("Move the " + name(card) + " " + where + ".");
     }
   };
@@ -215,7 +218,7 @@
     turn: function () { change(klondike.draw(state)); },
     tap: function (card) {
       if (this.inPile(card)) return this.turn();
-      var from = this.find(card), to = from && klondike.best(state, from);
+      var from = this.find(card), to = from && (hintedMove(card) || klondike.best(state, from));
       if (to) return this.go(from, to);
       shake(card);
       say("That card can’t go anywhere just now.");
@@ -231,8 +234,9 @@
     },
     drop: function (card, x, y) {
       var s = this.shape, from = this.find(card), c = Math.max(0, Math.min(6, Math.floor(x / s.step)));
-      if (y < s.top - 4 && c < (state.three ? 3 : 2)) return false;
+      if (y < s.top - 4 && c < (state.three ? 3 : 2)) return from.talon !== undefined ? null : false;
       var to = y < s.top - 4 ? { home: true } : { col: c };
+      if (to.col !== undefined && to.col === from.col) return null;
       if (!klondike.can(state, from, to)) return false;
       this.go(from, to);
       return true;
@@ -248,7 +252,7 @@
         table.querySelector(".again").classList.add("nudge");
         return say("Tap the circle to go through the cards again.");
       }
-      nudge(card);
+      nudge(card, m);
       say("Move the " + name(card) + " " + (m.to.home ? "home" : state.cols[m.to.col].length ?
         "onto the " + name(state.cols[m.to.col].slice(-1)[0]) : "to the empty column") + ".");
     }
@@ -353,6 +357,7 @@
     },
     drop: function (card, x) {
       var from = this.find(card), to = { col: Math.max(0, Math.min(6, Math.floor(x / this.shape.step))) };
+      if (to.col === from.col) return null;
       if (!scorpion.can(state, from, to)) return false;
       this.go(from, to);
       return true;
@@ -389,7 +394,7 @@
   var shown = null; // the screen size, once the page is up
   var quick = document.documentElement.classList.contains("still"), busy = false;
 
-  function save() { try { localStorage.setItem(place, JSON.stringify({ state: state, past: past.slice(-200), helped: helped })); } catch (e) {} }
+  function save() { try { localStorage.setItem(place, JSON.stringify({ state: state, past: past.slice(-200), helped: helped, kept: kept })); } catch (e) {} }
   function change(next) {
     past.push(state);
     if (state.moves >= 0) next.moves = state.moves + 1;
@@ -459,7 +464,11 @@
     }, quick ? 0 : 160);
   }
   function say(words) { $("say").textContent = words; }
-  function nudge(card) {
+  // Lights up the card a hint is about. Tapping it then makes the move the hint said, even where another would fit too.
+  var hinted = null;
+  function hintedMove(card) { return hinted && hinted.card === card ? hinted.to : null; }
+  function nudge(card, m) {
+    hinted = m ? { card: card, to: m.to } : null;
     cards.forEach(function (b, c) { b.classList.toggle("nudge", c === card); });
     if (daily.reveal && cards[card]) daily.reveal(cards[card]);
   }
@@ -473,6 +482,7 @@
   $("undo").addEventListener("click", function () {
     if (busy || !past.length) return;
     state = past.pop();
+    if (state.helped !== undefined) { helped = state.helped; delete state.helped; } // back to an earlier game
     say("");
     refresh();
   });
@@ -480,9 +490,18 @@
   $("new").addEventListener("click", function () {
     if (busy) return;
     var before = state, played = past.length && !finished;
-    past = played ? [before] : []; // so a tap by mistake can be undone
-    deal();
-    say(played ? "Here’s a new game. Undo brings the last one back." : "");
+    if (isTodays() && played) kept = { state: before, past: past.slice(-200), helped: helped };
+    if (!isTodays() && !daily.done(address) && kept && kept.state && kept.state.day === daily.today) { // carry on with today's
+      state = kept.state;
+      past = kept.past || [];
+      helped = kept.helped || 0;
+      kept = null;
+      say("Here’s today’s game, just as you left it.");
+    } else {
+      past = played ? past.concat([Object.assign({}, before, { helped: helped })]) : []; // so a tap by mistake can be undone
+      deal();
+      say(played ? "Here’s a new game. Undo brings the last one back." : "");
+    }
     // Dealt out one after another, rather than all at once.
     cards.forEach(function (b) { b.style.transitionDelay = Math.random() * .25 + "s"; });
     refresh();
@@ -524,7 +543,10 @@
     if (!d.group) return !game.lifted || (game.inPile && game.inPile(d.card)) ? game.tap(d.card) : undefined;
     var spot = spots[d.card], s = game.shape;
     putBack(d);
-    game.drop(d.card, spot.x + e.clientX - d.x + s.w / 2, spot.y + e.clientY - d.y + s.h / 2);
+    // Undefined and null mean it went nowhere on purpose. False is a pile it doesn't fit.
+    if (game.drop(d.card, spot.x + e.clientX - d.x + s.w / 2, spot.y + e.clientY - d.y + s.h / 2) !== false) return;
+    shake(d.card);
+    say("That card can’t go there.");
   });
   table.addEventListener("pointercancel", function () { if (drag) putBack(drag); drag = null; });
   // Keyboards and VoiceOver click without a pointer.
@@ -542,7 +564,7 @@
   makeCards();
   try {
     var saved = JSON.parse(localStorage.getItem(place));
-    if (saved && saved.state) { state = saved.state; past = saved.past || []; helped = saved.helped || 0; }
+    if (saved && saved.state) { state = saved.state; past = saved.past || []; helped = saved.helped || 0; kept = saved.kept || null; }
   } catch (e) {}
   // Carry on with a game in progress, or show the one finished today. Otherwise it's time for a new one.
   if (!state || !(game.won() ? isTodays() : past.length || isTodays() || daily.done(address))) { deal(); past = []; }

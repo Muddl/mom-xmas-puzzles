@@ -1256,6 +1256,86 @@ test("Card games beside rules saved before Scorpion", async ({ page }) => {
   });
 });
 
+test("Leaving today's card game for another, and coming back", async ({ page }) => {
+  await at(page, "2026-12-29T10:00:00-05:00");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("cards.html?game=scorpion");
+  const state = () => cardGame(page, "scorpion");
+  const deal = async () => {
+    const box = await page.getByRole("button", { name: "Deal the last three cards" }).boundingBox();
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await expect.poll(async () => (await state()).stock).toEqual([]);
+  };
+  const start = await state();
+  await button(page, "Hint").click();
+  await deal();
+  const left = await state();
+  await step(page, "Undo brings a game back, with its own moves to undo", async () => {
+    await button(page, "New game").click();
+    expect((await state()).day).toBeUndefined();
+    await button(page, "Undo").click();
+    expect(await state()).toEqual(left);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("cards-scorpion")).helped)).toBe(1);
+    await button(page, "Undo").click();
+    expect(await state()).toEqual(start);
+    await deal();
+  });
+  await step(page, "Today's game carries on where it was left, even after closing the app", async () => {
+    await button(page, "New game").click();
+    await deal();
+    await page.reload();
+    await button(page, "Today’s game").click();
+    expect(await state()).toEqual(left);
+    await expect(page.locator("#say")).toHaveText("Here’s today’s game, just as you left it.");
+    await button(page, "Undo").click();
+    expect(await state()).toEqual(start);
+  });
+});
+
+test("A tap on the card a hint lights up makes the hint's move", async ({ page }) => {
+  await at(page, "2026-12-29T10:00:00-05:00");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("cards.html?game=freecell");
+  let moved = 0;
+  for (let i = 0; i < 20; i++) {
+    const s = await cardGame(page, "freecell");
+    await button(page, "Hint").click();
+    const words = await page.locator("#say").textContent(), lit = Number(await page.locator(".card.nudge").getAttribute("data-card"));
+    const box = await card(page, lit).boundingBox();
+    await page.touchscreen.tap(box.x + 12, box.y + 6);
+    await expect.poll(() => cardGame(page, "freecell"), { intervals: [20] }).not.toEqual(s);
+    const now = await cardGame(page, "freecell"), col = now.cols.findIndex((c) => c.includes(lit));
+    if (/free space/.test(words)) expect(now.cells.includes(lit) || now.homes[lit % 4] > lit >> 2, words).toBe(true);
+    else if (/onto|empty column/.test(words)) expect(col >= 0 || now.homes[lit % 4] > lit >> 2, words).toBe(true);
+    else expect(col, words).toBe(-1);
+    moved++;
+    await tidied(page, "freecell");
+  }
+  expect(moved).toBe(20);
+});
+
+test("A card slid somewhere it can't go says so", async ({ page }) => {
+  await at(page, "2026-12-29T10:00:00-05:00");
+  for (const game of ["freecell", "solitaire", "scorpion"]) await step(page, `In ${game}`, async () => {
+    await page.goto("cards.html?game=" + game);
+    await settled(page);
+    await tidied(page, game);
+    const before = await cardGame(page, game);
+    const [from, to] = await page.evaluate(([game, s]) => { // the end of a column, and another column where it doesn't fit
+      const rules = window.CARD_RULES[game === "solitaire" ? "klondike" : game];
+      for (let a = 0; a < s.cols.length; a++) for (let b = 0; b < s.cols.length; b++) if (a !== b && s.cols[a].length && !rules.can(s, { col: a, at: s.cols[a].length - 1 }, { col: b })) return [a, b];
+    }, [game, before]);
+    const spot = await middle(card(page, before.cols[from].at(-1))), end = await middle(card(page, before.cols[to].at(-1)));
+    await slide(page, spot, end);
+    await expect(page.locator("#say")).toHaveText("That card can’t go there.");
+    expect(await cardGame(page, game)).toEqual(before);
+    await button(page, "Hint").click();
+    const said = await page.locator("#say").textContent();
+    await slide(page, spot, { x: spot.x + 6, y: spot.y + 12 }); // back on its own pile
+    await expect(page.locator("#say")).toHaveText(said);
+  });
+});
+
 test("Card games on a phone", async ({ page }) => {
   await at(page, "2026-12-24T10:00:00-05:00");
   const buttons = async () => { const box = await button(page, "Hint").boundingBox(); return box.y + box.height; };
