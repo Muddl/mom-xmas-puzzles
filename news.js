@@ -4,6 +4,7 @@ window.NEWS = [
   { day: "2026-12-24", changes: [
     { picture: "moon", title: "Dark colors", words: "Easier on the eyes at night. Pick Dark in Options, or let it follow your phone." },
     { picture: "calendar", title: "Holidays all year", words: "Valentine’s Day, Halloween, Thanksgiving and more each bring their own colors, drawings and puzzles." },
+    { picture: "sudoku", title: "Sudoku", words: "Three levels a day, with notes, and hints that say why.", url: "sudoku.html" },
     { picture: "pin", title: "Pin the Place", words: "Tap the map where you think each place is.", url: "places.html" },
     { picture: "saying", title: "Secret Saying", words: "An old saying, written in numbers.", url: "saying.html" },
     { picture: "wreath", title: "Word Wreath", words: "Slide through six letters to find the words.", url: "wreath.html" },
@@ -12,7 +13,7 @@ window.NEWS = [
     { picture: "little", title: "Little Crossword", words: "A small one with new clues every day.", url: "crossword.html" },
     { picture: "pair", title: "Matching Tiles", words: "Like mahjong solitaire, and you can’t get stuck.", url: "tiles.html" },
     { picture: "magnifier", title: "Word searches with a theme", words: "A new theme every day, with special ones on holidays.", url: "word-search.html" },
-    { picture: "door", title: "Fewer ads", words: "Blossom, Farflung, Krillion, The Missing Letter and Waffle had ads, so our own games took their places." }
+    { picture: "door", title: "Fewer ads", words: "Blossom, Farflung, Krillion, Squaredle, The Missing Letter and Waffle had ads, so our own games took their places." }
   ] },
   { day: "2026-12-23", changes: [
     { picture: "pixels", title: "Hidden Pictures", words: "Follow the numbers and a picture comes out.", url: "hidden-pictures.html" },

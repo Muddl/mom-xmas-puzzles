@@ -109,12 +109,6 @@ window.APP = {
       about: "Make words from nine letters, and find the one that uses them all.",
       tip: "Tap “Play”." },
 
-    { name: "Squaredle", group: "Words", picture: "trail",
-      url: "https://squaredle.app/",
-      time: "15 minutes", level: "Medium",
-      about: "Slide your finger from letter to letter to find the hidden words.",
-      tip: "A short practice comes first." },
-
     { name: "Word Search", group: "Words", picture: "magnifier", christmas: false,
       url: "word-search.html",
       time: "10 minutes", level: "Medium",
@@ -146,6 +140,10 @@ window.APP = {
     { name: "Flower Beds", group: "Trivia and logic", picture: "beds", url: "flower-beds.html",
       time: "10 minutes", level: "Medium",
       about: "Made just for you. Plant a flower in every row, column and garden bed." },
+
+    { name: "Sudoku", group: "Trivia and logic", picture: "sudoku", url: "sudoku.html",
+      time: "15 minutes", level: "Gentle",
+      about: "Made just for you. The numbers one to nine, in three levels, and never a need to guess." },
 
     { name: "Pips", group: "Trivia and logic", picture: "domino",
       url: "https://www.nytimes.com/games/pips",

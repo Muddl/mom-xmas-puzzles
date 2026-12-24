@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" class="waiting">
+<head>
+<meta charset="utf-8">
+<!-- Only files from this site may load or run here. GitHub Pages can't send this as a header. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sudoku</title>
+<meta name="description" content="Fill in the numbers one to nine. Three levels, with new ones every day, and no guessing.">
+<meta property="og:site_name" content="Puzzle Corner">
+<meta property="og:title" content="Sudoku">
+<meta property="og:description" content="Fill in the numbers one to nine. Three levels, with new ones every day, and no guessing.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://puzzles.wkaiser.com/sudoku.html">
+<meta property="og:image" content="https://puzzles.wkaiser.com/icons/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A rainbow over green hills, with puzzle pieces, letters and cards">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6EAD7">
+<meta name="color-scheme" content="light">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/tab-everyday.png">
+<script src="dark.js"></script>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="sudoku.css">
+</head>
+<body>
+<main class="search sudoku">
+  <a class="back" href="./">‹ All puzzles</a>
+  <header>
+    <h1>Sudoku</h1>
+    <p class="how">Every row, column and box needs the numbers 1 to 9.</p>
+    <p id="day" class="day"></p>
+  </header>
+  <nav id="levels" class="levels" aria-label="Level">
+    <a href="sudoku.html">Gentle</a><a href="sudoku.html?level=medium">Medium</a><a href="sudoku.html?level=hard">Harder</a>
+  </nav>
+  <div id="board" class="nine" role="group" aria-label="The sudoku"></div>
+  <div id="say" class="say" role="status"></div>
+  <div id="keys" class="keys numbers" role="group" aria-label="Numbers"></div>
+  <div id="tools" class="choices tools">
+    <button id="notes" class="quiet" type="button" aria-pressed="false">Notes</button>
+    <button id="erase" class="quiet" type="button">Erase</button>
+    <button id="hint" class="quiet" type="button">Hint</button>
+    <button id="next" class="quiet" type="button">New sudoku</button>
+  </div>
+</main>
+<script src="puzzles.js"></script>
+<script src="holidays.js"></script>
+<script src="look.js"></script>
+<script src="daily.js"></script>
+<script src="play.js"></script>
+<script src="sudoku.js"></script>
+</body>
+</html>

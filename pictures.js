@@ -25,6 +25,7 @@
   }
 
   var drawings = {
+    sudoku: box(5, 5, 38, 38, pale, 6) + box(17.5, 17.5, 13, 13, gold, 0) + line("M17.7 5.5v37M30.3 5.5v37M5.5 17.7h37M5.5 30.3h37", green, 2.4) + letter(11.5, 16, "4", 11, red) + letter(24, 28.5, "9", 11, green) + letter(36.5, 41, "2", 11, red),
     calendar: box(6, 9, 36, 34, pale, 6) + box(6, 9, 36, 11, red, 5) + line("M15 5v8M33 5v8", green, 3.5) + heartAt(24, 32, 1.1),
     moon: shape("M30 6a18 18 0 1 0 13 26A16 16 0 0 1 30 6z", gold) + dot(37, 13, 2.6, red) + dot(43, 21, 1.8, green) + dot(33, 21, 1.8, green),
     groups: box(5, 5, 17, 17, gold, 4) + box(26, 5, 17, 17, gold, 4) + box(5, 26, 17, 17, red, 4) + box(26, 26, 17, 17, green, 4),
@@ -68,7 +69,6 @@
     circle: '<circle cx="24" cy="24" r="17" fill="none" stroke="' + red + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="92 20" transform="rotate(-60 24 24)"/>' + dot(24, 24, 3, green) + dot(16, 9, 4, gold),
     gavel: '<g transform="rotate(-40 24 20)">' + box(12, 11, 24, 13, red, 3) + box(9, 9, 5, 17, gold, 2) + box(34, 9, 5, 17, gold, 2) + box(21.5, 24, 5, 21, green, 2) + "</g>" + box(5, 39, 22, 5, green, 2),
     nine: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return box(5 + i % 3 * 13.5, 5 + Math.floor(i / 3) * 13.5, 11.5, 11.5, i === 4 ? red : i % 2 ? gold : green, 3); }).join("") + letter(24.3, 28.5, "A", 12, pale),
-    trail: [0, 1, 2, 3].map(function (i) { return box(5 + i % 2 * 20, 5 + Math.floor(i / 2) * 20, 18, 18, pale, 4); }).join("") + line("M14 14h20L14 34h20", red, 5) + dot(14, 14, 5, green) + dot(34, 34, 5, gold),
     pin: shape("M4 18l12-5 16 5 12-5v26l-12 5-16-5-12 5z", mid) + line("M16 14v24M32 19v24", pale, 2) + shape("M24 33C15 22 14 18 14 14a10 10 0 0 1 20 0c0 4-1 8-10 19z", red) + dot(24, 14, 4, pale),
     detective: shape("M12 21C12 9 17 6 24 9c7-3 12 0 12 12z", green) + box(12, 17, 24, 5, red) + box(4, 21, 40, 6, green, 3) + dot(17, 35, 6, gold) + dot(17, 35, 3.4, pale) + dot(31, 35, 6, gold) + dot(31, 35, 3.4, pale) + line("M23 35h2", gold, 2.5),
     suspects: [0, 1, 2, 3].map(function (i) { var x = 5 + i % 2 * 20, y = 5 + Math.floor(i / 2) * 20, c = i === 2 ? red : green; return box(x, y, 18, 18, pale, 4) + dot(x + 9, y + 7, 3.4, c) + shape("M" + (x + 3) + " " + (y + 17) + "c0-7 12-7 12 0z", c); }).join(""),

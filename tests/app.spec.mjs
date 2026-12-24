@@ -13,7 +13,7 @@ const outsideGame = (page) => page.evaluate(() => window.APP.puzzles.find((p) =>
 // A game made with play.js keeps its puzzle in #board.
 const OURS = {
   "word-search.html": "#letters button", "jigsaw.html": ".piece", "flower-beds.html": "#garden button", "hidden-pictures.html": "#board button",
-  "tiles.html": "#table button:visible", "crossword.html": "#grid button", "quilt.html": "#board button", "wreath.html": "#board .letter", "saying.html": "#board button", "places.html": "#board .land", "trivia.html": "#board button", "trivia.html?set=christmas": "#board button",
+  "tiles.html": "#table button:visible", "crossword.html": "#grid button", "quilt.html": "#board button", "wreath.html": "#board .letter", "saying.html": "#board button", "sudoku.html": "#board button", "sudoku.html?level=hard": "#board button", "places.html": "#board .land", "trivia.html": "#board button", "trivia.html?set=christmas": "#board button",
   "cards.html?game=solitaire": ".card:visible", "cards.html?game=freecell": ".card:visible", "cards.html?game=peaks": ".card:visible",
 };
 const PAGES = Object.keys(OURS), TABLETOP = PAGES.filter((address) => !address.startsWith("cards"));
@@ -2340,6 +2340,128 @@ test("Every secret saying fits on a phone and a small tablet, and can be solved"
   });
 });
 
+// ---- Sudoku ----
+const SUDOKU_GROUPS = [...Array(9).keys()].flatMap((g) => [[...Array(9).keys()].map((n) => g * 9 + n), [...Array(9).keys()].map((n) => n * 9 + g),
+  [...Array(9).keys()].map((n) => Math.floor(g / 3) * 27 + g % 3 * 3 + Math.floor(n / 3) * 9 + n % 3)]);
+// Every answer to a sudoku, up to two, worked out apart from the app.
+const sudokuAnswers = (cells) => {
+  const found = [], grid = [...cells], near = grid.map((_, i) => [...new Set(SUDOKU_GROUPS.filter((g) => g.includes(i)).flat())].filter((j) => j !== i));
+  const go = () => {
+    let best = -1, options = null;
+    for (let i = 0; i < 81; i++) if (!grid[i]) {
+      const can = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((v) => !near[i].some((j) => grid[j] === v));
+      if (!options || can.length < options.length) { best = i; options = can; }
+      if (!can.length) return;
+    }
+    if (best < 0) return found.push([...grid]);
+    for (const v of options) { grid[best] = v; go(); if (found.length > 1) return; }
+    grid[best] = 0;
+  };
+  go();
+  return found;
+};
+const numbersIn = (page) => page.locator("#board button").evaluateAll((all) => all.map((b) => Number(b.querySelector("b")?.textContent || 0)));
+
+test("Every sudoku has one answer, and never needs a guess", async ({ page }) => {
+  test.slow();
+  for (const [level, address, fewest, most] of [["Gentle", "sudoku.html", 36, 40], ["Medium", "sudoku.html?level=medium", 28, 34], ["Harder", "sudoku.html?level=hard", 24, 32]]) {
+    await step(page, `${level}: thirty days of them`, async () => {
+      const seen = new Set();
+      for (let n = 0; n < 30; n++) {
+        await at(page, new Date(Date.UTC(2026, 11, 24 + n * 37, 15)).toISOString());
+        await page.goto(address);
+        const cells = await numbersIn(page), given = cells.filter(Boolean).length;
+        expect(cells).toHaveLength(81);
+        expect(given).toBeGreaterThanOrEqual(fewest);
+        expect(given).toBeLessThanOrEqual(most);
+        expect(sudokuAnswers(cells)).toHaveLength(1);
+        seen.add(cells.join(""));
+      }
+      expect(seen.size).toBe(30);
+    });
+  }
+});
+
+test("Sudoku @tablet", { tag: "@android" }, async ({ page }) => {
+  await at(page, "2026-12-26T10:00:00-05:00");
+  await page.addInitScript(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
+  await page.goto("./");
+  await tile(page, "Trivia and logic").click();
+  await follow(page, sheet(page).getByRole("link", { name: "Play Sudoku" }));
+  const square = (i) => page.locator("#board button").nth(i), key = (n) => page.locator("#keys button").nth(n - 1);
+  const start = await numbersIn(page), [answer] = sudokuAnswers(start), empty = start.flatMap((v, i) => v ? [] : [i]);
+  await step(page, "Tap a square, then a number", async () => {
+    await key(5).click();
+    await expect(page.locator("#say")).toHaveText("Tap a square first, then a number.");
+    await square(empty[0]).click();
+    await key(answer[empty[0]]).click();
+    expect((await numbersIn(page))[empty[0]]).toBe(answer[empty[0]]);
+  });
+  await step(page, "The numbers it came with stay put", async () => {
+    await square(start.findIndex(Boolean)).click();
+    await key(1).click();
+    await expect(page.locator("#say")).toHaveText("That one came with the puzzle, so it stays.");
+  });
+  await step(page, "Two of the same in a line show at once, and one can be erased", async () => {
+    const i = empty[1], twin = start.find((v, j) => v && j !== i && Math.floor(j / 9) === Math.floor(i / 9));
+    await square(i).click();
+    await key(twin).click();
+    await expect(square(i)).toHaveClass(/clash/);
+    await button(page, "Erase").click();
+    expect((await numbersIn(page))[i]).toBe(0);
+  });
+  await step(page, "Notes keep small numbers in a square, and tidy themselves", async () => {
+    const i = empty[1], [a, b] = [answer[i], answer[i] % 9 + 1];
+    await button(page, "Notes").click();
+    await key(a).click();
+    await key(b).click();
+    await expect(square(i).locator("small").filter({ hasText: /\d/ })).toHaveText([a, b].sort().map(String));
+    await button(page, "Notes").click();
+    const other = empty.find((j) => j !== i && j !== empty[0] && answer[j] === a);
+    await square(other).click();
+    await key(a).click(); // somewhere else, so the note may stay
+    await square(i).click();
+    await key(a).click();
+    expect((await numbersIn(page))[i]).toBe(a);
+  });
+  await step(page, "A hint points to a certain square and says why", async () => {
+    await button(page, "Hint").click();
+    await expect(page.locator("#say")).toHaveText(/^In this (box|row|column), an? \d can only go here\.$|^Only an? \d fits here/);
+    await expect(page.locator("#board .here")).toHaveCount(1);
+  });
+  await step(page, "It's as they left it after coming back", async () => {
+    const before = await numbersIn(page);
+    await page.reload();
+    expect(await numbersIn(page)).toEqual(before);
+  });
+  await step(page, "The last number finishes it", async () => {
+    const now = await numbersIn(page);
+    for (const i of empty.filter((j) => !now[j])) { await square(i).click(); await key(answer[i]).click(); }
+    await expect(page.locator(".note-done strong")).toHaveText("Every number’s in place! Merry Christmas, Amy.");
+    await button(page, "Share how it went").click();
+    expect((await page.evaluate(() => window.shared)).text).toMatch(/^Sudoku, Dec 26\n🔢 Solved with 1 hint\nhttps?:.+sudoku\.html$/u);
+  });
+  await step(page, "The other levels have puzzles of their own, still to do", async () => {
+    await follow(page, page.getByRole("link", { name: "Harder" }));
+    await expect(page.locator("#day")).toHaveText("Today’s sudoku, the same for everyone");
+    await expect(page.getByRole("link", { name: "Harder" })).toHaveAttribute("aria-current", "page");
+    expect(await numbersIn(page)).not.toEqual(start);
+  });
+});
+
+test("Hints alone can finish the hardest sudoku", async ({ page }) => {
+  await at(page, "2027-03-03T10:00:00-05:00");
+  await page.goto("sudoku.html?level=hard");
+  await step(page, "Following them one at a time fills it in", async () => {
+    while (await button(page, "Hint").isVisible()) {
+      await button(page, "Hint").click();
+      const n = Number(/\b(\d) (can|fits)/.exec(await page.locator("#say").textContent())[1]);
+      await page.locator("#keys button").nth(n - 1).click();
+    }
+    await expect(page.locator(".note-done strong")).toContainText("Every number’s in place!");
+  });
+});
+
 // Each line of places-map.js is a place, its state or country, and where it is.
 const PLACES = readFileSync(new URL("../places-map.js", import.meta.url), "utf8");
 const placesIn = (name) => PLACES.split(`window.${name} = \``)[1].split("`")[0].trim().split("\n").map((line) => line.split("|"));
@@ -2857,6 +2979,10 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
       await page.locator("#board").click();
       await button(page, "Pin it here").click();
     }, "#stars .hit, #stars .close, #stars .miss"],
+    ["sudoku.html", "New sudoku", "Today’s sudoku", async (page) => {
+      await page.locator("#board button:not(.given)").first().click();
+      await page.locator("#keys button").first().click();
+    }, "#board :not(.given) > b"],
     ["trivia.html", "New questions", "Today’s questions", (page) => page.locator("#answers button").first().click(), "#stars .hit, #stars .miss"],
     ["hidden-pictures.html", "New picture", "Today’s picture", (page) => page.locator("#board button").first().click(), "#board .fill"],
   ]) test(`Going back to today's, in ${address.split(".")[0]}`, async ({ page }) => {
