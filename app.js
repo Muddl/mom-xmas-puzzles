@@ -39,11 +39,14 @@
   function website(p) {
     return /^https?:/i.test(p.url) ? new URL(p.url).hostname.replace(/^www\./, "") : "";
   }
+  // On a holiday the word search has the day's own words, so it goes by the day's name.
+  function special(p) { return p.url === "word-search.html" && window.holiday && window.holiday.today && window.holiday; }
+  function called(p) { var day = special(p); return day ? (day.title || day.name) + " Word Search" : p.name; }
   function link(p, className) {
     var a = el("a", className, "Play");
     // Always a web page or one of our own, whatever is saved, and never something that could run as a script.
     a.href = website(p) ? (/^http:/i.test(p.url) ? "http://" : "https://") + p.url.replace(/^https?:\/*/i, "").replace(/[<>"]/g, encodeURIComponent) : "./" + p.url.replace(/[<>"]/g, "");
-    a.setAttribute("aria-label", "Play " + p.name);
+    a.setAttribute("aria-label", "Play " + called(p));
     if (website(p)) {
       a.target = "_blank";
       a.rel = "noopener";
@@ -57,7 +60,7 @@
   }
   var LEAVES = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 17 17.5 6.5M9 6h9v9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function details(p, tag) {
-    var parts = { about: el(tag, "about", p.about), meta: el(tag, "meta", p.time + (p.level ? " · " + p.level : "")), rest: [] };
+    var parts = { about: el(tag, "about", special(p) ? "Made just for you. Find eight words that suit the day." : p.about), meta: el(tag, "meta", p.time + (p.level ? " · " + p.level : "")), rest: [] };
     var site = website(p);
     if (site) {
       var sign = el(tag, "site", "Opens " + site);
@@ -186,7 +189,7 @@
     var box = $("today");
     box.textContent = "";
     box.appendChild(window.drawPicture(p.picture));
-    box.appendChild(el("h3", "", p.name));
+    box.appendChild(el("h3", "", called(p)));
     var info = details(p, "p");
     [info.about, info.meta].concat(info.rest, link(p, "play")).forEach(function (n) { box.appendChild(n); });
     $("another").hidden = order.length < 2;
@@ -202,7 +205,7 @@
     if (!open) return;
     open.className = got ? "quiet" : "play";
     open.textContent = got ? "Open it again" : begun ? "Carry on" : "Play";
-    open.setAttribute("aria-label", (got ? "Open it again: " : begun ? "Carry on with " : "Play ") + p.name);
+    open.setAttribute("aria-label", (got ? "Open it again: " : begun ? "Carry on with " : "Play ") + called(p));
     $("another").className = got ? "play" : "quiet";
   }
   function showNext() {
@@ -281,14 +284,14 @@
   function row(p) {
     var li = el("li", "puzzle");
     var words = el("span"), more = el("span", "more"), info = details(p, "span");
-    words.appendChild(el("span", "name", p.name));
+    words.appendChild(el("span", "name", called(p)));
     if (p.time !== website(p)) words.appendChild(info.meta); // a puzzle added from a link has its website as its time
     [info.about].concat(info.rest).forEach(function (n) { more.appendChild(n); });
     var play = link(p, "pill");
     var heart = el("button", "heart");
     heart.type = "button";
     heart.innerHTML = HEART;
-    heart.setAttribute("aria-label", "Favorite " + p.name);
+    heart.setAttribute("aria-label", "Favorite " + called(p));
     heart.setAttribute("aria-pressed", String(load("favorites", []).indexOf(p.name) >= 0));
     heart.addEventListener("click", function () {
       var favorites = load("favorites", []), at = favorites.indexOf(p.name);
