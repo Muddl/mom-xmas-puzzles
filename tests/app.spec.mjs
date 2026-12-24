@@ -1165,6 +1165,23 @@ test.describe("Home Screen guide", () => {
 });
 
 // Her Android tablet. Chrome there can ask to install the app; other browsers get steps to follow.
+// Playwright's own switch for this darkens every page, so this starts a browser with Chrome's real setting, on a device in dark mode.
+test("Chrome's setting to darken websites leaves the colors alone", { tag: "@android" }, async ({ playwright, baseURL }) => {
+  const browser = await playwright.chromium.launch({ executablePath: process.env.CHROMIUM, args: ["--blink-settings=forceDarkModeEnabled=true"] });
+  const page = await browser.newPage({ baseURL, serviceWorkers: "block", colorScheme: "dark" });
+  for (const address of ["./", "jigsaw.html", "hidden-pictures.html"]) {
+    await page.goto(address);
+    const picture = (await page.screenshot()).toString("base64");
+    const [red, green, blue] = await page.evaluate(async (png) => {
+      const image = new Image(); image.src = "data:image/png;base64," + png; await image.decode();
+      const pen = document.createElement("canvas").getContext("2d"); pen.drawImage(image, 0, 0);
+      return [...pen.getImageData(2, 2, 1, 1).data];
+    }, picture);
+    expect(red + green + blue, `${address} stays light in the corner`).toBeGreaterThan(500);
+  }
+  await browser.close();
+});
+
 test.describe("On an Android tablet", { tag: ["@tablet", "@android"] }, () => {
   const ANDROID = "Mozilla/5.0 (Linux; Android 15; SM-X210) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";
   const DESKTOP_MODE = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";

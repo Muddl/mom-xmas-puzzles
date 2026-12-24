@@ -7,7 +7,7 @@
   --cream:#F6EAD7; --paper:#FFF9EF; --ink:#43291D; --soft:#6B4E3D;
   --terracotta:#B9532F; --terracotta-deep:#A34624; --berry:#8F3519;
   --sage:#7F8F6A; --sage-deep:#55643F; --ochre:#D99A4A; --soft-green:#DFE3CC; --line:#E2CFB2; --tile:#F6EAD7;
-  color-scheme:light;
+  color-scheme:only light; /* or Android can darken it, pictures and all */
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--cream)}
