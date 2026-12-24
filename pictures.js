@@ -29,6 +29,7 @@
     strands: line("M10 11 24 11 37 24 24 37 10 37", gold, 5) + dot(10, 11, 6, red) + dot(24, 11, 6, red) + dot(37, 24, 6, red) + dot(24, 37, 6, red) + dot(10, 37, 6, red) + dot(10, 24, 5, mid),
     waffle: box(5, 5, 38, 38, gold, 9) + box(11, 11, 11, 11, pale, 2) + box(26, 11, 11, 11, pale, 2) + box(11, 26, 11, 11, pale, 2) + box(26, 26, 11, 11, pale, 2),
     flower: petals(red) + dot(24, 24, 7, gold),
+    beds: box(5, 5, 18, 18, mid, 4) + box(25, 5, 18, 18, gold, 4) + box(5, 25, 18, 18, gold, 4) + box(25, 25, 18, 18, mid, 4) + '<g transform="translate(22 2) scale(.5)">' + petals(red) + dot(24, 24, 7, pale) + '</g><g transform="translate(2 22) scale(.5)">' + petals(red) + dot(24, 24, 7, pale) + "</g>",
     crossword: box(5, 5, 38, 38, green, 6) + box(9, 9, 14, 14, pale, 2) + box(25, 25, 14, 14, pale, 2) + box(25, 9, 14, 14, pale, 2) + letter(32, 21, "A", 13, red) + letter(32, 37, "?", 13, red),
     chain: '<g transform="rotate(-40 24 24)"><rect x="3" y="16" width="24" height="16" rx="8" fill="none" stroke="' + red + '" stroke-width="5"/><rect x="21" y="16" width="24" height="16" rx="8" fill="none" stroke="' + green + '" stroke-width="5"/></g>',
     magnifier: line("M30 30 42 42", green, 6) + dot(20, 20, 15, green) + dot(20, 20, 10.5, pale) + letter(20, 26, "a", 17, red),

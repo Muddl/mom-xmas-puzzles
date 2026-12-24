@@ -32,6 +32,7 @@ a server.
 | `cards.html`, `cards.js`, `card-rules.js` | The card games. The rules and solvers are apart from the drawing code |
 | `jigsaw.html`, `jigsaw.js`, `jigsaw/` | The jigsaw and its pictures. A test checks that no two pieces of a picture look alike |
 | `word-search.html`, `word-search.js` | The word search: Christmas words in season, a theme a day the rest of the year |
+| `flower-beds.html`, `flower-beds.css`, `flower-beds.js` | Flower Beds, the daily logic puzzle. Every garden has one answer, and never needs a guess |
 | `sw.js` | Offline use |
 | `tests/` | `app.spec.mjs` is the whole suite |
 
@@ -60,8 +61,8 @@ a server.
 - **Old and new files can mix.** On a slow connection right after an update, a device may use a saved copy of one file
   with a new copy of another. Scripts have to cope with an older neighbor. There are tests for it.
 - **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-freecell`, `cards-peaks`,
-  `jigsaw`, `wordSearch`, `favorites`, `added`, `finished`, `name`, `animations`, `welcomed` and `installShown`. Keep
-  reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
+  `jigsaw`, `wordSearch`, `flowers`, `favorites`, `added`, `finished`, `name`, `animations`, `welcomed` and
+  `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
 - **An iPhone Home Screen app doesn't share storage with Safari.** That's why the install steps come first and the
   welcome waits for the installed app.
