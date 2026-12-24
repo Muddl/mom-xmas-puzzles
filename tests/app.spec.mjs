@@ -562,9 +562,25 @@ test("Sending a puzzle from a computer that can't share, and trying it first", a
   });
   await step(page, "Trying it opens it as they'll see it, and coming back keeps the words", async () => {
     await button(page, "Try it first").click();
+    await expect(page.locator("#day")).toContainText("This is how it will look.");
+    await expect(page.locator("#day")).not.toContainText("someone sent");
     await expect(button(page, "Open it")).toBeVisible();
-    await page.goBack();
+    await follow(page, page.getByRole("link", { name: "Change it or send it" }));
     await expect(page.getByLabel("Word 1", { exact: true })).toHaveValue("tea");
+  });
+  await step(page, "Playing it to the end goes back to sending it too", async () => {
+    await button(page, "Try it first").click();
+    await expect(page.locator("#day")).toContainText("This is how it will look.");
+    await button(page, "Open it").click();
+    await expect(page.locator("#words li")).toHaveCount(4);
+    await settled(page);
+    await findAll(page);
+    await follow(page, page.getByRole("link", { name: "Back to send it" }));
+    await expect(page.getByLabel("Word 1", { exact: true })).toHaveValue("tea");
+  });
+  await step(page, "On someone else's phone the same link says it was sent", async () => {
+    await page.goto(letterTo(["TEA", "CAKE", "PLATE", "SPOON"], "Hello.", "Sam"));
+    await expect(page.locator("#day")).toContainText("It came in a link someone sent.");
   });
 });
 
@@ -3782,6 +3798,93 @@ test("A holiday has its own words in the crossword", async ({ page }) => {
       await button(page, "Next clue").click();
     }
     expect(clues.filter((clue) => own.has(clue)).length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+test("Typing over a wrong word in the crossword goes along it", async ({ page }) => {
+  await at(page, "2026-12-24T10:00:00-05:00");
+  await page.goto("crossword.html");
+  const word = await page.locator("#grid .word").evaluateAll((all) => all.map((b) => b.dataset.cell));
+  const read = () => Promise.all(word.map((cell) => page.locator(`#grid [data-cell="${cell}"] b`).textContent()));
+  await page.keyboard.type("Q".repeat(word.length));
+  await page.locator(`#grid [data-cell="${word[0]}"]`).click();
+  if ((await page.locator("#grid .word").first().getAttribute("data-cell")) !== word[0] || (await page.locator("#grid .word").nth(1).getAttribute("data-cell")) !== word[1]) await page.locator(`#grid [data-cell="${word[0]}"]`).click();
+  await step(page, "Each letter lands in the next square of the same word", async () => {
+    const typed = "XYZXYZX".slice(0, word.length);
+    await page.keyboard.type(typed);
+    expect((await read()).join("")).toBe(typed);
+  });
+  await step(page, "The buttons stay where they are when a hint speaks, on a phone with the room", async () => {
+    await page.setViewportSize({ width: 430, height: 932 });
+    const top = () => page.locator("#hint").evaluate((b) => Math.round(b.getBoundingClientRect().top + scrollY));
+    const before = await top();
+    await button(page, "Give me a hint").click();
+    await expect(page.locator("#say")).toContainText("isn’t right");
+    expect(await top()).toBe(before);
+  });
+});
+
+test("A hint is brought into sight on a small screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 420 });
+  await at(page, "2026-12-24T10:00:00-05:00");
+  for (const [address, name, where] of [["crossword.html", "Give me a hint", "#grid b:not(:empty)"], ["sudoku.html", "Hint", "#board .here"], ["jigsaw.html", "Place one for me", "#board"]]) await step(page, address, async () => {
+    await page.goto(address);
+    await expect(page.locator("html")).not.toHaveClass(/waiting/);
+    await page.evaluate(() => scrollTo(0, 9999));
+    await button(page, name).click();
+    await expect(page.locator(where).first()).toBeInViewport({ ratio: address === "jigsaw.html" ? .5 : .9 });
+  });
+});
+
+test("Tapping the chosen Sudoku square again keeps it chosen", async ({ page }) => {
+  await at(page, "2026-12-24T10:00:00-05:00");
+  await page.goto("sudoku.html");
+  const square = page.locator("#board button:not(.given)").first();
+  await square.click();
+  await square.click();
+  await page.locator("#keys button").first().click();
+  await expect(square).not.toHaveText("");
+});
+
+test("A second hint in the word search shows where the word ends", async ({ page }) => {
+  await at(page, "2026-12-24T10:00:00-05:00");
+  await page.goto("word-search.html");
+  await step(page, "The first circles where it starts, and marks it in the list", async () => {
+    await button(page, "Give me a hint").click();
+    await expect(page.locator("#letters .nudge")).toHaveCount(1);
+    await expect(page.locator("#words .asked")).toHaveCount(1);
+  });
+  const word = await page.locator("#words .asked").textContent();
+  await step(page, "The second circles its last letter too, and tapping both finds it", async () => {
+    await button(page, "Give me a hint").click();
+    await expect(page.locator("#letters .nudge")).toHaveCount(2);
+    const ends = await page.locator("#letters .nudge").evaluateAll((all) => all.map((b) => b.dataset.cell));
+    for (const cell of ends) await page.locator(`#letters [data-cell="${cell}"]`).click();
+    await expect(page.locator("#words .got")).toHaveText(word);
+    await expect(page.locator("#words .asked")).toHaveCount(0);
+  });
+});
+
+test("Coming back from a game opens the home page where it was left", async ({ page }) => {
+  await at(page, "2026-12-24T10:00:00-05:00");
+  await page.goto("./");
+  const link = page.locator('a[href*="sudoku.html"]').last();
+  await link.scrollIntoViewIfNeeded();
+  await page.evaluate(() => scrollBy(0, 150));
+  const place = () => page.evaluate(() => Math.round(scrollY)), before = await place();
+  expect(before).toBeGreaterThan(100);
+  await follow(page, link);
+  await step(page, "The same games are in sight", async () => {
+    await follow(page, page.getByRole("link", { name: "All puzzles" }));
+    await expect.poll(place).toBeGreaterThan(before - 60);
+    await expect(page.locator('a[href*="sudoku.html"]').last()).toBeInViewport();
+  });
+  await step(page, "A new day starts at the top", async () => {
+    await follow(page, page.locator('a[href*="sudoku.html"]').last());
+    await at(page, "2026-12-25T10:00:00-05:00");
+    await follow(page, page.getByRole("link", { name: "All puzzles" }));
+    await expect(page.locator("#today a").first()).toBeInViewport();
+    expect(await place()).toBe(0);
   });
 });
 

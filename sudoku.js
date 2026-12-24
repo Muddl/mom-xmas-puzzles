@@ -127,7 +127,7 @@
       b.setAttribute("data-cell", i);
       b.className = (columnOf(i) % 3 === 2 && columnOf(i) < 8 ? "right " : "") + (rowOf(i) % 3 === 2 && rowOf(i) < 8 ? "low" : "");
       b.edges = b.className;
-      b.addEventListener("click", function () { choose(chosen === i ? -1 : i); });
+      b.addEventListener("click", function () { choose(i); });
       board.appendChild(b);
       return b;
     });
@@ -223,6 +223,7 @@
     show(group);
     game.say(words);
     game.move(squares[i], "pop");
+    if (window.daily.reveal) window.daily.reveal(squares[i]); // an older daily.js has none
   }
 
   // ---- The number keys ----
