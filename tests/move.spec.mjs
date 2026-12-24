@@ -157,9 +157,7 @@ test("A code another camera can read @tablet", async ({ page }) => {
   await move(page);
   const garden = {};
   for (let d = DAY - 365; d < DAY; d++) garden[d] = 1 + d * 7 % 5; // a year of flowers
-  const deck = Array.from({ length: 52 }, (_, i) => i * 29 % 52), peaks = { peaks: deck.slice(0, 28), pile: [deck[28]], stock: deck.slice(29) };
-  const later = Array.from({ length: 12 }, (_, i) => ({ peaks: peaks.peaks, pile: peaks.pile.concat(peaks.stock.slice(0, i)), stock: peaks.stock.slice(i), moves: i }));
-  await put(page, { garden, favorites: ["Solitaire", "Sudoku"], "cards-peaks": { state: { ...later[11], day: DAY }, past: later.slice(0, 11), helped: 0 } });
+  await put(page, { garden, favorites: ["Solitaire", "Sudoku"], "sudoku-gentle": { put: {}, notes: {}, hints: 6, day: DAY, round: 0 } });
   const read = async () => {
     const code = page.locator("svg.code");
     await expect(code).toBeVisible();
@@ -187,7 +185,7 @@ test("A code another camera can read @tablet", async ({ page }) => {
   await step(page, "Holds a year of flowers and a game", async () => {
     const copy = await page.evaluate((text) => window.saves.unpack(text), await read());
     expect(copy.garden).toEqual(await page.evaluate(() => window.saves.collect().garden));
-    expect(Object.keys(copy.games)).toEqual(["cards-peaks"]);
+    expect(Object.keys(copy.games)).toEqual(["sudoku-gentle"]);
   });
   await step(page, "Leaves out what doesn't fit, and says so", async () => {
     let n = 1;
@@ -198,7 +196,7 @@ test("A code another camera can read @tablet", async ({ page }) => {
     await button(page, "Show a code to scan").click();
     await expect(page.locator(".note")).toContainText("There wasn’t room for Jigsaw.");
     const copy = await page.evaluate((text) => window.saves.unpack(text), await read());
-    expect(Object.keys(copy.games)).toEqual(["cards-peaks"]);
+    expect(Object.keys(copy.games)).toEqual(["sudoku-gentle"]);
   });
 });
 

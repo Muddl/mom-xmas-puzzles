@@ -1,10 +1,11 @@
 // Draws a QR code, for a camera on another device: qr(text) gives rows of true and false, or null if the text is too long.
-// It does only what move.html needs: plain bytes, the lightest error correction, and up to version 22 (105 squares across), which a
-// phone's camera still reads easily from another phone's screen. The numbers come from the QR standard, ISO/IEC 18004.
+// It does only what move.html needs: plain bytes, the lightest error correction, and up to version 15 (77 squares across, 520 letters).
+// Bigger codes fit more, but their squares get so small on a phone's screen that Apple's own reader missed some of them from 20 cm away,
+// in tests/devices. The numbers come from the QR standard, ISO/IEC 18004.
 window.qr = function (text) {
   "use strict";
-  var EXTRA = [0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28]; // correction bytes in a block
-  var BLOCKS = [0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9];
+  var EXTRA = [0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22]; // correction bytes in a block
+  var BLOCKS = [0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6];
   var bytes = [].slice.call(new TextEncoder().encode(text)), version = 0, size, total, room;
   // How many squares are left for data once the fixed patterns are in, in bytes.
   function space(v) {
