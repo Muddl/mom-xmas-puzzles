@@ -235,6 +235,7 @@
     clueButtons.forEach(function (b, i) { b.setAttribute("aria-pressed", String(!!game.state.read[i])); });
     [].forEach.call(board.querySelectorAll(".who"), function (s, i) { s.classList.toggle("did", over && i === puzzle.who); });
     $("hint").hidden = over;
+    document.querySelector(".mystery").classList.toggle("solved", over);
   }
 
   // Nothing, then ✕, then ✓.
@@ -269,7 +270,9 @@
     show();
     var hints = game.state.hints;
     if (now) game.moveAll(cells.filter(function (b) { return b.facts[1] === puzzle.who; }), "pop", 45);
+    // the note's under the grid
     game.finish("It was " + puzzle.names.people[puzzle.who] + "!", ["🔎 " + (hints ? "Solved with " + hints + (hints === 1 ? " hint" : " hints") : "Solved with no hints")], now);
+    if (now) reach($("say"));
   }
 
   // ---- Hints: the next thing that's certain, and the clue that says so. ----
@@ -290,9 +293,21 @@
     if (next.clue) game.move(clueButtons[puzzle.clues.indexOf(next.clue)], "pop");
     after(sure.kind, sure.person, item);
   });
+  // Scrolls until something is in sight, between the clues and the words when those stay put.
+  function reach(thing, again) {
+    var box = thing.getBoundingClientRect(), stuck = getComputedStyle(document.querySelector(".case")).position === "sticky";
+    var top = (stuck ? document.querySelector(".case").getBoundingClientRect().bottom : 0) + 8, low = (stuck ? $("say").getBoundingClientRect().top : innerHeight) - 8;
+    var by = box.top < top ? box.top - top : box.bottom > low ? Math.min(box.bottom - low, box.top - top) : 0;
+    // Even when there's nowhere to go, so a quick second hint stops the slide from the first.
+    scrollTo({ top: pageYOffset + by, behavior: document.documentElement.classList.contains("still") ? "auto" : "smooth" });
+    // A browser can drop a slide that starts just as another ends. If the page never moved, ask once more.
+    var from = pageYOffset;
+    if (by && !again) setTimeout(function () { if (pageYOffset === from) reach(thing, true); }, 250);
+  }
   function point(which, words) {
     show(which);
     game.say(words);
+    reach(which[0]);
     which.forEach(function (b) { game.move(b, "pop"); });
   }
 
