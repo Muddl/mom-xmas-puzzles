@@ -4105,6 +4105,7 @@ test("A second hint in the word search shows where the word ends", async ({ page
 test("Coming back from a game opens the home page where it was left", async ({ page }) => {
   await at(page, "2026-12-24T10:00:00-05:00");
   await page.goto("./");
+  await page.evaluate(() => document.fonts.ready.then(() => {})); // the page gets shorter as its own letters arrive, which moves everything below
   const link = page.locator('a[href*="sudoku.html"]').last();
   await link.scrollIntoViewIfNeeded();
   await page.evaluate(() => scrollBy(0, 150));
