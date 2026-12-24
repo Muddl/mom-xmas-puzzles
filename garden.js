@@ -72,6 +72,28 @@
     button.appendChild(words);
   }
 
+  // The whole hillside at the bottom of the home page: the last couple of dozen flowers, each staying where it grew.
+  var SPOTS = 24;
+  function fillMeadow(button) {
+    var all = planted(), days = Object.keys(all).map(Number).sort(function (a, b) { return a - b; }), taken = {}, sign = el("span", "sign");
+    button.hidden = false;
+    button.textContent = "";
+    sign.appendChild(el("b", "", "Your garden"));
+    sign.appendChild(document.createTextNode(" "));
+    sign.appendChild(el("span", "count", days.length ? flowers(days.length) : "Finish a puzzle, and a flower grows"));
+    button.appendChild(sign);
+    days.slice(-SPOTS).forEach(function (day, n) {
+      var spot = day * 7 % SPOTS; // days in a row land far apart
+      while (taken[spot]) spot = (spot + 1) % SPOTS;
+      taken[spot] = true;
+      var row = spot % 3, place = el("i", "row-" + row);
+      place.innerHTML = flower(day, all[day]);
+      place.style.left = 3 + (Math.floor(spot / 3) + row / 3) * 11.4 + spot % 5 * .5 + "%";
+      place.firstChild.style.animationDelay = Math.min(n * 40, 600) + "ms";
+      button.appendChild(place);
+    });
+  }
+
   // A month at a time, starting with this one.
   function months(today) {
     var all = planted(), days = Object.keys(all).map(Number), now = dateOf(today), at = now.getFullYear() * 12 + now.getMonth(), last = at;
@@ -117,5 +139,5 @@
     return box;
   }
 
-  window.garden = { fillTile: fillTile, months: months };
+  window.garden = { fillTile: fillTile, fillMeadow: fillMeadow, months: months };
 })();

@@ -2,6 +2,7 @@
 //   picture  a drawing named in pictures.js        url  (optional) one of our own games, for a Play button
 window.NEWS = [
   { day: "2026-12-24", changes: [
+    { picture: "calendar", title: "Today’s three", words: "A warm-up, a thinker and a wind-down each day, with every puzzle in sight below, and your garden on the hill." },
     { picture: "envelope", title: "Make a puzzle", words: "Hide your own words in a word search, put a note inside, and send it to someone.", url: "letter.html" },
     { picture: "door", title: "Move to another device", words: "Take your garden, favorites and games to another phone or tablet. It’s in Options." },
     { picture: "twins", title: "Picture Pairs", words: "Turn over two cards at a time and find the ones that match.", url: "pairs.html" },

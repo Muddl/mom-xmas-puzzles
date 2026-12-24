@@ -4,7 +4,7 @@
 
 **[puzzles.wkaiser.com](https://puzzles.wkaiser.com)**
 
-A calm little place for daily puzzles. It suggests one each day, keeps about thirty more a tap or two away, dresses up
+A calm little place for daily puzzles. It suggests three each day, keeps about thirty more in sight, dresses up
 for the holidays, and installs on a phone or tablet like any other app. There are no accounts, no tracking and no ads of its own.
 
 It began as a Christmas present for my mom, who wanted something new to play beyond her usual daily puzzles, and she
@@ -14,15 +14,15 @@ opened it from a QR code in her card. I liked it too much to stop there.
 
 ## What it does
 
-- **A puzzle for today.** A new pick waits at the top each day, the same for everyone, and the kind of puzzle changes
-  from day to day.
+- **Three for today.** A warm-up, a thinker and a wind-down wait at the top each day, the same for everyone. Every other game
+  is in sight below them.
 - **Twenty games of its own.** They have no ads and work offline.
 - **A daily game to compare.** Nearly all of them start with one that's the same for everyone that day, and the result can be
   shared without giving anything away.
 - **A few good ones from around the web.** Each says which website it opens.
 - **Dressed for the day.** Christmas arrives on December 1 and leaves after January 6 by itself. Sixteen other American
   holidays bring their own colors, drawings, words and game pieces, and days of remembrance are quieter.
-- **A garden that grows.** Every day with a puzzle finished adds a flower to the home page, with a different kind each month.
+- **A garden that grows.** Every day with a puzzle finished adds a flower to the hillside at the bottom of the home page, with a different kind each month.
   There are no streaks to lose.
 - **Light or dark**, or the same as the phone.
 - **Made for people who aren't technical.** It has big buttons and short sentences, and follows the iPhone's text

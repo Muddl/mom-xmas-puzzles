@@ -63,10 +63,12 @@ a server.
 ## How the daily puzzles work
 
 - Everything comes from the calendar date on the device, so there's no list of dates to run out.
-- **Today's pick** is always one of our own games. It comes from a list with each menu's puzzles spread evenly through it, and the day's number chooses the
-  place. Adding or removing a puzzle therefore changes the picks from then on. `specialDays` overrides it on a given
-  date. December 24 to 29 are set to our own games, so the first days are gentle and free of ads.
-- `daily: false` marks a puzzle that isn't the same for everyone each day. It's never today's pick.
+- **Today's three** are a warm-up, a thinker and a wind-down (`when` in `puzzles.js`), and always our own games. Each kind goes round
+  its own list by the day's number, so adding or removing a puzzle changes the days from then on. `specialDays`, or a holiday, puts its puzzle in
+  its own part of the three. December 24 to 29 are set, so the first days are gentle.
+- **The home page** shows every game of ours, and the name of a kind opens its menu, with the ones on other websites. The home page
+  leaves today's three in `three`, so the note in a finished game can offer the next one.
+- `daily: false` marks a puzzle that isn't the same for everyone each day. It's never one of today's three.
 - **Our own games** make random numbers from the date (`daily.from`), so everyone gets the same one. Changing the numbers
   fed to it, the word list, or the dealing rules changes that day's puzzle, so people who haven't updated yet would get
   a different one until they do.
@@ -107,7 +109,7 @@ a server.
   word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword each carry the same few lines for getting
   back to today's puzzle, rather than sharing them: a new game file would break beside an old `daily.js`.
 - **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-freecell`, `cards-peaks`,
-  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `mystery`, `untangle`, `pairs`, `letter`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
+  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `mystery`, `untangle`, `pairs`, `letter`, `three`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
 - **A copy from another device is untrusted.** Anyone can make a link. `saves.js` rebuilds each part from checked values, so a new game

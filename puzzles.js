@@ -21,7 +21,7 @@ window.APP = {
   // A greeting for a day of your own (month-day), such as a birthday: "06-30": "Happy Birthday"
   greetings: {},
 
-  // Force a certain puzzle on a certain day (month-day: puzzle name). On other holidays it's the word search, in the holiday's own words.
+  // One of today's three on a certain day (month-day: puzzle name). On other holidays it's the word search, in the holiday's own words.
   specialDays: {
     "12-24": "Christmas Word Search",
     "12-25": "Jigsaw Puzzle",
@@ -38,7 +38,7 @@ window.APP = {
     "Words": "letters",
     "Pictures and places": "picture",
     "Trivia and logic": "bulb",
-    "Card games": "cards",
+    "Cards and tiles": "cards",
     "Just for fun": "balloon"
   },
 
@@ -47,25 +47,26 @@ window.APP = {
        url    where the button goes
        group  the menu it sits under (a new name makes a new menu)
        picture  a drawing named in pictures.js, or an emoji
+       when   (our own daily ones) "warm-up", "thinker" or "wind-down": its place in "Today's three"
        time   rough length
        level  "Gentle", "Medium" or "A challenge"
        about  one plain sentence
        short  the same in six words or so, for the menus
        tip    (optional) what to tap or know when it opens
-       daily  (optional) false for one that isn't the same for everyone each day. It stays out of "Today's puzzle"
+       daily  (optional) false for one that isn't the same for everyone each day. It stays out of "Today's three"
        christmas  (optional) true shows it only while the Christmas look is on, false only while it's off
      To add one, copy a whole { ... }, block. To remove one, delete its block. */
   puzzles: [
 
     { name: "Christmas Word Search", group: "Christmas", picture: "search", christmas: true,
       url: "word-search.html",
-      time: "10 minutes", level: "Medium",
+      when: "thinker", time: "10 minutes", level: "Medium",
       short: "Eight Christmas words to find",
       about: "Made just for you. Find eight Christmas words, with new ones every day." },
 
     { name: "Christmas Trivia", group: "Christmas", picture: "ornament", christmas: true,
       url: "trivia.html?set=christmas",
-      time: "3 minutes", level: "Gentle",
+      when: "warm-up", time: "3 minutes", level: "Gentle",
       short: "Movies, songs, food and traditions",
       about: "Made just for you. Seven questions about Christmas movies, songs, food and traditions." },
 
@@ -89,7 +90,7 @@ window.APP = {
       tip: "Tap Play to begin." },
 
     { name: "Little Crossword", group: "Words", picture: "little", url: "crossword.html",
-      time: "5 minutes", level: "Gentle",
+      when: "warm-up", time: "5 minutes", level: "Gentle",
       short: "A small one, with friendly clues",
       about: "Made just for you. A small crossword with friendly clues, and a new one every day." },
 
@@ -106,17 +107,17 @@ window.APP = {
       about: "A word search with a theme, where every letter gets used." },
 
     { name: "Word Quilt", group: "Words", picture: "quilt", url: "quilt.html",
-      time: "5 minutes", level: "Medium",
+      when: "thinker", time: "5 minutes", level: "Medium",
       short: "Swap letters until every word is right",
       about: "Made just for you. Swap the letters on a little quilt until every word reads right." },
 
     { name: "Word Wreath", group: "Words", picture: "wreath", url: "wreath.html",
-      time: "5 minutes", level: "Gentle",
+      when: "warm-up", time: "5 minutes", level: "Gentle",
       short: "Find the words in six letters",
       about: "Made just for you. Slide through six letters round a wreath to find the hidden words." },
 
     { name: "Secret Saying", group: "Words", picture: "saying", url: "saying.html",
-      time: "5 minutes", level: "Medium",
+      when: "thinker", time: "5 minutes", level: "Medium",
       short: "An old saying in a number code",
       about: "Made just for you. An old saying in a number code: work out which letter each number is." },
 
@@ -129,28 +130,23 @@ window.APP = {
 
     { name: "Word Search", group: "Words", picture: "magnifier", christmas: false,
       url: "word-search.html",
-      time: "10 minutes", level: "Medium",
+      when: "thinker", time: "10 minutes", level: "Medium",
       short: "Eight words with a new theme each day",
       about: "Made just for you. Find eight words that go together, with a new theme every day." },
 
     { name: "Jigsaw Puzzle", group: "Pictures and places", picture: "jigsaw",
       url: "jigsaw.html",
-      time: "10 minutes", level: "Gentle",
+      when: "wind-down", time: "10 minutes", level: "Gentle",
       short: "Slide the pieces into place",
       about: "Slide the pieces into place to finish the picture. There are several to choose from." },
 
     { name: "Hidden Pictures", group: "Pictures and places", picture: "pixels", url: "hidden-pictures.html",
-      time: "5 minutes", level: "Gentle",
+      when: "warm-up", time: "5 minutes", level: "Gentle",
       short: "Follow the numbers to a picture",
       about: "Made just for you. Follow the numbers to fill in the squares, and see what picture comes out." },
 
-    { name: "Matching Tiles", group: "Pictures and places", picture: "pair", url: "tiles.html",
-      time: "10 minutes", level: "Gentle",
-      short: "Clear them two at a time",
-      about: "Made just for you. Clear the tiles two at a time, like mahjong solitaire. You can’t get stuck." },
-
     { name: "Hide and Seek", group: "Pictures and places", picture: "seek", url: "seek.html",
-      time: "3 minutes", level: "Gentle",
+      when: "warm-up", time: "3 minutes", level: "Gentle",
       short: "Spot what’s hidden in the picture",
       about: "Made just for you. Find the small things hidden in a picture, with a new one every day." },
 
@@ -162,17 +158,17 @@ window.APP = {
       tip: "Tap “Daily”." },
 
     { name: "Pin the Place", group: "Pictures and places", picture: "pin", url: "places.html",
-      time: "5 minutes", level: "Gentle",
+      when: "warm-up", time: "5 minutes", level: "Gentle",
       short: "Tap the map where each place is",
       about: "Made just for you. Tap the map where you think each place is. Six a day, near and far." },
 
     { name: "Flower Beds", group: "Trivia and logic", picture: "beds", url: "flower-beds.html",
-      time: "10 minutes", level: "Medium",
+      when: "thinker", time: "10 minutes", level: "Medium",
       short: "One flower in every row and bed",
       about: "Made just for you. Plant a flower in every row, column and garden bed." },
 
     { name: "Sudoku", group: "Trivia and logic", picture: "sudoku", url: "sudoku.html",
-      time: "15 minutes", level: "Gentle",
+      when: "thinker", time: "15 minutes", level: "Gentle",
       short: "The numbers one to nine, in three levels",
       about: "Made just for you. The numbers one to nine, in three levels, and never a need to guess." },
 
@@ -183,12 +179,12 @@ window.APP = {
       about: "Place dominoes so the dots follow the rules on the board." },
 
     { name: "Trivia", group: "Trivia and logic", picture: "question", url: "trivia.html",
-      time: "3 minutes", level: "Gentle",
+      when: "warm-up", time: "3 minutes", level: "Gentle",
       short: "Seven friendly questions a day",
       about: "Made just for you. Seven questions about a little of everything, with new ones every day." },
 
     { name: "Cozy Mystery", group: "Trivia and logic", picture: "mystery", url: "mystery.html",
-      time: "10 minutes", level: "Medium",
+      when: "thinker", time: "10 minutes", level: "Medium",
       short: "Follow the clues to who did it",
       about: "Made just for you. Who ate the last slice of pie? Follow the clues to find out." },
 
@@ -205,31 +201,36 @@ window.APP = {
       about: "Work out which of twenty people are innocent, one clue at a time.",
       tip: "Tap “Start”, then tap a person." },
 
-    { name: "Solitaire", group: "Card games", picture: "solitaire",
+    { name: "Solitaire", group: "Cards and tiles", picture: "solitaire",
       url: "cards.html?game=solitaire",
-      time: "10 minutes", level: "Gentle",
+      when: "wind-down", time: "10 minutes", level: "Gentle",
       short: "The classic, and every deal can be won",
       about: "The classic card game. Every deal can be won, and there’s a hint if you get stuck." },
 
-    { name: "FreeCell", group: "Card games", picture: "freecell",
+    { name: "FreeCell", group: "Cards and tiles", picture: "freecell",
       url: "cards.html?game=freecell",
-      time: "15 minutes", level: "Medium",
+      when: "wind-down", time: "15 minutes", level: "Medium",
       short: "Every card face up, and four free spaces",
       about: "Solitaire with every card face up and four spaces to park cards." },
 
-    { name: "Tri Peaks", group: "Card games", picture: "peaks",
+    { name: "Tri Peaks", group: "Cards and tiles", picture: "peaks",
       url: "cards.html?game=peaks",
-      time: "5 minutes", level: "Gentle",
+      when: "wind-down", time: "5 minutes", level: "Gentle",
       short: "Clear the cards, one up or one down",
       about: "Clear three little mountains of cards by going one up or one down." },
 
+    { name: "Matching Tiles", group: "Cards and tiles", picture: "pair", url: "tiles.html",
+      when: "wind-down", time: "10 minutes", level: "Gentle",
+      short: "Clear them two at a time",
+      about: "Made just for you. Clear the tiles two at a time, like mahjong solitaire. You can’t get stuck." },
+
     { name: "Picture Pairs", group: "Just for fun", picture: "twins", url: "pairs.html",
-      time: "3 minutes", level: "Gentle",
+      when: "wind-down", time: "3 minutes", level: "Gentle",
       short: "Turn over two that match",
       about: "Made just for you. Turn over two cards at a time and remember where the matching pictures are." },
 
     { name: "Untangle", group: "Just for fun", picture: "tangle", url: "untangle.html",
-      time: "5 minutes", level: "Gentle",
+      when: "wind-down", time: "5 minutes", level: "Gentle",
       short: "Slide things until no strings cross",
       about: "Made just for you. Slide things around until no strings cross, and watch them bloom." },
 

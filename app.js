@@ -49,6 +49,7 @@
   function pictureOf(p) {
     var out = window.drawPicture(craft(p) ? craft(p).picture : p.picture), art = hunt(p) && window.holidayArt(hunt(p)[1]);
     if (art) out.innerHTML = '<svg viewBox="-4 -4 56 56">' + art + "</svg>";
+    out.setAttribute("aria-hidden", "true"); // some have letters in them
     return out;
   }
   function called(p) { var day = special(p); return craft(p) ? craft(p).name : hunt(p) ? hunt(p)[0] : day ? (day.title || day.name) + " Word Search" : p.name; }
@@ -78,7 +79,7 @@
       parts.rest.push(sign);
     }
     if (p.tip) parts.rest.push(el(tag, "tip", p.tip));
-    parts.rest.push(finishLine(p, tag === "p"));
+    parts.rest.push(finishLine(p));
     return parts;
   }
 
@@ -95,17 +96,23 @@
     if (window.daily && window.daily.plant) window.daily.plant();
     showGarden();
   }
-  function showGarden() { if (window.garden && $("garden")) window.garden.fillTile($("garden")); }
+  function showGarden() {
+    var spot = $("garden");
+    if (!spot || !window.garden) return;
+    // The page or garden.js can be a copy saved before the garden moved to the hillside.
+    (spot.className === "meadow" && window.garden.fillMeadow || window.garden.fillTile)(spot);
+  }
   if ($("garden")) $("garden").addEventListener("click", function () {
     openSheet("Your garden", [window.garden.months(dayNumber(new Date()))]);
   });
   function markToday(list, p, on) {
     remember(list, p, on);
     [].forEach.call(document.querySelectorAll(".finish"), function (n) { n.update(); });
+    showShelf();
   }
   // "Finished today". We can't see another website's puzzle being finished, so once it's been opened there's a button to say so.
   var CHECK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7 12.5l3.5 3.5L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  function finishLine(p, isToday) {
+  function finishLine(p) {
     var site = website(p), line = el(site ? "button" : "span", "finish"), words = el("span");
     if (site) {
       line.type = "button";
@@ -121,41 +128,46 @@
       var got = isMarked("urls", p);
       line.hidden = !got && !(site && p.daily !== false && isMarked("opened", p));
       line.classList.toggle("got", got);
-      words.textContent = !got ? "I finished it" : isToday && !skipped ? "You finished today’s puzzle!" : "Finished today";
+      words.textContent = got ? "Finished today" : "I finished it";
       if (site) line.setAttribute("aria-pressed", String(got));
-      if (isToday) offerNext();
     };
     line.update();
     return line;
   }
 
   // Some puzzles are only offered while the Christmas look is on, and some only while it's off.
-  var puzzles = [], groups = [], order = [];
+  var puzzles = [], groups = [];
   function choosePuzzles(christmas) {
     puzzles = app.puzzles.filter(function (p) { return p.christmas === undefined || p.christmas === christmas; });
     groups = [];
     puzzles.forEach(function (p) { if (groups.indexOf(p.group) < 0) groups.push(p.group); });
-    order = rotation();
   }
 
-  // The day's pick is always one of our own games, so it opens with one tap and has no ads. The rest are in the menus.
-  // Spread each group evenly through the list, starting at different points, so the kind of puzzle changes from day to day.
-  function rotation() {
-    var mixed = [];
-    groups.forEach(function (g, n) {
-      var pile = puzzles.filter(function (p) { return p.group === g && p.daily !== false && !website(p); });
-      pile.forEach(function (p, i) { mixed.push({ puzzle: p, place: (i + (n + .5) / groups.length) / pile.length }); });
-    });
-    mixed.sort(function (a, b) { return a.place - b.place; });
-    // Where two of a kind still meet, the next one of another kind goes between them.
-    var list = [];
-    while (mixed.length) {
-      var last = list[list.length - 1], other = mixed.filter(function (m) { return !last || m.puzzle.group !== last.group; })[0] || mixed[0];
-      list.push(mixed.splice(mixed.indexOf(other), 1)[0].puzzle);
-    }
-    return list.length ? list : puzzles;
+  // Today's three: a warm-up, a thinker and a wind-down, always our own games, so they open with one tap and have no ads.
+  // Each kind goes round its own list, so everyone gets the same three on a day, and never the same one two days running.
+  var PARTS = [["warm-up", "A warm-up"], ["thinker", "A thinker"], ["wind-down", "A wind-down"]];
+  function partOf(p) { // for a puzzle, or a puzzles.js, that doesn't say
+    return p.when || (p.group === "Cards and tiles" || p.group === "Just for fun" ? "wind-down" : p.level === "Gentle" ? "warm-up" : "thinker");
   }
-  var skipped = 0;
+  function pile(part) { return puzzles.filter(function (p) { return partOf(p) === part && p.daily !== false && !website(p); }); }
+  var skipped = 0; // how many times "Three more" was tapped
+  function threeFor(d) {
+    var day = dayNumber(d), special = specialFor(d), three = [];
+    PARTS.forEach(function (part, n) {
+      var list = pile(part[0]), p;
+      if (!list.length) return;
+      // A step farther each time round, so the same three don't keep meeting.
+      var at = day + n * Math.floor(day / list.length);
+      p = !skipped && special && partOf(special) === part[0] ? special : list[at % list.length];
+      // "Three more" passes over the ones already finished, unless that's all of them.
+      for (var more = 1, left = skipped; left > 0 && more <= list.length * 2; more++) {
+        p = list[(at + more) % list.length];
+        if (more > list.length || !isMarked("urls", p)) left--;
+      }
+      three.push({ puzzle: p, part: part[1] });
+    });
+    return three;
+  }
   var shownDay = null;
 
   function dayNumber(d) {
@@ -169,13 +181,12 @@
     return monthDay(d).slice(0, 2) + " " + names[d.getDay()] + " " + Math.ceil(d.getDate() / 7);
   }
 
-  function startIndex(d) {
-    var days = app.specialDays || {}, special = days[monthDay(d)] || days[weekdayOfMonth(d)];
+  // The puzzle a day is known for, from specialDays or a holiday. It takes its own part of the three.
+  function specialFor(d) {
+    var days = app.specialDays || {}, name = days[monthDay(d)] || days[weekdayOfMonth(d)];
     var holiday = window.holidayOn && window.holidayOn(d);
-    if (!special && holiday && holiday.today) special = window.isChristmasSeason(d) ? "Christmas Word Search" : holiday.hunt ? "Hide and Seek" : "Word Search";
-    if (special) puzzles.forEach(function (p) { if (p.name === special && order.indexOf(p) < 0) order.push(p); }); // named in specialDays
-    for (var i = 0; i < order.length; i++) if (order[i].name === special) return i;
-    return dayNumber(d) % order.length;
+    if (!name && holiday && holiday.today) name = window.isChristmasSeason(d) ? "Christmas Word Search" : holiday.hunt ? "Hide and Seek" : "Word Search";
+    return puzzles.filter(function (p) { return p.name === name; })[0];
   }
 
   function showToday() {
@@ -199,39 +210,44 @@
       skipped = 0;
       var christmas = window.dressPage(); // from look.js
       choosePuzzles(christmas);
+      showShelf();
       showTiles();
       showDrift(christmas);
       showEmblem(christmas);
     }
     showGarden();
     showPick();
-    var p = onTop();
-    var box = $("today");
-    box.textContent = "";
-    box.appendChild(pictureOf(p));
-    box.appendChild(el("h3", "", called(p)));
-    var info = details(p, "p");
-    [info.about, info.meta].concat(info.rest, link(p, "play")).forEach(function (n) { box.appendChild(n); });
-    $("another").hidden = order.length < 2;
-    offerNext();
+    showThree();
   }
 
-  function onTop() { return order[(startIndex(new Date()) + skipped) % order.length]; }
-
-  // Once the puzzle at the top is finished, the big button is for a different one.
-  // Our own games keep their place, so one that was opened today can be carried on.
-  function offerNext() {
-    var p = onTop(), open = $("today").querySelector("a"), got = isMarked("urls", p), begun = !website(p) && isMarked("opened", p);
-    if (!open) return;
-    open.className = got ? "quiet" : "play";
-    open.textContent = got ? "Open it again" : begun ? "Carry on" : "Play";
-    open.setAttribute("aria-label", (got ? "Open it again: " : begun ? "Carry on with " : "Play ") + called(p));
-    $("another").className = got ? "play" : "quiet";
+  function showThree() {
+    document.querySelector(".today h2").textContent = "Today’s three";
+    var box = $("today"), three = threeFor(new Date()), done = 0;
+    box.textContent = "";
+    three.forEach(function (one) {
+      var p = one.puzzle, got = isMarked("urls", p), begun = !got && isMarked("opened", p), words = el("span", "words-of"), row = link(p, "one" + (got ? " got" : ""));
+      if (got) done++;
+      row.textContent = "";
+      row.appendChild(pictureOf(p));
+      words.appendChild(el("h3", "", called(p)));
+      words.appendChild(el("span", "meta", got ? "Finished" : one.part + ", " + p.time.replace(" minutes", "\u00a0min")));
+      row.appendChild(words);
+      row.appendChild(el("span", "go", got ? "" : begun ? "Carry on" : "Play"));
+      if (got) row.lastChild.innerHTML = CHECK;
+      row.removeAttribute("aria-label"); // it says all that itself: the name, the kind, how long, and Play
+      box.appendChild(row);
+    });
+    if (done && done === three.length) box.appendChild(el("p", "three-done", "That’s all three" + (app.name ? ", " + app.name : "") + "!"));
+    $("another").className = "play";
+    $("another").textContent = "Three more";
+    $("another").hidden = !done || done < three.length;
+    // The games look here for the next one to offer.
+    if (!skipped || done < three.length) save("three", { day: dayNumber(new Date()), urls: three.map(function (one) { return one.puzzle.url; }) });
   }
   function showNext() {
-    // Pass over the ones already finished, unless that's all of them.
-    for (var i = 0; i < order.length; i++) { skipped++; if (!isMarked("urls", onTop())) break; }
+    skipped++;
     showToday();
+    $("today").querySelector("a").focus({ preventScroll: true });
   }
 
   // ---- The sheet that slides up ----
@@ -361,16 +377,55 @@
     return b;
   }
 
+  // Every game of ours, in sight and one tap away. The name of each kind opens its menu, with more about them, hearts, and other websites.
+  function showShelf() {
+    var box = $("shelf");
+    if (!box) { // a copy of the page saved before an update
+      if (!$("tiles")) return;
+      box = el("div", "shelf");
+      box.id = "shelf";
+      $("tiles").parentNode.insertBefore(box, $("tiles"));
+    }
+    box.textContent = "";
+    groups.forEach(function (g) {
+      var all = puzzles.filter(function (p) { return p.group === g; }), ours = all.filter(function (p) { return !website(p); });
+      var part = el("section"), title = el("h3"), name = el("button", "kind"), icons = el("ul", "icons");
+      name.type = "button";
+      name.setAttribute("data-menu", g);
+      name.setAttribute("aria-haspopup", "dialog");
+      name.appendChild(el("span", "", g));
+      name.appendChild(el("span", "count", all.length > ours.length ? all.length - ours.length + " more" : "About these"));
+      name.addEventListener("click", function () { openSheet(g, sorted(all)); });
+      title.appendChild(name);
+      part.appendChild(title);
+      ours.forEach(function (p) {
+        var li = el("li"), a = link(p, "icon"), got = isMarked("urls", p);
+        a.textContent = "";
+        a.removeAttribute("aria-label"); // its name is all it needs
+        a.appendChild(pictureOf(p));
+        a.appendChild(el("span", "", called(p)));
+        if (got) {
+          a.classList.add("got");
+          a.firstChild.insertAdjacentHTML("beforeend", CHECK);
+          a.lastChild.insertAdjacentHTML("afterend", '<i role="img" aria-label="finished today"></i>');
+        }
+        li.appendChild(a);
+        icons.appendChild(li);
+      });
+      if (ours.length) part.appendChild(icons);
+      box.appendChild(part);
+    });
+  }
+
   function showTiles() {
     var favorites = load("favorites", []);
     var box = $("tiles");
     box.textContent = "";
-    groups.forEach(function (g) {
-      box.appendChild(tile(g, (app.groupPictures || {})[g], puzzles.filter(function (p) { return p.group === g; })));
-    });
     box.appendChild(tile("Your favorites", "heart", puzzles.concat(load("added", [])).filter(function (p) {
       return favorites.indexOf(p.name) >= 0;
-    }), "Tap the heart beside a puzzle you like, and it will wait for you here."));
+    }), "Tap the name of any kind of puzzle, then the heart beside one you like, and it will wait for you here."));
+    var away = puzzles.filter(website);
+    if (away.length) box.appendChild(tile("Other websites", "globe", away));
     box.appendChild(letterTile());
     box.appendChild(askTile());
   }
@@ -598,8 +653,8 @@
 
   function showHowTo(ending) {
     var list = el("ul", "how");
-    [[order[startIndex(new Date())].picture, "A puzzle for today", "A new one waits at the top every day."],
-     [(app.groupPictures || {})[groups[0]], "Or choose your own", "Tap a menu to see more. Tap the heart on any you like, to find it again."],
+    [[threeFor(new Date())[0].puzzle.picture, "Three for today", "A warm-up, a thinker and a wind-down wait at the top, with new ones every day."],
+     [(app.groupPictures || {})[groups[0]], "Or choose your own", "They’re all below. Tap the name of a kind, such as “" + groups[0] + "”, to read about them and to keep favorites."],
      ["door", "Coming back", "Some puzzles say “Opens” and the name of another website. Just close it, and you’re back here."]
     ].forEach(function (note) {
       var li = el("li"), words = el("span");

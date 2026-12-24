@@ -17,8 +17,8 @@ const CHRISTMAS = {
   village: "Snowman|Snowflake|Present", fireside: "Stocking|Present|Ornament|Candle|Candy cane|Bell|Holly", cardinals: "Holly|Snowflake",
 };
 const ALSO = ["Key", "Teapot", "Button", "Acorn", "Guitar"]; // everyday things that help fill the Christmas pictures
-const HUNTS = ["heart", "shamrock", "egg", "bouquet", "tie", "star", "ghost", "pie", "clock"]; // the holidays' own, from holidays.js
-const NOT_THERE = { heart: ["teatime", "bakery"], bouquet: ["flowershop"], star: ["owls", "desert"], pie: ["bakery"], shamrock: [], egg: ["bakery"], tie: [], ghost: [], clock: [] };
+const HUNTS = ["heart", "shamrock", "egg", "bouquet", "tie", "star", "ghost", "pie", "clock", "hat", "basket"]; // the holidays' own, from holidays.js
+const NOT_THERE = { heart: ["teatime", "bakery"], bouquet: ["flowershop"], star: ["owls", "desert"], pie: ["bakery"], shamrock: [], egg: ["bakery"], tie: [], ghost: [], hat: [], basket: ["knitting", "bakery", "flowershop"], clock: [] };
 
 // Hunts at Christmas and New Year's: candy canes and clocks, in the pictures that don't already show one.
 const CHRISTMAS_HUNTS = { cane: ["gingerbread", "fireside"], clock: ["fireside"] };
