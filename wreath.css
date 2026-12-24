@@ -22,6 +22,11 @@
   .word-wreath .how{display:none}
   .wreath{width:min(100%,14rem)}
 }
+/* A phone with room to spare, as most have once the app is on the Home Screen */
+@media (min-height:48rem) and (max-width:43.99rem) and (orientation:portrait){
+  .finds{gap:9px 11px;margin-top:.9rem}
+  .finds b{width:25px;width:min(25px,6.4vw);height:31px;font-size:20px}
+}
 @media (min-width:44rem) and (orientation:portrait){
   .word-wreath{max-width:40rem}
   .finds{max-width:34rem;gap:12px 24px}
