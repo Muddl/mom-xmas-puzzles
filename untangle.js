@@ -203,24 +203,28 @@
   });
 
   // A hint slides one to its place in the picture the tangle was made from: the one with the most to put right.
+  // One whose place is taken waits its turn, and if they all are, two trade places. So no flower hides under another.
   $("hint").addEventListener("click", function () {
     if (finished() || drag) return;
-    var spots = game.state.spots, bad = tangled(spots, puzzle.strings, .03), best = -1, most = -1;
+    var spots = game.state.spots, bad = tangled(spots, puzzle.strings, .03), best = -1, most = 0, there = -1;
     puzzle.home.forEach(function (home, i) {
       if (far(home, spots[i]) < .01) return;
       var knots = puzzle.strings.filter(function (s, n) { return bad[n] && (s[0] === i || s[1] === i); }).length;
-      if (knots > most) { most = knots; best = i; }
+      var near = -1;
+      spots.forEach(function (p, j) { if (j !== i && far(p, home) < .12 && (near < 0 || far(p, home) < far(spots[near], home))) near = j; });
+      if (near >= 0) knots -= STRINGS;
+      if (best < 0 || knots > most) { most = knots; best = i; there = near; }
     });
     game.state.hints++;
     chosen = -1;
-    glide(best, puzzle.home[best]);
+    glide(there < 0 ? [[best, puzzle.home[best]]] : [[best, puzzle.home[best]], [there, spots[best]]]);
   });
-  function glide(i, to) {
-    var from = game.state.spots[i], step = 0, mine = ++moving, steps = document.documentElement.classList.contains("still") ? 1 : 18;
+  function glide(list) { // each is which one, and where to
+    var from = list.map(function (g) { return game.state.spots[g[0]]; }), step = 0, mine = ++moving, steps = document.documentElement.classList.contains("still") ? 1 : 18;
     (function on() {
       if (mine !== moving) return;
       var t = ++step / steps, ease = 1 - Math.pow(1 - t, 3);
-      put(i, from[0] + (to[0] - from[0]) * ease, from[1] + (to[1] - from[1]) * ease);
+      list.forEach(function (g, n) { put(g[0], from[n][0] + (g[1][0] - from[n][0]) * ease, from[n][1] + (g[1][1] - from[n][1]) * ease); });
       if (step >= steps) return moved();
       show();
       requestAnimationFrame(on);
