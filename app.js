@@ -15,8 +15,9 @@
   var memory = {};
   function load(key, fallback) {
     try {
-      var saved = localStorage.getItem(key);
-      return saved === null ? fallback : JSON.parse(saved);
+      var saved = JSON.parse(localStorage.getItem(key));
+      // Anything of the wrong kind is damaged, so it counts as nothing saved.
+      return saved === null || typeof saved !== typeof fallback || Array.isArray(saved) !== Array.isArray(fallback) ? fallback : saved;
     } catch (e) { return key in memory ? memory[key] : fallback; }
   }
   function save(key, value) {

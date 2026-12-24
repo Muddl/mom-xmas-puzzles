@@ -2466,6 +2466,28 @@ test("Large text and small phones", async ({ page }) => {
   }
 });
 
+// Whatever is saved on the device, a page has to open: nobody would know how to clear it.
+test("Every page opens even when what it saved is damaged", async ({ page }) => {
+  test.slow();
+  const keys = ["favorites", "added", "finished", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword"];
+  const pages = { "": "#today a", "cards.html?game=solitaire": ".card:visible", "jigsaw.html": ".piece", "word-search.html": "#letters button",
+    "flower-beds.html": "#garden button", "hidden-pictures.html": "#board button", "tiles.html": "#table button:visible", "crossword.html": "#grid button" };
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("./");
+  const day = await page.evaluate(() => { const now = new Date(); return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000; });
+  for (const damaged of ["{cut off", "null", "[]", "7", "{}", JSON.stringify({ day })]) {
+    await step(page, `Everything opens with "${damaged}" saved`, async () => {
+      for (const [address, shows] of Object.entries(pages)) {
+        await page.evaluate(([keys, damaged]) => keys.forEach((k) => localStorage.setItem(k, damaged)), [keys, damaged]);
+        await page.goto("./" + address);
+        await expect(page.locator(shows).first()).toBeVisible();
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+});
+
 test.describe("Offline", () => {
   test.use({ serviceWorkers: "allow" });
 

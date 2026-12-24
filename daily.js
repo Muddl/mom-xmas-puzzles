@@ -9,7 +9,7 @@
   function record() {
     try {
       var saved = JSON.parse(localStorage.getItem("finished"));
-      if (saved && saved.day === today) return saved;
+      if (saved && saved.day === today && saved.urls) return saved;
     } catch (e) {}
     return { day: today, urls: [] };
   }
