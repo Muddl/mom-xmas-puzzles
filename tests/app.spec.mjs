@@ -1791,6 +1791,29 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
     });
   });
 
+  test("Coming back to a game left halfway", async ({ page }) => {
+    await at(page, "2026-12-24T10:00:00-05:00"); // our own word search, on Christmas Eve
+    await page.goto("./");
+    const open = page.locator("#today").getByRole("link");
+    await expect(open).toHaveText("Play");
+    await follow(page, open);
+    await button(page, "Give me a hint").click();
+    await step(page, "The big button offers to carry on", async () => {
+      await follow(page, page.getByRole("link", { name: "All puzzles" }));
+      await expect(open).toHaveText("Carry on");
+      await expect(open).toHaveAccessibleName("Carry on with Christmas Word Search");
+    });
+    await step(page, "A different puzzle still says Play", async () => {
+      await button(page, "Show me a different one").click();
+      await expect(open).toHaveText("Play");
+    });
+    await step(page, "And the next day's puzzle is a new one", async () => {
+      await at(page, "2026-12-28T10:00:00-05:00"); // the word search again
+      await page.reload();
+      await expect(open).toHaveText("Play");
+    });
+  });
+
   test("A puzzle on another website", async ({ page, context }) => {
     await at(page, "2026-12-24T10:00:00-05:00");
     await page.goto("./");

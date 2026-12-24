@@ -50,7 +50,7 @@
         e.preventDefault();
         showOffline();
       });
-    }
+    } else a.addEventListener("click", function () { remember("opened", p, true); });
     return a;
   }
   var LEAVES = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 17 17.5 6.5M9 6h9v9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -73,10 +73,13 @@
     return saved.day === dayNumber(new Date()) ? saved : { day: dayNumber(new Date()), urls: [] };
   }
   function isMarked(list, p) { return (todaysRecord()[list] || []).indexOf(p.url) >= 0; }
-  function markToday(list, p, on) {
+  function remember(list, p, on) {
     var all = todaysRecord();
     all[list] = (all[list] || []).filter(function (u) { return u !== p.url; }).concat(on ? p.url : []);
     save("finished", all);
+  }
+  function markToday(list, p, on) {
+    remember(list, p, on);
     [].forEach.call(document.querySelectorAll(".finish"), function (n) { n.update(); });
   }
   // "Finished today". We can't see another website's puzzle being finished, so once it's been opened there's a button to say so.
@@ -177,12 +180,13 @@
   function onTop() { return order[(startIndex(new Date()) + skipped) % order.length]; }
 
   // Once the puzzle at the top is finished, the big button is for a different one.
+  // Our own games keep their place, so one that was opened today can be carried on.
   function offerNext() {
-    var open = $("today").querySelector("a"), got = isMarked("urls", onTop());
+    var p = onTop(), open = $("today").querySelector("a"), got = isMarked("urls", p), begun = !website(p) && isMarked("opened", p);
     if (!open) return;
     open.className = got ? "quiet" : "play";
-    open.textContent = got ? "Open it again" : "Play";
-    open.setAttribute("aria-label", (got ? "Open it again: " : "Play ") + onTop().name);
+    open.textContent = got ? "Open it again" : begun ? "Carry on" : "Play";
+    open.setAttribute("aria-label", (got ? "Open it again: " : begun ? "Carry on with " : "Play ") + p.name);
     $("another").className = got ? "play" : "quiet";
   }
   function showNext() {
