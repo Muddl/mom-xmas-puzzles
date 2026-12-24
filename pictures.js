@@ -27,6 +27,7 @@
   var drawings = {
     sudoku: box(5, 5, 38, 38, pale, 6) + box(17.5, 17.5, 13, 13, gold, 0) + line("M17.7 5.5v37M30.3 5.5v37M5.5 17.7h37M5.5 30.3h37", green, 2.4) + letter(11.5, 16, "4", 11, red) + letter(24, 28.5, "9", 11, green) + letter(36.5, 41, "2", 11, red),
     mystery: line("M30 30 41 41", red, 7) + dot(20, 20, 15.5, green) + dot(20, 20, 11.5, pale) + letter(20, 27, "?", 20, red),
+    tangle: line("M10 12 38 34M38 12 10 36M10 12 38 12", mid, 3) + dot(10, 12, 7, red) + dot(38, 12, 7, gold) + dot(10, 36, 7, green) + dot(38, 35, 7, red) + dot(10, 12, 2.5, pale) + dot(38, 12, 2.5, pale) + dot(10, 36, 2.5, pale) + dot(38, 35, 2.5, pale),
     calendar: box(6, 9, 36, 34, pale, 6) + box(6, 9, 36, 11, red, 5) + line("M15 5v8M33 5v8", green, 3.5) + heartAt(24, 32, 1.1),
     moon: shape("M30 6a18 18 0 1 0 13 26A16 16 0 0 1 30 6z", gold) + dot(37, 13, 2.6, red) + dot(43, 21, 1.8, green) + dot(33, 21, 1.8, green),
     groups: box(5, 5, 17, 17, gold, 4) + box(26, 5, 17, 17, gold, 4) + box(5, 26, 17, 17, red, 4) + box(26, 26, 17, 17, green, 4),
@@ -49,7 +50,6 @@
     question: box(4, 6, 40, 30, red, 9) + line("M15 34v8l9-7", red, 5) + line("M18.5 17c0-7 11.5-7 11.5 0 0 4-5.7 4-5.7 8", pale, 4) + dot(24.3, 30.5, 2.4, pale),
     search: box(5, 5, 38, 38, pale, 6) + '<rect x="2" y="17" width="44" height="14" rx="7" fill="' + gold + '" transform="rotate(45 24 24)"/>' + letter(13, 18, "J", 13, green) + letter(24, 29, "O", 13, red) + letter(35, 40, "Y", 13, green) + letter(35, 18, "S", 13, mid) + letter(13, 40, "E", 13, mid),
     ornament: box(20, 5, 8, 7, gold, 2) + dot(24, 27, 16, red) + line("M9 25c5 5 10-4 15 0s10 5 15 0", gold, 3) + line("M12 34c4 3 8-3 12 0s8 3 12 0", pale, 2),
-    stocking: shape("M15 12h17v17c0 4 9 4 9 10 0 5-6 6-13 5-9-2-13-5-13-11z", red) + box(12, 5, 23, 9, pale, 4) + shape("M31 40c1-5 4-8 9-7 2 5 0 10-9 11z", green) + dot(22, 25, 2.6, gold),
     santa: shape("M8 31C10 14 20 5 31 8c7 2 10 8 9 15-3-3-5-4-7-4 3 4 5 8 6 12z", red) + box(4, 29, 38, 10, pale, 5) + dot(40, 25, 5, pale),
     letters: box(4, 13, 19, 22, red, 4) + box(25, 13, 19, 22, green, 4) + letter(13.5, 30, "A", 17, pale) + letter(34.5, 30, "Z", 17, pale),
     picture: box(4, 8, 40, 32, gold, 5) + box(8, 12, 32, 24, pale, 2) + dot(32, 18, 3.5, gold) + shape("M8 36l10-14 8 9 5-5 9 10z", green),

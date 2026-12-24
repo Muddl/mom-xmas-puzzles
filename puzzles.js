@@ -65,12 +65,6 @@ window.APP = {
       time: "3 minutes", level: "Gentle",
       about: "Made just for you. Seven questions about Christmas movies, songs, food and traditions." },
 
-    { name: "Naughty or Nice?", group: "Christmas", picture: "stocking", christmas: true,
-      url: "https://www.merriam-webster.com/games/naughty-or-nice",
-      time: "5 minutes", level: "Medium",
-      about: "A playful word quiz from the dictionary people.",
-      tip: "Tap “Start the Quiz”." },
-
     { name: "Santa’s Village", group: "Christmas", picture: "santa", christmas: true, daily: false,
       url: "https://santatracker.google.com/",
       time: "As long as you like", level: "Gentle",
@@ -183,6 +177,10 @@ window.APP = {
       url: "cards.html?game=peaks",
       time: "5 minutes", level: "Gentle",
       about: "Clear three little mountains of cards by going one up or one down." },
+
+    { name: "Untangle", group: "Just for fun", picture: "tangle", url: "untangle.html",
+      time: "5 minutes", level: "Gentle",
+      about: "Made just for you. Slide things around until no strings cross, and watch them bloom." },
 
     { name: "Size of Life", group: "Just for fun", picture: "butterfly",
       url: "https://neal.fun/size-of-life/",

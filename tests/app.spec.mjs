@@ -13,7 +13,7 @@ const outsideGame = (page) => page.evaluate(() => window.APP.puzzles.find((p) =>
 // A game made with play.js keeps its puzzle in #board.
 const OURS = {
   "word-search.html": "#letters button", "jigsaw.html": ".piece", "flower-beds.html": "#garden button", "hidden-pictures.html": "#board button",
-  "tiles.html": "#table button:visible", "crossword.html": "#grid button", "quilt.html": "#board button", "wreath.html": "#board .letter", "saying.html": "#board button", "sudoku.html": "#board button", "mystery.html": "#board button", "sudoku.html?level=hard": "#board button", "places.html": "#board .land", "trivia.html": "#board button", "trivia.html?set=christmas": "#board button",
+  "tiles.html": "#table button:visible", "crossword.html": "#grid button", "quilt.html": "#board button", "wreath.html": "#board .letter", "saying.html": "#board button", "sudoku.html": "#board button", "mystery.html": "#board button", "untangle.html": "#board button", "sudoku.html?level=hard": "#board button", "places.html": "#board .land", "trivia.html": "#board button", "trivia.html?set=christmas": "#board button",
   "cards.html?game=solitaire": ".card:visible", "cards.html?game=freecell": ".card:visible", "cards.html?game=peaks": ".card:visible",
 };
 const PAGES = Object.keys(OURS), TABLETOP = PAGES.filter((address) => !address.startsWith("cards"));
@@ -2588,6 +2588,91 @@ test("Cozy Mystery @tablet", { tag: "@android" }, async ({ page }) => {
   });
 });
 
+// ---- Untangle ----
+// Which strings on the page cross, from where they're drawn, apart from the app's own sums.
+const crossings = (page) => page.locator("#board line").evaluateAll((all) => {
+  const lines = all.map((l) => ["x1", "y1", "x2", "y2"].map((k) => Number(l.getAttribute(k))));
+  const side = (a, b, c, d, x, y) => Math.sign((c - a) * (y - b) - (d - b) * (x - a));
+  let count = 0;
+  lines.forEach((s, i) => lines.slice(i + 1).forEach((t) => {
+    const shared = [[0, 1], [2, 3]].some(([a, b]) => [[0, 1], [2, 3]].some(([c, d]) => s[a] === t[c] && s[b] === t[d]));
+    if (!shared && side(...s, t[0], t[1]) !== side(...s, t[2], t[3]) && side(...t, s[0], s[1]) !== side(...t, s[2], s[3])) count++;
+  }));
+  return count;
+});
+
+test("Untangle @tablet", { tag: "@android" }, async ({ page }) => {
+  await at(page, "2027-04-09T10:00:00-05:00");
+  await page.addInitScript(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
+  await page.goto("./");
+  await tile(page, "Just for fun").click();
+  await follow(page, sheet(page).getByRole("link", { name: "Play Untangle" }));
+  await settled(page);
+  const board = page.locator("#board"), knob = (i) => board.locator("button").nth(i);
+  const spot = async (i) => { const b = await knob(i).boundingBox(), a = await board.boundingBox(); return [(b.x + b.width / 2 - a.x) / a.width, (b.y + b.height / 2 - a.y) / a.height]; };
+  await step(page, "It starts in a tangle, with nothing in bloom", async () => {
+    expect(await crossings(page)).toBeGreaterThan(10);
+    await expect(board.locator(".free")).toHaveCount(0);
+  });
+  await step(page, "A flower slides to where it's let go, with its strings", async () => {
+    const box = await board.boundingBox(), from = await middle(knob(0));
+    await slide(page, from, { x: box.x + box.width * .5, y: box.y + box.height * .5 });
+    const [x, y] = await spot(0);
+    expect(Math.abs(x - .5) + Math.abs(y - .5)).toBeLessThan(.03);
+  });
+  await step(page, "Or tap it, and then tap where it goes", async () => {
+    await knob(1).click();
+    await expect(knob(1)).toHaveClass(/chosen/);
+    const box = await board.boundingBox();
+    await board.click({ position: { x: box.width * .3, y: box.height * .62 } });
+    const [x, y] = await spot(1);
+    expect(Math.abs(x - .3) + Math.abs(y - .62)).toBeLessThan(.03);
+  });
+  await step(page, "It never leaves the board", async () => {
+    const from = await middle(knob(0)), box = await board.boundingBox();
+    await slide(page, from, { x: box.x + box.width * .5, y: box.y - 60 });
+    expect((await spot(0))[1]).toBeCloseTo(.07, 1);
+  });
+  await step(page, "It's as they left it after coming back", async () => {
+    const before = [await spot(0), await spot(1)];
+    await page.reload();
+    await settled(page);
+    expect([await spot(0), await spot(1)]).toEqual(before);
+  });
+  await step(page, "Moved to their places, everything blooms", async () => {
+    for (let n = 0; n < 11 && await button(page, "Move one for me").isVisible(); n++) {
+      const was = await page.evaluate(() => JSON.parse(localStorage.untangle).moves);
+      await button(page, "Move one for me").click();
+      await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.untangle).moves)).toBe(was + 1);
+    }
+    expect(await crossings(page)).toBe(0);
+    await expect(board.locator(".free")).toHaveCount(11);
+    await expect(page.locator(".note-done strong")).toHaveText("Everything’s in bloom! Well done, Amy.");
+    await button(page, "Share how it went").click();
+    expect((await page.evaluate(() => window.shared)).text).toMatch(/^Untangle, Apr 9\n🌸 Untangled in \d+ moves, \d+ hints\nhttps?:.+untangle\.html$/u);
+  });
+});
+
+test("Untangle joins in on a holiday", async ({ page }) => {
+  await at(page, "2027-10-31T10:00:00-04:00");
+  await page.goto("untangle.html");
+  await expect(page.locator("#how")).toContainText("turns into a pumpkin");
+  const pumpkin = await page.evaluate(() => { const g = document.createElement("div"); g.innerHTML = `<svg>${window.holidayArt("lantern")}</svg>`; return g.firstChild.innerHTML; });
+  expect(await page.locator("#board .bloom").evaluateAll((all) => all.map((g) => g.innerHTML))).toEqual(Array(11).fill(pumpkin));
+});
+
+test("Every tangle can be untangled, all year", async ({ page }) => {
+  await page.addInitScript(() => { localStorage.animations = "false"; });
+  for (let n = 0; n < 25; n++) {
+    await at(page, new Date(Date.UTC(2026, 11, 24 + n * 31, 15)).toISOString());
+    await page.goto("untangle.html");
+    expect(await crossings(page)).toBeGreaterThan(8);
+    await page.evaluate(() => { for (let n = 0; n < 11 && !document.getElementById("hint").hidden; n++) document.getElementById("hint").click(); });
+    expect(await crossings(page)).toBe(0);
+    await expect(page.locator(".note-done")).toBeVisible();
+  }
+});
+
 // Each line of places-map.js is a place, its state or country, and where it is.
 const PLACES = readFileSync(new URL("../places-map.js", import.meta.url), "utf8");
 const placesIn = (name) => PLACES.split(`window.${name} = \``)[1].split("`")[0].trim().split("\n").map((line) => line.split("|"));
@@ -2926,6 +3011,8 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
       if (document.getElementById("table")) return [...document.querySelectorAll("#table button")].map((b) => b.getAttribute("aria-label")).join();
       const place = document.getElementById("place"); // Pin the Place's board is a map
       if (place) return place.textContent;
+      const strings = document.querySelectorAll("#board line"); // Untangle
+      if (strings.length) return [...strings].map((l) => l.outerHTML).join();
       if (document.getElementById("board")) return document.getElementById("board").textContent;
       return document.getElementById("letters").textContent;
     });
@@ -3109,6 +3196,10 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
       await page.locator("#board button:not(.given)").first().click();
       await page.locator("#keys button").first().click();
     }, "#board :not(.given) > b"],
+    ["untangle.html", "New tangle", "Today’s tangle", async (page) => {
+      await page.locator("#board button").first().focus();
+      for (let n = 0; n < 20; n++) await page.keyboard.press("ArrowLeft"); // all the way to the side, where none of them start
+    }, "#board button[style*='left: 7%']"],
     ["mystery.html", "New mystery", "Today’s mystery", (page) => page.locator("#board button").first().click(), "#board .no"],
     ["trivia.html", "New questions", "Today’s questions", (page) => page.locator("#answers button").first().click(), "#stars .hit, #stars .miss"],
     ["hidden-pictures.html", "New picture", "Today’s picture", (page) => page.locator("#board button").first().click(), "#board .fill"],
@@ -3500,7 +3591,7 @@ test("The page of pieces", async ({ page }) => {
 // Whatever is saved on the device, a page has to open: nobody would know how to clear it.
 test("Every page opens even when what it saved is damaged", async ({ page }) => {
   test.slow();
-  const keys = ["favorites", "added", "finished", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places"];
+  const keys = ["favorites", "added", "finished", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "mystery", "untangle"];
   const pages = { "": "#today a", ...OURS };
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
