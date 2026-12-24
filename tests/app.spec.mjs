@@ -2894,6 +2894,83 @@ test("A gingerbread house to decorate, as well as the tree @tablet", async ({ pa
   });
 });
 
+// ---- Picture Pairs ----
+// What's on each card, found the way a person would: turn over two, look, and remember.
+async function lookAtAll(page) {
+  const cards = page.locator("#board button"), names = [];
+  for (let i = 0; i < 20; i++) {
+    if (!/face down/.test(await cards.nth(i).getAttribute("aria-label"))) { names[i] = null; continue; }
+    await cards.nth(i).click();
+    names[i] = (await cards.nth(i).getAttribute("aria-label")).split(", ")[1];
+  }
+  return names;
+}
+test("Picture Pairs @tablet", { tag: "@android" }, async ({ page }) => {
+  await at(page, "2027-02-02T10:00:00-05:00");
+  await page.addInitScript(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
+  await page.goto("./");
+  await tile(page, "Just for fun").click();
+  await follow(page, sheet(page).getByRole("link", { name: "Play Picture Pairs" }));
+  const cards = page.locator("#board button"), up = page.locator("#board .up");
+  await step(page, "Twenty cards, all face down, and all on the screen", async () => {
+    await expect(cards).toHaveCount(20);
+    await expect(up).toHaveCount(0);
+    const last = await cards.last().boundingBox();
+    expect(last.y + last.height).toBeLessThan(page.viewportSize().height);
+  });
+  let names;
+  await step(page, "A peek shows them all for a moment", async () => {
+    await button(page, "Peek at them all").click();
+    await expect(up).toHaveCount(20);
+    names = await cards.evaluateAll((all) => all.map((b) => b.getAttribute("aria-label").split(", ")[1]));
+    expect(new Set(names).size).toBe(10);
+    for (const name of names) expect(names.filter((n) => n === name)).toHaveLength(2);
+    await expect(up).toHaveCount(0);
+  });
+  const other = (i) => names.indexOf(names[i], i + 1), odd = names.findIndex((n, i) => i && n !== names[0]);
+  await step(page, "Two that don't match turn back over", async () => {
+    await cards.nth(0).click();
+    await cards.nth(odd).click();
+    await expect(page.locator("#say")).toContainText("Not a pair.");
+    await expect(up).toHaveCount(2);
+    await expect(up).toHaveCount(0);
+  });
+  await step(page, "Two that match stay, and are still there after coming back", async () => {
+    await cards.nth(0).click();
+    await cards.nth(other(0)).click();
+    await expect(page.locator("#say")).toContainText("A pair! 9 to go.");
+    await page.reload();
+    await expect(page.locator("#board .found")).toHaveCount(2);
+  });
+  await step(page, "Finding them all finishes it", async () => {
+    for (let i = 1; i < 20; i++) if (other(i) > 0) {
+      await cards.nth(i).click();
+      await cards.nth(other(i)).click();
+    }
+    await expect(page.locator(".note-done strong")).toHaveText("You found them all! Well done, Amy.");
+    await button(page, "Share how it went").click();
+    expect((await page.evaluate(() => window.shared)).text).toMatch(/^Picture Pairs, Feb 2\n🔎 10 pairs in 11 turns, 1 peek\nhttps?:.+pairs\.html$/u);
+  });
+});
+
+test("Picture Pairs has a holiday's own pictures", async ({ page }) => {
+  for (const [day, some] of [["2026-12-24", ["Stocking", "Candy cane", "Snowflake", "Snowman", "Gingerbread", "Bell", "Holly", "Mitten", "Candle", "Ornament", "Present"]], ["2027-02-14", ["Heart", "Rose"]], ["2027-10-31", ["Bat", "Ghost"]]]) await step(page, day, async () => {
+    await at(page, day + "T10:00:00-05:00");
+    await page.goto("pairs.html");
+    await button(page, "Peek at them all").click();
+    const names = await page.locator("#board button").evaluateAll((all) => all.map((b) => b.getAttribute("aria-label").split(", ")[1]));
+    expect(new Set(names).size).toBe(10);
+    expect(new Set(names.filter((n) => some.includes(n))).size).toBeGreaterThanOrEqual(Math.min(8, some.length));
+  });
+});
+
+test("Picture Pairs keeps up with quick taps", async ({ page }) => {
+  await page.goto("pairs.html");
+  const names = await lookAtAll(page); // never waits for the last two to turn back
+  expect(names.filter(Boolean).length).toBeGreaterThan(17);
+  await expect(page.locator("#board .up:not(.found)")).toHaveCount(0);
+});
+
 // ---- Untangle ----
 // Which strings on the page cross, from where they're drawn, apart from the app's own sums.
 const crossings = (page) => page.locator("#board line").evaluateAll((all) => {
@@ -3406,6 +3483,8 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
       if (hiding) return hiding.src + [...document.querySelectorAll("#board button")].map((b) => b.style.cssText).join();
       const strings = document.querySelectorAll("#board line"); // Untangle
       if (strings.length) return [...strings].map((l) => l.outerHTML).join();
+      const faces = document.querySelectorAll("#board .face"); // Picture Pairs
+      if (faces.length) return [...faces].map((f) => f.innerHTML).join();
       if (document.getElementById("board")) return document.getElementById("board").textContent;
       return document.getElementById("letters").textContent;
     });
@@ -3645,6 +3724,7 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
       await page.locator("#keys button").first().click();
     }, "#board :not(.given) > b"],
     ["seek.html", "New picture", "Today’s picture", (page) => page.locator("#board button").first().click(), "#board .found"],
+    ["pairs.html", "New set", "Today’s set", (page) => page.locator("#board button").first().click(), "#board .up"],
     ["untangle.html", "New tangle", "Today’s tangle", async (page) => {
       await page.locator("#board button").first().focus();
       for (let n = 0; n < 20; n++) await page.keyboard.press("ArrowLeft"); // all the way to the side, where none of them start
@@ -4049,7 +4129,7 @@ test("The page of pieces", async ({ page }) => {
 // Whatever is saved on the device, a page has to open: nobody would know how to clear it.
 test("Every page opens even when what it saved is damaged", async ({ page }) => {
   test.slow();
-  const keys = ["favorites", "added", "finished", "garden", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "mystery", "untangle", "seek", "decorate", "decorate-house"];
+  const keys = ["favorites", "added", "finished", "garden", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "mystery", "untangle", "pairs", "seek", "decorate", "decorate-house"];
   const pages = { "": "#today a", ...OURS };
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
