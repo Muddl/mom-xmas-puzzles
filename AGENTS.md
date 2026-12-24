@@ -82,6 +82,8 @@ a server.
 - Puzzles marked `christmas: true` only show while it's on, and `christmas: false` only while it's off. The Christmas
   pictures in the jigsaw, Hidden Pictures and Matching Tiles do the same, and so do the Christmas words in Little Crossword.
 - The Home Screen icon is one design all year, because iPhones seem to keep the one from the day it was added.
+- That icon is in two places, `icons/apple-touch-icon.png` and `apple-touch-icon.png`. Firefox on an iPhone doesn't pass on the page's link to it,
+  so the iPhone has to find it at the top of the site. A test checks they're the same.
 
 ## How the other holidays work
 
