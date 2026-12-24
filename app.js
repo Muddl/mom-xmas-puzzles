@@ -37,11 +37,12 @@
   }
   // The website a puzzle lives on, or "" for our own puzzles, which open right here.
   function website(p) {
-    return /^https?:/.test(p.url) ? new URL(p.url).hostname.replace(/^www\./, "") : "";
+    return /^https?:/i.test(p.url) ? new URL(p.url).hostname.replace(/^www\./, "") : "";
   }
   function link(p, className) {
     var a = el("a", className, "Play");
-    a.href = p.url;
+    // Always a web page or one of our own, whatever is saved, and never something that could run as a script.
+    a.href = website(p) ? (/^http:/i.test(p.url) ? "http://" : "https://") + p.url.replace(/^https?:\/*/i, "").replace(/[<>"]/g, encodeURIComponent) : "./" + p.url.replace(/[<>"]/g, "");
     a.setAttribute("aria-label", "Play " + p.name);
     if (website(p)) {
       a.target = "_blank";

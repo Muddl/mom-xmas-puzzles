@@ -133,7 +133,7 @@ test("Opening a puzzle", { tag: "@tablet" }, async ({ page }) => {
   await step(page, "The Play button opens the puzzle it's under", async () => {
     const name = await today(page).textContent();
     const play = page.getByRole("link", { name: "Play " + name, exact: true });
-    await expect(play).toHaveAttribute("href", puzzles.find((p) => p.name === name).url);
+    await expect(play).toHaveJSProperty("href", new URL(puzzles.find((p) => p.name === name).url, page.url()).href);
     // Open a stand-in page: a new tab can start loading before the test can intercept it.
     await play.evaluate((a) => { a.href = "about:blank"; });
     const newTab = page.waitForEvent("popup");
@@ -147,7 +147,7 @@ test("Opening a puzzle", { tag: "@tablet" }, async ({ page }) => {
         const row = sheet(page).locator(".puzzle").filter({ hasText: p.about });
         const link = row.getByRole("link", { name: "Play " + p.name, exact: true });
         await link.scrollIntoViewIfNeeded();
-        await expect(link).toHaveAttribute("href", p.url);
+        await expect(link).toHaveJSProperty("href", new URL(p.url, page.url()).href);
         if (p.url.startsWith("http")) await expect(link).toHaveAttribute("target", "_blank");
         expect(await row.locator(".picture").innerHTML()).not.toBe("");
       }
@@ -3068,7 +3068,7 @@ test("What's new", async ({ page }) => {
     expect(days.map(Date.parse)).toEqual(days.map(Date.parse).sort((a, b) => b - a));
     expect(await sheet(page).locator(".news .picture:has(svg)").count()).toBe(await sheet(page).getByRole("listitem").count());
     const links = await sheet(page).getByRole("link").evaluateAll((all) => all.map((a) => a.getAttribute("href")));
-    for (const address of links) expect(PAGES).toContain(address);
+    for (const address of links) expect(PAGES).toContain(address.replace("./", ""));
   });
   await step(page, "The dot goes away once it's been read, and stays away", async () => {
     await done(page);
