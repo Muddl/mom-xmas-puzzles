@@ -1,0 +1,50 @@
+# Tries moving to another device on real phone software, not only in the browsers' engines: Apple's iPhone simulator and an Android emulator.
+# Runs when something about moving changes, or by hand from the Actions tab. It isn't needed for a merge. What it can't show is in the README.
+name: Phones
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [move.*, saves.js, qr.js, tests/devices/**, .github/workflows/devices.yml]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  iphone:
+    name: iPhone simulator
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      PHONE: iPhone 17
+      TEST_RUNNER_SITE: http://localhost:4173
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install --quiet xcodegen
+      - name: Start the phone and the site
+        run: |
+          xcrun simctl boot "$PHONE"
+          xcrun simctl bootstatus "$PHONE" >/dev/null
+          python3 tests/server.py 4173 >/dev/null 2>&1 &
+          mkdir -p phone
+          xcrun simctl io "$PHONE" recordVideo --codec h264 phone/iphone.mp4 >/dev/null 2>&1 & echo $! > recording
+      - name: Move from Safari to the app, and send a link in Messages
+        run: |
+          export TEST_RUNNER_LINK="$(node tests/devices/links.mjs 500)" TEST_RUNNER_LONG_LINK="$(node tests/devices/links.mjs 1700)"
+          cd tests/devices/iphone && xcodegen --quiet
+          set -o pipefail
+          xcodebuild test -project Moving.xcodeproj -scheme Moving -destination "platform=iOS Simulator,name=$PHONE" -resultBundlePath ../../../phone/result.xcresult 2>&1 | grep -E "^(STEP|LOST|SCREEN|Test|\*\*)|error:|Executed"
+      - name: Stop the video
+        if: always()
+        run: |
+          kill -INT "$(cat recording)" || true
+          sleep 5
+          xcrun simctl io "$PHONE" screenshot phone/end.png
+          sips -Z 900 -s format jpeg -s formatOptions 50 phone/end.png --out /tmp/end.jpg >/dev/null
+          echo "PICTURE $(base64 -i /tmp/end.jpg | tr -d '\n')"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: iphone
+          path: phone/
+          retention-days: 30

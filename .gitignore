@@ -2,3 +2,4 @@ node_modules/
 test-results/
 evidence/
 .lighthouseci/
+tests/devices/iphone/*.xcodeproj/
