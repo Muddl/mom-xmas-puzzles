@@ -59,15 +59,16 @@ final class MovingTests: XCTestCase {
     if find(safari, ["Share", "ShareButton"], wait: 3) == nil { tap(safari, "MoreMenuButton", "More", "Page Menu") }
     tap(safari, "Share", "ShareButton")
     if find(safari, ["Add to Home Screen"], wait: 5) == nil { safari.swipeUp() }
+    sleep(2) // the list slides in, and a tap on the way misses
     tap(safari, "Add to Home Screen", "View More")
-    let add = safari.buttons["Add"].firstMatch
-    XCTAssert(add.waitForExistence(timeout: 20), "No Add button")
+    guard let add = find(safari, ["Add"], wait: 30) else { return lost(safari, "No Add button") }
     sleep(4) // it needs a moment to fetch the icon
     picture("add")
     add.tap()
     XCTAssert(add.waitForNonExistence(timeout: 20), "Add didn't add it")
     XCUIDevice.shared.press(.home)
     see(home, "Puzzles")
+    picture("icon")
 
     open(setting("LINK"))
     see(safari, "Your puzzles are here")
@@ -112,9 +113,13 @@ final class MovingTests: XCTestCase {
     let local = setting("SITE")
     messages.launch()
     if let hello = find(messages, ["Continue"], wait: 5) { hello.tap() }
-    let someone = messages.cells.firstMatch // the simulator comes with two made-up people
-    XCTAssert(someone.waitForExistence(timeout: 20), "Nobody to write to")
-    someone.tap()
+    sleep(3)
+    // The simulator comes with two made-up people. It may also still have a conversation open.
+    if find(messages, ["messageBodyField"], wait: 2) == nil {
+      let someone = messages.cells.firstMatch
+      if !someone.waitForExistence(timeout: 30) { return lost(messages, "Nobody to write to") }
+      someone.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
     for (name, link) in [("short-local", setting("LINK")), ("short", setting("LINK").replacingOccurrences(of: local, with: real)), ("long", setting("LONG_LINK").replacingOccurrences(of: local, with: real))] {
       UIPasteboard.general.string = link
       tap(messages, "messageBodyField")
