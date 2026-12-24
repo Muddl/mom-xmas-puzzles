@@ -22,7 +22,10 @@
     { name: "balloons", about: "Hot air balloons over the hills" },
     { name: "fox", about: "A fox asleep in the autumn woods" },
     { name: "lighthouse", about: "A lighthouse and little sailboats" },
-    { name: "desert", about: "A camper under the desert stars" }
+    { name: "desert", about: "A camper under the desert stars" },
+    { name: "cottage", about: "A cottage with apples and flowers" },
+    { name: "owls", about: "Four owls in the moonlight" },
+    { name: "farm", about: "Sheep, a cow and a red barn on the farm" }
   ];
   var SIZES = { 24: { cols: 6, rows: 4 }, 12: { cols: 4, rows: 3 } };
 
