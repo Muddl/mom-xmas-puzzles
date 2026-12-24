@@ -69,19 +69,24 @@ final class InstallTests: Phone {
     let ours = UIImage(contentsOfFile: Bundle(for: Self.self).path(forResource: "apple-touch-icon", ofType: "png")!)!
     let there = colors(screen, CGRect(x: icon.frame.minX, y: icon.frame.minY, width: side, height: side))
     let here = colors(ours, CGRect(origin: .zero, size: ours.size))
-    let apart = zip(there, here).map { abs(Double($0) - Double($1)) / 255 }.reduce(0, +) / Double(here.count)
+    var apart = 0.0
+    for (one, other) in zip(there, here) { apart += abs(Double(one) - Double(other)) / 255 }
+    apart /= Double(here.count)
     print("STEP \(name) is \(String(format: "%.3f", apart)) away from our icon")
     return apart
   }
   func colors(_ image: UIImage, _ part: CGRect) -> [UInt8] { // the middle, as 12 by 12 dots, without the rounded corners
-    let inside = part.insetBy(dx: part.width * 0.18, dy: part.height * 0.18), dots = 12
-    var bytes = [UInt8](repeating: 0, count: dots * dots * 4)
-    let pen = CGContext(data: &bytes, width: dots, height: dots, bitsPerComponent: 8, bytesPerRow: dots * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
-      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
-    pen.interpolationQuality = .high
-    let scale = image.scale
+    let inside = part.insetBy(dx: part.width * 0.18, dy: part.height * 0.18), dots = 12, scale = image.scale
     let cut = image.cgImage!.cropping(to: CGRect(x: inside.minX * scale, y: inside.minY * scale, width: inside.width * scale, height: inside.height * scale))!
-    pen.draw(cut, in: CGRect(x: 0, y: 0, width: dots, height: dots))
-    return bytes.enumerated().filter { $0.offset % 4 != 3 }.map(\.element)
+    var bytes = [UInt8](repeating: 0, count: dots * dots * 4)
+    bytes.withUnsafeMutableBytes { room in
+      let pen = CGContext(data: room.baseAddress, width: dots, height: dots, bitsPerComponent: 8, bytesPerRow: dots * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+        bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+      pen.interpolationQuality = .high
+      pen.draw(cut, in: CGRect(x: 0, y: 0, width: dots, height: dots))
+    }
+    var colors: [UInt8] = []
+    for (place, value) in bytes.enumerated() where place % 4 != 3 { colors.append(value) }
+    return colors
   }
 }

@@ -24,7 +24,9 @@ final class Tab: UIViewController, WKNavigationDelegate {
     share.setTitle("Share this page", for: .normal)
     share.isEnabled = false
     share.addAction(UIAction { [unowned self] _ in
-      let sheet = UIActivityViewController(activityItems: [address, name.map { OnlyAddressAndTitle(address, $0) } ?? page], applicationActivities: nil)
+      var given: WKWebView = page
+      if let name { given = OnlyAddressAndTitle(address, name) }
+      let sheet = UIActivityViewController(activityItems: [address, given], applicationActivities: nil)
       sheet.popoverPresentationController?.sourceView = share
       present(sheet, animated: true)
     }, for: .touchUpInside)
