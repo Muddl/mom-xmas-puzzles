@@ -1,0 +1,277 @@
+// Flower Beds: one flower in each row, column and bed, and no two flowers touching.
+(function () {
+  "use strict";
+  var SIZE = 8, ALL = SIZE * SIZE, URL_HERE = "flower-beds.html";
+  var daily = window.daily, christmas = window.dressPage(); // from look.js
+  var $ = function (id) { return document.getElementById(id); };
+  var garden = $("garden");
+
+  function row(i) { return Math.floor(i / SIZE); }
+  function column(i) { return i % SIZE; }
+  function each(n) { var list = []; for (var i = 0; i < n; i++) list.push(i); return list; }
+  function beside(i) {
+    return [i - SIZE, i + SIZE, column(i) ? i - 1 : -1, column(i) < SIZE - 1 ? i + 1 : -1].filter(function (n) { return n >= 0 && n < ALL; });
+  }
+  // In the same row or column, or touching.
+  function near(a, b) {
+    var down = Math.abs(row(a) - row(b)), over = Math.abs(column(a) - column(b));
+    return !down || !over || (down < 2 && over < 2);
+  }
+  // Would a flower on a rule out one on b?
+  function clash(beds, a, b) { return a !== b && (beds[a] === beds[b] || near(a, b)); }
+
+  // ---- Making a garden ----
+  // Every way to plant it, up to a limit. An answer lists the square of the flower in each row.
+  function answers(beds, limit) {
+    var found = [], planted = [];
+    (function plant(r) {
+      if (r === SIZE) return found.push(planted.slice());
+      for (var i = r * SIZE; i < (r + 1) * SIZE && found.length < limit; i++) {
+        if (planted.some(function (f) { return clash(beds, f, i); })) continue;
+        planted.push(i);
+        plant(r + 1);
+        planted.pop();
+      }
+    })(0);
+    return found;
+  }
+
+  // The next step someone could work out without guessing, from the flowers planted and the squares still open.
+  // Either { flower: square, only: group } or { dot: square, room: group }.
+  function groups(beds) {
+    var all = [];
+    ["bed", "row", "column"].forEach(function (kind) {
+      each(SIZE).forEach(function (n) {
+        all.push({ kind: kind, squares: each(ALL).filter(function (i) { return (kind === "bed" ? beds[i] : kind === "row" ? row(i) : column(i)) === n; }) });
+      });
+    });
+    return all;
+  }
+  function nextStep(beds, all, flowers, open) {
+    var waiting = all.filter(function (g) { return !g.squares.some(function (i) { return flowers.indexOf(i) >= 0; }); })
+      .map(function (g) { return { group: g, left: g.squares.filter(function (i) { return open[i]; }) }; })
+      .sort(function (a, b) { return a.left.length - b.left.length; });
+    if (!waiting.length || !waiting[0].left.length) return null;
+    if (waiting[0].left.length === 1) return { flower: waiting[0].left[0], only: waiting[0].group };
+    for (var w = 0; w < waiting.length; w++) for (var i = 0; i < ALL; i++) {
+      if (open[i] && waiting[w].left.every(function (s) { return clash(beds, i, s); })) return { dot: i, room: waiting[w].group };
+    }
+    return null;
+  }
+  // How many squares have to be ruled out by thinking ahead, or -1 if it takes a guess.
+  function effort(beds) {
+    var all = groups(beds), open = each(ALL).map(function () { return true; }), flowers = [], steps = 0, step;
+    while (flowers.length < SIZE) {
+      step = nextStep(beds, all, flowers, open);
+      if (!step) return -1;
+      if (step.dot !== undefined) { open[step.dot] = false; steps++; continue; }
+      flowers.push(step.flower);
+      for (var i = 0; i < ALL; i++) if (i === step.flower || clash(beds, i, step.flower)) open[i] = false;
+    }
+    return steps;
+  }
+
+  function build(random) {
+    function pick(list) { return list[Math.floor(random() * list.length)]; }
+    function plant() {
+      for (;;) {
+        var flowers = [];
+        for (var r = 0; r < SIZE; r++) {
+          var free = each(SIZE).map(function (c) { return r * SIZE + c; })
+            .filter(function (i) { return !flowers.some(function (f) { return near(f, i); }); });
+          if (!free.length) break;
+          flowers.push(pick(free));
+        }
+        if (flowers.length === SIZE) return flowers;
+      }
+    }
+    // Each bed starts as one flower's square and spreads, some faster than others, until the garden is full.
+    function spread(flowers) {
+      var beds = [], bare = ALL - SIZE, eager = flowers.map(function () { return .3 + random(); });
+      flowers.forEach(function (f, b) { beds[f] = b; });
+      while (bare) {
+        var i = Math.floor(random() * ALL);
+        if (beds[i] !== undefined) continue;
+        var by = beside(i).filter(function (n) { return beds[n] !== undefined; });
+        if (!by.length) continue;
+        var bed = beds[pick(by)];
+        if (random() < eager[bed]) { beds[i] = bed; bare--; }
+      }
+      return beds;
+    }
+    function staysWhole(beds, without) { // the rest of that square's bed is still in one piece
+      var rest = each(ALL).filter(function (i) { return beds[i] === beds[without] && i !== without; }), seen = rest.slice(0, 1);
+      for (var n = 0; n < seen.length; n++) beside(seen[n]).forEach(function (i) {
+        if (rest.indexOf(i) >= 0 && seen.indexOf(i) < 0) seen.push(i);
+      });
+      return rest.length > 0 && seen.length === rest.length;
+    }
+
+    for (;;) {
+      var flowers = plant(), beds = spread(flowers);
+      for (var tries = 0; tries < 60; tries++) {
+        var other = answers(beds, 2).filter(function (a) { return a.join() !== flowers.join(); })[0];
+        if (!other) {
+          var steps = effort(beds);
+          if (steps < 4 || steps > 24) break; // too easy, too long, or needs a guess
+          return { beds: beds, flowers: flowers };
+        }
+        // Another answer works too. Give one of its squares to the bed next door, so that it doesn't.
+        var moves = [];
+        other.forEach(function (i) {
+          if (flowers.indexOf(i) >= 0 || !staysWhole(beds, i)) return;
+          beside(i).forEach(function (n) { if (beds[n] !== beds[i]) moves.push([i, beds[n]]); });
+        });
+        if (!moves.length) break;
+        var move = pick(moves);
+        beds[move[0]] = move[1];
+      }
+    }
+  }
+
+  // ---- Playing ----
+  // state.marks: "dot" or "flower" by square. Everyone gets the same garden each day, and round counts the extra ones.
+  var state = null, puzzle, all, buttons = [];
+  try { state = JSON.parse(localStorage.getItem("flowers")); } catch (e) {}
+  if (!state || state.day !== daily.today || !state.marks) state = { day: daily.today, round: daily.done(URL_HERE) ? 1 : 0, marks: {}, hints: 0 };
+  function save() { try { localStorage.setItem("flowers", JSON.stringify(state)); } catch (e) {} }
+
+  function planted() { return each(ALL).filter(function (i) { return state.marks[i] === "flower"; }); }
+  function shaded(i) { return planted().some(function (f) { return clash(puzzle.beds, f, i); }); }
+  function finished() { return planted().length === SIZE; } // flowers can't clash, and there's only one answer
+  function say(words) { // a hint, or else how to play
+    $("say").textContent = words || "Tap once for a dot, where a flower can’t go. Tap again for a flower.";
+    $("say").classList.toggle("hinting", !!words);
+  }
+
+  var FLOWER = christmas ? // a poinsettia in season, a daisy the rest of the year
+    each(6).map(function (n) { return '<path transform="rotate(' + n * 60 + ' 24 24)" d="M24 24C15 17 17 8 24 2c7 6 9 15 0 22z" fill="#AE2F2A" stroke="#7A1717"/>'; }).join("") +
+      '<circle cx="24" cy="20.5" r="2.6" fill="#F3D48E"/><circle cx="20.8" cy="26" r="2.6" fill="#F3D48E"/><circle cx="27.2" cy="26" r="2.6" fill="#F3D48E"/>' :
+    each(8).map(function (n) { return '<ellipse transform="rotate(' + n * 45 + ' 24 24)" cx="24" cy="11" rx="5.6" ry="9.5" fill="#FFFDF8" stroke="#8E3318"/>'; }).join("") +
+      '<circle cx="24" cy="24" r="6.5" fill="#D99A4A" stroke="#8E3318"/>';
+
+  function draw() {
+    puzzle = build(daily.from(state.day * 1000 + 700 + state.round));
+    all = groups(puzzle.beds);
+    $("day").textContent = state.round ? "An extra one" : "Today’s garden, the same for everyone";
+    garden.textContent = "";
+    buttons = puzzle.beds.map(function (bed, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("data-cell", i);
+      garden.appendChild(b);
+      return b;
+    });
+    // A line wherever two beds meet, so the colors aren't the only way to tell them apart.
+    var fence = "";
+    puzzle.beds.forEach(function (bed, i) {
+      if (column(i) < SIZE - 1 && puzzle.beds[i + 1] !== bed) fence += "M" + (column(i) + 1) + " " + row(i) + "v1";
+      if (row(i) < SIZE - 1 && puzzle.beds[i + SIZE] !== bed) fence += "M" + column(i) + " " + (row(i) + 1) + "h1";
+    });
+    garden.insertAdjacentHTML("beforeend", '<svg class="fence" viewBox="0 0 8 8" aria-hidden="true"><path d="' + fence + '"/></svg>');
+    say("");
+    show();
+  }
+  function show() {
+    buttons.forEach(function (b, i) {
+      var mark = state.marks[i] || (shaded(i) ? "shade" : "");
+      b.className = "bed-" + puzzle.beds[i] + (mark ? " " + mark : "");
+      if ((mark === "flower") !== !!b.firstChild) b.innerHTML = mark === "flower" ? '<svg viewBox="0 0 48 48" aria-hidden="true">' + FLOWER + "</svg>" : "";
+      b.setAttribute("aria-label", "Row " + (row(i) + 1) + ", column " + (column(i) + 1) + ", bed " + (puzzle.beds[i] + 1) +
+        (mark ? ", " + { dot: "dot", flower: "flower", shade: "ruled out" }[mark] : ""));
+    });
+    var won = finished();
+    $("hint").hidden = won;
+    if (!won) return;
+    if (!state.round) daily.finish(URL_HERE);
+    daily.note($("say"), { game: "Flower Beds", url: URL_HERE, title: "Your garden is planted!", today: !state.round, result: [
+      christmas ? "🌺🌺🌺🌺🌺🌺🌺🌺" : "🌼🌼🌼🌼🌼🌼🌼🌼",
+      "All 8 flowers, " + (state.hints ? state.hints + (state.hints === 1 ? " hint" : " hints") : "no hints")] });
+  }
+  function set(i, mark) {
+    if (mark) state.marks[i] = mark; else delete state.marks[i];
+    save();
+  }
+
+  // Empty, then a dot, then a flower, then empty again.
+  function tap(i) {
+    if (finished()) return;
+    var mark = state.marks[i];
+    if (mark !== "flower" && shaded(i)) return say("A flower can’t go there. It’s in line with another, touching it, or in the same bed.");
+    set(i, !mark ? "dot" : mark === "dot" ? "flower" : "");
+    say("");
+    show();
+    if (finished()) daily.celebrate();
+  }
+
+  // Sliding across squares dots them, or clears them when it starts on a dot.
+  var slide = null;
+  function cellAt(e) {
+    var box = garden.getBoundingClientRect();
+    var c = Math.floor((e.clientX - box.left) / box.width * SIZE), r = Math.floor((e.clientY - box.top) / box.height * SIZE);
+    return c < 0 || r < 0 || c >= SIZE || r >= SIZE ? null : r * SIZE + c;
+  }
+  function paint(i) {
+    if (state.marks[i] === "flower" || shaded(i)) return;
+    set(i, slide.dots ? "dot" : "");
+  }
+  garden.addEventListener("pointerdown", function (e) {
+    var i = cellAt(e);
+    if (i === null || finished() || slide) return;
+    garden.setPointerCapture(e.pointerId);
+    slide = { from: i, at: i, moved: false, dots: state.marks[i] !== "dot" };
+  });
+  garden.addEventListener("pointermove", function (e) {
+    var i = slide && cellAt(e);
+    if (!slide || i === null || i === slide.at) return;
+    if (!slide.moved) paint(slide.from);
+    slide.moved = true;
+    // A quick slide only reports some of the squares, so fill in the ones on the way.
+    var down = row(i) - row(slide.at), over = column(i) - column(slide.at), steps = Math.max(Math.abs(down), Math.abs(over));
+    for (var n = 1; n <= steps; n++) paint((row(slide.at) + Math.round(down * n / steps)) * SIZE + column(slide.at) + Math.round(over * n / steps));
+    slide.at = i;
+    say("");
+    show();
+  });
+  garden.addEventListener("pointerup", function () {
+    var s = slide;
+    slide = null;
+    if (s && !s.moved) tap(s.from);
+  });
+  garden.addEventListener("pointercancel", function () { slide = null; });
+  // Keyboards and VoiceOver click without a pointer.
+  garden.addEventListener("click", function (e) {
+    var cell = e.target.closest("[data-cell]");
+    if (e.detail === 0 && cell) tap(Number(cell.getAttribute("data-cell")));
+  });
+
+  function point(i, words, group) {
+    show();
+    if (group) group.squares.forEach(function (s) { buttons[s].classList.add("look"); });
+    buttons[i].classList.remove("look");
+    buttons[i].classList.add("nudge");
+    say(words);
+  }
+  $("hint").addEventListener("click", function () {
+    var flowers = planted();
+    state.hints++;
+    save();
+    var wrong = flowers.filter(function (i) { return puzzle.flowers.indexOf(i) < 0; })[0];
+    if (wrong !== undefined) return point(wrong, "This flower belongs somewhere else. Tap it to take it out.");
+    var hidden = puzzle.flowers.filter(function (i) { return state.marks[i] === "dot"; })[0];
+    if (hidden !== undefined) return point(hidden, "This dot is on a square that needs a flower. Tap it.");
+    var open = each(ALL).map(function (i) { return !state.marks[i] && !shaded(i); });
+    var step = nextStep(puzzle.beds, all, flowers, open);
+    if (step.flower !== undefined) return point(step.flower, "There’s only one square left for a flower in this " + step.only.kind + ".", step.only);
+    point(step.dot, "A flower here would leave no room for one in the marked " + step.room.kind + ". Give it a dot.", step.room);
+  });
+  $("next").addEventListener("click", function () {
+    state = { day: daily.today, round: state.round + 1, marks: {}, hints: 0 };
+    save();
+    draw();
+    scrollTo(0, 0);
+  });
+
+  draw();
+  document.documentElement.classList.remove("waiting"); // drawn, so nothing will jump
+})();

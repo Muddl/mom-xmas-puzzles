@@ -142,6 +142,10 @@ window.APP = {
       about: "Five questions, each answered by dropping a pin on a map. Unusual answers go farther.",
       tip: "Tap “Play Daily Expedition”." },
 
+    { name: "Flower Beds", group: "Trivia and logic", picture: "beds", url: "flower-beds.html",
+      time: "10 minutes", level: "Medium",
+      about: "Made just for you. Plant a flower in every row, column and garden bed." },
+
     { name: "Pips", group: "Trivia and logic", picture: "domino",
       url: "https://www.nytimes.com/games/pips",
       time: "5 minutes", level: "Gentle",

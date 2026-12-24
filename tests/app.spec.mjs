@@ -1120,7 +1120,7 @@ for (const [look, day] of [["Christmas look", "2026-12-24T10:00:00-05:00"], ["ev
         for (const [way, w, h] of [["upright", width, height], ["sideways", height, width]]) {
           await page.setViewportSize({ width: w, height: h });
           await step(page, `${size}, ${way}: the menus and both games fit (${look})`, async () => {
-            for (const address of ["./", "word-search.html", "jigsaw.html"]) {
+            for (const address of ["./", "word-search.html", "jigsaw.html", "flower-beds.html"]) {
               await page.goto(address);
               expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), address).toBeLessThanOrEqual(0);
               if (address === "./") continue;
@@ -1183,6 +1183,111 @@ test("The jigsaw pictures", async ({ page }) => {
   }
 });
 
+// ---- Flower Beds ----
+const garden = async (page) => {
+  await expect(page.locator("#garden button")).toHaveCount(64);
+  return page.locator("#garden button").evaluateAll((all) => all.map((b) => Number(/bed-(\d)/.exec(b.className)[1])));
+};
+// Every way to plant a garden, worked out apart from the app: a square for each row.
+const plantings = (beds) => {
+  const found = [];
+  (function plant(row, columns) {
+    if (row === 8) return found.push(columns.map((c, r) => r * 8 + c));
+    for (let c = 0; c < 8; c++) {
+      if (columns.includes(c) || (row && Math.abs(columns[row - 1] - c) < 2)) continue;
+      if (columns.some((other, r) => beds[r * 8 + other] === beds[row * 8 + c])) continue;
+      plant(row + 1, [...columns, c]);
+    }
+  })(0, []);
+  return found;
+};
+const square = (page, i) => page.locator(`#garden [data-cell="${i}"]`);
+
+test("Flower Beds", { tag: "@tablet" }, async ({ page }) => {
+  await page.addInitScript(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
+  await at(page, "2026-12-28T10:00:00-05:00");
+  await page.goto("./");
+  await tile(page, "Trivia and logic").click();
+  await follow(page, sheet(page).getByRole("link", { name: "Play Flower Beds" }));
+  const beds = await garden(page), [answer] = plantings(beds);
+  await settled(page);
+  await step(page, "The whole game is on the screen", async () => {
+    const box = await button(page, "Give me a hint").boundingBox();
+    expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize().height);
+  });
+  await step(page, "One tap is a dot, two a flower, three takes it out", async () => {
+    await square(page, answer[0]).click();
+    await expect(square(page, answer[0])).toHaveClass(/dot/);
+    await square(page, answer[0]).click();
+    await expect(square(page, answer[0])).toHaveAccessibleName(/, flower$/);
+    await expect(page.locator("#garden .shade").first()).toBeVisible();
+    await square(page, answer[0]).click();
+    await expect(page.locator("#garden .shade, #garden .flower, #garden .dot")).toHaveCount(0);
+  });
+  await step(page, "Sliding across squares dots them, and back again clears them", async () => {
+    await slide(page, await middle(square(page, 56)), await middle(square(page, 63)));
+    await expect(page.locator("#garden .dot")).toHaveCount(8);
+    await slide(page, await middle(square(page, 56)), await middle(square(page, 63)));
+    await expect(page.locator("#garden .dot")).toHaveCount(0);
+  });
+  await step(page, "A flower can't go beside another", async () => {
+    for (let i = 0; i < 2; i++) await square(page, answer[0]).click();
+    await square(page, answer[0] + 8).click();
+    await expect(page.locator("#say")).toContainText("can’t go there");
+    await expect(page.locator("#garden .flower")).toHaveCount(1);
+  });
+  await step(page, "A hint notices a dot where a flower belongs", async () => {
+    await square(page, answer[7]).click();
+    await button(page, "Give me a hint").click();
+    await expect(page.locator("#garden .nudge")).toHaveAttribute("data-cell", String(answer[7]));
+    await square(page, answer[7]).click();
+  });
+  await page.reload();
+  await step(page, "The garden is just as she left it", () => expect(page.locator("#garden .flower")).toHaveCount(2));
+  await step(page, "The last flower finishes it", async () => {
+    for (const i of answer.slice(1, 7)) for (let n = 0; n < 2; n++) await square(page, i).click();
+    await expect(page.locator("#say strong")).toHaveText("Your garden is planted! Merry Christmas, Amy.");
+    await button(page, "Share how it went").click();
+    expect((await page.evaluate(() => window.shared)).text).toMatch(/^Flower Beds, Dec 28\n(🌺){8}\nAll 8 flowers, 1 hint\nhttps?:.+flower-beds\.html$/u);
+  });
+  await step(page, "There is always another garden", async () => {
+    await button(page, "New garden").click();
+    await expect(page.locator("#garden .flower")).toHaveCount(0);
+    expect(await garden(page)).not.toEqual(beds);
+    await expect(page.locator("#day")).toHaveText("An extra one");
+  });
+  await page.goto("./");
+  await tile(page, "Trivia and logic").click();
+  await step(page, "The menu remembers she finished today's", () => expect(sheet(page).locator(".puzzle").filter({ hasText: "Flower Beds" })).toContainText("Finished today"));
+});
+
+test("Every garden is fair", async ({ page }) => {
+  await at(page, "2027-04-03T10:00:00-05:00");
+  await page.goto("flower-beds.html");
+  await step(page, "Thirty gardens each have exactly one answer, and beds in one piece", async () => {
+    for (let i = 0; i < 30; i++) {
+      const beds = await garden(page);
+      expect(plantings(beds)).toHaveLength(1);
+      for (let bed = 0; bed < 8; bed++) {
+        const squares = beds.flatMap((b, i) => b === bed ? [i] : []), joined = squares.slice(0, 1);
+        for (const s of joined) for (const n of [s - 8, s + 8, s % 8 ? s - 1 : -1, s % 8 < 7 ? s + 1 : -1]) if (squares.includes(n) && !joined.includes(n)) joined.push(n);
+        expect(joined).toHaveLength(squares.length);
+      }
+      await button(page, "New garden").click();
+    }
+  });
+  await step(page, "The hints alone lead to the end, giving a reason each time and never a guess", async () => {
+    for (let i = 0; i < 100 && await button(page, "Give me a hint").isVisible(); i++) {
+      await button(page, "Give me a hint").click();
+      const flower = /only one square left/.test(await page.locator("#say").textContent());
+      if (!flower) await expect(page.locator("#say")).toContainText("no room");
+      const spot = square(page, await page.locator("#garden .nudge").getAttribute("data-cell"));
+      for (let n = 0; n < (flower ? 2 : 1); n++) await spot.click();
+    }
+    await expect(page.locator("#say strong")).toHaveText("Your garden is planted! Well done, Amy.");
+  });
+});
+
 test("Turning a tablet mid-jigsaw", { tag: "@android" }, async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 1280 });
   await page.goto("jigsaw.html");
@@ -1211,7 +1316,7 @@ test("Turning a tablet mid-jigsaw", { tag: "@android" }, async ({ page }) => {
 });
 
 test.describe("Games on other websites", { tag: "@tablet" }, () => {
-  const OWN = ["Christmas Word Search", "Word Search", "Jigsaw Puzzle", "Solitaire", "FreeCell", "Tri Peaks"];
+  const OWN = ["Christmas Word Search", "Word Search", "Jigsaw Puzzle", "Flower Beds", "Solitaire", "FreeCell", "Tri Peaks"];
 
   for (const [look, day] of [["Christmas look", "2026-12-24T10:00:00-05:00"], ["everyday look", "2027-02-02T10:00:00-05:00"]]) {
     test(`Which games open another website, in the ${look}`, async ({ page }) => {
@@ -1271,16 +1376,17 @@ test.describe("Games on other websites", { tag: "@tablet" }, () => {
 
 // ---- The same puzzle for everyone each day, and finishing it ----
 test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
-  const GAMES = ["word-search.html", "jigsaw.html", "cards.html?game=solitaire", "cards.html?game=freecell", "cards.html?game=peaks"];
+  const GAMES = ["word-search.html", "jigsaw.html", "flower-beds.html", "cards.html?game=solitaire", "cards.html?game=freecell", "cards.html?game=peaks"];
   // What is on the table, however the page keeps it.
   const dealt = async (page, address) => {
     await page.goto(address);
-    await expect(page.locator("#letters button, .piece, .card:visible").first()).toBeVisible();
+    await expect(page.locator("#letters button, .piece, .card:visible, #garden button").first()).toBeVisible();
     return page.evaluate(() => {
       const saved = (key) => JSON.parse(localStorage.getItem(key));
       const which = new URLSearchParams(location.search).get("game");
       if (which) { const { state } = saved("cards-" + which); return JSON.stringify([state.cols, state.stock, state.peaks]); }
       if (document.querySelector(".piece")) { const j = saved("jigsaw"), g = j.games[j.picture + "-" + j.count]; return JSON.stringify([j.picture, g.tray, g.bumps]); }
+      if (document.getElementById("garden")) return [...document.querySelectorAll("#garden button")].map((b) => b.className).join();
       return document.getElementById("letters").textContent;
     });
   };
@@ -1563,7 +1669,7 @@ test("Ready to install", async ({ page, request }) => {
 test("Only this site's own files can run", async ({ page }) => {
   const blocked = [];
   page.on("console", (m) => { if (/Content.Security.Policy/i.test(m.text())) blocked.push(m.text()); });
-  for (const address of ["./", "word-search.html", "jigsaw.html", "cards.html?game=solitaire", "404.html"]) {
+  for (const address of ["./", "word-search.html", "jigsaw.html", "flower-beds.html", "cards.html?game=solitaire", "404.html"]) {
     await step(page, `${address}: everything of ours loads, and a stranger's script doesn't`, async () => {
       await page.goto(address);
       await page.waitForTimeout(500);
@@ -1603,7 +1709,7 @@ test("Using the app sends nothing anywhere", async ({ page, baseURL }) => {
   const elsewhere = [];
   page.on("request", (r) => { if (!r.url().startsWith("data:") && new URL(r.url()).origin !== new URL(baseURL).origin || r.method() !== "GET") elsewhere.push(r.url()); });
   await step(page, "Every request is for one of the app's own files", async () => {
-    for (const address of ["./", "word-search.html", "jigsaw.html", "cards.html?game=freecell"]) { await page.goto(address); await page.waitForTimeout(400); }
+    for (const address of ["./", "word-search.html", "jigsaw.html", "flower-beds.html", "cards.html?game=freecell"]) { await page.goto(address); await page.waitForTimeout(400); }
     expect(elsewhere).toEqual([]);
   });
 });
@@ -1639,7 +1745,7 @@ test("Large text and small phones", async ({ page }) => {
     const title = page.locator("#sheet-title");
     expect(await title.evaluate((t) => t.scrollWidth - t.clientWidth), "the title clears the Done button").toBeLessThanOrEqual(0);
   });
-  for (const [game, address] of [["the word search", "word-search.html"], ["Solitaire", "cards.html?game=solitaire"], ["FreeCell", "cards.html?game=freecell"], ["Tri Peaks", "cards.html?game=peaks"], ["the jigsaw", "jigsaw.html"]]) {
+  for (const [game, address] of [["the word search", "word-search.html"], ["Solitaire", "cards.html?game=solitaire"], ["FreeCell", "cards.html?game=freecell"], ["Tri Peaks", "cards.html?game=peaks"], ["the jigsaw", "jigsaw.html"], ["Flower Beds", "flower-beds.html"]]) {
     await page.goto(address);
     await page.evaluate(() => { document.documentElement.style.font = "28px sans-serif"; });
     await step(page, `So does ${game}`, async () => expect(await spill()).toBeLessThanOrEqual(0));
@@ -1664,6 +1770,8 @@ test.describe("Offline", () => {
     await step(page, "Still opens and shows today's puzzle", () => expect(today(page)).toHaveText(name));
     await go("word-search.html");
     await step(page, "The word search works offline too", () => expect(page.locator("#letters button")).toHaveCount(64));
+    await go("flower-beds.html");
+    await step(page, "So does Flower Beds", () => expect(page.locator("#garden button")).toHaveCount(64));
     await go("cards.html?game=peaks");
     await step(page, "So do the card games", () => expect(page.locator(".card:visible")).toHaveCount(52));
     await go("jigsaw.html");

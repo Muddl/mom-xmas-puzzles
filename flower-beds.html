@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" class="waiting">
+<head>
+<meta charset="utf-8">
+<!-- Only files from this site may load or run here. GitHub Pages can't send this as a header. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flower Beds</title>
+<meta name="description" content="Plant a flower in every row, column and garden bed, with a new garden every day.">
+<meta property="og:site_name" content="Puzzle Corner">
+<meta property="og:title" content="Flower Beds">
+<meta property="og:description" content="Plant a flower in every row, column and garden bed, with a new garden every day.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://puzzles.wkaiser.com/flower-beds.html">
+<meta property="og:image" content="https://puzzles.wkaiser.com/icons/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A rainbow over green hills, with puzzle pieces, letters and cards">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6EAD7">
+<meta name="color-scheme" content="light">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/tab-everyday.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="flower-beds.css">
+</head>
+<body>
+<main class="search flower-beds">
+  <a class="back" href="./">‹ All puzzles</a>
+  <header>
+    <h1>Flower Beds</h1>
+    <p>Plant one flower in each row, column and colored bed. Flowers can’t touch, even at the corners.</p>
+    <p id="day" class="day"></p>
+  </header>
+  <div id="garden" class="garden" role="group" aria-label="Garden"></div>
+  <div id="say" class="say" role="status"></div>
+  <div class="choices">
+    <button id="hint" class="quiet" type="button">Give me a hint</button>
+    <button id="next" class="quiet" type="button">New garden</button>
+  </div>
+</main>
+<script src="puzzles.js"></script>
+<script src="look.js"></script>
+<script src="daily.js"></script>
+<script src="flower-beds.js"></script>
+</body>
+</html>
