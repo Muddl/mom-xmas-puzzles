@@ -24,6 +24,23 @@ final class MovingTests: XCTestCase {
     } while Date() < until
     return nil
   }
+  // Only Safari's own buttons. Our page explains these very steps, so the same words are on it too.
+  func tapSafari(_ names: String..., wait: Double = 30) {
+    let until = Date().addingTimeInterval(wait)
+    repeat {
+      for name in names {
+        for kind in [safari.buttons, safari.cells] {
+          let it = kind.matching(NSPredicate(format: "label == %@ OR identifier == %@", name, name)).firstMatch
+          if it.exists && it.isHittable {
+            print("STEP tapped Safari’s \(name)")
+            return it.tap()
+          }
+        }
+      }
+      RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+    } while Date() < until
+    lost(safari, "Safari has no \(names)")
+  }
   func tap(_ app: XCUIApplication, _ names: String..., wait: Double = 20) {
     guard let it = find(app, names, wait: wait) else { return lost(app, "Couldn't find \(names)") }
     print("STEP tapped \(names[0])")
@@ -55,17 +72,20 @@ final class MovingTests: XCTestCase {
   func test1TheHopFromSafariToTheApp() {
     open(setting("SITE") + "/")
     if find(safari, ["Not now"], wait: 90) == nil { open(setting("SITE") + "/") } // a new phone's first page can take very long
-    tap(safari, "Not now", wait: 90)
-    if find(safari, ["Share", "ShareButton"], wait: 3) == nil { tap(safari, "MoreMenuButton", "More", "Page Menu") }
-    tap(safari, "Share", "ShareButton")
-    if find(safari, ["Add to Home Screen"], wait: 5) == nil { safari.swipeUp() }
-    sleep(2) // the list slides in, and a tap on the way misses
-    tap(safari, "Add to Home Screen", "View More")
-    guard let add = find(safari, ["Add"], wait: 30) else { return lost(safari, "No Add button") }
+    see(safari, "Not now", wait: 90)
+    tapSafari("MoreMenuButton")
+    sleep(2) // each list slides in, and a tap on the way misses
+    tapSafari("Share")
+    sleep(3)
+    if !safari.cells["Add to Home Screen"].exists && !safari.buttons["Add to Home Screen"].exists { tapSafari("View More") }
+    sleep(2)
+    if find(safari, ["Add to Home Screen"], wait: 2) == nil { safari.swipeUp() }
+    picture("share")
+    tapSafari("Add to Home Screen")
     sleep(4) // it needs a moment to fetch the icon
     picture("add")
-    add.tap()
-    XCTAssert(add.waitForNonExistence(timeout: 20), "Add didn't add it")
+    tapSafari("Add")
+    sleep(4)
     XCUIDevice.shared.press(.home)
     see(home, "Puzzles")
     picture("icon")
@@ -112,7 +132,7 @@ final class MovingTests: XCTestCase {
     let real = "https://puzzles.wkaiser.com"
     let local = setting("SITE")
     messages.launch()
-    if let hello = find(messages, ["Continue"], wait: 5) { hello.tap() }
+    for _ in 0..<3 { if let hello = find(messages, ["Continue", "OK", "Not Now"], wait: 5) { hello.tap() } } // what's new, on a new phone
     sleep(3)
     // The simulator comes with two made-up people. It may also still have a conversation open.
     if find(messages, ["messageBodyField"], wait: 2) == nil {
