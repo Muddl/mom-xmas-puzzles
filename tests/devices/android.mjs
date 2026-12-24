@@ -62,8 +62,10 @@ try {
   adb("emu", "sms", "send", "5555550100", text);
   openMessages();
   await tap(/^Use Messages without an account$/);
-  await tap(/555.*0100/);
-  await wait(5);
+  for (let tries = 0; tries < 5 && !/Text message/.test(layout()); tries++) { // the box to write in shows once the conversation is open
+    await tap(/555.*0100/);
+    await wait(6);
+  }
   picture("messages");
   await tap(/^http:/);
   let texted;
