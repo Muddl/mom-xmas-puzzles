@@ -77,7 +77,7 @@
     span.className = "picture";
     span.setAttribute("aria-hidden", "true");
     if (drawings[name]) span.innerHTML = '<svg viewBox="0 0 48 48">' + drawings[name] + "</svg>";
-    else span.textContent = name || "🧩";
+    else span.textContent = !name || /^\w+$/.test(name) ? "🧩" : name; // an emoji, or a puzzle piece for a name that isn't here
     return span;
   };
 })();

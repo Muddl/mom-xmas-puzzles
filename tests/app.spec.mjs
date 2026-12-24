@@ -145,6 +145,20 @@ test("Opening a puzzle", { tag: "@tablet" }, async ({ page }) => {
   }
 });
 
+test("A drawing that isn't there", async ({ page }) => {
+  // A mistyped name, or a new puzzle that arrives before its drawing.
+  await page.route("**/puzzles.js", async (route) => {
+    const answer = await route.fetch();
+    await route.fulfill({ response: answer, body: await answer.text() + '\nwindow.APP.puzzles.forEach(function (p, i) { p.picture = i % 2 ? "jigsww" : "🐢"; });' });
+  });
+  await page.goto("./");
+  await tile(page, "Words").click();
+  await step(page, "Shows a puzzle piece, never the name itself, and emoji still work", async () => {
+    const pictures = await sheet(page).locator(".picture").allTextContents();
+    expect(new Set(pictures)).toEqual(new Set(["🧩", "🐢"]));
+  });
+});
+
 test("Favorites", { tag: "@tablet" }, async ({ page }) => {
   await page.goto("./");
   const { name, group } = await page.evaluate(() => window.APP.puzzles.at(-1));
@@ -1404,6 +1418,11 @@ test("Hidden Pictures", { tag: "@tablet" }, async ({ page }) => {
     for (const i of goes.slice(1)) await pixel(page, i).click();
     await expect(page.locator("#say strong")).toHaveText(/^It’s an? .+! Merry Christmas, Amy\.$/);
     await expect(page.locator("#board [class^=color-]")).toHaveCount(goes.length);
+  });
+  await step(page, "The picture and its name are on the screen together", async () => {
+    await page.evaluate(() => scrollTo(0, 0));
+    const box = await page.locator("#say strong").boundingBox();
+    expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize().height);
   });
   await step(page, "Sharing doesn't give the picture away", async () => {
     await button(page, "Share how it went").click();
