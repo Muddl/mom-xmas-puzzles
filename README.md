@@ -14,8 +14,9 @@ on a phone or tablet like any other app.
 
 - **A puzzle for today.** A new pick waits at the top each day, the same for everyone, and the kind of puzzle changes
   from day to day.
-- **Six games of its own**, with no ads, that work offline: Solitaire, FreeCell, Tri Peaks, a jigsaw, a word
-  search and a logic puzzle called Flower Beds. The word search has Christmas words in season, and a new theme each day the rest of the year.
+- **Seven games of its own**, with no ads, that work offline: Solitaire, FreeCell, Tri Peaks, a jigsaw, a word search,
+  a logic puzzle called Flower Beds, and Hidden Pictures, where numbers say which squares to fill until a picture
+  appears. The word search has Christmas words in season, and a new theme each day the rest of the year.
 - **About two dozen more around the web.** They're good free ones, and each says which website it opens.
 - **A daily game to compare.** Each of its own games starts with one that's the same for everyone that day, and the
   result can be shared without giving anything away.
@@ -44,6 +45,9 @@ Some of the more interesting parts:
   and nobody has to do it twice. Chrome on Android gets a real install button.
 - **Solvers for the card games.** The rules in [`card-rules.js`](card-rules.js) are kept apart from the drawing
   code. The same solvers check the deals, give the hints and let the tests play full games.
+- **Logic puzzles that never need a guess.** [`flower-beds.js`](flower-beds.js) makes a new garden each day and works it
+  out the way a person would, one certain step at a time. A garden that would need a guess is thrown away, and the
+  same reasoning gives the hints.
 - **A jigsaw cut on the spot.** [`jigsaw.js`](jigsaw.js) cuts each picture into interlocking pieces in the browser,
   sized for the screen, and moves the loose pieces beside the picture when a tablet is turned.
 
@@ -97,6 +101,7 @@ GitHub, even from a phone.
 | The puzzles, the Christmas dates, the holiday greetings, and who gets a text when someone asks for a puzzle | `puzzles.js` |
 | The small drawing for a puzzle (an emoji works too) | `pictures.js` |
 | The words and themes in the word search | the top of `word-search.js` |
+| The small pictures in Hidden Pictures | the top of `hidden-pictures.js` |
 | The jigsaw pictures | `jigsaw/`, listed at the top of `jigsaw.js` and in `sw.js` |
 | The preview shown when the link is sent in Messages | `icons/share.png` and the top of `index.html` |
 

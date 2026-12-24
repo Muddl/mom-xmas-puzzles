@@ -1,0 +1,41 @@
+/* Hidden Pictures */
+.hidden-pictures header p{font-size:1.1rem}
+.board{container-type:inline-size;display:grid;grid-template-columns:minmax(0,2fr) repeat(9,minmax(0,1fr));touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.board .clue{display:flex;font-size:1.05rem;font-size:5cqi;line-height:1.12;font-variant-numeric:lining-nums;color:var(--ink)}
+.board .across{align-items:center;justify-content:flex-end;gap:.38em;padding-right:.4em}
+.board .down{flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:.2em}
+.board .got b{color:var(--soft);font-weight:400;text-decoration:line-through 2px var(--sage)}
+.board .look{color:var(--terracotta-deep)}
+.board .aside{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.board button{position:relative;aspect-ratio:1;min-width:0;padding:0;border-radius:0;background:var(--paper);box-shadow:inset 0 0 0 .5px #43291d4d,0 .7px var(--paper)} /* the second closes hairline gaps between rows */
+/* Every third line is darker, to make counting easier */
+.board button:nth-of-type(3n):not(:nth-of-type(9n))::before{content:"";position:absolute;inset:0 -1px 0 auto;width:2px;background:#43291d99;z-index:1}
+.board button:nth-of-type(n+19):nth-of-type(-n+27),.board button:nth-of-type(n+46):nth-of-type(-n+54){border-bottom:2px solid #43291d99}
+.board button::after{content:"";position:absolute;inset:0;margin:auto;width:0;height:0}
+.board .fill::after{inset:1.5px;width:auto;height:auto;border-radius:3px;background:var(--ink);animation:fill .16s ease-out}
+.board .dot::after,.board .shade::after{width:22%;height:22%;border-radius:50%;background:#43291d}
+.board .shade::after{width:14%;height:14%;opacity:.3}
+@keyframes fill{from{transform:scale(.5)}}
+.board .nudge{z-index:1;box-shadow:inset 0 0 0 3px var(--terracotta-deep)}
+.board .nudge.fill{box-shadow:0 0 0 3px var(--terracotta)}
+
+/* The numbers and lines go once the picture is found, and its colors come up */
+.board.won .clue b{visibility:hidden}
+.board.won{transform:translateX(-9.09%);transition:transform .7s} /* to the middle, now that nothing is beside it */
+.board.won button{color:var(--paper);background:currentColor;box-shadow:0 .7px currentColor;border:0!important;transition:background .7s}
+.board.won button::before{display:none!important}
+.board.won .color-r{color:#AE2F2A}.board.won .color-o{color:#B9532F}.board.won .color-y{color:#D9A441}
+.board.won .color-g{color:#2B5140}.board.won .color-s{color:#7C9A6E}.board.won .color-l{color:#7FA9B8}
+.board.won .color-p{color:#E08F87}.board.won .color-b{color:#5A3A2A}.board.won .color-c{color:#E3C68F}
+.hidden-pictures .say{min-height:3.4rem;margin-top:.7rem;text-align:center;text-wrap:balance;line-height:1.3;color:var(--soft)}
+.hidden-pictures .hinting{font-weight:700;color:var(--ink)}
+
+/* Tablets: a bigger picture, and sideways everything else sits beside it */
+@media (min-width:44rem) and (orientation:portrait){.hidden-pictures{max-width:min(46rem,calc(100svh - 26rem))}}
+@media (min-width:40rem) and (orientation:landscape){
+  .hidden-pictures{max-width:none;display:grid;grid-template-columns:auto 18rem;grid-template-rows:auto auto auto auto 1fr;column-gap:2.2rem;justify-content:center;padding-bottom:.6rem}
+  .hidden-pictures>*{grid-column:2}
+  .hidden-pictures .back{justify-self:start}
+  .hidden-pictures .board{grid-column:1;grid-row:1/-1;align-self:start;width:min(96svh - 1.6rem,100vw - 24rem,46rem)}
+  .hidden-pictures .choices{align-content:flex-start}
+}
