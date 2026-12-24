@@ -345,6 +345,24 @@ for (const [season, day] of [["at Christmas", "2026-12-24T10:00:00-05:00"], ["al
   for (const way in used) expect(used[way], way).toBeGreaterThan(20);
 });
 
+test("No rude words by accident", async ({ page }) => {
+  await step(page, "Not on days that once had one", async () => {
+    // The words are backwards here, as in word-search.js. Any direction counts.
+    for (const [day, word] of [["2027-05-05", "SUNA"], ["2027-05-13", "NMAD"], ["2027-08-25", "NOOC"], ["2028-04-19", "TAWT"]]) {
+      await at(page, day + "T10:00:00-04:00");
+      await page.goto("word-search.html");
+      expect(findWord(await page.locator("#letters button").allTextContents(), word), day).toHaveLength(0);
+    }
+  });
+  await step(page, "Nor inside a word on the list, which could then never be used", async () => {
+    const script = await (await page.request.get("word-search.js")).text();
+    const never = script.match(/NEVER = \[([^\]]+)/)[1].match(/[A-Z]+/g).flatMap((word) => [word, [...word].reverse().join("")]);
+    const listed = script.slice(script.indexOf("CHRISTMAS ="), script.indexOf("SIZE =")).match(/\b[A-Z]{4,8}\b/g);
+    expect(listed.length).toBeGreaterThan(200);
+    expect(listed.filter((word) => never.some((n) => word.includes(n)))).toEqual([]);
+  });
+});
+
 test("The word search after Christmas", { tag: "@tablet" }, async ({ page }) => {
   await at(page, "2026-12-24T10:00:00-05:00");
   await page.goto("./");
