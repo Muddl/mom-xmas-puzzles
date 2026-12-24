@@ -176,10 +176,19 @@
     thing.scrollIntoView({ block: "nearest", behavior: document.documentElement.classList.contains("still") ? "auto" : "smooth" });
   }
 
-  // A Home Screen app can stay open overnight. Games in progress are saved, so starting again is safe.
-  document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && dayNumber(new Date()) !== today) location.reload();
-  });
+  // Everything on a page is saved as it happens, so starting it again is safe. It does that when the page has stayed open
+  // overnight, as a Home Screen app can, and when the same game has been played in another tab, or in a newer copy of the page
+  // before swiping back to this one. Otherwise this one would save its older game over the newer. The home page just looks again.
+  function kept() { try { return JSON.stringify(localStorage); } catch (e) { return ""; } }
+  var left = null, home = !!document.getElementById("today");
+  function leave() { left = kept(); }
+  function back() {
+    if (dayNumber(new Date()) !== today || !home && left !== null && left !== kept()) location.reload();
+    left = null;
+  }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) leave(); else back(); });
+  addEventListener("pagehide", leave);
+  addEventListener("pageshow", function (e) { if (e.persisted) back(); });
 
   window.daily = { today: today, from: from, done: done, finish: finish, plant: plant, celebrate: celebrate, note: note, move: move, moveAll: moveAll, reveal: reveal };
 })();
