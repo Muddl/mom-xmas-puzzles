@@ -1,13 +1,15 @@
 {
-  "name": "mom-xmas-puzzles",
+  "name": "puzzle-nook",
   "description": "A calm corner of daily puzzles that installs like an app, works offline and dresses up for the holidays.",
   "homepage": "https://puzzles.wkaiser.com",
   "private": true,
   "scripts": {
     "test": "playwright test",
+    "accessibility": "playwright test --project=accessibility",
     "evidence": "node tests/evidence.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.63.0"
   }
 }

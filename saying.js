@@ -51,6 +51,7 @@
         box.type = "button";
         box.setAttribute("data-n", n);
         box.appendChild(document.createElement("b"));
+        box.appendChild(document.createTextNode(" "));
         box.appendChild(document.createElement("small")).textContent = n;
       });
     });
@@ -79,7 +80,7 @@
       var n = Number(b.getAttribute("data-n"));
       b.firstChild.textContent = guesses[n];
       b.classList.toggle("given", given.indexOf(n) >= 0);
-      b.setAttribute("aria-label", won ? guesses[n] : "Number " + n + (guesses[n] ? ", " + guesses[n] : ", empty"));
+      b.setAttribute("aria-label", won ? guesses[n] : guesses[n] ? guesses[n] + " " + n : "Number " + n + ", empty"); // the words on it, as voice control hears them
     });
     [].forEach.call($("keys").children, function (key) { key.classList.toggle("used", !!key.textContent && guesses.indexOf(key.textContent) >= 0); });
     board.classList.toggle("solved", won);

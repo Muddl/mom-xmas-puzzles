@@ -3,6 +3,16 @@ import { spawn } from "node:child_process";
 
 const recording = !!process.env.EVIDENCE;
 
+// Our own games, each with something that shows once it's ready. A new game goes here, and all the general checks then include it.
+// A game made with play.js keeps its puzzle in #board.
+export const OURS = {
+  "word-search.html": "#letters button", "jigsaw.html": ".piece", "flower-beds.html": "#garden button", "hidden-pictures.html": "#board button",
+  "tiles.html": "#table button:visible", "crossword.html": "#grid button", "quilt.html": "#board button", "wreath.html": "#board .letter", "saying.html": "#board button", "sudoku.html": "#board button", "mystery.html": "#board button", "untangle.html": "#board button", "sudoku.html?level=hard": "#board button", "places.html": "#board .land", "trivia.html": "#board button", "trivia.html?set=christmas": "#board button",
+  "cards.html?game=solitaire": ".card:visible", "cards.html?game=freecell": ".card:visible", "cards.html?game=peaks": ".card:visible",
+};
+export const PAGES = Object.keys(OURS), TABLETOP = PAGES.filter((address) => !address.startsWith("cards"));
+export const nameOf = (address) => address.replace(".html", "").replace(/\?\w+=/, ", ");
+
 // Puzzle sites are never really opened, so a run doesn't depend on them.
 export const test = base.extend({
   firstVisit: [false, { option: true }],

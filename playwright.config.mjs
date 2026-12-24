@@ -10,6 +10,7 @@ const launchOptions = process.env.CHROMIUM ? { executablePath: process.env.CHROM
 
 export default defineConfig({
   testDir: "tests",
+  testMatch: "app.spec.mjs",
   timeout: recording ? 120000 : 60000, // FreeCell plays a whole game
   fullyParallel: true,
   reporter: recording ? [["list"], ["json", { outputFile: "test-results/results.json" }]] : "list",
@@ -21,6 +22,8 @@ export default defineConfig({
     video: recording ? { mode: "on", size: iPhone.viewport } : "off",
   },
   projects: [
+    // Screen readers, keyboards, colors and tap sizes, on every page and in every look: npm run accessibility
+    { name: "accessibility", testMatch: "accessibility.spec.mjs", use: { launchOptions } },
     { name: "phone", use: { launchOptions } },
     // The engine inside Safari, and so inside every iPhone browser. On GitHub's machines it sometimes
     // stops for a few seconds, and a whole game of Solitaire takes it up to a minute, so it gets more time.

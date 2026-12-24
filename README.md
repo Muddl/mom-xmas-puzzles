@@ -1,6 +1,6 @@
-# Puzzle Corner
+# Puzzle Nook
 
-[![Tests](https://github.com/Muddl/mom-xmas-puzzles/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Muddl/mom-xmas-puzzles/actions/workflows/tests.yml)
+[![Tests](https://github.com/Muddl/puzzle-nook/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Muddl/puzzle-nook/actions/workflows/tests.yml)
 
 **[puzzles.wkaiser.com](https://puzzles.wkaiser.com)**
 
@@ -77,7 +77,8 @@ cover light and dark, Christmas and everyday, phones, three sizes of tablet, com
 
 [GitHub Actions](.github/workflows/tests.yml) runs them on every pull request, in WebKit (the engine inside Safari) as
 an iPhone and in Chromium as an Android tablet held both ways. It keeps a captioned video of the
-whole run, under "Artifacts" on the run's page. It also runs Lighthouse, and fails below 95 for accessibility or
+whole run, under "Artifacts" on the run's page. An accessibility check opens every page, sheet and finished game in light and dark, holidays included. It tests them against
+WCAG 2.2 AA with [axe](https://github.com/dequelabs/axe-core), then tries a keyboard, a narrow screen, tap sizes and reduced motion. It also runs Lighthouse, and fails below 95 for accessibility or
 best practices, or below 90 for performance. A [security scan](.github/workflows/security.yml) checks the code and the
 test packages with CodeQL and `npm audit`.
 
@@ -97,6 +98,7 @@ To run the tests:
 npm install
 npx playwright install chromium webkit
 npm test                                     # everything, in the engines of Safari and Chrome
+npm run accessibility                        # screen readers, keyboards, colors and tap sizes
 npm run evidence                             # the same, recorded to evidence/run.mp4 (needs ffmpeg)
 npm run evidence -- -g "welcome"             # only the tests whose names match
 SITE=https://puzzles.wkaiser.com npm test    # against the live site
@@ -138,7 +140,7 @@ the site's certificate. The one thing that has to stay paid is the `wkaiser.com`
 | The page says the puzzles are "taking a little rest" | `puzzles.js` has a typo, usually a missing comma or quote. Fix it, or open the last merged pull request and tap **Revert** |
 | An update breaks something | Open its pull request and tap **Revert**, then merge that. The site goes back in a minute or two |
 | A check takes far longer than usual, or stops while installing a browser | GitHub's downloads are slow. Give it up to an hour, then open the check and choose **Re-run failed jobs** |
-| Every check fails months later, before the tests start | The test tools have aged. Run `npm install -D @playwright/test@latest`, and use the newest versions of the actions named in `.github/workflows/` |
+| Every check fails months later, before the tests start | The test tools have aged. Run `npm install -D @playwright/test@latest @axe-core/playwright@latest`, and use the newest versions of the actions named in `.github/workflows/` |
 | `Security scan (packages)` fails | A test tool needs an update: `npm audit fix`. The site itself doesn't use any packages |
 | Any other check fails | Open it to see which test failed, and what it expected. Nothing is live until you merge |
 

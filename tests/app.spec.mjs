@@ -1,6 +1,6 @@
 // What the app does, not how it looks, so design changes shouldn't break these.
 import { readFileSync } from "node:fs";
-import { test, expect, step, follow, serveFolder } from "./helpers.mjs";
+import { test, expect, step, follow, serveFolder, OURS, PAGES, TABLETOP, nameOf } from "./helpers.mjs";
 
 const today = (page) => page.locator("#today h3");
 const tile = (page, title) => page.locator(`[data-menu="${title}"]`);
@@ -9,15 +9,6 @@ const done = (page) => sheet(page).getByRole("button", { name: "Done" }).click()
 const heart = (area, name) => area.getByRole("button", { name: "Favorite " + name, exact: true });
 // Any game on another website, so that taking one off the list doesn't break a test.
 const outsideGame = (page) => page.evaluate(() => window.APP.puzzles.find((p) => p.url.startsWith("http") && !p.christmas && p.daily !== false));
-// Our own games, each with something that shows once it's ready. A new game goes here, and all the general checks then include it.
-// A game made with play.js keeps its puzzle in #board.
-const OURS = {
-  "word-search.html": "#letters button", "jigsaw.html": ".piece", "flower-beds.html": "#garden button", "hidden-pictures.html": "#board button",
-  "tiles.html": "#table button:visible", "crossword.html": "#grid button", "quilt.html": "#board button", "wreath.html": "#board .letter", "saying.html": "#board button", "sudoku.html": "#board button", "mystery.html": "#board button", "untangle.html": "#board button", "sudoku.html?level=hard": "#board button", "places.html": "#board .land", "trivia.html": "#board button", "trivia.html?set=christmas": "#board button",
-  "cards.html?game=solitaire": ".card:visible", "cards.html?game=freecell": ".card:visible", "cards.html?game=peaks": ".card:visible",
-};
-const PAGES = Object.keys(OURS), TABLETOP = PAGES.filter((address) => !address.startsWith("cards"));
-const nameOf = (address) => address.replace(".html", "").replace(/\?\w+=/, ", ");
 let finger; // slides are made with a finger, not a mouse
 test.beforeEach(({ browserName }) => { finger = browserName === "chromium"; });
 const at = (page, time) => page.clock.setFixedTime(new Date(time));
@@ -2317,7 +2308,7 @@ test("Secret Saying", { tag: "@tablet" }, async ({ page }) => {
   await tile(page, "Words").click();
   await follow(page, sheet(page).getByRole("link", { name: "Play Secret Saying" }));
   const boxes = page.locator("#board button"), key = (letter) => page.locator("#keys").getByRole("button", { name: letter, exact: true });
-  const read = () => boxes.evaluateAll((all) => all.map((b) => ({ n: b.dataset.n, letter: b.textContent.replace(/\d+/, ""), given: b.classList.contains("given") })));
+  const read = () => boxes.evaluateAll((all) => all.map((b) => ({ n: b.dataset.n, letter: b.querySelector("b").textContent, given: b.classList.contains("given") })));
   const start = await read(), shape = await page.locator("#board .word").evaluateAll((all) => all.map((w) => w.querySelectorAll("button").length).join());
   const [saying, meaning] = sayingsIn("SAYINGS_CHRISTMAS").find(([s]) => {
     const letters = s.toUpperCase().replace(/[^A-Z]/g, "");
@@ -3464,7 +3455,7 @@ test.describe("Sharing", () => {
     await step(page, "Opens the phone's own share sheet with the link", async () => {
       await button(page, "Share with family").click();
       const shared = await page.evaluate(() => window.shared);
-      expect(shared).toEqual({ title: "Puzzle Corner", url: new URL("./", page.url()).href });
+      expect(shared).toEqual({ title: "Puzzle Nook", url: new URL("./", page.url()).href });
     });
   });
 
@@ -3529,7 +3520,7 @@ test("The small print", async ({ page, request }) => {
   await page.goto("./");
   await step(page, "The footer says nothing is tracked, and links to the code", async () => {
     await expect(page.locator("footer")).toContainText("No accounts and no tracking.");
-    await expect(page.getByRole("link", { name: "See the code" })).toHaveAttribute("href", "https://github.com/Muddl/mom-xmas-puzzles");
+    await expect(page.getByRole("link", { name: "See the code" })).toHaveAttribute("href", "https://github.com/Muddl/puzzle-nook");
   });
   await step(page, "robots.txt lets pages load", async () => expect(await (await request.get("robots.txt")).text()).toMatch(/^Allow: \/$/m));
 });
