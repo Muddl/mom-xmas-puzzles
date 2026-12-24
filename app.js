@@ -133,6 +133,11 @@
   }
 
   var monthDay = window.monthDay; // from look.js
+  // Such as "05 Sunday 2", for the second Sunday in May.
+  function weekdayOfMonth(d) {
+    var names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    return monthDay(d).slice(0, 2) + " " + names[d.getDay()] + " " + Math.ceil(d.getDate() / 7);
+  }
 
   function startIndex(d) {
     var special = (app.specialDays || {})[monthDay(d)];
@@ -144,6 +149,8 @@
     var now = new Date();
     var hour = now.getHours();
     var part = hour < 4 || hour >= 17 ? "Good\u00a0evening" : hour < 12 ? "Good\u00a0morning" : "Good\u00a0afternoon";
+    var wishes = app.greetings || {}, wish = wishes[monthDay(now)] || wishes[weekdayOfMonth(now)];
+    if (wish) part = wish.replace(" ", "\u00a0");
     if ((app.merryChristmas || []).indexOf(monthDay(now)) >= 0) part = "Merry\u00a0Christmas";
     $("greeting").textContent = part + (app.name ? ", " + app.name : "");
     document.title = app.name ? app.name + "’s Puzzles" : "Puzzle Corner";
