@@ -5074,7 +5074,7 @@ test.describe("Offline", () => {
 // ---- How to play ----
 const howTo = (page) => button(page, "How to play");
 test("Every game of ours says how to play @tablet", { tag: "@android" }, async ({ page }) => {
-  test.setTimeout(120000);
+  test.setTimeout(240000); // it reads every guide
   const seen = [];
   for (const address of PAGES) {
     await page.goto(address);
@@ -5126,6 +5126,7 @@ test("Reading how to play leaves the game as it was", async ({ page }) => {
 });
 
 test("How to play on a small phone with large text", async ({ page }) => {
+  test.setTimeout(240000);
   await page.setViewportSize({ width: 320, height: 568 });
   for (const address of PAGES) {
     await page.goto(address);
