@@ -530,6 +530,7 @@
   var agent = navigator.userAgent;
   var isAndroid = /Android/.test(agent) ||
     (/Linux/.test(agent) && navigator.maxTouchPoints > 0 && matchMedia("(pointer: coarse)").matches);
+  var pickApp = isAndroid && navigator.share; // a tablet may have no Messages, so let them pick how to send it
 
   function showAsk() {
     var helper = app.helper || "your helper";
@@ -546,7 +547,6 @@
     nameLabel.htmlFor = "wish-name";
     naming.appendChild(nameLabel);
     naming.appendChild(name);
-    var pickApp = isAndroid && navigator.share; // a tablet may have no Messages, so let them pick how to send it
     var go = el("button", "play"), note = el("p", "note"), named = false;
     go.type = "submit";
     name.addEventListener("input", function () { named = true; });
@@ -568,14 +568,7 @@
       var url = findLink(box.value), wish = box.value.trim();
       if (!wish) return box.focus();
       if (!url) {
-        var message = "Could you add this to my puzzles? " + wish;
-        if (pickApp) return navigator.share({ text: message }).catch(function () {});
-        var text = el("a");
-        text.href = "sms:?&body=" + encodeURIComponent(message);
-        form.appendChild(text);
-        text.click();
-        text.remove();
-        return;
+        return send("Could you add this to my puzzles? " + wish, form);
       }
       var saved = addPuzzle(url, name.value.trim() || url.hostname);
       openSheet("All set", [el("p", "hint", saved + " is in your favorites now."), doneButton()]);
@@ -584,6 +577,21 @@
     refresh();
     openSheet("Ask for a puzzle", [form]);
     $("sheet-close").textContent = "Cancel"; // "Done" would sound like it sends
+  }
+  // Writes a message for the person to send. The link has to be on the open sheet to work.
+  function send(message, where) {
+    if (pickApp) return navigator.share({ text: message }).catch(function () {});
+    var text = el("a");
+    text.href = "sms:?&body=" + encodeURIComponent(message);
+    where.appendChild(text);
+    text.click();
+    text.remove();
+  }
+  // What someone helping would ask first. No version numbers, because phones now give old ones on purpose.
+  function device() {
+    var kind = isAndroid ? "Android" : isApple ? (/iPhone/.test(agent) ? "iPhone" : "iPad") : "computer";
+    var browser = /FxiOS|Firefox/.test(agent) ? "Firefox" : /EdgiOS|EdgA?\//.test(agent) ? "Edge" : /SamsungBrowser/.test(agent) ? "Samsung Internet" : /CriOS|Chrome/.test(agent) ? "Chrome" : "Safari";
+    return kind + ", " + (installed ? "Home Screen" : browser);
   }
   function doneButton() {
     var b = el("button", "play", "See my favorites");
@@ -750,7 +758,10 @@
     var how = el("button", "quiet", "How it works");
     how.type = "button";
     how.addEventListener("click", function () { showHowTo("Got it"); });
-    openSheet("Options", [form, colorChoice(), toggle, how]);
+    var broken = el("button", "quiet", "Something not working?");
+    broken.type = "button";
+    broken.addEventListener("click", function () { send("Something isn’t working in my puzzles (" + device() + "). What happened: ", broken.parentNode); });
+    openSheet("Options", [form, colorChoice(), toggle, how, broken]);
   }
   if ($("options")) $("options").addEventListener("click", showOptions);
 

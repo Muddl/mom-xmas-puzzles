@@ -286,6 +286,30 @@ test("Asking for a puzzle", async ({ page }) => {
   });
 });
 
+test("Something not working? writes a text that says which phone it is", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.7499.92 Mobile/15E148 Safari/604.1" }));
+  await page.goto("./");
+  await page.evaluate(() => document.addEventListener("click", (e) => {
+    const link = e.target.closest('a[href^="sms:"]');
+    if (link) { e.preventDefault(); window.textMessage = decodeURIComponent(link.href); }
+  }, true));
+  await button(page, "Options").click();
+  await sheet(page).getByRole("button", { name: "Something not working?" }).click();
+  const words = await page.evaluate(() => window.textMessage);
+  expect(words).toMatch(/^sms:\?&body=Something isn’t working in my puzzles \(iPhone, Chrome\)\. What happened: $/);
+});
+
+test("Something not working? on an Android tablet lets them pick how to send it", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36" });
+    navigator.share = async (what) => { window.sent = what.text; };
+  });
+  await page.goto("./");
+  await button(page, "Options").click();
+  await sheet(page).getByRole("button", { name: "Something not working?" }).click();
+  expect(await page.evaluate(() => window.sent)).toBe("Something isn’t working in my puzzles (Android, Chrome). What happened: ");
+});
+
 test("Menus have our own games first, then the ones on other websites", async ({ page }) => {
   await page.goto("./");
   const menus = await page.evaluate(() => [...document.querySelectorAll("[data-menu]")].map((b) => b.dataset.menu).filter((name) => window.APP.puzzles.some((p) => p.group === name)));
