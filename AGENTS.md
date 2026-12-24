@@ -52,7 +52,7 @@ a server.
 | `untangle.html`, `untangle.css`, `untangle.js` | Untangle. Each tangle starts as a picture with no crossings, then gets mixed up, so there's always a way |
 | `play.js` | Shared by the games from trivia on: saving, today's and extra puzzles, and the letter keys. Start a new game with it |
 | `sw.js` | Offline use |
-| `tests/` | `app.spec.mjs` is the whole suite |
+| `tests/` | `app.spec.mjs` is what the app does, `accessibility.spec.mjs` is whether everyone can use it |
 
 ## How the daily puzzles work
 
@@ -115,7 +115,7 @@ a server.
 Every feature has a test that uses the app the way a person would. Add one with each change, and run it before opening a
 pull request. The commands are in the README.
 
-- List a new game in `OURS` at the top of the suite. The general checks then include it: offline, large text, older tablets,
+- List a new game in `OURS` in `tests/helpers.mjs`. The general checks and the accessibility check then include it: offline, large text, older tablets,
   today's puzzle for everyone, and more.
 - Tests set their own dates, so they don't go stale.
 - Don't name a particular outside game in a test. Use `outsideGame(page)`, so that removing a puzzle breaks nothing.

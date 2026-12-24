@@ -180,7 +180,7 @@
       $("occasion").hidden = !holiday || !holiday.today || !!wish;
       $("occasion").textContent = holiday ? "Today is " + holiday.name : "";
     }
-    document.title = app.name ? app.name + "’s Puzzles" : "Puzzle Corner";
+    document.title = app.name ? app.name + "’s Puzzles" : "Puzzle Nook";
 
     if (shownDay !== dayNumber(now)) {
       shownDay = dayNumber(now);
@@ -233,6 +233,7 @@
     var body = $("sheet-body");
     body.textContent = "";
     content.forEach(function (node) { body.appendChild(node); });
+    body.tabIndex = body.querySelector("a,button:not([hidden]),input") ? -1 : 0; // or a long page of words couldn't be scrolled from a keyboard
     whenClosed = onClose;
     sheet.style.transform = "";
     if (!sheet.open) sheet.showModal();
@@ -747,7 +748,7 @@
   // ---- Sharing ----
   if ($("share")) $("share").addEventListener("click", function () {
     var link = new URL("./", location.href).href, b = this;
-    if (navigator.share) return navigator.share({ title: "Puzzle Corner", url: link }).catch(function () {});
+    if (navigator.share) return navigator.share({ title: "Puzzle Nook", url: link }).catch(function () {});
     navigator.clipboard.writeText(link).then(function () {
       b.textContent = "Link copied";
       setTimeout(function () { b.textContent = "Share with family"; }, 2500);
