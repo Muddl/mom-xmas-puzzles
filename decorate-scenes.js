@@ -10,6 +10,8 @@
   // A shape cut in the pumpkin. It takes the color of the words around it, so it can light up.
   function cut(d) { return '<path d="' + d + '" fill="currentColor" stroke="#8A3F12" stroke-width="2.4" stroke-linejoin="round"/>'; }
 
+  function gumdrop(color, edge) { return '<path d="M6 40C6 22 13 7 24 7s18 15 18 33c0 5-36 5-36 0z" fill="' + color + '" stroke="' + edge + '" stroke-width="1.5"/><path d="M14 31c1-8 3-13 7-16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/><g fill="#fff" opacity=".7"><circle cx="29" cy="20" r="1.400"/><circle cx="34" cy="30" r="1.400"/><circle cx="24" cy="33" r="1.400"/></g>'; }
+
   // Every drawing by its name.
   var ART = {
     "Gold star": '<path d="M24 3l6 14 15 1.500-11.500 10L37 44l-13-8-13 8 3.500-15.500L3 18.500 18 17z" fill="#E8B83E" stroke="#B98320" stroke-width="1.5" stroke-linejoin="round"/>',
@@ -35,6 +37,10 @@
     "Big smile": cut("M1 16c12 9 34 9 46 0-2 13-10 20-23 20S3 29 1 16z"), "Toothy grin": cut("M1 15l7 4 3 6 5-4 5 1v7h6v-7l5-1 5 4 3-6 7-4c-2 14-10 23-23 23S3 29 1 15z"),
     "Little “oh”": cut("M24 10c9 0 13 7 13 15s-4 14-13 14-13-6-13-14 4-15 13-15z"),
     "Witch’s hat": '<path d="M12 34L23 5c2-4 8-3 12 2l-8 2 9 25z" fill="#4E3761"/><path d="M12.500 28h21.300l2.200 7H11z" fill="#DD7424"/><path d="M1 38c6-6 40-6 46 0-4 7-42 7-46 0z" fill="#4E3761"/>',
+    "Red gumdrop": gumdrop("#CF3B3B", "#A92A2E"), "Green gumdrop": gumdrop("#5C9A63", "#437A4B"), "Gold gumdrop": gumdrop("#E9AE35", "#C68A1C"),
+    "Peppermint": '<circle cx="24" cy="24" r="20" fill="#FFFDF8" stroke="#D8BE97" stroke-width="1.5"/>' + many(6, function (i) { return '<path transform="rotate(' + i * 60 + ' 24 24)" d="M24 24C20 17 20 10 23 5h9c-5 5-6 12-8 19z" fill="#C0332F"/>'; }),
+    "Lollipop": '<path d="M24 30v16" stroke="#FFFDF8" stroke-width="5" stroke-linecap="round"/><path d="M24 30v16" stroke="#D8BE97" stroke-width="1.5"/><circle cx="24" cy="18" r="16" fill="#E58FA0"/><path d="M24 18c0-4 6-4 6 1s-7 8-12 4-4-15 5-16 15 6 13 15" fill="none" stroke="#FFF3DA" stroke-width="3.5" stroke-linecap="round"/>',
+    "Wreath": many(12, function (i) { return '<ellipse transform="rotate(' + i * 30 + ' 24 24) rotate(62 24 9)" cx="24" cy="9" rx="4.500" ry="8" fill="' + ["#4F8A5E", "#6FA877"][i % 2] + '"/>'; }) + '<g fill="#C0332F"><circle cx="11" cy="15" r="3"/><circle cx="37" cy="15" r="3"/><circle cx="24" cy="7" r="3"/><path d="M24 39l-9-6v12zM24 39l9-6v12z"/><circle cx="24" cy="39" r="3.500"/></g>',
     "Bat": art("bat"), "Autumn leaf": art("maple")
   };
   function pick(names) { return names.split("|").map(function (name) { return { name: name, art: ART[name] }; }); }
@@ -67,6 +73,23 @@
       '<path d="M304 236c34 60 74 96 146 124-16 14-32 16-48 12-12 14-32 16-48 6-14 14-38 14-52 2-16 12-38 10-50-4-18 8-34 4-48-10 20-10 72-52 100-130z" fill="#32664C"/>' +
       '<path d="M304 146c26 58 60 92 112 118-14 12-28 14-42 8-12 14-30 14-44 4-14 12-34 10-46-2-16 8-32 4-44-8 34-28 52-64 64-120z" fill="#3B7557"/>' +
       '<path d="M304 62c16 50 40 86 78 114-12 10-24 12-36 6-12 12-28 12-40 2-14 10-30 8-40-4-14 6-26 2-36-8 40-28 60-60 74-110z" fill="#468463"/>' + lights(color, lit);
+  }
+
+  // ---- The gingerbread house ----
+  var ROOF = [["#FFFDF8", "#E4D3BC"], ["#F0A9AE", "#DB858F"], ["#9CC7A4", "#77A982"], ["#C0453C", "#9A302D"]];
+  function pane(x, y, lit) { return (lit ? '<circle class="shine" cx="' + (x + 37) + '" cy="' + (y + 39) + '" r="70" fill="url(#house-glow)"/>' : "") + '<path d="M' + x + " " + (y + 78) + "v-52a37 30 0 0 1 74 0v52z" + '" fill="' + (lit ? "#FFD873" : "#8FB7C2") + '" stroke="#FFFDF8" stroke-width="8" stroke-linejoin="round"/><path d="M' + (x + 37) + " " + y + "v76M" + x + " " + (y + 40) + 'h74" stroke="#FFFDF8" stroke-width="6"/>'; }
+  function house(color, lit) {
+    var r = ROOF[color], sky = lit ? "#2E3F5C" : "#BFD6DA";
+    return "<defs>" + glow("house-glow", "#FFD873", "#FFB84A") + '</defs><path d="M0 0h600v600H0z" fill="' + sky + '"/><g fill="#F8FCFC">' + many(26, function (i) { return '<circle cx="' + (20 + i * 233 % 570) + '" cy="' + (18 + i * 97 % 390) + '" r="' + (2.5 + i % 3 * 1.3) + '"/>'; }) + "</g>" +
+      '<path d="M0 400c70-36 150-34 230-8 120-44 240-40 370 6v202H0z" fill="' + (lit ? "#7F93AE" : "#DCE9E9") + '"/>' +
+      many(4, function (i) { var x = [44, 98, 516, 566][i], y = [470, 430, 436, 476][i]; return '<path d="M' + x + " " + (y - 130) + "l44 66h-20l34 62H" + (x - 58) + "l34-62h-20z" + '" fill="' + (lit ? "#2F5648" : "#5E8F6D") + '"/><path d="M' + x + " " + (y - 130) + 'l22 33c-8 8-14-2-22 5-8-7-14 3-22-5z" fill="#F8FCFC"/>'; }) +
+      '<path d="M394 108h54v120h-54z" fill="#A9683A"/><path d="M386 96h70v24c-8 14-16 0-23 6s-16 10-24-2-16 8-23-4z" fill="#FFFDF8"/>' +
+      '<path d="M130 520V286L300 118l170 168v234z" fill="#C4824A"/><path d="M130 520V286L300 118l170 168v234z" fill="none" stroke="#9C5F31" stroke-width="5"/><path d="M130 500q17-16 34 0t34 0 34 0 34 0 34 0 34 0 34 0 34 0 34 0 34 0v20H130z" fill="#FFFDF8"/>' +
+      pane(156, 356, lit) + pane(370, 356, lit) +
+      '<path d="M252 520V402a48 48 0 0 1 96 0v118z" fill="#8A4F2B" stroke="#FFFDF8" stroke-width="8"/><circle cx="332" cy="450" r="6" fill="#E9AE35"/>' +
+      '<path d="M300 72L84 288c-12 14 4 34 20 24l28-22c10 16 22 6 26-12 12 12 26 0 26-20 14 10 28-4 26-24 16 8 28-8 26-26 14 6 26-6 26-24 10 6 20 4 38-14z" fill="' + r[0] + '" stroke="' + r[1] + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M300 72l216 216c12 14-4 34-20 24l-28-22c-10 16-22 6-26-12-12 12-26 0-26-20-14 10-28-4-26-24-16 8-28-8-26-26-14 6-26-6-26-24-10 6-20 4-38-14z" fill="' + r[0] + '" stroke="' + r[1] + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M0 520c140-22 230-14 300-10s190-12 300 8v82H0z" fill="' + (lit ? "#C9D6E6" : "#F8FCFC") + '"/><path d="M258 520h84l46 80H212z" fill="#C99A63"/>' + many(3, function (i) { return '<ellipse cx="' + (300 + [-14, 18, -16][i]) + '" cy="' + (536 + i * 23) + '" rx="' + (17 + i * 4) + '" ry="7" fill="#A9743F"/>'; });
   }
 
   // ---- The cake ----
@@ -132,6 +155,11 @@
       size: { "Gold star": 104, "Present": 96, "Snowflake": 66 },
       spots: [[304, 58], [300, 214], [256, 300], [356, 306], [222, 402], [308, 396], [400, 410], [300, 140], [180, 470], [262, 478], [350, 480], [436, 474], [340, 238], [130, 536], [472, 536]],
       things: function () { return pick("Gold star|Red ball|Gold ball|Blue ball|Candy cane|Bell|Bow|Snowflake|Gingerbread|Holly|Stocking|Present"); } },
+    house: { draw: house, lit: "#FFD873", how: "Tap a candy to stick it on, then slide it where you like.", praise: "Too pretty to eat!", nudge: "Put a candy on it first.", sent: "Look at my gingerbread house! 🍬",
+      colors: [{ name: "White icing", show: "#FFFDF8" }, { name: "Pink icing", show: "#F0A9AE" }, { name: "Green icing", show: "#9CC7A4" }, { name: "Red icing", show: "#C0453C" }],
+      size: { "Red gumdrop": 58, "Green gumdrop": 58, "Gold gumdrop": 58, "Peppermint": 64, "Heart": 62, "Snowflake": 70 },
+      spots: [[300, 76], [244, 152], [356, 152], [190, 206], [410, 206], [300, 306], [138, 262], [462, 262], [300, 226], [212, 314], [388, 314], [180, 546], [420, 546], [106, 552], [494, 552], [300, 446]],
+      things: function () { return pick("Peppermint|Red gumdrop|Green gumdrop|Gold gumdrop|Heart|Wreath|Candy cane|Lollipop|Snowflake|Holly|Gingerbread|Icing swirl"); } },
     cake: { draw: cake, lit: "#FFD873", how: "Tap something to put it on, then slide it where you like.", praise: "Good enough to eat!", nudge: "Put something on it first.", sent: "Look at the cake I made! 🎂",
       colors: [{ name: "Pink icing", show: "#F0A9AE" }, { name: "Vanilla icing", show: "#FFF3DA" }, { name: "Chocolate icing", show: "#7A4A31" }, { name: "Blue icing", show: "#A9CBD3" }],
       size: { Sprinkles: 100 },

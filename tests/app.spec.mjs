@@ -2864,6 +2864,36 @@ test("There's something to decorate for each time of year", async ({ page }) => 
   });
 });
 
+test("A gingerbread house to decorate, as well as the tree @tablet", async ({ page }) => {
+  await at(page, "2026-12-24T10:00:00-05:00");
+  await page.goto("decorate.html");
+  await button(page, "Add: Gold star").click();
+  await page.goto("./");
+  await tile(page, "Christmas").click();
+  await follow(page, sheet(page).getByRole("link", { name: "Play Gingerbread House" }));
+  await expect(page.locator("h1")).toHaveText("Gingerbread House");
+  await step(page, "Every candy has a drawing, and goes on the house", async () => {
+    for (let i = 0; i < 12; i++) await tray(page).nth(i).click();
+    await expect(hung(page)).toHaveCount(12);
+    expect(await hung(page).evaluateAll((all) => all.filter((b) => !b.querySelector("svg > *")).length)).toBe(0);
+    await button(page, "Pink icing").click();
+  });
+  await step(page, "All done lights the windows, and it counts for the day", async () => {
+    await button(page, "All done").click();
+    await expect(page.locator(".note-done strong")).toContainText("Too pretty to eat!");
+    await expect(page.locator("#board.lit .shine").first()).toBeAttached();
+    expect(await page.evaluate(() => localStorage.getItem("finished"))).toContain("decorate.html?scene=house");
+  });
+  await step(page, "The tree and the house are each kept", async () => {
+    await page.goto("decorate.html");
+    await expect(page.locator("h1")).toHaveText("Trim the Tree");
+    await expect(hung(page)).toHaveCount(1);
+    await page.goto("decorate.html?scene=house");
+    await expect(hung(page)).toHaveCount(12);
+    await expect(button(page, "Change something")).toBeVisible();
+  });
+});
+
 // ---- Untangle ----
 // Which strings on the page cross, from where they're drawn, apart from the app's own sums.
 const crossings = (page) => page.locator("#board line").evaluateAll((all) => {
@@ -4019,7 +4049,7 @@ test("The page of pieces", async ({ page }) => {
 // Whatever is saved on the device, a page has to open: nobody would know how to clear it.
 test("Every page opens even when what it saved is damaged", async ({ page }) => {
   test.slow();
-  const keys = ["favorites", "added", "finished", "garden", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "mystery", "untangle", "seek", "decorate"];
+  const keys = ["favorites", "added", "finished", "garden", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "mystery", "untangle", "seek", "decorate", "decorate-house"];
   const pages = { "": "#today a", ...OURS };
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
