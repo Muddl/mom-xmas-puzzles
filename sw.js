@@ -1,12 +1,12 @@
 // Tries the internet first so edits show up the next time she opens the app,
 // and falls back to the saved copy when she is offline or the signal is slow.
 var CACHE = "mom-puzzles";
-var FILES = ["./", "styles.css", "app.js", "puzzles.js", "pictures.js", "look.js", "daily.js",
+var FILES = ["./", "styles.css", "app.js", "puzzles.js", "pictures.js", "look.js", "dark.js", "daily.js",
   "word-search.html", "word-search.js", "flower-beds.html", "flower-beds.css", "flower-beds.js", "tiles.html", "tiles.css", "tiles.js", "play.js", "quilt.html", "quilt.css", "quilt.js", "wreath.html", "wreath.css", "wreath-words.js", "wreath.js", "saying.html", "saying.css", "sayings.js", "saying.js", "places.html", "places.css", "places-map.js", "places.js", "trivia.html", "trivia.css", "trivia-questions.js", "trivia.js", "crossword.html", "crossword.css", "crossword-words.js", "crossword.js", "hidden-pictures.html", "hidden-pictures.css", "hidden-pictures.js", "cards.html", "cards.css", "card-rules.js", "cards.js", "jigsaw.html", "jigsaw.css", "jigsaw.js",
   "jigsaw/gingerbread.svg", "jigsaw/penguins.svg", "jigsaw/reindeer.svg",
   "jigsaw/village.svg", "jigsaw/fireside.svg", "jigsaw/cardinals.svg", "jigsaw/garden.svg", "jigsaw/teatime.svg", "jigsaw/sea.svg",
   "jigsaw/balloons.svg", "jigsaw/fox.svg", "jigsaw/lighthouse.svg", "jigsaw/desert.svg", "jigsaw/cottage.svg", "jigsaw/owls.svg", "jigsaw/farm.svg",
-  "manifest.webmanifest",
+  "pieces.html", "pieces.css", "pieces.js", "manifest.webmanifest",
   "fonts/Caprasimo-400.woff2", "fonts/AlegreyaSans-400.woff2", "fonts/AlegreyaSans-500.woff2",
   "fonts/AlegreyaSans-700.woff2", "icons/icon-192.png", "icons/tab-christmas.png", "icons/tab-everyday.png", "icons/apple-touch-icon.png"];
 

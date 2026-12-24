@@ -2,8 +2,8 @@
 .word-wreath header{margin-bottom:.4rem}
 .finds{display:flex;flex-wrap:wrap;gap:6px 11px;justify-content:center;margin:0 auto .3rem;padding:0;max-width:26rem;list-style:none}
 .finds li{display:flex;gap:3px}
-.finds b{display:grid;place-items:center;width:23px;height:27px;border-radius:5px;background:#fffaf0;box-shadow:inset 0 0 0 1.5px #43291d3d;color:var(--terracotta-deep);font:700 18px/1 "Alegreya Sans",sans-serif}
-.finds .found b{background:var(--sage-deep);box-shadow:none;color:#fff}
+.finds b{display:grid;place-items:center;width:23px;height:27px;border-radius:5px;background:var(--box);box-shadow:inset 0 0 0 1.5px var(--edge);color:var(--terracotta-deep);font:700 18px/1 "Alegreya Sans",sans-serif}
+.finds .found b{background:var(--good);box-shadow:none;color:#fff}
 /* The word as it's being spelled, and then what came of it */
 .spelling{display:flex;align-items:center;justify-content:center;min-height:2.1rem;margin:.1rem 0;font-weight:700;font-size:1.05rem;line-height:1.15;text-align:center}
 .spelling.typed{letter-spacing:.14em;text-indent:.14em;font-size:1.7rem;color:var(--terracotta-deep)}
@@ -11,10 +11,10 @@
 .wreath::before{content:"";display:block;padding-top:100%}
 .wreath svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .wreath .thread{fill:none;stroke:#D9A441;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.wreath button{position:absolute;width:22%;height:22%;margin:-11% 0 0 -11%;padding:0;border-radius:50%;background:var(--paper);color:var(--ink);box-shadow:0 2px 5px #43291d59;font:700 28px/1 "Alegreya Sans",sans-serif;transition:left .35s ease-out,top .35s ease-out,background .15s,color .15s}
-.wreath .on{background:var(--terracotta-deep);color:#fff}
-.wreath .middle{left:50%;top:50%;width:29%;height:29%;margin:-14.5% 0 0 -14.5%;background:none;box-shadow:inset 0 0 0 1.5px #43291d4d;color:var(--soft);font-size:18px}
-.wreath .middle.go{background:var(--sage-deep);color:#fff;box-shadow:0 2px 5px #43291d59}
+.wreath button{position:absolute;width:22%;height:22%;margin:-11% 0 0 -11%;padding:0;border-radius:50%;background:var(--paper);color:var(--ink);box-shadow:0 2px 5px var(--shade);font:700 28px/1 "Alegreya Sans",sans-serif;transition:left .35s ease-out,top .35s ease-out,background .15s,color .15s}
+.wreath .on{background:var(--button);color:#fff}
+.wreath .middle{left:50%;top:50%;width:29%;height:29%;margin:-14.5% 0 0 -14.5%;background:none;box-shadow:inset 0 0 0 1.5px var(--edge);color:var(--soft);font-size:18px}
+.wreath .middle.go{background:var(--good);color:#fff;box-shadow:0 2px 5px var(--shade)}
 .word-wreath .say{text-align:center}
 
 /* In Safari on a small phone the wreath needs the room more than the how-to does. */

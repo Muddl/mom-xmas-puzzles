@@ -1,7 +1,7 @@
 /* Flower Beds */
 .flower-beds header p{font-size:1.1rem}
 .garden{position:relative;display:grid;grid-template-columns:repeat(8,1fr);border-radius:.9rem;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.garden button{position:relative;aspect-ratio:1;min-width:0;padding:0;box-shadow:inset 0 0 0 .5px #43291d38}
+.garden button{position:relative;aspect-ratio:1;min-width:0;padding:0;box-shadow:inset 0 0 0 .5px var(--edge)}
 .garden .bed-0{background:#EFC9B0}.garden .bed-1{background:#C9D3B4}.garden .bed-2{background:#F6DD9C}.garden .bed-3{background:#C3D9DD}
 .garden .bed-4{background:#DDC6DB}.garden .bed-5{background:#FFF9EF}.garden .bed-6{background:#D9C3A3}.garden .bed-7{background:#F0B7A6}
 .garden button::after{content:"";position:absolute;inset:0;margin:auto;width:0;height:0;border-radius:50%;background:#43291d}
@@ -10,7 +10,7 @@
 .garden button svg{display:block;width:86%;height:86%;margin:7%;animation:bloom .3s ease-out}
 @keyframes bloom{from{transform:scale(.3) rotate(-40deg)}}
 .garden .fence{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--ink);stroke-width:.06;stroke-linecap:round}
-.garden .look{box-shadow:inset 0 0 0 3px #43291d8c}
+.garden .look{box-shadow:inset 0 0 0 3px var(--edge)}
 .garden .nudge{box-shadow:inset 0 0 0 4px var(--terracotta-deep)}
 .flower-beds .say{min-height:3.4rem;margin-top:.7rem;text-align:center;text-wrap:balance;line-height:1.3;color:var(--soft)}
 .flower-beds .hinting{font-weight:700;color:var(--ink)}

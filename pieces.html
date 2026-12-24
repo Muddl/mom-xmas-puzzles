@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" class="waiting">
+<head>
+<meta charset="utf-8">
+<!-- Only files from this site may load or run here. GitHub Pages can't send this as a header. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- For whoever works on the app: every shared piece in one place, in both looks. No page links here. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The pieces</title>
+<meta name="description" content="The buttons, colors and other pieces Puzzle Corner is made from.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6EAD7">
+<meta name="color-scheme" content="light">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/tab-everyday.png">
+<script src="dark.js"></script>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="pieces.css">
+</head>
+<body>
+<main class="pieces search">
+  <a class="back" href="./">‹ All puzzles</a>
+  <header>
+    <h1>The pieces</h1>
+    <p>Everything the app is made from, for whoever works on it next.</p>
+  </header>
+  <section>
+    <h2>Colors</h2>
+    <p class="note">Set at the top of <code>styles.css</code>, again for dark and for Christmas. Use the name, never the number, and all the looks follow.</p>
+    <ul class="swatches"><li><i class="cream"></i>cream</li><li><i class="paper"></i>paper</li><li><i class="tile"></i>tile</li><li><i class="box"></i>box</li><li><i class="ink"></i>ink</li><li><i class="soft"></i>soft</li><li><i class="line"></i>line</li><li><i class="button"></i>button</li><li><i class="good"></i>good</li><li><i class="terracotta-deep"></i>terracotta-deep</li><li><i class="sage-deep"></i>sage-deep</li><li><i class="mark"></i>mark</li><li><i class="mark-strong"></i>mark-strong</li><li><i class="star"></i>star</li><li><i class="wrong-soft"></i>wrong-soft</li><li><i class="wrong"></i>wrong</li></ul>
+  </section>
+  <section>
+    <h2>Words</h2>
+    <p class="note">Caprasimo for titles, Alegreya Sans for the rest. Sizes are in rem, so they follow the phone’s text size.</p>
+    <p class="done">A title</p>
+    <p>Ordinary words, in short plain sentences.</p>
+    <p class="meta">Quieter words, for how long a puzzle takes.</p>
+  </section>
+  <section>
+    <h2>Buttons</h2>
+    <p class="note">One big button on a screen. Everything else is quiet.</p>
+    <button class="play" type="button">Play</button>
+    <div class="choices"><button class="quiet" type="button">Give me a hint</button><span class="holds"><button class="pill" type="button">Play</button></span></div>
+  </section>
+  <section>
+    <h2>Choices</h2>
+    <p class="note">A switch for on or off. Side by side for two or three.</p>
+    <button id="animations" class="toggle" type="button" role="switch" aria-checked="true"><span>Little animations</span><i></i></button>
+    <fieldset class="pick-one"><legend>Colors</legend><div><label><input type="radio" name="colors" value="light"><span>Light</span></label><label><input type="radio" name="colors" value="dark"><span>Dark</span></label></div></fieldset>
+    <fieldset class="pick-one"><legend>Season</legend><div><label><input type="radio" name="season" value="everyday"><span>Everyday</span></label><label><input type="radio" name="season" value="christmas"><span>Christmas</span></label></div></fieldset>
+  </section>
+  <section>
+    <h2>Dots</h2>
+    <p class="note">How it’s going in a game with a few turns: hit, miss, now and still to come.</p>
+    <div class="stars" role="img" aria-label="One right, one missed, five to go"><i class="hit"></i><i class="miss"></i><i class="now"></i><i></i><i></i><i></i><i></i></div>
+  </section>
+  <section>
+    <h2>Letter keys</h2>
+    <p class="note"><code>game.keys(put, rub)</code> in <code>play.js</code> makes these, and listens to a real keyboard too.</p>
+    <div id="keys" class="keys" role="group" aria-label="Letters"></div>
+  </section>
+  <section>
+    <h2>Movements</h2>
+    <p class="note"><code>game.move(thing, how)</code> in <code>play.js</code>. Each is under a third of a second, and none happen when animations are off. Tap one.</p>
+    <div class="moves"><button type="button">pop</button><button type="button">shake</button><button type="button">drop</button><button type="button">flip</button></div>
+  </section>
+  <section>
+    <h2>The finished note</h2>
+    <p class="note"><code>game.finish(title, result, now)</code> shows it, with confetti the moment a puzzle is finished.</p>
+    <div id="say"></div>
+  </section>
+  <p id="day" hidden></p><button id="next" type="button" hidden></button>
+</main>
+<script src="puzzles.js"></script>
+<script src="look.js"></script>
+<script src="daily.js"></script>
+<script src="play.js"></script>
+<script src="pieces.js"></script>
+</body>
+</html>

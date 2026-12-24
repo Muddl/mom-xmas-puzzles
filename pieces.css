@@ -1,0 +1,28 @@
+/* The page of pieces. The pieces themselves are in styles.css. */
+.pieces section{margin-top:2.2rem}
+.pieces h2{font-size:1.5rem}
+.pieces .note{margin:.2rem 0 .9rem;color:var(--soft);font-size:1.05rem}
+.pieces .done{margin:0 0 .3rem;text-align:left}
+.pieces .play{width:100%}
+.pieces .holds{position:relative;align-self:center}
+.swatches{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));gap:.8rem;font-size:1rem}
+.swatches i{display:block;height:3.4rem;margin-bottom:.25rem;border-radius:1rem;box-shadow:inset 0 0 0 1.5px var(--edge)}
+.swatches .cream{background:var(--cream)}
+.swatches .paper{background:var(--paper)}
+.swatches .tile{background:var(--tile)}
+.swatches .box{background:var(--box)}
+.swatches .ink{background:var(--ink)}
+.swatches .soft{background:var(--soft)}
+.swatches .line{background:var(--line)}
+.swatches .button{background:var(--button)}
+.swatches .good{background:var(--good)}
+.swatches .terracotta-deep{background:var(--terracotta-deep)}
+.swatches .sage-deep{background:var(--sage-deep)}
+.swatches .mark{background:var(--mark)}
+.swatches .mark-strong{background:var(--mark-strong)}
+.swatches .star{background:var(--star)}
+.swatches .wrong-soft{background:var(--wrong-soft)}
+.swatches .wrong{background:var(--wrong)}
+.moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.5rem,1fr));gap:.6rem}
+.moves button{min-height:4rem;border-radius:1rem;background:var(--paper);font-weight:700}
+@media (min-width:44rem){.pieces{max-width:40rem}}

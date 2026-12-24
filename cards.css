@@ -6,7 +6,7 @@
 .card,.space{position:absolute;left:0;top:0;width:var(--w);height:var(--h);border-radius:calc(var(--w)*.13)}
 .space{border:2px solid var(--line);background:#fff9ef80;display:grid;place-items:center}
 .space svg{width:52%;fill:var(--line)}
-.card{display:block;padding:0;background:#FFFDF8;color:var(--ink);border:1px solid #d8c3a0;box-shadow:0 1px 3px #43291d26;transition:transform .2s ease-out;touch-action:none;-webkit-touch-callout:none;overflow:hidden}
+.card{display:block;padding:0;background:#FFFDF8;color:var(--ink);border:1px solid #d8c3a0;box-shadow:0 1px 3px var(--shade);transition:transform .2s ease-out;touch-action:none;-webkit-touch-callout:none;overflow:hidden}
 .card:disabled{color:var(--ink);cursor:default;box-shadow:none} /* shadows would pile up in a stack */
 .card.red,.card.red:disabled{color:#B3261E}
 .card svg{fill:currentColor}
@@ -17,9 +17,9 @@
 .bigger{width:calc(var(--w)*1.5);height:calc(var(--h)*1.5)}
 .card.bigger .corner b{font-size:calc(var(--w)*.7)}
 .card.bigger .corner .small{width:calc(var(--w)*.5);height:calc(var(--w)*.5)}
-.card.down{border:2px solid #FFFDF8;background:var(--sage-deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M6 1l5 5-5 5-5-5z' fill='none' stroke='%23D9A441' stroke-opacity='.65'/%3E%3C/svg%3E") center}
+.card.down{border:2px solid #FFFDF8;background:var(--good) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M6 1l5 5-5 5-5-5z' fill='none' stroke='%23D9A441' stroke-opacity='.65'/%3E%3C/svg%3E") center}
 .card.down>*{visibility:hidden}
-.card.held{transition:none;box-shadow:0 8px 18px #43291d59}
+.card.held{transition:none;box-shadow:0 8px 18px var(--shade)}
 .card.nudge{outline:4px solid var(--ochre);outline-offset:-1px}
 .card.shake{animation:shake .3s}
 @keyframes shake{25%{margin-left:-5px}75%{margin-left:5px}}
@@ -37,3 +37,6 @@
   .cards .back{justify-self:start}
   .cards .table{grid-column:2;grid-row:1/5;width:100%}
 }
+
+.dark .space{background:#ffffff14;border-color:#ffffff30}
+.dark .space svg{fill:#ffffff40}

@@ -27,7 +27,10 @@ a server.
 | --- | --- |
 | `puzzles.js` | The puzzle list, the Christmas dates and the special days. Most changes happen here |
 | `index.html`, `app.js` | The home page, menus, welcome, options and install steps |
+| `styles.css` | Every color, by name and for each look, and the pieces pages share: buttons, sheets, switches, letter keys, the finished note |
+| `pieces.html`, `pieces.css`, `pieces.js` | A page that shows the shared colors, pieces and movements, in light and dark. Nothing links to it. Look there before making a new one, and add new shared ones to it |
 | `look.js` | Shared by every page: the saved name, animations on or off, and the Christmas look |
+| `dark.js` | Light or dark colors. It's loaded before the styles, so a dark page never flashes light |
 | `daily.js` | Shared by our own games: the day's shared puzzle, the finished note and sharing a result |
 | `cards.html`, `cards.js`, `card-rules.js` | The card games. The rules and solvers are apart from the drawing code |
 | `jigsaw.html`, `jigsaw.js`, `jigsaw/` | The jigsaw and its pictures. A test checks that no two pieces of a picture look alike |
@@ -66,6 +69,13 @@ a server.
   pictures in the jigsaw, Hidden Pictures and Matching Tiles do the same, and so do the Christmas words in Little Crossword.
 - The Home Screen icon is one design all year, because iPhones seem to keep the one from the day it was added.
 
+## How the dark look works
+
+- Light, Dark or Same as phone, picked in Options and saved as `colors`. It starts light, even on a dark phone.
+- `dark.js` puts the class `dark` on the page, and `styles.css` gives each color name another value. So use the names, such as
+  `var(--paper)`, and never a plain color. White words go on `--button` and `--good`, which stay deep in both looks.
+- Things a game is played with, such as cards and tiles, keep their light faces.
+
 ## Things that will catch you out
 
 - **A new file has to be listed in `sw.js`,** or it won't work offline. No version number needs changing.
@@ -74,7 +84,7 @@ a server.
   word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword each carry the same few lines for getting
   back to today's puzzle, rather than sharing them: a new game file would break beside an old `daily.js`.
 - **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-freecell`, `cards-peaks`,
-  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `favorites`, `added`, `finished`, `name`, `animations`, `welcomed` and
+  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `favorites`, `added`, `finished`, `name`, `animations`, `colors`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
 - **Older tablets skip any CSS line with a unit they don't know,** such as `svh` or `cqw`. Put the same line with `vh`, `rem` or

@@ -3007,6 +3007,82 @@ test("The boards show on an older tablet, upright and sideways", async ({ page }
   }
 });
 
+// ---- Dark colors ----
+const corner = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0, 3).reduce((sum, n) => sum + Number(n), 0));
+const colors = (page, name) => sheet(page).getByRole("radio", { name, exact: true });
+test("Dark colors @tablet", { tag: "@android" }, async ({ page }) => {
+  await at(page, "2027-02-02T19:00:00-05:00");
+  await page.goto("./");
+  await step(page, "The app is light until someone picks otherwise", async () => {
+    expect(await corner(page)).toBeGreaterThan(500);
+    await button(page, "Options").click();
+    await expect(colors(page, "Light")).toBeChecked();
+  });
+  await step(page, "Picking Dark in Options changes the page at once", async () => {
+    await colors(page, "Dark").check();
+    await expect.poll(() => corner(page)).toBeLessThan(150);
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#231813");
+  });
+  await done(page);
+  for (const address of PAGES) await step(page, `${nameOf(address)} is dark too`, async () => {
+    await page.goto(address);
+    await expect(page.locator(OURS[address]).first()).toBeVisible();
+    expect(await corner(page)).toBeLessThan(150);
+  });
+  await step(page, "Christmas has dark colors of its own", async () => {
+    await at(page, "2026-12-24T19:00:00-05:00");
+    await page.goto("./");
+    expect(await corner(page)).toBeLessThan(150);
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#15241C");
+  });
+  await step(page, "Picking Light changes it back", async () => {
+    await button(page, "Options").click();
+    await expect(colors(page, "Dark")).toBeChecked();
+    await colors(page, "Light").check();
+    await expect.poll(() => corner(page)).toBeGreaterThan(500);
+  });
+});
+
+test("Colors that follow the phone", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("./");
+  await step(page, "A dark phone doesn't change the app by itself", async () => expect(await corner(page)).toBeGreaterThan(500));
+  await step(page, "“Same as phone” makes it dark on a dark phone", async () => {
+    await button(page, "Options").click();
+    await colors(page, "Same as phone").check();
+    await expect.poll(() => corner(page)).toBeLessThan(150);
+  });
+  await step(page, "And light again when the phone turns light", async () => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await expect.poll(() => corner(page)).toBeGreaterThan(500);
+  });
+});
+
+test("A dark page never flashes light first", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("colors", '"dark"'));
+  await page.route("**/look.js", (route) => route.abort()); // everything after dark.js could still be on its way
+  await step(page, "It's dark before the rest of the page has loaded", async () => {
+    for (const address of ["./", "quilt.html", "404.html"]) {
+      await page.goto(address);
+      expect(await corner(page)).toBeLessThan(150);
+    }
+  });
+});
+
+test("The page of pieces", async ({ page }) => {
+  await page.goto("pieces.html");
+  await step(page, "It shows the shared pieces, and can switch between the looks", async () => {
+    await expect(button(page, "Q")).toBeVisible();
+    await expect(page.locator(".note-done")).toBeVisible();
+    await page.getByRole("radio", { name: "Dark", exact: true }).check();
+    expect(await corner(page)).toBeLessThan(150);
+  });
+  await step(page, "Without changing the app itself", async () => {
+    await page.goto("./");
+    expect(await corner(page)).toBeGreaterThan(500);
+  });
+});
+
 // Whatever is saved on the device, a page has to open: nobody would know how to clear it.
 test("Every page opens even when what it saved is damaged", async ({ page }) => {
   test.slow();

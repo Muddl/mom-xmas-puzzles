@@ -7,6 +7,9 @@
   --cream:#F6EAD7; --paper:#FFF9EF; --ink:#43291D; --soft:#6B4E3D;
   --terracotta:#B9532F; --terracotta-deep:#A34624; --berry:#8F3519;
   --sage:#7F8F6A; --sage-deep:#55643F; --ochre:#D99A4A; --soft-green:#DFE3CC; --line:#E2CFB2; --tile:#F6EAD7;
+  /* What things are for, rather than which color they are. White words go on button and good. */
+  --button:var(--terracotta-deep); --button-down:var(--berry); --good:var(--sage-deep); --box:#FFFAF0;
+  --edge:#43291D40; --shade:#43291D4D; --mark:#F6E0B0; --mark-strong:#EDBC55; --gold:#8A5A12; --wrong:#8E2A1E; --wrong-soft:#F0D3C4; --glow:#FBD997; --star:#D9A441;
   color-scheme:only light; /* or Android can darken it, pictures and all */
 }
 *{box-sizing:border-box}
@@ -37,8 +40,8 @@ h1{font-size:min(2.1rem,8.8vw);line-height:1.1;overflow-wrap:anywhere}
 .site{display:flex;align-items:center;justify-content:center;gap:.3rem;margin-top:.45rem;color:var(--soft);font-size:1.05rem;overflow-wrap:anywhere}
 .site svg{flex:none;width:1.05rem;height:1.05rem}
 
-.play,button.play{display:block;transition:transform .15s;margin-top:1.1rem;padding:.9rem 1rem;border-radius:1rem;background:var(--terracotta-deep);color:#fff;font-weight:700;font-size:1.35rem;text-decoration:none}
-.play:active{background:var(--berry)}
+.play,button.play{display:block;transition:transform .15s;margin-top:1.1rem;padding:.9rem 1rem;border-radius:1rem;background:var(--button);color:#fff;font-weight:700;font-size:1.35rem;text-decoration:none}
+.play:active{background:var(--button-down)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .quiet{min-height:48px;padding:.6rem 1rem;font-weight:700;color:var(--terracotta-deep);text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1.5px}
 
@@ -61,7 +64,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 
 /* The sheet that slides up */
 html:has(dialog[open]){overflow:hidden}
-dialog{position:fixed;inset:auto 0 0;width:100%;max-width:34rem;max-height:88vh;max-height:88dvh;margin:0 auto;padding:0;border:0;border-radius:1.6rem 1.6rem 0 0;background:var(--paper);color:var(--ink);overflow:hidden;box-shadow:0 -.5rem 2.5rem #43291d40}
+dialog{position:fixed;inset:auto 0 0;width:100%;max-width:34rem;max-height:88vh;max-height:88dvh;margin:0 auto;padding:0;border:0;border-radius:1.6rem 1.6rem 0 0;background:var(--paper);color:var(--ink);overflow:hidden;box-shadow:0 -.5rem 2.5rem var(--shade)}
 dialog[open]{display:flex;flex-direction:column;animation:rise .38s cubic-bezier(.32,.72,0,1)}
 dialog::backdrop{background:#2b1a1280;animation:fade .3s}
 dialog.closing{transform:translateY(100%);transition:transform .24s ease-in}
@@ -108,14 +111,14 @@ button.finish.got{border-color:transparent}
 
 /* The "ask for a puzzle" sheet */
 .ask label{display:block;margin:.2rem 0 .5rem}
-.ask textarea,.ask input{display:block;width:100%;padding:.8rem .9rem;border:2px solid var(--line);border-radius:1rem;background:#fff;color:inherit;font:inherit;line-height:1.35}
+.ask textarea,.ask input{display:block;width:100%;padding:.8rem .9rem;border:2px solid var(--line);border-radius:1rem;background:var(--box);color:inherit;font:inherit;line-height:1.35}
 .ask textarea{min-height:6.5rem;resize:none}
 .ask .name-it{margin-top:.9rem}
 .sheet-body button.play{width:100%}
 .ask .note{margin-top:.8rem;color:var(--soft);font-size:1.05rem;text-align:center}
 
 .install-top{display:flex;align-items:center;gap:1rem;margin:.3rem 0 1rem}
-.install-top img{width:4.2rem;height:4.2rem;border-radius:1rem;box-shadow:0 2px 8px #43291d33}
+.install-top img{width:4.2rem;height:4.2rem;border-radius:1rem;box-shadow:0 2px 8px var(--shade)}
 /* The welcome and the options */
 .ask .note+button.play{margin-top:1rem}
 .how li{display:flex;align-items:center;gap:1rem;padding:.8rem 0}
@@ -125,14 +128,25 @@ button.finish.got{border-color:transparent}
 .toggle{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;width:100%;min-height:56px;margin-top:1.1rem;padding:.6rem .9rem;border-radius:1rem;background:var(--tile);text-align:left;font-weight:700}
 .toggle span{flex:1 1 auto} /* very large words put the switch below */
 .toggle i{flex:none;width:3.2rem;height:1.95rem;padding:.16rem;border-radius:1rem;background:#8d7b69;transition:background .2s}
-.toggle i::before{content:"";display:block;width:1.63rem;height:1.63rem;border-radius:50%;background:#fff;box-shadow:0 1px 4px #43291d55;transition:transform .2s}
-.toggle[aria-checked=true] i{background:var(--sage-deep)}
+.toggle i::before{content:"";display:block;width:1.63rem;height:1.63rem;border-radius:50%;background:#fff;box-shadow:0 1px 4px var(--shade);transition:transform .2s}
+.toggle[aria-checked=true] i{background:var(--good)}
 .toggle[aria-checked=true] i::before{transform:translateX(1.25rem)}
+
+/* One of a few choices, side by side, or in a column when the words are very large */
+.pick-one{min-width:0;margin:1.1rem 0 0;padding:0;border:0}
+.pick-one legend{margin-bottom:.4rem;padding:0}
+.pick-one>div{display:flex;flex-wrap:wrap;gap:.25rem;padding:.25rem;border-radius:1rem;background:var(--tile)}
+.pick-one label{position:relative;flex:1 1 auto;display:grid}
+.pick-one input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pick-one span{display:grid;place-items:center;min-height:44px;padding:.35rem .8rem;border-radius:.8rem;font-weight:700;text-align:center;line-height:1.15;transition:background .2s,color .2s,box-shadow .2s}
+.pick-one input:checked+span{background:var(--paper);color:var(--terracotta-deep);box-shadow:0 1px 4px var(--shade)}
+.pick-one input:focus-visible+span{outline:3px solid var(--sage-deep);outline-offset:2px}
+.changing,.changing *{transition:background-color .4s,color .4s,border-color .4s,fill .4s!important}
 
 .steps{list-style:none;padding:0;border-radius:1.1rem;background:var(--tile);counter-reset:s}
 .steps li{counter-increment:s;display:flex;align-items:center;gap:.8rem;padding:.8rem .9rem}
 .steps li+li{border-top:1.5px solid var(--line)}
-.steps li::before{content:counter(s);flex:none;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--sage-deep);color:#fff;font-weight:700;display:grid;place-items:center}
+.steps li::before{content:counter(s);flex:none;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--good);color:#fff;font-weight:700;display:grid;place-items:center}
 .steps span{flex:1;min-width:0}
 .glyph{flex:none;width:2.1rem;height:2.1rem;padding:.25rem;border-radius:.6rem;background:var(--paper)}
 .steps small{display:block;font-size:1rem;line-height:1.3;color:var(--soft)}
@@ -162,8 +176,8 @@ footer a{display:inline-block;padding:.35rem .2rem;color:inherit;text-underline-
   .pick .choose{margin-top:.4rem}
 }
 @media (hover:hover){
-  .tile:hover,.pill:hover{box-shadow:0 .2rem .9rem #43291d2b}
-  .play:hover{background:var(--berry)}
+  .tile:hover,.pill:hover{box-shadow:0 .2rem .9rem var(--shade)}
+  .play:hover{background:var(--button-down)}
 }
 
 /* ---- The Christmas look. app.js adds "christmas" to <html> on the dates in puzzles.js. ---- */
@@ -175,7 +189,7 @@ footer a{display:inline-block;padding:.35rem .2rem;color:inherit;text-underline-
   --sage:#5E8262; --sage-deep:#2C5140; --ochre:#D9A441;
   --paper:#FFF8E9; --soft-green:#D3DEC6; --line:#E6D3AE; --tile:#F8E7C8;
 }
-.christmas body{background:radial-gradient(34rem 30rem at 50% 15rem,#FBD997,#F6EAD700) no-repeat,var(--cream)}
+.christmas body{background:radial-gradient(34rem 30rem at 50% 15rem,var(--glow),transparent) no-repeat,var(--cream)}
 .christmas header{margin-bottom:2.3rem}
 .christmas .choose::before,.christmas .choose::after{content:"";display:inline-block;vertical-align:-.15em;width:1.3rem;height:1.3rem;margin:0 .6rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232C5140' d='M12 15C6 15 2 11 1 4c4 0 5 1 6 3 2-1 5 3 5 8zM12 15c6 0 10-4 11-11-4 0-5 1-6 3-2-1-5 3-5 8z'/%3E%3Cg fill='%23AE2F2A'%3E%3Ccircle cx='9' cy='17' r='3.2'/%3E%3Ccircle cx='15' cy='17' r='3.2'/%3E%3Ccircle cx='12' cy='13' r='3.2'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
 .christmas main{padding-bottom:1.2rem}
@@ -184,6 +198,30 @@ html{overflow-x:clip}
 .lights{animation:twinkle 4.5s ease-in-out infinite alternate}
 @keyframes twinkle{from{opacity:.5}to{opacity:1}}
 
+
+/* ---- Dark colors, picked in Options. dark.js adds "dark" to <html>. ---- */
+.dark{
+  --cream:#211612; --paper:#3B2A21; --ink:#F7EADB; --soft:#CFB8A3;
+  --terracotta:#D9744C; --terracotta-deep:#F2A883; --berry:#F6BFA2;
+  --sage:#9DB084; --sage-deep:#BACB9E; --ochre:#E0A85C; --soft-green:#48533A; --line:#5E4637; --tile:#4C372D;
+  --button:#AD4B28; --button-down:#8F3A1C; --good:#5A6D44; --box:#1C120E;
+  --edge:#FFFFFF38; --shade:#00000080; --mark:#5C4422; --mark-strong:#8C611B; --gold:#EDC06A; --wrong:#FFA898; --wrong-soft:#552A21; --glow:#4A2F1D;
+  color-scheme:dark;
+}
+.dark.christmas{
+  --cream:#132119; --paper:#264031; --soft:#BFCDBD;
+  --terracotta:#DB5F55; --terracotta-deep:#F6A79B; --berry:#F9C3BA;
+  --sage:#86AE8C; --sage-deep:#AED3B4; --ochre:#E5B65A; --soft-green:#345343; --line:#42604F; --tile:#34523F;
+  --button:#A92C27; --button-down:#861E1A; --good:#3A6E55; --box:#0F1B15; --glow:#2F4A33;
+}
+/* The drawings keep their own colors, as if lamplit. */
+.dark .arch,.dark .village{--terracotta:#B9532F;--terracotta-deep:#A34624;--berry:#8F3519;--sage:#6F8060;--sage-deep:#4B5B3B;--ochre:#C98B40}
+.dark.christmas .arch,.dark.christmas .village{--terracotta:#AE2F2A;--terracotta-deep:#97231F;--berry:#B23A2E;--sage:#47705A;--sage-deep:#2F5D46;--ochre:#D9A441}
+.dark .pick-one input:checked+span{background:var(--line)}
+.dark .picture{background:#F1DFC4}
+/* So do the things a game is played with: cards, tiles, flower beds, finished pictures. */
+.dark .card,.dark .garden,.dark .table,.dark .won{--ink:#43291D;--soft:#6B4E3D;--paper:#FFF9EF;--terracotta-deep:#A34624;--sage-deep:#55643F;--edge:#43291D40}
+.dark .garden,.dark .table{filter:brightness(.88)}
 
 /* ---- Little animations. Options, or the phone's Reduce Motion, turns them all off with "still" on <html>. ---- */
 .drift{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
@@ -208,6 +246,24 @@ html{overflow-x:clip}
 .still .drift{display:none}
 .still:not(.waiting) *,.still:not(.waiting) *::before,.still:not(.waiting) *::after,.still:not(.waiting) *::backdrop{animation:none!important;transition:none!important}
 
+/* ---- Pieces our games share. pieces.html shows them all. ---- */
+/* Dots for how it's going: now, hit and miss */
+.stars{display:flex;justify-content:center;gap:9px;margin:.2rem 0 .9rem}
+.stars i{width:16px;height:16px;border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 2px var(--edge)}
+.stars .now{box-shadow:inset 0 0 0 3px var(--terracotta)}
+.stars .hit{background:var(--star);box-shadow:none}
+.stars .miss{background:var(--shade);box-shadow:none}
+/* The letter keys, from play.js */
+.keys{display:grid;grid-template-columns:repeat(20,1fr);gap:5px;max-width:30rem;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.keys button{grid-column:span 2;min-width:0;height:44px;padding:0;border-radius:7px;background:var(--paper);color:var(--ink);box-shadow:0 1.5px 0 var(--shade);font:700 20px "Alegreya Sans",sans-serif}
+.keys button:active{background:var(--mark)}
+.keys .a{grid-column:2/span 2}
+.keys .z{grid-column:3/span 2}
+.keys .rub{grid-column:span 4}
+@media (min-width:44rem) and (orientation:portrait){.keys button{height:56px;font-size:24px}}
+@media (min-height:40rem) and (min-width:60rem) and (orientation:landscape){.keys button{height:54px;font-size:23px}}
+@media (max-height:30rem) and (orientation:landscape){.keys button{height:36px}}
+
 /* ---- The word search ---- */
 .back{display:inline-flex;align-items:center;min-height:48px;font-weight:700;color:var(--terracotta-deep);text-underline-offset:.25em}
 @view-transition{navigation:auto}
@@ -220,7 +276,7 @@ html{overflow-x:clip}
 .letters svg line{stroke-linecap:round;stroke-width:.78;stroke:var(--ochre);opacity:.55}
 .letters svg .found{stroke:var(--sage);opacity:.5}
 .letters button{position:relative;aspect-ratio:1;padding:0;font-size:min(1.5rem,7vw);font-size:max(min(1.5rem,7vw),5.6cqi);font-weight:700;line-height:1}
-.letters button.start{color:#fff;background:var(--terracotta-deep);border-radius:50%}
+.letters button.start{color:#fff;background:var(--button);border-radius:50%}
 .letters button.nudge{outline:3px solid var(--terracotta);outline-offset:-4px;border-radius:50%}
 .words{list-style:none;padding:0;margin:1rem 0 .4rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(6.6rem,1fr));gap:.3rem .4rem}
 .words li{border:0;justify-content:center;text-align:center;font-weight:700;font-size:1.15rem;letter-spacing:.02em}

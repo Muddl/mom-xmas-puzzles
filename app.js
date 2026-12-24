@@ -513,6 +513,33 @@
   }
 
   // ---- Options ----
+  // One of a few choices, side by side.
+  function pickOne(title, choices, chosen, pick) {
+    var box = el("fieldset", "pick-one"), row = el("div");
+    box.appendChild(el("legend", "", title));
+    choices.forEach(function (choice) {
+      var label = el("label"), dot = el("input");
+      dot.type = "radio";
+      dot.name = title;
+      dot.value = choice[0];
+      dot.checked = choice[0] === chosen;
+      dot.addEventListener("change", function () { pick(choice[0]); });
+      label.appendChild(dot);
+      label.appendChild(el("span", "", choice[1]));
+      row.appendChild(label);
+    });
+    box.appendChild(row);
+    return box;
+  }
+  function colorChoice() {
+    return pickOne("Colors", [["light", "Light"], ["dark", "Dark"], ["phone", "Same as phone"]], load("colors", "light"), function (colors) {
+      var page = document.documentElement;
+      save("colors", colors);
+      page.classList.add("changing"); // the colors melt into each other
+      if (window.wearColors) window.wearColors();
+      setTimeout(function () { page.classList.remove("changing"); }, 500);
+    });
+  }
   function showOptions() {
     var form = el("form", "ask"), field = nameField("Your name"), box = field.querySelector("input");
     box.addEventListener("input", function () { setName(box.value); });
@@ -535,7 +562,7 @@
     var how = el("button", "quiet", "How it works");
     how.type = "button";
     how.addEventListener("click", function () { showHowTo("Got it"); });
-    openSheet("Options", [form, toggle, how]);
+    openSheet("Options", [form, colorChoice(), toggle, how]);
   }
   if ($("options")) $("options").addEventListener("click", showOptions);
 
