@@ -269,7 +269,7 @@ Which film gave us “Have Yourself a Merry Little Christmas”?|Meet Me in St. 
 Who had the first big hit with “Rudolph, the Red-Nosed Reindeer”?|Gene Autry|Bing Crosby|Perry Como|Roy Rogers
 Who sang “A Holly Jolly Christmas”?|Burl Ives|Andy Williams|Dean Martin|Johnny Mathis
 Who sang “Rockin’ Around the Christmas Tree” in 1958?|Brenda Lee|Patsy Cline|Connie Francis|Peggy Lee
-Who made “The Christmas Song” a hit, with its chestnuts roasting on an open fire?|Nat King Cole|Louis Armstrong|Perry Como|Tony Bennett
+Who first sang of chestnuts roasting on an open fire?|Nat King Cole|Louis Armstrong|Perry Como|Tony Bennett
 Who had a hit with “Jingle Bell Rock” in 1957?|Bobby Helms|Buddy Holly|Bill Haley|Chuck Berry
 Who sang “Santa Baby” in 1953?|Eartha Kitt|Marilyn Monroe|Lena Horne|Rosemary Clooney
 Who sang “Last Christmas”?|Wham!|Duran Duran|The Bee Gees|Culture Club
@@ -286,7 +286,7 @@ In “Silver Bells,” where is it Christmas time?|In the city|In the country|In
 What does the Little Drummer Boy give?|A song on his drum|A lamb|A blanket|A gold coin
 In “The Gift of the Magi,” what does Della sell to buy a gift?|Her hair|Her ring|Her coat|Her piano
 Who wrote “The Gift of the Magi”?|O. Henry|Mark Twain|Edgar Allan Poe|Charles Dickens
-Which book begins with “Christmas won’t be Christmas without any presents”?|Little Women|Little House on the Prairie|A Christmas Carol|Heidi
+Which book opens with four sisters and no Christmas presents?|Little Women|Little House on the Prairie|A Christmas Carol|Heidi
 Who rules the Land of Sweets in “The Nutcracker”?|The Sugar Plum Fairy|The Snow Queen|The Mouse King|The Swan Queen
 What is the name of Scrooge’s clerk?|Bob Cratchit|Jacob Marley|Mr. Fezziwig|Oliver Twist
 Who was Scrooge’s business partner?|Jacob Marley|Bob Cratchit|David Copperfield|Mr. Fezziwig
@@ -303,14 +303,14 @@ How many Sundays are in Advent?|Four|Three|Five|Twelve
 On which date is Epiphany?|January 6|January 1|December 26|December 31
 Which queen’s husband helped make Christmas trees popular in Britain?|Victoria’s|Elizabeth II’s|Anne’s|Mary II’s
 Who tracks Santa’s sleigh every Christmas Eve?|NORAD|NASA|The Coast Guard|The Post Office
-What was the name of the girl who asked a newspaper if there was a Santa Claus?|Virginia|Carolina|Georgia|Susan
+Which girl asked a newspaper if there was a Santa Claus?|Virginia|Carolina|Georgia|Susan
 Which company first gave away the story of Rudolph, in 1939?|Montgomery Ward|Sears|Macy’s|Coca-Cola
 Who rides at the end of Macy’s Thanksgiving Day Parade?|Santa Claus|Snoopy|The mayor|Uncle Sam
 Which dancers star in the Christmas show at Radio City Music Hall?|The Rockettes|The Ziegfeld Girls|The June Taylor Dancers|The Solid Gold Dancers
 What did Snoopy decorate to win a prize in “A Charlie Brown Christmas”?|His doghouse|A tree|A sleigh|His piano
 Who wrote the music for “A Charlie Brown Christmas”?|Vince Guaraldi|Henry Mancini|Dave Brubeck|Burt Bacharach
-Who told the story in the 1966 cartoon “How the Grinch Stole Christmas!”?|Boris Karloff|Burl Ives|Fred Astaire|Vincent Price
-Where do the toys nobody wants live, in “Rudolph the Red-Nosed Reindeer”?|The Island of Misfit Toys|Toyland|The Land of Sweets|Whoville
+Who told the Grinch’s story in the 1966 cartoon?|Boris Karloff|Burl Ives|Fred Astaire|Vincent Price
+In “Rudolph” on TV, where do the unwanted toys live?|The Island of Misfit Toys|Toyland|The Land of Sweets|Whoville
 In “Miracle on 34th Street,” which store hires Kris Kringle?|Macy’s|Gimbels|Bloomingdale’s|Sears
 Who played Buddy in “Elf”?|Will Ferrell|Tim Allen|Jim Carrey|Steve Martin
 Who becomes Santa in the film “The Santa Clause”?|Tim Allen|Bill Murray|Tom Hanks|Chevy Chase
