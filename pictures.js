@@ -52,6 +52,7 @@
     bulb: dot(24, 19, 14, gold) + box(17, 31, 14, 5, green, 2) + box(19, 37, 10, 5, green, 2) + line("M20 19l4 4 4-4M24 23v8", pale, 2.5),
     tree: shape("M24 4l10 13h-5l8 10h-5l8 11H8l8-11h-5l8-10h-5z", green) + box(21, 38, 6, 7, red) + dot(24, 6, 4, gold) + dot(21, 24, 2.4, red) + dot(28, 32, 2.4, gold) + dot(18, 34, 2.4, red),
     pair: box(17, 15, 27, 29, mid, 4) + box(15, 13, 27, 29, gold, 4) + box(6, 6, 27, 29, mid, 4) + box(4, 4, 27, 29, pale, 4) + heartAt(17.5, 18.5, 1.2),
+    little: [[0, 0], [1, 0], [2, 0], [0, 1], [2, 1], [0, 2], [1, 2], [2, 2]].map(function (at, i) { return box(5 + at[0] * 13.5, 5 + at[1] * 13.5, 11.5, 11.5, i === 2 ? red : i % 3 ? pale : gold, 3); }).join("") + line("M18.5 24.2h11", green, 3),
     cards: '<g transform="rotate(-14 20 26)">' + box(6, 9, 22, 31, green, 4) + "</g>" + '<g transform="rotate(10 28 24)">' + box(19, 8, 22, 31, pale, 4) + heartAt(30, 23, 1.2) + "</g>",
     balloon: shape("M24 4c9 0 14 6 14 14S30 34 24 34 10 26 10 18 15 4 24 4z", red) + shape("M21 37l3-4 3 4z", red) + line("M24 37c-4 3 4 5 0 8", green, 2.5) + line("M17 16c0-3 2-5 5-6", pale, 2.5),
     solitaire: box(4, 6, 18, 25, green, 3) + box(26, 6, 18, 25, pale, 3) + heartAt(35, 18, 1) + line("M9 13h8M9 18h8M9 23h8", gold, 2.5) + box(12, 36, 24, 6, gold, 3),

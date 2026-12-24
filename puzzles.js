@@ -33,7 +33,9 @@ window.APP = {
     "12-24": "Christmas Word Search",
     "12-25": "Jigsaw Puzzle",
     "12-26": "Matching Tiles",
-    "12-27": "Solitaire"
+    "12-27": "Solitaire",
+    "12-28": "Little Crossword",
+    "12-29": "Hidden Pictures"
   },
 
   // The drawing on each menu (see pictures.js for the names, or use an emoji).
@@ -82,6 +84,10 @@ window.APP = {
       time: "As long as you like", level: "Gentle",
       about: "Google’s Santa Tracker, with little games and a map of the sleigh on Christmas Eve.",
       tip: "Tap Play to begin." },
+
+    { name: "Little Crossword", group: "Words", picture: "little", url: "crossword.html",
+      time: "5 minutes", level: "Gentle",
+      about: "Made just for you. A small crossword with friendly clues, and a new one every day." },
 
     { name: "Connections", group: "Words", picture: "groups",
       url: "https://www.nytimes.com/games/connections",

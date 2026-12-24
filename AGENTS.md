@@ -35,6 +35,7 @@ a server.
 | `flower-beds.html`, `flower-beds.css`, `flower-beds.js` | Flower Beds, the daily logic puzzle. Every garden has one answer, and never needs a guess |
 | `hidden-pictures.html`, `hidden-pictures.css`, `hidden-pictures.js` | Hidden Pictures. The pictures are drawn in letters at the top of the script, and a test checks each can be worked out from its numbers |
 | `tiles.html`, `tiles.css`, `tiles.js` | Matching Tiles, like mahjong solitaire. Each picture is on exactly two tiles, and that is why nobody can get stuck |
+| `crossword.html`, `crossword.css`, `crossword.js`, `crossword-words.js` | Little Crossword. The words and clues are in their own file, and a new grid is filled from them each day |
 | `sw.js` | Offline use |
 | `tests/` | `app.spec.mjs` is the whole suite |
 
@@ -43,7 +44,7 @@ a server.
 - Everything comes from the calendar date on the device, so there's no list of dates to run out.
 - **Today's pick** comes from a list with each menu's puzzles spread evenly through it, and the day's number chooses the
   place. Adding or removing a puzzle therefore changes the picks from then on. `specialDays` overrides it on a given
-  date. December 24 to 27 are set to our own games, so the first days are gentle and free of ads.
+  date. December 24 to 29 are set to our own games, so the first days are gentle and free of ads.
 - `daily: false` marks a puzzle that isn't the same for everyone each day. It's never today's pick.
 - **Our own games** make random numbers from the date (`daily.from`), so everyone gets the same one. Changing the numbers
   fed to it, the word list, or the dealing rules changes that day's puzzle, so people who haven't updated yet would get
@@ -56,7 +57,7 @@ a server.
 - It follows `christmasLook` in `puzzles.js`: December 1 to January 6, every year. `look.js` puts the class `christmas`
   on the page, and `styles.css` does the rest.
 - Puzzles marked `christmas: true` only show while it's on, and `christmas: false` only while it's off. The Christmas
-  pictures in the jigsaw, Hidden Pictures and Matching Tiles do the same.
+  pictures in the jigsaw, Hidden Pictures and Matching Tiles do the same, and so do the Christmas words in Little Crossword.
 - The Home Screen icon is one design all year, because iPhones seem to keep the one from the day it was added.
 
 ## Things that will catch you out
@@ -64,10 +65,10 @@ a server.
 - **A new file has to be listed in `sw.js`,** or it won't work offline. No version number needs changing.
 - **Old and new files can mix.** On a slow connection right after an update, a device may use a saved copy of one file
   with a new copy of another. Scripts have to cope with an older neighbor. There are tests for it. It's also why the
-  word search, Flower Beds, Hidden Pictures and Matching Tiles each carry the same few lines for getting back to today's
-  puzzle, rather than sharing them: a new game file would break beside an old `daily.js`.
+  word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword each carry the same few lines for getting
+  back to today's puzzle, rather than sharing them: a new game file would break beside an old `daily.js`.
 - **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-freecell`, `cards-peaks`,
-  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `favorites`, `added`, `finished`, `name`, `animations`, `welcomed` and
+  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `favorites`, `added`, `finished`, `name`, `animations`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
 - **Text follows the size set on the phone,** up to about double. Use `rem` for text, and expect lines to wrap.
