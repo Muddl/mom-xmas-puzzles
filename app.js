@@ -125,7 +125,13 @@
       pile.forEach(function (p, i) { mixed.push({ puzzle: p, place: (i + (n + .5) / groups.length) / pile.length }); });
     });
     mixed.sort(function (a, b) { return a.place - b.place; });
-    return mixed.length ? mixed.map(function (m) { return m.puzzle; }) : puzzles;
+    // Where two of a kind still meet, the next one of another kind goes between them.
+    var list = [];
+    while (mixed.length) {
+      var last = list[list.length - 1], other = mixed.filter(function (m) { return !last || m.puzzle.group !== last.group; })[0] || mixed[0];
+      list.push(mixed.splice(mixed.indexOf(other), 1)[0].puzzle);
+    }
+    return list.length ? list : puzzles;
   }
   var skipped = 0;
   var shownDay = null;

@@ -14,9 +14,9 @@ on a phone or tablet like any other app.
 
 - **A puzzle for today.** A new pick waits at the top each day, the same for everyone, and the kind of puzzle changes
   from day to day.
-- **Seven games of its own**, with no ads, that work offline: Solitaire, FreeCell, Tri Peaks, a jigsaw, a word search,
-  a logic puzzle called Flower Beds, and Hidden Pictures, where numbers say which squares to fill until a picture
-  appears. The word search has Christmas words in season, and a new theme each day the rest of the year.
+- **Eight games of its own**, with no ads, that work offline: Solitaire, FreeCell, Tri Peaks, a jigsaw, a word search,
+  a logic puzzle called Flower Beds, Hidden Pictures, where numbers say which squares to fill until a picture appears,
+  and Matching Tiles, a mahjong solitaire with little drawings that nobody can get stuck in. The word search has Christmas words in season, and a new theme each day the rest of the year.
 - **About two dozen more around the web.** They're good free ones, and each says which website it opens.
 - **A daily game to compare.** Each of its own games starts with one that's the same for everyone that day, and the
   result can be shared without giving anything away.

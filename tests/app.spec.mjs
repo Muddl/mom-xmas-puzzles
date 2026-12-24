@@ -1110,7 +1110,7 @@ test.describe("Large text in the phone's settings", () => {
         expect(await sticksOut(page)).toEqual([]);
         await done(page);
       });
-      for (const address of ["word-search.html", "flower-beds.html", "hidden-pictures.html", "cards.html?game=solitaire", "jigsaw.html"]) {
+      for (const address of ["word-search.html", "flower-beds.html", "hidden-pictures.html", "tiles.html", "cards.html?game=solitaire", "jigsaw.html"]) {
         await step(page, `${address.split(".")[0]} fits`, async () => {
           await page.goto(address);
           await settled(page);
@@ -1288,7 +1288,7 @@ for (const [look, day] of [["Christmas look", "2026-12-24T10:00:00-05:00"], ["ev
         for (const [way, w, h] of [["upright", width, height], ["sideways", height, width]]) {
           await page.setViewportSize({ width: w, height: h });
           await step(page, `${size}, ${way}: the menus and both games fit (${look})`, async () => {
-            for (const address of ["./", "word-search.html", "jigsaw.html", "flower-beds.html", "hidden-pictures.html"]) {
+            for (const address of ["./", "word-search.html", "jigsaw.html", "flower-beds.html", "hidden-pictures.html", "tiles.html"]) {
               await page.goto(address);
               expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), address).toBeLessThanOrEqual(0);
               if (address === "./") continue;
@@ -1653,6 +1653,129 @@ test("Every garden is fair", async ({ page }) => {
   });
 });
 
+// ---- Matching Tiles ----
+// What can be seen on the table: { name, at, free }. Tiles on their way out have no data-cell.
+const tiles = (page) => page.locator("#table [data-cell]:visible").evaluateAll((all) => all.map((b) => {
+  const [name, ...rest] = b.getAttribute("aria-label").split(", ");
+  return { name, at: b.dataset.cell, free: !rest.includes("held in") };
+}));
+const tileAt = (page, at) => page.locator(`#table [data-cell="${at}"]`);
+const matching = (all) => {
+  const free = all.filter((t) => t.free);
+  for (const a of free) for (const b of free) if (a !== b && a.name === b.name) return [a, b];
+};
+
+test("Matching Tiles", { tag: "@tablet" }, async ({ page }) => {
+  await page.addInitScript(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
+  await at(page, "2026-12-28T10:00:00-05:00");
+  await page.goto("./");
+  await tile(page, "Pictures and places").click();
+  await follow(page, sheet(page).getByRole("link", { name: "Play Matching Tiles" }));
+  await settled(page);
+  const pairs = Number(/^(\d+) pairs to go\.$/.exec(await page.locator("#say").textContent())[1]);
+  await step(page, "The tiles are all on the screen", async () => {
+    for (const box of await page.locator("#table button:visible").evaluateAll((all) => all.map((b) => b.getBoundingClientRect().toJSON()))) {
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(page.viewportSize().width);
+      expect(box.bottom).toBeLessThanOrEqual(page.viewportSize().height);
+      expect(box.width).toBeGreaterThanOrEqual(44);
+    }
+  });
+  await step(page, "One with tiles on both sides says it's held in", async () => {
+    await tileAt(page, (await tiles(page)).find((t) => !t.free).at).click();
+    await expect(page.locator("#say")).toContainText("held in");
+    await expect(page.locator("#table .chosen")).toHaveCount(0);
+  });
+  await step(page, "Two different ones don't go, and the second is the one picked", async () => {
+    const free = (await tiles(page)).filter((t) => t.free), other = free.find((t) => t.name !== free[0].name);
+    await tileAt(page, free[0].at).click();
+    await tileAt(page, other.at).click();
+    await expect(page.locator("#table .chosen")).toHaveAttribute("data-cell", other.at);
+    await tileAt(page, other.at).click();
+    await expect(page.locator("#table .chosen")).toHaveCount(0);
+    await expect(page.locator("#say")).toHaveText(`${pairs} pairs to go.`);
+  });
+  await step(page, "Two the same are cleared", async () => {
+    const two = matching(await tiles(page));
+    for (const t of two) await tileAt(page, t.at).click();
+    await expect(page.locator("#say")).toHaveText(`${pairs - 1} pairs to go.`);
+    expect((await tiles(page)).some((t) => t.name === two[0].name)).toBe(false);
+  });
+  await step(page, "A hint shows two that match", async () => {
+    await button(page, "Give me a hint").click();
+    const two = page.locator("#table .nudge");
+    await expect(two).toHaveCount(2);
+    const names = await two.evaluateAll((all) => all.map((b) => b.getAttribute("aria-label").split(",")[0]));
+    expect(names[0]).toBe(names[1]);
+  });
+  const before = await tiles(page);
+  await page.reload();
+  await step(page, "The tiles are just as she left them", async () => expect(await tiles(page)).toEqual(before));
+  await step(page, "Clearing the rest finishes it", async () => {
+    for (let n = pairs - 1; n > 0; n--) for (const t of matching(await tiles(page))) await tileAt(page, t.at).click();
+    await expect(page.locator("#say strong")).toHaveText("You cleared every tile! Merry Christmas, Amy.");
+    await button(page, "Share how it went").click();
+    expect((await page.evaluate(() => window.shared)).text).toMatch(new RegExp(`^Matching Tiles, Dec 28\\n.+\\nAll ${pairs} pairs, 1 hint\\nhttps?:.+tiles\\.html$`, "u"));
+  });
+  await page.reload();
+  await step(page, "The note is still there when she comes back", () => expect(page.locator("#say strong")).toContainText("You cleared every tile!"));
+  await step(page, "There are always more tiles", async () => {
+    await button(page, "New tiles").click();
+    await expect(page.locator("#day")).toHaveText("An extra one");
+    await expect(page.locator("#table button:visible").first()).toBeVisible();
+  });
+  await page.goto("./");
+  await tile(page, "Pictures and places").click();
+  await step(page, "The menu remembers she finished today's", () => expect(sheet(page).locator(".puzzle").filter({ hasText: "Matching Tiles" })).toContainText("Finished today"));
+});
+
+test("Going back to today's tiles", async ({ page }) => {
+  await at(page, "2026-12-26T10:00:00-05:00");
+  await page.goto("tiles.html");
+  for (const t of matching(await tiles(page))) await tileAt(page, t.at).click();
+  const todays = await tiles(page);
+  await step(page, "A new one is only one tap from today's again, even after leaving", async () => {
+    await button(page, "New tiles").click();
+    await expect(page.locator("#day")).toHaveText("An extra one");
+    await page.reload();
+    await button(page, "Today’s tiles").click();
+    await expect(page.locator("#day")).toHaveText(/^Today’s/);
+    expect(await tiles(page)).toEqual(todays);
+  });
+});
+
+for (const [season, day] of [["at Christmas", "2026-12-28"], ["in spring", "2027-04-03"]]) {
+  test(`Nobody can get stuck in Matching Tiles ${season}`, async ({ page }) => {
+    await at(page, `${day}T10:00:00-05:00`);
+    await alreadyFinished(page, "tiles.html");
+    await page.goto("tiles.html");
+    await step(page, "Twenty tables, cleared in any old order", async () => {
+      // Played inside the page, because it's more than a thousand taps.
+      const played = await page.evaluate(() => {
+        const results = [], see = () => [...document.querySelectorAll("#table [data-cell]:not([hidden])")];
+        for (let i = 0; i < 20; i++) {
+          const pairs = parseInt(document.getElementById("say").textContent, 10), cleared = [];
+          for (;;) {
+            const free = see().filter((b) => !b.classList.contains("held")), name = (b) => b.getAttribute("aria-label").split(",")[0];
+            const twos = free.flatMap((a, i) => free.slice(i + 1).filter((b) => name(a) === name(b)).map((b) => [a, b]));
+            if (!twos.length) break;
+            const two = twos[Math.floor(Math.random() * twos.length)];
+            cleared.push(name(two[0]));
+            two.forEach((b) => b.click());
+          }
+          results.push({ pairs, cleared: new Set(cleared).size, left: see().length });
+          document.getElementById("next").click();
+        }
+        return results;
+      });
+      for (const { pairs, cleared, left } of played) {
+        expect(left).toBe(0);
+        expect(cleared).toBe(pairs); // every picture was on exactly two tiles
+      }
+    });
+  });
+}
+
 test("The jigsaw picture changes every day at Christmas", async ({ page }) => {
   const seen = [];
   for (const [day, about] of [["24", /Santa/], ["25", /by the fire/], ["26"], ["27"], ["28"], ["29"]]) {
@@ -1754,17 +1877,18 @@ test.describe("Games on other websites", { tag: "@tablet" }, () => {
 
 // ---- The same puzzle for everyone each day, and finishing it ----
 test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
-  const GAMES = ["word-search.html", "jigsaw.html", "flower-beds.html", "hidden-pictures.html", "cards.html?game=solitaire", "cards.html?game=freecell", "cards.html?game=peaks"];
+  const GAMES = ["word-search.html", "jigsaw.html", "flower-beds.html", "hidden-pictures.html", "tiles.html", "cards.html?game=solitaire", "cards.html?game=freecell", "cards.html?game=peaks"];
   // What is on the table, however the page keeps it.
   const dealt = async (page, address) => {
     await page.goto(address);
-    await expect(page.locator("#letters button, .piece, .card:visible, #garden button, #board button").first()).toBeVisible();
+    await expect(page.locator("#letters button, .piece, .card:visible, #garden button, #board button, #table button:visible").first()).toBeVisible();
     return page.evaluate(() => {
       const saved = (key) => JSON.parse(localStorage.getItem(key));
       const which = new URLSearchParams(location.search).get("game");
       if (which) { const { state } = saved("cards-" + which); return JSON.stringify([state.cols, state.stock, state.peaks]); }
       if (document.querySelector(".piece")) { const j = saved("jigsaw"), g = j.games[j.picture + "-" + j.count]; return JSON.stringify([j.picture, g.tray, g.bumps]); }
       if (document.getElementById("garden")) return [...document.querySelectorAll("#garden button")].map((b) => b.className).join();
+      if (document.getElementById("table")) return [...document.querySelectorAll("#table button")].map((b) => b.getAttribute("aria-label")).join();
       if (document.getElementById("board")) return document.getElementById("board").textContent;
       return document.getElementById("letters").textContent;
     });
@@ -2048,7 +2172,7 @@ test("Games caught halfway through an update", async ({ page }) => {
 });
 
 // On a small phone these pages scroll, and the button for a new one is at the bottom.
-for (const address of ["word-search.html", "jigsaw.html", "flower-beds.html", "hidden-pictures.html"]) {
+for (const address of ["word-search.html", "jigsaw.html", "flower-beds.html", "hidden-pictures.html", "tiles.html"]) {
   test(`A new one starts at the top of the page, in ${address.split(".")[0]}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 553 });
     await page.goto(address);
@@ -2118,7 +2242,7 @@ test("Ready to install", async ({ page, request }) => {
 test("Only this site's own files can run", async ({ page }) => {
   const blocked = [];
   page.on("console", (m) => { if (/Content.Security.Policy/i.test(m.text())) blocked.push(m.text()); });
-  for (const address of ["./", "word-search.html", "jigsaw.html", "flower-beds.html", "hidden-pictures.html", "cards.html?game=solitaire", "404.html"]) {
+  for (const address of ["./", "word-search.html", "jigsaw.html", "flower-beds.html", "hidden-pictures.html", "tiles.html", "cards.html?game=solitaire", "404.html"]) {
     await step(page, `${address}: everything of ours loads, and a stranger's script doesn't`, async () => {
       await page.goto(address);
       await page.waitForTimeout(500);
@@ -2158,7 +2282,7 @@ test("Using the app sends nothing anywhere", async ({ page, baseURL }) => {
   const elsewhere = [];
   page.on("request", (r) => { if (!r.url().startsWith("data:") && new URL(r.url()).origin !== new URL(baseURL).origin || r.method() !== "GET") elsewhere.push(r.url()); });
   await step(page, "Every request is for one of the app's own files", async () => {
-    for (const address of ["./", "word-search.html", "jigsaw.html", "flower-beds.html", "hidden-pictures.html", "cards.html?game=freecell"]) { await page.goto(address); await page.waitForTimeout(400); }
+    for (const address of ["./", "word-search.html", "jigsaw.html", "flower-beds.html", "hidden-pictures.html", "tiles.html", "cards.html?game=freecell"]) { await page.goto(address); await page.waitForTimeout(400); }
     expect(elsewhere).toEqual([]);
   });
 });
@@ -2194,7 +2318,7 @@ test("Large text and small phones", async ({ page }) => {
     const title = page.locator("#sheet-title");
     expect(await title.evaluate((t) => t.scrollWidth - t.clientWidth), "the title clears the Done button").toBeLessThanOrEqual(0);
   });
-  for (const [game, address] of [["the word search", "word-search.html"], ["Solitaire", "cards.html?game=solitaire"], ["FreeCell", "cards.html?game=freecell"], ["Tri Peaks", "cards.html?game=peaks"], ["the jigsaw", "jigsaw.html"], ["Flower Beds", "flower-beds.html"], ["Hidden Pictures", "hidden-pictures.html"]]) {
+  for (const [game, address] of [["the word search", "word-search.html"], ["Solitaire", "cards.html?game=solitaire"], ["FreeCell", "cards.html?game=freecell"], ["Tri Peaks", "cards.html?game=peaks"], ["the jigsaw", "jigsaw.html"], ["Flower Beds", "flower-beds.html"], ["Hidden Pictures", "hidden-pictures.html"], ["Matching Tiles", "tiles.html"]]) {
     await page.goto(address);
     await page.evaluate(() => { document.documentElement.style.font = "28px sans-serif"; });
     await step(page, `So does ${game}`, async () => expect(await spill()).toBeLessThanOrEqual(0));
@@ -2223,6 +2347,8 @@ test.describe("Offline", () => {
     await step(page, "So does Flower Beds", () => expect(page.locator("#garden button")).toHaveCount(64));
     await go("hidden-pictures.html");
     await step(page, "And Hidden Pictures", () => expect(page.locator("#board button")).toHaveCount(81));
+    await go("tiles.html");
+    await step(page, "And Matching Tiles", () => expect(page.locator("#table button:visible").first()).toBeVisible());
     await go("cards.html?game=peaks");
     await step(page, "So do the card games", () => expect(page.locator(".card:visible")).toHaveCount(52));
     await go("jigsaw.html");
