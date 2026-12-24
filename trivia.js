@@ -5,7 +5,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var festive = /set=christmas/.test(location.search), NAME = festive ? "Christmas Trivia" : "Trivia";
   document.title = document.querySelector("h1").textContent = NAME;
-  var ALL = (festive ? window.TRIVIA_CHRISTMAS : window.TRIVIA).trim().split("\n").map(function (line) { return line.split("|"); });
+  var SET = festive ? "TRIVIA_CHRISTMAS" : "TRIVIA", MORE = 20813; // the day the newer questions join in
+  var ALL = (window[SET].trim() + (window.daily.today < MORE ? "" : window[SET + "_MORE"] || "")).trim().split("\n").map(function (line) { return line.split("|"); });
 
   // answers: what was picked for each question so far, as a place in its line, so 1 is the right one.
   var game = window.play({ key: festive ? "trivia-christmas" : "trivia", url: "trivia.html" + (festive ? "?set=christmas" : ""),

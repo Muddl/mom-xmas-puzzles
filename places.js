@@ -1,6 +1,7 @@
 // Pin the Place: six places a day to find on a map, first in the United States and then round the world.
 (function () {
   "use strict";
+  var MORE = 20813; // the day the newer places join in
   var MANY = 6, NEAR = { us: [75, 220], world: [400, 1100] }; // miles that count as spot on, and as close
   var $ = function (id) { return document.getElementById(id); };
   // miles: how far off each pin was, so far.
@@ -18,7 +19,7 @@
   }
   // The next few of a list, so nowhere is asked again until everywhere has been.
   function take(name, many, more) {
-    var all = window[name].trim().split("\n"), sets = Math.floor(all.length / many), turn = game.turn();
+    var all = (window[name].trim() + (game.state.day < MORE ? "" : window[name + "_MORE"] || "")).trim().split("\n"), sets = Math.floor(all.length / many), turn = game.turn();
     return shuffle(all, window.daily.from(Math.floor(turn / sets) + 1200 + more)).slice(turn % sets * many, (turn % sets + 1) * many)
       .map(function (line) {
         var part = line.split("|");

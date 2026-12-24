@@ -128,6 +128,168 @@ the Taj Mahal|India|27.18|78.04
 Machu Picchu|Peru|-13.16|-72.55
 Uluru|Australia|-25.35|131.04
 `;
+// More of both, played from December 26, 2026, so nobody's places changed on Christmas Eve.
+window.PLACES_MORE = `
+San Jose|California|37.34|-121.89
+Sacramento|California|38.58|-121.49
+Fresno|California|36.75|-119.77
+Santa Barbara|California|34.42|-119.7
+Palm Springs|California|33.83|-116.55
+Monterey|California|36.6|-121.89
+Spokane|Washington|47.66|-117.43
+Eugene|Oregon|44.05|-123.09
+Bend|Oregon|44.06|-121.32
+Flagstaff|Arizona|35.2|-111.65
+Yuma|Arizona|32.73|-114.62
+Albuquerque|New Mexico|35.08|-106.65
+Roswell|New Mexico|33.39|-104.52
+Colorado Springs|Colorado|38.83|-104.82
+Aspen|Colorado|39.19|-106.82
+Cheyenne|Wyoming|41.14|-104.82
+Casper|Wyoming|42.87|-106.31
+Helena|Montana|46.59|-112.04
+Missoula|Montana|46.87|-113.99
+Bozeman|Montana|45.68|-111.04
+Idaho Falls|Idaho|43.47|-112.03
+Moab|Utah|38.57|-109.55
+Bismarck|North Dakota|46.81|-100.78
+Rapid City|South Dakota|44.08|-103.23
+Lincoln|Nebraska|40.8|-96.67
+Topeka|Kansas|39.05|-95.68
+Dodge City|Kansas|37.75|-100.02
+Austin|Texas|30.27|-97.74
+Amarillo|Texas|35.22|-101.83
+Lubbock|Texas|33.58|-101.86
+Corpus Christi|Texas|27.8|-97.4
+Laredo|Texas|27.51|-99.51
+Waco|Texas|31.55|-97.15
+Shreveport|Louisiana|32.53|-93.75
+Baton Rouge|Louisiana|30.44|-91.19
+Hot Springs|Arkansas|34.5|-93.06
+Fayetteville|Arkansas|36.06|-94.16
+Hannibal|Missouri|39.71|-91.36
+Cedar Rapids|Iowa|42.01|-91.64
+Madison|Wisconsin|43.07|-89.4
+Springfield|Illinois|39.8|-89.64
+Peoria|Illinois|40.69|-89.59
+Grand Rapids|Michigan|42.96|-85.67
+Traverse City|Michigan|44.76|-85.62
+Marquette|Michigan|46.54|-87.4
+Fort Wayne|Indiana|41.13|-85.13
+Toledo|Ohio|41.66|-83.56
+Columbus|Ohio|39.96|-83
+Lexington|Kentucky|37.99|-84.48
+Paducah|Kentucky|37.08|-88.6
+Knoxville|Tennessee|35.96|-83.92
+Chattanooga|Tennessee|35.05|-85.31
+Gatlinburg|Tennessee|35.71|-83.51
+Jackson|Mississippi|32.3|-90.18
+Biloxi|Mississippi|30.4|-88.89
+Natchez|Mississippi|31.56|-91.4
+Tupelo|Mississippi|34.26|-88.7
+Montgomery|Alabama|32.37|-86.3
+Huntsville|Alabama|34.73|-86.59
+Augusta|Georgia|33.47|-81.97
+Macon|Georgia|32.84|-83.63
+Athens|Georgia|33.96|-83.38
+Myrtle Beach|South Carolina|33.69|-78.89
+Greenville|South Carolina|34.85|-82.39
+Raleigh|North Carolina|35.77|-78.64
+Wilmington|North Carolina|34.23|-77.94
+Norfolk|Virginia|36.85|-76.29
+Roanoke|Virginia|37.27|-79.94
+Baltimore|Maryland|39.29|-76.61
+Ocean City|Maryland|38.34|-75.08
+Atlantic City|New Jersey|39.36|-74.42
+Gettysburg|Pennsylvania|39.83|-77.23
+Hershey|Pennsylvania|40.29|-76.65
+Erie|Pennsylvania|42.13|-80.09
+Scranton|Pennsylvania|41.41|-75.66
+Albany|New York|42.65|-73.76
+Buffalo|New York|42.89|-78.88
+Syracuse|New York|43.05|-76.15
+Lake Placid|New York|44.28|-73.98
+Hartford|Connecticut|41.76|-72.69
+Providence|Rhode Island|41.82|-71.41
+Salem|Massachusetts|42.52|-70.9
+Bangor|Maine|44.8|-68.78
+Concord|New Hampshire|43.21|-71.54
+Montpelier|Vermont|44.26|-72.58
+Tallahassee|Florida|30.44|-84.28
+Jacksonville|Florida|30.33|-81.66
+Pensacola|Florida|30.42|-87.22
+St. Augustine|Florida|29.89|-81.31
+Naples|Florida|26.14|-81.8
+`;
+window.PLACES_WORLD_MORE = `
+Glasgow|Scotland|55.87|-4.26
+Liverpool|England|53.41|-2.98
+Cardiff|Wales|51.48|-3.18
+Belfast|Northern Ireland|54.6|-5.93
+Nice|France|43.7|7.27
+Bordeaux|France|44.84|-0.58
+Marseille|France|43.3|5.38
+Seville|Spain|37.38|-5.97
+Porto|Portugal|41.15|-8.61
+Naples|Italy|40.85|14.27
+Florence|Italy|43.78|11.25
+Milan|Italy|45.46|9.19
+Palermo|Italy|38.13|13.34
+Munich|Germany|48.14|11.58
+Hamburg|Germany|53.55|9.99
+Brussels|Belgium|50.85|4.35
+Zurich|Switzerland|47.37|8.55
+Salzburg|Austria|47.8|13.04
+Bergen|Norway|60.39|5.32
+Krakow|Poland|50.06|19.94
+Dubrovnik|Croatia|42.64|18.11
+Belgrade|Serbia|44.8|20.47
+Bucharest|Romania|44.43|26.11
+Sofia|Bulgaria|42.7|23.32
+Riga|Latvia|56.95|24.11
+Istanbul|Turkey|41.01|28.95
+Amman|Jordan|31.96|35.95
+Casablanca|Morocco|33.59|-7.61
+Tunis|Tunisia|36.82|10.17
+Dakar|Senegal|14.69|-17.44
+Accra|Ghana|5.56|-0.2
+Addis Ababa|Ethiopia|9.02|38.75
+Johannesburg|South Africa|-26.2|28.04
+New Delhi|India|28.64|77.22
+Colombo|Sri Lanka|6.94|79.85
+Karachi|Pakistan|24.86|67.01
+Ho Chi Minh City|Vietnam|10.82|106.63
+Kuala Lumpur|Malaysia|3.14|101.69
+Jakarta|Indonesia|-6.21|106.85
+Hong Kong|China|22.28|114.17
+Taipei|Taiwan|25.05|121.53
+Osaka|Japan|34.69|135.5
+Melbourne|Australia|-37.81|144.96
+Brisbane|Australia|-27.47|153.03
+Darwin|Australia|-12.46|130.84
+Wellington|New Zealand|-41.29|174.78
+Christchurch|New Zealand|-43.53|172.63
+Calgary|Canada|51.05|-114.09
+Winnipeg|Canada|49.88|-97.15
+Montreal|Canada|45.51|-73.59
+Halifax|Canada|44.65|-63.57
+Quebec City|Canada|46.81|-71.21
+Cancun|Mexico|21.17|-86.85
+Acapulco|Mexico|16.85|-99.91
+Kingston|Jamaica|18|-76.79
+San Juan|Puerto Rico|18.47|-66.11
+San Jose|Costa Rica|9.93|-84.08
+Caracas|Venezuela|10.49|-66.88
+São Paulo|Brazil|-23.55|-46.64
+Montevideo|Uruguay|-34.9|-56.19
+La Paz|Bolivia|-16.5|-68.15
+Cartagena|Colombia|10.4|-75.51
+Punta Arenas|Chile|-53.15|-70.91
+Nuuk|Greenland|64.18|-51.72
+Galway|Ireland|53.27|-9.05
+Thessaloniki|Greece|40.64|22.93
+Ulaanbaatar|Mongolia|47.91|106.88
+`;
 // Real towns with Christmas in their names.
 window.PLACES_CHRISTMAS = `
 Santa Claus|Indiana|38.12|-86.91

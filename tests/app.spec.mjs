@@ -2729,7 +2729,7 @@ test("Pin the Place", { tag: "@tablet" }, async ({ page }) => {
   await page.goto("./");
   await tile(page, "Pictures and places").click();
   await follow(page, sheet(page).getByRole("link", { name: "Play Pin the Place" }));
-  const board = page.locator("#board"), tells = page.locator("#tell"), all = ["PLACES", "PLACES_WORLD", "PLACES_CHRISTMAS"].flatMap((name) => placesIn(name).map((p) => [...p, name === "PLACES_WORLD" ? "world" : "us"]));
+  const board = page.locator("#board"), tells = page.locator("#tell"), all = ["PLACES", "PLACES_MORE", "PLACES_CHRISTMAS", "PLACES_WORLD", "PLACES_WORLD_MORE"].flatMap((name) => placesIn(name).map((p) => [...p, name.includes("WORLD") ? "world" : "us"]));
   // Taps where a place is on the map, as much of it as is showing.
   const tapPlace = async () => {
     await settled(page);
@@ -2793,7 +2793,7 @@ test("Pin the Place", { tag: "@tablet" }, async ({ page }) => {
 
 test("Every place is on its map, on land, and asked before any comes round again", async ({ page }) => {
   await page.goto("places.html");
-  for (const [name, map, count] of [["PLACES", "us", 66], ["PLACES_CHRISTMAS", "us", 15], ["PLACES_WORLD", "world", 57]]) await step(page, `${name}: ${count} places`, async () => {
+  for (const [name, map, count] of [["PLACES", "us", 66], ["PLACES_MORE", "us", 90], ["PLACES_CHRISTMAS", "us", 15], ["PLACES_WORLD", "world", 57], ["PLACES_WORLD_MORE", "world", 67]]) await step(page, `${name}: ${count} places`, async () => {
     const places = placesIn(name);
     expect(new Set(places.map((p) => p[0])).size).toBe(count);
     const lost = await page.evaluate(([map, places]) => {
@@ -2816,7 +2816,7 @@ const TRIVIA = readFileSync(new URL("../trivia-questions.js", import.meta.url), 
 const questionsIn = (name) => TRIVIA.split(`window.${name} = \``)[1].split("`")[0].trim().split("\n").map((line) => line.split("|"));
 
 test("Trivia", { tag: "@tablet" }, async ({ page }) => {
-  const all = new Map(questionsIn("TRIVIA_CHRISTMAS").map(([question, ...answers]) => [question, answers]));
+  const all = new Map([...questionsIn("TRIVIA_CHRISTMAS"), ...questionsIn("TRIVIA_CHRISTMAS_MORE")].map(([question, ...answers]) => [question, answers]));
   const answers = page.locator("#answers button"), asked = () => page.locator("#question").textContent();
   const pick = async (isRight) => {
     const right = all.get(await asked())[0];
@@ -2875,7 +2875,7 @@ test("Trivia", { tag: "@tablet" }, async ({ page }) => {
 test("The longest trivia questions fit on a small tablet held sideways", async ({ page }) => {
   await page.setViewportSize({ width: 960, height: 600 });
   await page.goto("trivia.html");
-  for (const [question, ...answers] of questionsIn("TRIVIA").concat(questionsIn("TRIVIA_CHRISTMAS")).sort((a, b) => b[0].length - a[0].length).slice(0, 6)) {
+  for (const [question, ...answers] of ["TRIVIA", "TRIVIA_MORE", "TRIVIA_CHRISTMAS", "TRIVIA_CHRISTMAS_MORE"].flatMap(questionsIn).sort((a, b) => b[0].length - a[0].length).slice(0, 6)) {
     await page.evaluate(([question, answers]) => {
       document.getElementById("question").textContent = question;
       document.querySelectorAll("#answers button").forEach((b, i) => { b.textContent = answers[i]; });
@@ -2885,24 +2885,35 @@ test("The longest trivia questions fit on a small tablet held sideways", async (
 });
 
 test("Every trivia question is asked before one comes round again", async ({ page }) => {
+  test.slow();
   for (const name of ["TRIVIA", "TRIVIA_CHRISTMAS"]) await step(page, `${name}: a question and four different answers on every line`, () => {
-    const all = questionsIn(name);
+    const all = [...questionsIn(name), ...questionsIn(name + "_MORE")];
     expect(all.filter((line) => line.length !== 5 || new Set(line).size !== 5 || line.some((part) => part !== part.trim() || !part))).toEqual([]);
     expect(new Set(all.map(([question]) => question)).size).toBe(all.length);
   });
-  await step(page, "Nine days of Christmas questions, all different", async () => {
-    const asked = [];
-    for (let day = 0; day < 9; day++) {
-      await at(page, Date.UTC(2026, 11, 12 + day, 17));
-      await page.goto("trivia.html?set=christmas");
+  for (const [address, name, from] of [["trivia.html?set=christmas", "TRIVIA_CHRISTMAS", "2027-12-02"], ["trivia.html", "TRIVIA", "2027-02-01"]]) await step(page, `${address}: all different until every one has been asked`, async () => {
+    const days = Math.floor((questionsIn(name).length + questionsIn(name + "_MORE").length) / 7), asked = [];
+    const start = Math.ceil(Date.parse(from) / 864e5 / days) * days; // when a round of them starts
+    for (let day = 0; day < days; day++) {
+      await at(page, (start + day) * 864e5 + 17 * 36e5);
+      await page.goto(address);
       for (let i = 0; i < 7; i++) {
         asked.push(await page.locator("#question").textContent());
         await page.locator("#answers button").first().evaluate((b) => b.click());
         await page.locator("#on").evaluate((b) => b.click());
       }
     }
-    expect(new Set(asked).size).toBe(63);
+    expect(new Set(asked).size).toBe(days * 7);
   });
+});
+
+test("The newer questions and places wait until after Christmas Day, so nobody's puzzle changes", async ({ page }) => {
+  const newer = new Set([...questionsIn("TRIVIA_MORE"), ...questionsIn("TRIVIA_CHRISTMAS_MORE")].map(([question]) => question));
+  for (const address of ["trivia.html", "trivia.html?set=christmas"]) for (const day of ["2026-12-24", "2026-12-25"]) {
+    await at(page, day + "T23:00:00-05:00");
+    await page.goto(address);
+    expect(newer.has(await page.locator("#question").textContent()), `${address} on ${day}`).toBe(false);
+  }
 });
 
 test("Every word in the crossword is ready to use", async ({ page }) => {

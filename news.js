@@ -4,6 +4,7 @@ window.NEWS = [
   { day: "2026-12-24", changes: [
     { picture: "moon", title: "Dark colors", words: "Easier on the eyes at night. Pick Dark in Options, or let it follow your phone." },
     { picture: "calendar", title: "Holidays all year", words: "Valentine’s Day, Halloween, Thanksgiving and more each bring their own colors, drawings and puzzles." },
+    { picture: "question", title: "More trivia and places", words: "Hundreds of new questions, and new places to pin, join in the day after Christmas." },
     { picture: "tangle", title: "Untangle", words: "Slide things around until no strings cross.", url: "untangle.html" },
     { picture: "mystery", title: "Cozy Mystery", words: "Who did it? A few clues will tell you.", url: "mystery.html" },
     { picture: "sudoku", title: "Sudoku", words: "Three levels a day, with notes, and hints that say why.", url: "sudoku.html" },
