@@ -1485,7 +1485,7 @@ test("Hidden Pictures", { tag: "@tablet" }, async ({ page }) => {
 });
 
 test("Every hidden picture is fair", async ({ page }) => {
-  for (const [season, date, many] of [["Christmas", "2026-12-24T10:00:00-05:00", 16], ["The rest of the year", "2027-03-03T10:00:00-05:00", 33]]) {
+  for (const [season, date, many] of [["Christmas", "2026-12-24T10:00:00-05:00", 16], ["The rest of the year", "2027-03-03T10:00:00-05:00", 62]]) {
     await at(page, date);
     await alreadyFinished(page, "hidden-pictures.html");
     await page.goto("hidden-pictures.html");
