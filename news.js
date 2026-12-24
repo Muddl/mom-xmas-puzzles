@@ -3,6 +3,7 @@
 window.NEWS = [
   { day: "2026-12-24", changes: [
     { picture: "beds", title: "Your garden", words: "Finish any puzzle and a flower grows on the home page. Each month has its own." },
+    { picture: "heart", title: "Easier to tap and read", words: "Real buttons in every game, shorter menus, and a tidy list at the bottom of the home page." },
     { picture: "moon", title: "Dark colors", words: "Easier on the eyes at night. Pick Dark in Options, or let it follow your phone." },
     { picture: "calendar", title: "Holidays all year", words: "Valentine’s Day, Halloween, Thanksgiving and more each bring their own colors, drawings and puzzles." },
     { picture: "jigsaw", title: "Six new jigsaws", words: "The beach, a steam train, frogs on a pond, a flower shop, a kitchen full of pies, and a kitten in the knitting.", url: "jigsaw.html" },

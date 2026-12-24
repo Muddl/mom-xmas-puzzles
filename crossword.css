@@ -21,7 +21,8 @@
 
 /* A phone with room to spare, as most have once the app is on the Home Screen */
 @media (min-height:48rem) and (max-width:43.99rem) and (orientation:portrait){
-  .grid{width:min(100%,max(304px,min(344px,100vh - 31rem)))}
+  .grid{width:min(100%,max(304px,min(344px,100vh - 31.2rem)))}
+  .crossword .choices{margin-top:.2rem}
 }
 
 /* Tablets: a bigger grid, and sideways everything else sits beside it */

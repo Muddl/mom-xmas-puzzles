@@ -154,7 +154,7 @@
 
   function draw() {
     puzzle = build(daily.from(state.day * 1000 + 900 + state.round), state.day + state.round);
-    $("day").textContent = state.round ? "An extra one" : "Today’s crossword, the same for everyone";
+    $("day").textContent = state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s crossword, the same for everyone";
     grid.textContent = "";
     cells = {};
     for (var i = 0; i < SIZE * SIZE; i++) {

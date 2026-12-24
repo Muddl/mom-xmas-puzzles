@@ -175,7 +175,7 @@
   function draw() {
     puzzle = build(daily.from(state.day * 1000 + 700 + state.round));
     all = groups(puzzle.beds);
-    $("day").textContent = state.round ? "An extra one" : "Today’s garden, the same for everyone";
+    $("day").textContent = state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s garden, the same for everyone";
     garden.textContent = "";
     buttons = puzzle.beds.map(function (bed, i) {
       var b = document.createElement("button");
