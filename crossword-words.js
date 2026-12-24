@@ -690,3 +690,300 @@ SCARF|Snowman’s neckwear
 SNOWY|Like a white Christmas
 TREAT|Christmas cookie, for one
 `;
+
+// Each holiday's own, by its name in holidays.js, used the same way on the day and in the days its colors are up.
+window.CROSSWORD_HOLIDAYS = (function () {
+  var NEW_YEAR = `
+BALL|It drops in Times Square
+CLOCK|Everyone watches it at midnight
+TOAST|“Here’s to a happy, healthy year!”
+PARTY|Midnight get-together
+HAT|Shiny paper thing to wear at midnight
+KISS|Sweet way to greet midnight
+SONG|“Auld Lang Syne,” for one
+VOW|Resolution
+JAN|First page of the calendar: Abbr.
+FIRST|Like January 1
+NOISE|What horns and rattles make
+HORN|You blow it at midnight
+EVE|December 31, for New Year’s
+CHEER|Shout when the countdown ends
+LIST|Resolutions, written down
+HOPE|Good feeling about the year ahead
+DATE|It needs changing on your checks now
+START|A fresh one comes in January
+`, SERVICE = `
+FLAG|It flies at half-staff to remember
+POPPY|Red flower of remembrance
+HONOR|Pay respect to
+BRAVE|Like those who serve
+TAPS|Bugle call at sundown
+NAVY|Sailors’ service
+ARMY|Soldiers’ service
+MEDAL|Award pinned to a uniform
+HERO|One who is looked up to
+DUTY|Call of ___
+MARCH|What a band does in a parade
+THANK|Say “We’re grateful” to
+SHIP|Sailor’s home for months
+BOOTS|A soldier’s footwear
+BAND|It plays in the parade
+VET|One who served, for short
+SEA|Where sailors serve
+ARM|It’s raised in a salute
+UNIT|Group of soldiers
+PEACE|What everyone hopes for
+`, SUMMER = `
+GRILL|Backyard cooker
+PIE|Apple dessert, often
+CORN|It’s eaten off the cob
+PARK|Picnic spot
+LAKE|Place to swim or fish
+POOL|Backyard swimming spot
+BUN|Hot dog holder
+SUN|Reason to wear a hat
+MELON|Big juicy picnic fruit
+LEMON|Sour fruit for a cool summer drink
+SALAD|Potato ___, at a picnic
+CHIPS|They come in a bag, with dip
+SHADE|Cool place under a tree
+BEACH|Sandy day trip
+ANT|Uninvited picnic guest
+`;
+  return {
+    "New Year’s Eve": NEW_YEAR, "New Year’s Day": NEW_YEAR, "Memorial Day": SERVICE, "Veterans Day": SERVICE,
+    "Labor Day": SUMMER + `REST|What workers get on Labor Day
+UNION|Workers’ group
+JOB|Nine-to-five, say
+WORK|What’s off on Labor Day
+`,
+    "Martin Luther King Jr. Day": `
+DREAM|“I have a ___”
+KING|Dr. Martin Luther ___ Jr.
+MARCH|1963 event in Washington
+PEACE|What the dove stands for
+DOVE|White bird with an olive branch
+HOPE|Belief in better days
+LOVE|Stronger than hate
+EQUAL|“All men are created ___”
+VOTE|A right that marchers won
+UNITY|Coming together as one
+RIGHT|Civil ___
+SPEAK|Address a crowd
+VOICE|It carried across the crowd
+FREE|“___ at last!”
+SERVE|Help out in the community
+BUS|Rosa Parks kept her seat on one
+JAN|Month of Dr. King’s birthday: Abbr.
+`,
+    "Valentine’s Day": `
+HEART|Shape of a box of chocolates
+LOVE|It’s in the air in February
+ROSE|Long-stemmed flower
+CARD|“Be Mine” message
+CUPID|Winged archer
+ARROW|What Cupid shoots
+CANDY|It comes in a heart-shaped box
+KISS|X, at the end of a letter
+HUG|O, at the end of a letter
+RED|Color of a valentine
+PINK|Color between red and white
+DATE|Dinner for two, say
+SWEET|Like chocolate, or a sweetheart
+DEAR|Start of a love letter
+HONEY|Sugary pet name
+POEM|“Roses are red...,” for one
+LACE|Frilly edge of an old-time valentine
+RING|It might come with a question
+FLAME|Old ___ (former sweetheart)
+PAIR|Two of a kind
+`,
+    "Presidents’ Day": `
+ABE|Lincoln, for short
+HAT|Lincoln’s was tall
+CABIN|Lincoln’s log birthplace
+PENNY|Lincoln’s coin
+FLAG|It has fifty stars
+VOTE|Cast a ballot
+OVAL|Shape of the President’s office
+WHITE|The President’s House color
+STAR|One of fifty on a flag
+EAGLE|Bird on the President’s seal
+FEB|Presidents’ Day month: Abbr.
+FIRST|Like George Washington, among presidents
+BEARD|Lincoln had one
+DESK|Oval Office furniture
+STATE|Georgia or Ohio
+OATH|A new President takes it
+LEAD|Be at the head
+TERM|Four years, for a President
+`,
+    "St. Patrick’s Day": `
+GREEN|Color to wear on March 17
+GOLD|It fills the pot
+LUCK|What a four-leaf clover brings
+IRISH|From Dublin, say
+JIG|Lively dance
+HARP|Stringed symbol of Ireland
+POT|It’s at the end of the rainbow
+PINCH|What you get for not wearing green
+LEAF|A shamrock has three of these
+CHARM|Good-luck piece
+COIN|Piece of a leprechaun’s treasure
+STEW|Lamb and potatoes, in a pot
+PARTY|Celebration
+ERIN|Ireland, in poems
+WISH|You get three of these, in tales
+MARCH|St. Patrick’s month
+SNAKE|St. Patrick drove it out, they say
+TOAST|“To your health!”
+`,
+    "Easter": `
+EGG|Dye it or hide it
+BUNNY|Easter’s basket bringer
+CHICK|Fluffy yellow baby
+HUNT|Search for eggs
+GRASS|It lines a basket
+CANDY|Jelly beans, for instance
+DYE|Color an egg
+LILY|White Easter flower
+LAMB|Spring baby with a woolly coat
+HIDE|Put eggs where kids must look
+SUNNY|Good weather for an egg hunt
+HAM|Easter dinner, often
+HOP|Go like a bunny
+TULIP|Cup-shaped spring flower
+JELLY|___ bean
+EARS|What’s eaten first on a chocolate rabbit
+BLOOM|Open up, like a flower
+NEST|Robin’s home
+APRIL|Its showers bring May flowers
+`,
+    "Mother’s Day": `
+MOM|Guest of honor in May
+ROSE|Bouquet flower
+HUG|Warm squeeze
+CARD|Handmade gift from a child
+LOVE|It’s what a mother gives most
+BED|Where Mom’s breakfast is served
+TEA|Drink with breakfast in bed
+TULIP|Cup-shaped spring flower
+MAY|Mother’s Day month
+KISS|It makes a scraped knee better
+BLOOM|Open up, like a flower
+VASE|Bouquet’s place
+NANA|Grandmother
+THANK|Show gratitude to
+LUNCH|Midday treat for two
+TREAT|Pamper
+PEARL|Bead on a fine necklace
+NAP|Quiet gift for a tired parent
+STORY|Bedtime reading
+`,
+    "Juneteenth": `
+FREE|Liberated
+JUNE|Month of Juneteenth
+TEXAS|Galveston’s state
+RED|Color of traditional Juneteenth food and drink
+STAR|Shape in the middle of the Juneteenth flag
+FLAG|It has a bursting star
+SONG|“Lift Every Voice and Sing,” for one
+JOY|Great happiness
+FEAST|Big shared meal
+MUSIC|Sound of a celebration
+DANCE|Move to the band
+PROUD|How a family feels at a graduation
+HOPE|Belief in better days
+UNITY|Coming together as one
+PIE|Sweet potato dessert
+GRILL|Backyard cooker
+BAND|It plays in the parade
+`,
+    "Father’s Day": `
+DAD|Guest of honor in June
+POP|Father, for short
+TIE|Classic gift for Father’s Day
+GRILL|Backyard cooker
+TOOLS|They hang above the workbench
+JOKE|A groaner, if a father tells it
+GOLF|Sport with a tee
+FISH|Spend the day with rod and reel
+NAP|Recliner activity
+JUNE|Father’s Day month
+MOW|Cut the lawn
+STEAK|Dinner off the coals
+CHAIR|His favorite seat
+SOCKS|Gift that comes in pairs
+SAW|Tool with teeth
+NAIL|Hammer’s target
+PAPA|Bear who had the biggest bowl
+PROUD|How a father feels at a graduation
+CARD|Handmade gift from a child
+`,
+    "Fourth of July": SUMMER + `FLAG|It has thirteen stripes
+STAR|One of fifty on a flag
+JULY|Month with a birthday for the country
+BOOM|Sound after a burst of light
+SPARK|Bit of light from a sparkler
+RED|White and blue’s partner
+WHITE|Color of the stars
+BLUE|Color behind the stars
+EAGLE|Bald national bird
+BELL|Liberty ___, in Philadelphia
+FREE|“Land of the ___”
+BRAVE|“Home of the ___”
+BAND|It plays in the parade
+SAM|Uncle in a tall hat
+`,
+    "Halloween": `
+GHOST|It says “Boo!”
+WITCH|She rides a broom
+BAT|It flies at night
+CANDY|It fills the bag on Halloween
+MASK|It hides your face
+BOO|Scary little word
+TRICK|It’s that or a treat
+TREAT|It’s that or a trick
+BROOM|Witch’s ride
+CAPE|Dracula’s wear
+WEB|Spider’s creation
+OWL|Bird that hoots
+MOON|It’s full on a spooky night
+SCARE|Jump out and yell at
+NIGHT|When the goblins come out
+HOUSE|Haunted place
+SPOOK|Give a fright to
+BONES|Skeleton parts
+CROW|Black bird that caws
+CAT|Black one on a fence
+MUMMY|It’s wrapped up in its costume
+GOURD|Pumpkin’s bumpy cousin
+CARVE|Make a jack-o’-lantern
+FANG|Vampire’s tooth
+`,
+    "Thanksgiving": `
+PIE|Pumpkin or pecan dessert
+YAM|Orange side dish, with marshmallows
+CORN|Yellow kernels on a cob
+FEAST|Big holiday meal
+GRAVY|It’s ladled over mashed potatoes
+BREAD|Stuffing starts with this
+THANK|Show gratitude to
+OVEN|It’s hot all day on Thanksgiving
+PLATE|You might fill it twice
+BIRD|Turkey, for one
+CARVE|Slice the turkey
+ROLLS|Buttery things in a basket
+FALL|Season of the harvest
+SEAT|Place at the table
+PECAN|Nut in a Southern pie
+NAP|What follows a big dinner
+APPLE|Pie filling
+GUEST|One who’s come for dinner
+FLOAT|Giant sight in a parade
+LEAF|It turns red and falls
+BASTE|Spoon juices over
+SAUCE|Cranberry ___
+`
+  };
+})();

@@ -3369,6 +3369,38 @@ test("Every word in the crossword is ready to use", async ({ page }) => {
   });
 });
 
+test("A holiday has its own words in the crossword", async ({ page }) => {
+  await at(page, "2027-02-02T10:00:00-05:00");
+  await page.goto("crossword.html");
+  const [names, all] = await page.evaluate(() => [window.HOLIDAYS.map((h) => h.name), window.CROSSWORD_HOLIDAYS]);
+  const lines = (text) => text.trim().split("\n").map((line) => line.split("|"));
+  await step(page, "Every holiday has some, ready to use", () => {
+    expect(Object.keys(all).sort()).toEqual([...names].sort());
+    for (const name of names) {
+      const words = lines(all[name]);
+      expect(new Set(words.map(([word]) => word)).size, name).toBe(words.length);
+      for (const n of [3, 4, 5]) expect(words.filter(([word]) => word.length === n).length, `${name}: ${n} letters`).toBeGreaterThan(1);
+      for (const [word, clue] of words) {
+        expect(word).toMatch(/^[A-Z]{3,5}$/);
+        expect(clue, word).toBeTruthy();
+        expect(clue, word).not.toMatch(new RegExp(`\\b${word}\\b`, "i"));
+      }
+    }
+  });
+  for (const [day, name] of [["2026-12-31", "New Year’s Eve"], ["2027-01-18", "Martin Luther King Jr. Day"], ["2027-02-14", "Valentine’s Day"], ["2027-02-15", "Presidents’ Day"], ["2027-03-17", "St. Patrick’s Day"], ["2027-03-28", "Easter"], ["2027-05-09", "Mother’s Day"], ["2027-05-31", "Memorial Day"],
+    ["2027-06-19", "Juneteenth"], ["2027-06-20", "Father’s Day"], ["2027-07-04", "Fourth of July"], ["2027-09-06", "Labor Day"], ["2027-10-31", "Halloween"], ["2027-11-11", "Veterans Day"], ["2027-11-25", "Thanksgiving"]]) await step(page, `At least two on ${name}`, async () => {
+    await at(page, day + "T10:00:00-05:00");
+    await page.goto("crossword.html");
+    const clues = [], own = new Map(lines(all[name]).map(([word, clue]) => [clue, word]));
+    for (let i = 0; i < 12; i++) {
+      const clue = (await page.locator("#clue").textContent()).replace(/^\d+ (Across|Down)/, "");
+      if (!clues.includes(clue)) clues.push(clue);
+      await button(page, "Next clue").click();
+    }
+    expect(clues.filter((clue) => own.has(clue)).length).toBeGreaterThanOrEqual(2);
+  });
+});
+
 for (const [season, day, christmas] of [["at Christmas", "2026-12-24", true], ["in spring", "2027-04-03", false]]) {
   test(`Every crossword can be solved from its clues ${season}`, async ({ page }) => {
     await at(page, `${day}T10:00:00-05:00`);
