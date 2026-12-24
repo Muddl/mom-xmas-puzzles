@@ -539,6 +539,375 @@ What do you call the soft layer in the middle of a quilt?|Batting|Binding|Backin
 Which stitch goes with “knit” in most knitting patterns?|Purl|Chain|Cross|Satin
 What do you call a plant that comes back year after year?|A perennial|An annual|A biennial|A seedling
 Which of these flowers grows from a bulb?|The daffodil|The sunflower|The marigold|The zinnia
+What is the capital of Texas?|Austin|Dallas|Houston|San Antonio
+What is the capital of Washington state?|Olympia|Seattle|Spokane|Tacoma
+What is the capital of Maine?|Augusta|Portland|Bangor|Bar Harbor
+What is the capital of Hawaii?|Honolulu|Hilo|Lahaina|Kona
+What is the capital of Michigan?|Lansing|Detroit|Grand Rapids|Ann Arbor
+Which state is the Hoosier State?|Indiana|Iowa|Ohio|Illinois
+Which state is the Buckeye State?|Ohio|Indiana|Michigan|Pennsylvania
+Which state is the Aloha State?|Hawaii|California|Florida|Alaska
+Which state is the Golden State?|California|Nevada|Colorado|Arizona
+Which state is the Silver State?|Nevada|Utah|Montana|Idaho
+Which state is the Tar Heel State?|North Carolina|Virginia|West Virginia|Alabama
+Which state is the Sooner State?|Oklahoma|Kansas|Texas|Arkansas
+Which state is the Hawkeye State?|Iowa|Nebraska|Wisconsin|Ohio
+Which state is the Granite State?|New Hampshire|Vermont|Maine|Massachusetts
+Which state is the Bluegrass State?|Kentucky|Tennessee|Virginia|Missouri
+Which state is known on its license plates for famous potatoes?|Idaho|Maine|Wyoming|Oregon
+Which state’s name means “flowery” in Spanish?|Florida|Nevada|Montana|Colorado
+Which state’s name comes from the Spanish for “snow-covered”?|Nevada|Colorado|Montana|California
+Which state looks like a mitten on the map?|Michigan|Wisconsin|Minnesota|Ohio
+At the Four Corners, Arizona, New Mexico and Colorado meet which other state?|Utah|Nevada|Wyoming|Texas
+In which state is Acadia National Park?|Maine|Vermont|New York|New Hampshire
+In which state is Zion National Park?|Utah|Arizona|Colorado|Nevada
+In which state is Glacier National Park?|Montana|Alaska|Wyoming|Washington
+In which state is the Painted Desert?|Arizona|Texas|Utah|Oklahoma
+In which state is Mount Rainier?|Washington|Oregon|Idaho|California
+In which state is Pikes Peak?|Colorado|Wyoming|Utah|Montana
+In which state are the Outer Banks?|North Carolina|South Carolina|Virginia|Maryland
+In which state is Cape Cod?|Massachusetts|Connecticut|Rhode Island|Maine
+In which state is Graceland?|Tennessee|Mississippi|Georgia|Kentucky
+In which state is the Biltmore house?|North Carolina|Virginia|Georgia|Tennessee
+In which city is the Liberty Bell?|Philadelphia|Boston|Washington|New York
+In which city is Fenway Park?|Boston|Chicago|New York|Baltimore
+In which city is Wrigley Field?|Chicago|Boston|Detroit|St. Louis
+In which city is Beale Street, home of the blues?|Memphis|Nashville|New Orleans|Birmingham
+In which city is Pike Place Market?|Seattle|Portland|San Francisco|Denver
+In which city is Faneuil Hall?|Boston|Philadelphia|Baltimore|New York
+Which New York street is famous for its theaters?|Broadway|Wall Street|Madison Avenue|Fifth Avenue
+On which New York island did millions of immigrants arrive?|Ellis Island|Coney Island|Staten Island|Long Island
+Which big park is in the middle of Manhattan?|Central Park|Prospect Park|Bryant Park|Golden Gate Park
+Which mountains run from Alabama up to Canada?|The Appalachians|The Rockies|The Cascades|The Ozarks
+Which river flows past New Orleans?|The Mississippi|The Ohio|The Missouri|The Tennessee
+Which falls are shared by New York and Ontario?|Niagara Falls|Yosemite Falls|Multnomah Falls|Victoria Falls
+Which ocean is off the coast of Oregon?|The Pacific|The Atlantic|The Arctic|The Indian
+How many Great Lakes are there?|Five|Four|Six|Seven
+What is the capital of Ireland?|Dublin|Cork|Galway|Belfast
+What is the capital of Spain?|Madrid|Barcelona|Seville|Valencia
+What is the capital of Portugal?|Lisbon|Porto|Madrid|Faro
+What is the capital of Greece?|Athens|Sparta|Corinth|Thessaloniki
+What is the capital of Austria?|Vienna|Salzburg|Zurich|Munich
+What is the capital of Sweden?|Stockholm|Gothenburg|Oslo|Helsinki
+What is the capital of Poland?|Warsaw|Krakow|Prague|Gdansk
+What is the capital of Germany?|Berlin|Munich|Frankfurt|Hamburg
+What is the capital of Cuba?|Havana|Santiago|San Juan|Nassau
+What is the capital of Argentina?|Buenos Aires|Santiago|Lima|Montevideo
+What is the capital of Thailand?|Bangkok|Hanoi|Manila|Phuket
+What is the capital of Egypt?|Cairo|Alexandria|Luxor|Giza
+In which country is Mount Fuji?|Japan|China|South Korea|Nepal
+In which country is the Great Barrier Reef?|Australia|New Zealand|Fiji|Indonesia
+In which country is Petra, the city carved in rose-colored rock?|Jordan|Egypt|Turkey|Israel
+In which country is the city of Timbuktu?|Mali|Morocco|Egypt|Kenya
+In which country is the Leaning Tower of Pisa?|Italy|Spain|France|Greece
+In which country is the castle of Neuschwanstein?|Germany|Austria|Switzerland|France
+In which country is the Matterhorn’s village of Zermatt?|Switzerland|Austria|Germany|France
+In which city is the Louvre?|Paris|London|Rome|Madrid
+In which city is the Acropolis?|Athens|Rome|Istanbul|Cairo
+In which city is the Sagrada Família church?|Barcelona|Madrid|Lisbon|Rome
+In which city is the Hagia Sophia?|Istanbul|Athens|Cairo|Jerusalem
+In which city is the Brandenburg Gate?|Berlin|Vienna|Munich|Prague
+In which country did sushi as we know it develop?|Japan|China|Thailand|Korea
+Which country is famous for its fjords?|Norway|Belgium|Hungary|Portugal
+Which country is known as the Land of the Rising Sun?|Japan|China|Thailand|Vietnam
+Which country is called the Emerald Isle?|Ireland|Scotland|Iceland|Jamaica
+Which country’s flag is red with a white cross?|Switzerland|England|Japan|Finland
+Which country’s flag is a red circle on white?|Japan|China|Canada|Turkey
+Which sea lies between Europe and Africa?|The Mediterranean|The Caribbean|The Baltic|The North Sea
+Which canal joins the Atlantic and the Pacific?|The Panama Canal|The Suez Canal|The Erie Canal|The Grand Canal
+Which continent is also a country?|Australia|Europe|Africa|Asia
+Which continent has no countries and very few people?|Antarctica|Australia|Europe|South America
+What is the currency of Mexico?|The peso|The dollar|The real|The euro
+What is the currency of the United Kingdom?|The pound|The euro|The franc|The crown
+Whose face is on the five-dollar bill?|Abraham Lincoln|George Washington|Andrew Jackson|Ulysses S. Grant
+Whose face is on the quarter?|George Washington|Thomas Jefferson|Abraham Lincoln|John Adams
+Which president is on the dime?|Franklin Roosevelt|Dwight Eisenhower|Theodore Roosevelt|John F. Kennedy
+Who was president during most of the Second World War?|Franklin Roosevelt|Herbert Hoover|Dwight Eisenhower|Woodrow Wilson
+Who was president just after Abraham Lincoln?|Andrew Johnson|Ulysses S. Grant|James Buchanan|Rutherford Hayes
+Which president had been a film actor?|Ronald Reagan|Gerald Ford|Richard Nixon|Lyndon Johnson
+Which president had led the Allied forces on D-Day?|Dwight Eisenhower|Harry Truman|John F. Kennedy|Franklin Roosevelt
+Which First Lady gave a TV tour of the White House in 1962?|Jacqueline Kennedy|Mamie Eisenhower|Pat Nixon|Betty Ford
+Which First Lady is known for saving Washington’s portrait in 1814?|Dolley Madison|Abigail Adams|Martha Washington|Mary Todd Lincoln
+Which First Lady wrote to her husband to “remember the ladies”?|Abigail Adams|Martha Washington|Dolley Madison|Eleanor Roosevelt
+Who gave the “I Have a Dream” speech?|Martin Luther King Jr.|John F. Kennedy|Frederick Douglass|Thurgood Marshall
+Who guided Lewis and Clark for part of their journey?|Sacagawea|Pocahontas|Geronimo|Sitting Bull
+Who sailed with the Niña, the Pinta and the Santa María?|Christopher Columbus|Ferdinand Magellan|Vasco da Gama|John Cabot
+Which colony was the first lasting English settlement in America, in 1607?|Jamestown|Plymouth|Salem|Charleston
+Which tea-tossing protest took place in 1773?|The Boston Tea Party|The Whiskey Rebellion|Shays’ Rebellion|The Stamp Act
+Which purchase in 1803 about doubled the size of the country?|The Louisiana Purchase|The Alaska Purchase|The Gadsden Purchase|The Florida Purchase
+From which country did the United States buy Alaska?|Russia|Canada|Britain|France
+What drew thousands to California in 1849?|Gold|Oil|Silver|Railroads
+Which mail service used riders on horseback in 1860 and 1861?|The Pony Express|Wells Fargo|Western Union|The Overland Mail
+Who is said to have sewn the first American flag?|Betsy Ross|Martha Washington|Molly Pitcher|Clara Barton
+Who invented the cotton gin?|Eli Whitney|Robert Fulton|Samuel Morse|Cyrus McCormick
+Who made cars cheap enough for many families with the Model T?|Henry Ford|Walter Chrysler|Ransom Olds|Louis Chevrolet
+What code of dots and dashes was sent by telegraph?|Morse code|Braille|Shorthand|Semaphore
+What system of raised dots lets people read by touch?|Braille|Morse code|Shorthand|Sign language
+Who taught Helen Keller?|Anne Sullivan|Maria Montessori|Clara Barton|Dorothea Dix
+Who invented bifocal glasses, as most people tell it?|Benjamin Franklin|Thomas Edison|Alexander Graham Bell|Galileo
+Which wall did the Romans build across the north of England?|Hadrian’s Wall|The Berlin Wall|The Great Wall|The Western Wall
+Which queen of Egypt loved Mark Antony?|Cleopatra|Nefertiti|Hatshepsut|Nefertari
+Which French queen lost her head in 1793?|Marie Antoinette|Catherine de’ Medici|Josephine|Eleanor of Aquitaine
+Which French emperor lost at Waterloo?|Napoleon|Louis XIV|Charlemagne|Louis XVI
+Who sculpted “David” and painted the Sistine Chapel ceiling?|Michelangelo|Raphael|Donatello|Leonardo da Vinci
+Who painted “Girl with a Pearl Earring”?|Johannes Vermeer|Rembrandt|Vincent van Gogh|Claude Monet
+Who painted “American Gothic,” with the farmer and the pitchfork?|Grant Wood|Norman Rockwell|Edward Hopper|Andrew Wyeth
+Who painted big flowers and New Mexico deserts?|Georgia O’Keeffe|Mary Cassatt|Frida Kahlo|Grandma Moses
+Who painted many Saturday Evening Post covers of everyday American life?|Norman Rockwell|Andy Warhol|Edward Hopper|Winslow Homer
+Which painter is known for soup cans?|Andy Warhol|Pablo Picasso|Jackson Pollock|Salvador Dalí
+Which painter is known for melting clocks?|Salvador Dalí|Pablo Picasso|Claude Monet|Henri Matisse
+Which artist is famous for paintings and sculptures of dancers?|Edgar Degas|Claude Monet|Paul Cézanne|Paul Gauguin
+Which artist took up painting in her seventies and was called Grandma?|Grandma Moses|Mary Cassatt|Georgia O’Keeffe|Berthe Morisot
+Who wrote “A Tale of Two Cities”?|Charles Dickens|Victor Hugo|Thomas Hardy|Jane Austen
+Who wrote “Les Misérables”?|Victor Hugo|Alexandre Dumas|Jules Verne|Émile Zola
+Who wrote “Around the World in Eighty Days”?|Jules Verne|H. G. Wells|Victor Hugo|Robert Louis Stevenson
+Who wrote “Treasure Island”?|Robert Louis Stevenson|Daniel Defoe|Jack London|Mark Twain
+Who wrote “The Call of the Wild”?|Jack London|Mark Twain|Ernest Hemingway|Zane Grey
+Who wrote “The Old Man and the Sea”?|Ernest Hemingway|Herman Melville|John Steinbeck|William Faulkner
+Who wrote “Wuthering Heights”?|Emily Brontë|Jane Austen|Mary Shelley|George Eliot
+Who wrote “Emma” and “Sense and Sensibility”?|Jane Austen|Charlotte Brontë|Louisa May Alcott|George Eliot
+Who wrote “Gone with the Wind”?|Margaret Mitchell|Harper Lee|Pearl S. Buck|Edith Wharton
+Who wrote “Rebecca”?|Daphne du Maurier|Agatha Christie|Virginia Woolf|Mary Shelley
+Who wrote “The Secret Garden”?|Frances Hodgson Burnett|Beatrix Potter|L. M. Montgomery|Johanna Spyri
+Who wrote “Peter Pan”?|J. M. Barrie|Lewis Carroll|Kenneth Grahame|A. A. Milne
+Who wrote “The Wind in the Willows”?|Kenneth Grahame|Beatrix Potter|A. A. Milne|E. B. White
+Who wrote “Charlie and the Chocolate Factory”?|Roald Dahl|Dr. Seuss|C. S. Lewis|Shel Silverstein
+Who wrote “The Cat in the Hat”?|Dr. Seuss|Shel Silverstein|Maurice Sendak|Eric Carle
+Who wrote “Where the Wild Things Are”?|Maurice Sendak|Eric Carle|Dr. Seuss|Margaret Wise Brown
+Who wrote “The Very Hungry Caterpillar”?|Eric Carle|Dr. Seuss|Richard Scarry|Maurice Sendak
+Who wrote “The Giving Tree”?|Shel Silverstein|Dr. Seuss|Roald Dahl|E. B. White
+Who wrote the poem “The Road Not Taken”?|Robert Frost|Walt Whitman|Carl Sandburg|Langston Hughes
+Which poet wrote “Because I could not stop for Death”?|Emily Dickinson|Elizabeth Barrett Browning|Maya Angelou|Sylvia Plath
+Who wrote “I Know Why the Caged Bird Sings”?|Maya Angelou|Toni Morrison|Alice Walker|Zora Neale Hurston
+Which young detectives are brothers named Frank and Joe?|The Hardy Boys|Nancy Drew|The Boxcar Children|Encyclopedia Brown
+Which girl detective drives a blue roadster in the early books?|Nancy Drew|Trixie Belden|Harriet the Spy|Miss Marple
+What kind of animal is Paddington?|A bear|A rabbit|A mouse|A badger
+What does Paddington love in his sandwiches?|Marmalade|Honey|Peanut butter|Jam
+What kind of animal is Wilbur in “Charlotte’s Web”?|A pig|A goose|A sheep|A rat
+In “Peter Pan,” which fairy is Peter’s friend?|Tinker Bell|Thumbelina|The Blue Fairy|Titania
+How many dwarfs does Snow White meet?|Seven|Six|Eight|Three
+What does the Fairy Godmother turn into Cinderella’s coach?|A pumpkin|An apple|A squash|A teapot
+What wakes Sleeping Beauty?|A kiss|A song|A bell|A rooster
+In the tale, how many little pigs build houses?|Three|Two|Four|Seven
+What do Hansel and Gretel drop to mark their path the second time?|Breadcrumbs|Buttons|Pebbles|Berries
+Which country is most linked with the tango?|Argentina|Spain|Mexico|Cuba
+What is a baby cow called?|A calf|A foal|A kid|A lamb
+What is a baby sheep called?|A lamb|A kid|A calf|A fawn
+What is a baby bear called?|A cub|A pup|A kit|A calf
+What is a baby whale called?|A calf|A pup|A cub|A kit
+What is a female horse called?|A mare|A vixen|A doe|A ewe
+What is a female sheep called?|A ewe|A sow|A doe|A mare
+What is a group of wolves called?|A pack|A pride|A pod|A gaggle
+What is a group of fish called?|A school|A pack|A flock|A herd
+What is a rabbit’s underground home called?|A burrow|A lodge|A nest|A den
+What is an eagle’s nest called?|An aerie|A lodge|A burrow|A hutch
+Which animal carries its home on its back?|The snail|The mole|The badger|The hedgehog
+Which animal can change color to match its surroundings?|The chameleon|The rabbit|The raccoon|The goat
+Which black-and-white animal is known for its smell?|The skunk|The zebra|The badger|The panda
+Which animal is known for building dams?|The beaver|The otter|The muskrat|The raccoon
+Which big cat has a mane?|The lion|The tiger|The leopard|The jaguar
+Which cat is known for its tufted ears and short tail?|The lynx|The lion|The cheetah|The puma
+Which bird is known for drumming on tree trunks?|The woodpecker|The wren|The robin|The sparrow
+Which bird lays pale blue eggs and is an early sign of spring?|The robin|The crow|The pigeon|The turkey
+Which bird is said to bring babies?|The stork|The swan|The dove|The pelican
+Which bird carries fish in a big pouch under its bill?|The pelican|The gull|The heron|The puffin
+Which bird can copy the songs of many others?|The mockingbird|The cardinal|The dove|The goldfinch
+How many legs does a lobster have, counting its claws?|Ten|Six|Eight|Twelve
+How many legs does an insect have?|Six|Eight|Four|Ten
+How many arms does a common starfish have?|Five|Four|Six|Eight
+What is the largest land animal?|The African elephant|The hippopotamus|The white rhinoceros|The giraffe
+What are an elephant’s tusks made of?|Ivory|Bone|Horn|Shell
+What is a honeybee’s dance used for?|To show where flowers are|To keep warm|To scare off bears|To clean its wings
+What does a silkworm eat?|Mulberry leaves|Oak leaves|Grass|Rose petals
+What kind of animal is a Komodo dragon?|A lizard|A snake|A crocodile|A bird
+What do you call an animal that eats only plants?|A herbivore|A carnivore|An omnivore|An insectivore
+Which dog breed is known for its black spots?|The Dalmatian|The beagle|The poodle|The boxer
+Which dog breed has a name that means “badger dog” in German?|The dachshund|The schnauzer|The rottweiler|The poodle
+Which dogs are famous for rescues in the Swiss Alps?|St. Bernards|Greyhounds|Corgis|Chihuahuas
+Which breed did Queen Elizabeth II love to keep?|The corgi|The collie|The pug|The whippet
+What does deadheading mean in the garden?|Cutting off faded flowers|Pulling weeds|Digging up bulbs|Watering at night
+What do you call a plant that lives for only one season?|An annual|A perennial|A biennial|An evergreen
+Which part of a plant takes up water from the soil?|The roots|The petals|The stem|The seeds
+What gives leaves their green color?|Chlorophyll|Pollen|Nectar|Starch
+What do bees carry from flower to flower?|Pollen|Seeds|Dew|Petals
+Which flower is traditional for Valentine’s Day?|The red rose|The daisy|The tulip|The lily
+Which purple herb is often sewn into sachets to scent a drawer?|Lavender|Basil|Dill|Parsley
+Which tree has needles and cones?|The pine|The oak|The maple|The birch
+Which trees are the tallest in the world?|Coast redwoods|Sugar maples|White oaks|Weeping willows
+Which tree’s white bark was used for canoes?|The birch|The oak|The cedar|The willow
+How do you tell the age of a tree that has been cut?|Count its rings|Count its branches|Measure its leaves|Weigh its bark
+Which plant’s gel soothes a sunburn?|Aloe vera|Poison ivy|Holly|Rosemary
+What are French fries made from?|Potatoes|Turnips|Corn|Yams
+What are pickles usually made from?|Cucumbers|Zucchini|Celery|Green beans
+Which fruit is in a traditional Key lime pie?|Lime|Lemon|Orange|Grapefruit
+Which nut is in a classic Southern pie?|The pecan|The cashew|The pistachio|The hazelnut
+Which herb is in a mint julep?|Mint|Basil|Sage|Thyme
+Which grain is most beer made from?|Barley|Rice|Oats|Corn
+Which cheese is traditional on a Margherita pizza?|Mozzarella|Cheddar|Swiss|Blue
+Which country does Brie come from?|France|Italy|Spain|Denmark
+Which country does Parmesan come from?|Italy|France|Greece|Spain
+Which country does goulash come from?|Hungary|Russia|Germany|Italy
+Which country does kimchi come from?|Korea|Japan|China|Vietnam
+Which city is known for deep-dish pizza?|Chicago|New York|Boston|Miami
+Which city gave us the cheesesteak?|Philadelphia|Chicago|New York|Boston
+Which city is known for gumbo and beignets?|New Orleans|Houston|Memphis|Miami
+What makes a cake rise, along with eggs and air?|Baking powder|Salt|Cornstarch|Vanilla
+What do you add to flour to make a roux?|Fat, such as butter|Vinegar|Sugar|Cold water
+What does it mean to julienne a carrot?|Cut it into thin sticks|Boil it|Grate it|Peel it
+What does “al dente” mean for pasta?|Firm to the bite|Very soft|Baked|Covered in cheese
+What is a sommelier an expert in?|Wine|Cheese|Bread|Tea
+Which tea is flavored with bergamot?|Earl Grey|Green tea|Chamomile|English breakfast
+What is a cappuccino topped with?|Foamed milk|Whipped cream|Ice cream|Cinnamon sticks
+How many ounces are in a cup?|Eight|Six|Ten|Twelve
+How many quarts are in a gallon?|Four|Two|Three|Eight
+How many inches are in a yard?|36|12|24|48
+How many eggs are in two dozen?|24|12|20|36
+How many degrees are in a circle?|360|180|90|100
+How many sides does a pentagon have?|Five|Six|Seven|Eight
+How many sides does an octagon have?|Eight|Six|Seven|Ten
+How many years are in a century?|100|10|50|1,000
+How many months have 31 days?|Seven|Six|Five|Eight
+How often does a leap year usually come?|Every four years|Every two years|Every five years|Every ten years
+What does the Roman numeral X stand for?|10|5|50|100
+What does the Roman numeral L stand for?|50|5|100|500
+What is the only even prime number?|2|4|6|8
+What do you call an angle of 90 degrees?|A right angle|An acute angle|An obtuse angle|A straight angle
+Which planet is the hottest?|Venus|Mercury|Mars|Jupiter
+Which planet spins on its side?|Uranus|Saturn|Mars|Venus
+What is the Sun?|A star|A planet|A comet|A moon
+What force pulls an apple to the ground?|Gravity|Magnetism|Friction|Electricity
+Which scientist is linked with a falling apple?|Isaac Newton|Albert Einstein|Charles Darwin|Galileo
+Who came up with the theory of relativity?|Albert Einstein|Isaac Newton|Niels Bohr|Stephen Hawking
+Which metal is liquid at room temperature?|Mercury|Lead|Tin|Aluminum
+Which metal has the symbol Fe?|Iron|Gold|Silver|Lead
+Which metal has the symbol Ag?|Silver|Gold|Aluminum|Argon
+What is table salt made of?|Sodium and chlorine|Carbon and oxygen|Calcium and iron|Hydrogen and helium
+Which gas makes party balloons float?|Helium|Oxygen|Nitrogen|Carbon dioxide
+What do you call molten rock once it reaches the surface?|Lava|Magma|Basalt|Ash
+Which rock is light enough to float?|Pumice|Granite|Marble|Slate
+Which instrument measures earthquakes?|A seismograph|A barometer|A thermometer|A compass
+What does a compass needle point toward?|North|South|East|West
+What do you call balls of ice that fall in a thunderstorm?|Hail|Fog|Frost|Dew
+What is the calm middle of a hurricane called?|The eye|The heart|The core|The hub
+What do you call a scientist who studies fossils?|A paleontologist|An astronomer|A botanist|A geographer
+What do you call someone who studies insects?|An entomologist|An ornithologist|A botanist|A geologist
+Which organ pumps blood?|The heart|The liver|The lungs|The kidneys
+What is the largest organ of the body?|The skin|The liver|The heart|The brain
+Which fruit is famous for its vitamin C?|The orange|The banana|The pear|The plum
+Which mineral in milk is good for bones?|Calcium|Iron|Zinc|Copper
+Who sang “Moon River” in “Breakfast at Tiffany’s”?|Audrey Hepburn|Doris Day|Julie Andrews|Judy Garland
+Who sang “Que Será, Será”?|Doris Day|Patsy Cline|Ella Fitzgerald|Peggy Lee
+Who sang “Unforgettable” in 1951?|Nat King Cole|Bing Crosby|Dean Martin|Perry Como
+Who sang “Stand by Me” in 1961?|Ben E. King|Sam Cooke|Otis Redding|Jackie Wilson
+Who sang “Respect” in 1967 and spelled it out?|Aretha Franklin|Diana Ross|Tina Turner|Gladys Knight
+Who sang “I Got You Babe”?|Sonny and Cher|Simon and Garfunkel|The Carpenters|Ike and Tina Turner
+Who sang “Sweet Caroline”?|Neil Diamond|Neil Young|Barry Manilow|James Taylor
+Who sang “Your Song” and “Rocket Man”?|Elton John|Billy Joel|David Bowie|Rod Stewart
+Who sang “Superstition”?|Stevie Wonder|Ray Charles|Marvin Gaye|James Brown
+Who sang “Take Me Home, Country Roads”?|John Denver|Willie Nelson|Glen Campbell|Kenny Rogers
+Who sang “The Gambler”?|Kenny Rogers|Willie Nelson|Johnny Cash|George Jones
+Who sang “On the Road Again”?|Willie Nelson|Waylon Jennings|Merle Haggard|Kenny Rogers
+Who sang “9 to 5”?|Dolly Parton|Loretta Lynn|Reba McEntire|Tammy Wynette
+Which band sang “Good Vibrations” and “Surfin’ U.S.A.”?|The Beach Boys|The Monkees|The Eagles|The Byrds
+Which band sang “Hotel California”?|The Eagles|Fleetwood Mac|The Doors|Chicago
+Which band made the album “Rumours”?|Fleetwood Mac|The Eagles|ABBA|The Bee Gees
+Which band sang “I’m a Believer”?|The Monkees|The Beatles|The Turtles|The Byrds
+Which brothers sang “Stayin’ Alive”?|The Bee Gees|The Osmonds|The Jacksons|The Everly Brothers
+Which city was Motown Records founded in?|Detroit|Memphis|Chicago|Philadelphia
+From which English city did the Beatles come?|Liverpool|London|Manchester|Leeds
+Who composed “The Blue Danube”?|Johann Strauss II|Beethoven|Brahms|Haydn
+Who composed the “Messiah,” with its “Hallelujah” chorus?|Handel|Bach|Vivaldi|Mozart
+Who composed “The Magic Flute”?|Mozart|Beethoven|Verdi|Wagner
+Which march king wrote “The Stars and Stripes Forever”?|John Philip Sousa|Irving Berlin|George M. Cohan|Aaron Copland
+Which instrument did Yo-Yo Ma make his name with?|The cello|The violin|The piano|The flute
+Which instrument did Louis Armstrong play?|The trumpet|The saxophone|The clarinet|The piano
+How many strings does a standard guitar have?|Six|Four|Five|Eight
+How many strings does a ukulele have?|Four|Six|Five|Eight
+What does “forte” mean in music?|Loud|Soft|Fast|Slow
+What does “piano” mean as a marking in music?|Soft|Loud|Fast|Slow
+Which musical is about Alexander, on the ten-dollar bill?|Hamilton|1776|Ragtime|Evita
+Which musical has the song “Oh, What a Beautiful Mornin’”?|Oklahoma!|Carousel|South Pacific|The King and I
+Which musical has the song “Some Enchanted Evening”?|South Pacific|Oklahoma!|Brigadoon|Camelot
+Which musical has the song “Maria,” with the Sharks and the Jets?|West Side Story|Grease|Guys and Dolls|Gypsy
+Which musical has the song “Summer Nights”?|Grease|Hairspray|Footloose|Bye Bye Birdie
+Which musical has the song “Seventy-Six Trombones”?|The Music Man|Hello, Dolly!|Annie Get Your Gun|Show Boat
+Which musical has the song “Getting to Know You”?|The King and I|The Sound of Music|My Fair Lady|Carousel
+Which musical has a chandelier that falls?|The Phantom of the Opera|Cats|Les Misérables|Evita
+Who played the lead in “Forrest Gump”?|Tom Hanks|Tom Cruise|Kevin Costner|Harrison Ford
+Who played Indiana Jones?|Harrison Ford|Mel Gibson|Tom Selleck|Kurt Russell
+Who starred with Meg Ryan in “Sleepless in Seattle”?|Tom Hanks|Billy Crystal|Richard Gere|Hugh Grant
+Who starred in “Roman Holiday” with Gregory Peck?|Audrey Hepburn|Grace Kelly|Ingrid Bergman|Doris Day
+Which actress became Princess of Monaco?|Grace Kelly|Audrey Hepburn|Ingrid Bergman|Rita Hayworth
+Which cowboy star made “True Grit” in 1969?|John Wayne|Gary Cooper|Clint Eastwood|Roy Rogers
+What was the name of Roy Rogers’ horse?|Trigger|Silver|Champion|Buttermilk
+What was the name of the Lone Ranger’s horse?|Silver|Trigger|Scout|Champion
+Which film has the line “There’s no place like home”?|The Wizard of Oz|Gone with the Wind|Lassie Come Home|Meet Me in St. Louis
+Which film has the line “May the Force be with you”?|Star Wars|Star Trek|Jaws|Superman
+In “The Lion King,” who is Simba’s father?|Mufasa|Scar|Rafiki|Timon
+What is the snowman in “Frozen” called?|Olaf|Sven|Frosty|Hans
+What kind of animals are the stars of “101 Dalmatians”?|Dogs|Cats|Horses|Mice
+In “Beauty and the Beast,” what kind of flower is under the glass?|A rose|A lily|A tulip|A daisy
+In “I Love Lucy,” what was Lucy’s husband called?|Ricky|Fred|Ralph|Rob
+Who were Lucy’s neighbors and best friends?|Fred and Ethel|Ozzie and Harriet|Rob and Laura|Ward and June
+On which show did Mary Tyler Moore play Laura?|The Dick Van Dyke Show|I Love Lucy|Bewitched|Leave It to Beaver
+On which TV show did Hawkeye Pierce crack jokes?|M*A*S*H|Taxi|Barney Miller|Hogan’s Heroes
+Which TV family lived on Walton’s Mountain?|The Waltons|The Ingalls|The Cartwrights|The Clampetts
+Which TV family struck oil and moved to Beverly Hills?|The Clampetts|The Waltons|The Bradys|The Partridges
+Which family owned the Ponderosa on “Bonanza”?|The Cartwrights|The Barkleys|The Ewings|The Waltons
+On which show do players spin a wheel and buy vowels?|Wheel of Fortune|Password|Jeopardy!|Family Feud
+On “Sesame Street,” who lives in a trash can?|Oscar the Grouch|Big Bird|Grover|Bert
+Which frog hosted “The Muppet Show”?|Kermit|Jeremiah|Freddie|Michigan J.
+Who hosted “The Tonight Show” for thirty years, until 1992?|Johnny Carson|Jack Paar|Ed Sullivan|Steve Allen
+Which painter taught “happy little trees” on TV?|Bob Ross|Norman Rockwell|Thomas Kinkade|LeRoy Neiman
+Which chef taught French cooking on American TV from 1963?|Julia Child|Betty Crocker|Martha Stewart|Paula Deen
+How many players from one team are on a baseball field?|Nine|Eight|Ten|Eleven
+How many players from one team are on a football field?|Eleven|Nine|Ten|Twelve
+How many points is a free throw worth in basketball?|One|Two|Three|Four
+How many innings are in a standard big-league game?|Nine|Seven|Eight|Ten
+How many strikes make an out?|Three|Two|Four|Five
+Which sport has a yellow card?|Soccer|Baseball|Golf|Bowling
+In which sport might you make a birdie?|Golf|Tennis|Swimming|Archery
+In which sport do players sweep the ice?|Curling|Ice hockey|Bobsled|Speed skating
+Who broke baseball’s color barrier in 1947?|Jackie Robinson|Willie Mays|Hank Aaron|Satchel Paige
+Which baseball player was called the Sultan of Swat?|Babe Ruth|Lou Gehrig|Ty Cobb|Joe DiMaggio
+Which boxer would “float like a butterfly, sting like a bee”?|Muhammad Ali|Joe Louis|George Foreman|Rocky Marciano
+Which gymnast scored the first perfect 10 at the Olympics, in 1976?|Nadia Comaneci|Mary Lou Retton|Olga Korbut|Simone Biles
+Which racehorse won the Triple Crown in 1973?|Secretariat|Seabiscuit|Man o’ War|Affirmed
+Which race do horses run at Churchill Downs in May?|The Kentucky Derby|The Preakness|The Belmont|The Grand National
+What is the top score with three darts?|180|150|100|300
+Which piece must you trap to win at chess?|The king|The queen|The bishop|The rook
+How many pawns does each player start with in chess?|Eight|Six|Ten|Sixteen
+Which suit is black and looks like a clover?|Clubs|Spades|Hearts|Diamonds
+In the game of Clue, which of these is a weapon?|The candlestick|The umbrella|The frying pan|The broom
+What do you shout when you fill a line on your card at the hall?|Bingo!|Yahtzee!|Uno!|Checkmate!
+Which toy is a spring that walks down stairs?|The Slinky|The yo-yo|The Hula-Hoop|The Etch A Sketch
+Which toy has red-and-white knobs for drawing gray lines?|The Etch A Sketch|The Spirograph|The Lite-Brite|The Slinky
+Which doll came out in 1959 in a striped swimsuit?|Barbie|Raggedy Ann|Chatty Cathy|Betsy Wetsy
+What do you call the thread that runs lengthwise on a loom?|The warp|The weft|The hem|The bobbin
+Which tool do you crochet with?|A hook|Two needles|A shuttle|A thimble
+What does a thimble protect?|A finger|A needle|A button|A seam
+What is a quilting bee?|A group that quilts together|An insect in a pattern|A sewing machine|A kind of stitch
+Which color do you get from red and yellow paint?|Orange|Green|Purple|Brown
+Which color do you get from red and white paint?|Pink|Orange|Peach|Purple
+What do you call a word that means the same as another?|A synonym|An antonym|A homonym|An acronym
+What do you call a word that means the opposite of another?|An antonym|A synonym|A pronoun|A rhyme
+How many lines does a haiku usually have?|Three|Five|Two|Four
+How many lines does a sonnet have?|Fourteen|Ten|Twelve|Sixteen
+What is the fear of small spaces called?|Claustrophobia|Arachnophobia|Acrophobia|Hydrophobia
+Which language gave us “ballet” and “bouquet”?|French|Italian|German|Spanish
+Which language gave us “spaghetti” and “opera”?|Italian|French|Spanish|Greek
+What does “gracias” mean?|Thank you|Good morning|Please|Goodbye
+What does “bon appétit” wish you?|A good meal|A good trip|A good night|Good luck
+What does “aloha” mean?|Hello and goodbye|Thank you|Good luck|Happy birthday
+Which birthstone goes with January?|Garnet|Ruby|Topaz|Pearl
+Which birthstone goes with February?|Amethyst|Garnet|Opal|Emerald
+Which birthstone goes with July?|Ruby|Diamond|Opal|Sapphire
+Which birthstone goes with September?|Sapphire|Ruby|Turquoise|Pearl
+Which gem is found inside oysters?|The pearl|The opal|The ruby|The jade
+Which wedding anniversary is the diamond one?|The 60th|The 40th|The 30th|The 20th
+Which season begins in March in the United States?|Spring|Summer|Fall|Winter
+Which month was named for Julius Caesar?|July|June|August|March
+Which day is named for the Norse god Thor?|Thursday|Tuesday|Saturday|Sunday
 `;
 
 // On a holiday, Trivia asks its own seven: exactly seven for each, under its name in holidays.js.

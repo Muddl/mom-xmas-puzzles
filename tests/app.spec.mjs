@@ -2399,7 +2399,7 @@ test("Secret Saying", { tag: "@tablet" }, async ({ page }) => {
 
 test("Every secret saying fits on a phone and a small tablet, and can be solved", async ({ page }) => {
   test.slow();
-  for (const [name, day, count] of [["SAYINGS", "2027-02-02T10:00:00-05:00", 110], ["SAYINGS_CHRISTMAS", "2026-12-24T10:00:00-05:00", 30]]) await step(page, `${name}: ${count} of them`, async () => {
+  for (const [name, day, count] of [["SAYINGS", "2027-02-02T10:00:00-05:00", 185], ["SAYINGS_CHRISTMAS", "2026-12-24T10:00:00-05:00", 30]]) await step(page, `${name}: ${count} of them`, async () => {
     const all = sayingsIn(name);
     expect(new Set(all.map(([saying]) => saying)).size).toBe(count);
     for (const [saying, meaning] of all) {

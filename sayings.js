@@ -111,6 +111,81 @@ The sun shines on both sides of the hedge.|There’s enough for the neighbors, t
 As is the gardener, so is the garden.|Care shows.
 Every path has its puddle.|No road is perfectly dry.
 Hope for the best and prepare for the worst.|Pack an umbrella and expect sunshine.
+Clothes make the man.|People notice what you wear.
+Easy come, easy go.|What’s quickly won is quickly lost.
+Every little bit helps.|Small things add up.
+A leopard cannot change its spots.|People stay who they are.
+Blood is thicker than water.|Family comes first.
+Don’t bite the hand that feeds you.|Be good to those who help you.
+Don’t bite off more than you can chew.|Take on only what you can manage.
+Don’t put the cart before the horse.|Do things in the right order.
+Fools rush in where angels fear to tread.|From “An Essay on Criticism” by Alexander Pope, 1711.
+To err is human, to forgive divine.|From “An Essay on Criticism” by Alexander Pope, 1711.
+A little learning is a dangerous thing.|From “An Essay on Criticism” by Alexander Pope, 1711.
+Hope springs eternal in the human breast.|From “An Essay on Man” by Alexander Pope, 1733.
+God helps those who help themselves.|Do your part too.
+Haste makes waste.|Slow down and get it right.
+If you can’t stand the heat, get out of the kitchen.|Leave it to those who can take it.
+Ignorance is bliss.|Sometimes it’s nicer not to know.
+Imitation is the sincerest form of flattery.|If they copy you, they like you.
+In for a penny, in for a pound.|Once you start, see it through.
+It never rains but it pours.|Things tend to happen all at once.
+Let bygones be bygones.|Leave old quarrels behind.
+Like father, like son.|Children take after their parents.
+The apple doesn’t fall far from the tree.|Children take after their parents.
+Live and learn.|Mistakes teach us.
+Live and let live.|Let others be themselves.
+Love makes the world go round.|Everything runs on it.
+Money doesn’t grow on trees.|It has to be earned, and minded.
+Music has charms to soothe a savage breast.|From a play by William Congreve, 1697.
+No man is an island.|From John Donne, 1624. We all need each other.
+Nothing ventured, nothing gained.|You have to try.
+Once bitten, twice shy.|We’re careful after a hurt.
+One good turn deserves another.|Return a kindness.
+One swallow does not make a summer.|One good sign isn’t proof.
+Out of sight, out of mind.|We forget what we don’t see.
+Seeing is believing.|Show me, and I’ll be sure.
+Silence is golden.|Quiet can be worth a lot.
+The more, the merrier.|Everyone is welcome.
+The way to a man’s heart is through his stomach.|A good dinner helps.
+There’s no time like the present.|Do it now.
+Third time’s the charm.|Try once more.
+Time and tide wait for no man.|The clock doesn’t stop for anybody.
+Time flies when you’re having fun.|Happy hours go fast.
+Time heals all wounds.|Hurts fade in the end.
+Truth is stranger than fiction.|Real life surprises us more.
+What goes around comes around.|How you treat others comes back to you.
+What’s good for the goose is good for the gander.|The same rule for everybody.
+You reap what you sow.|What you do comes back to you.
+You catch more flies with honey than with vinegar.|Kind words work better.
+A thing of beauty is a joy for ever.|From “Endymion” by John Keats, 1818.
+A rose by any other name would smell as sweet.|From “Romeo and Juliet,” by Shakespeare, as most people say it.
+All the world’s a stage, and all the men and women merely players.|From “As You Like It,” by Shakespeare.
+Brevity is the soul of wit.|From “Hamlet,” by Shakespeare.
+Neither a borrower nor a lender be.|From “Hamlet,” by Shakespeare.
+Parting is such sweet sorrow.|From “Romeo and Juliet,” by Shakespeare.
+If music be the food of love, play on.|From “Twelfth Night,” by Shakespeare.
+Love looks not with the eyes, but with the mind.|From “A Midsummer Night’s Dream,” by Shakespeare.
+It was the best of times, it was the worst of times.|From “A Tale of Two Cities” by Charles Dickens, 1859.
+’Tis better to have loved and lost than never to have loved at all.|From a poem by Tennyson, 1850.
+Come live with me and be my love.|From a poem by Christopher Marlowe, 1599.
+God’s in his heaven, all’s right with the world!|From a poem by Robert Browning, 1841.
+The mountains are calling and I must go.|From a letter by John Muir, 1873.
+Hitch your wagon to a star.|From an essay by Ralph Waldo Emerson.
+The best laid schemes of mice and men often go astray.|From a poem by Robert Burns, 1785, in today’s English.
+Two roads diverged in a yellow wood.|From “The Road Not Taken” by Robert Frost, 1915.
+Hope is the thing with feathers that perches in the soul.|From a poem by Emily Dickinson.
+I wandered lonely as a cloud.|From a poem by William Wordsworth, about daffodils.
+Twinkle, twinkle, little star, how I wonder what you are!|From a poem by Jane Taylor, 1806.
+Mary had a little lamb, its fleece was white as snow.|From a poem by Sarah Josepha Hale, 1830.
+Star light, star bright, first star I see tonight.|From an old rhyme for making a wish.
+Red sky at night, sailor’s delight.|Old weather lore: a fine day is coming.
+Rain before seven, fine by eleven.|Old weather lore: early rain often clears.
+March comes in like a lion and goes out like a lamb.|Rough weather at the start, mild at the end.
+Little by little, the bird builds its nest.|Small steps finish the job.
+Good fences make good neighbors.|An old saying in a poem by Robert Frost, 1914.
+It takes all sorts to make a world.|Everybody is different, and that’s good.
+Many happy returns of the day.|An old wish for a birthday.
 `;
 window.SAYINGS_CHRISTMAS = `
 Deck the halls with boughs of holly.|From “Deck the Halls.”
