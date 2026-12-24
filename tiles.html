@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" class="waiting">
+<head>
+<meta charset="utf-8">
+<!-- Only files from this site may load or run here. GitHub Pages can't send this as a header. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matching Tiles</title>
+<meta name="description" content="Clear the tiles two at a time, with new ones every day.">
+<meta property="og:site_name" content="Puzzle Corner">
+<meta property="og:title" content="Matching Tiles">
+<meta property="og:description" content="Clear the tiles two at a time, with new ones every day.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://puzzles.wkaiser.com/tiles.html">
+<meta property="og:image" content="https://puzzles.wkaiser.com/icons/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A rainbow over green hills, with puzzle pieces, letters and cards">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6EAD7">
+<meta name="color-scheme" content="light">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/tab-everyday.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="tiles.css">
+</head>
+<body>
+<main class="search matching">
+  <a class="back" href="./">‹ All puzzles</a>
+  <header>
+    <h1>Matching Tiles</h1>
+    <p>Tap two that match to clear them. A tile can go once its left or right side is open.</p>
+    <p id="day" class="day"></p>
+  </header>
+  <div id="table" class="table" role="group" aria-label="Tiles"></div>
+  <div id="say" class="say" role="status"></div>
+  <div class="choices">
+    <button id="hint" class="quiet" type="button">Give me a hint</button>
+    <button id="next" class="quiet" type="button">New tiles</button>
+  </div>
+</main>
+<script src="puzzles.js"></script>
+<script src="look.js"></script>
+<script src="daily.js"></script>
+<script src="tiles.js"></script>
+</body>
+</html>

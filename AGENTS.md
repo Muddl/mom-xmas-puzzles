@@ -34,6 +34,7 @@ a server.
 | `word-search.html`, `word-search.js` | The word search: Christmas words in season, a theme a day the rest of the year |
 | `flower-beds.html`, `flower-beds.css`, `flower-beds.js` | Flower Beds, the daily logic puzzle. Every garden has one answer, and never needs a guess |
 | `hidden-pictures.html`, `hidden-pictures.css`, `hidden-pictures.js` | Hidden Pictures. The pictures are drawn in letters at the top of the script, and a test checks each can be worked out from its numbers |
+| `tiles.html`, `tiles.css`, `tiles.js` | Matching Tiles, like mahjong solitaire. Each picture is on exactly two tiles, and that is why nobody can get stuck |
 | `sw.js` | Offline use |
 | `tests/` | `app.spec.mjs` is the whole suite |
 
@@ -55,7 +56,7 @@ a server.
 - It follows `christmasLook` in `puzzles.js`: December 1 to January 6, every year. `look.js` puts the class `christmas`
   on the page, and `styles.css` does the rest.
 - Puzzles marked `christmas: true` only show while it's on, and `christmas: false` only while it's off. The Christmas
-  pictures in the jigsaw and Hidden Pictures do the same.
+  pictures in the jigsaw, Hidden Pictures and Matching Tiles do the same.
 - The Home Screen icon is one design all year, because iPhones seem to keep the one from the day it was added.
 
 ## Things that will catch you out
@@ -63,10 +64,10 @@ a server.
 - **A new file has to be listed in `sw.js`,** or it won't work offline. No version number needs changing.
 - **Old and new files can mix.** On a slow connection right after an update, a device may use a saved copy of one file
   with a new copy of another. Scripts have to cope with an older neighbor. There are tests for it. It's also why the
-  word search, Flower Beds and Hidden Pictures each carry the same few lines for getting back to today's puzzle, rather
-  than sharing them: a new game file would break beside an old `daily.js`.
+  word search, Flower Beds, Hidden Pictures and Matching Tiles each carry the same few lines for getting back to today's
+  puzzle, rather than sharing them: a new game file would break beside an old `daily.js`.
 - **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-freecell`, `cards-peaks`,
-  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `favorites`, `added`, `finished`, `name`, `animations`, `welcomed` and
+  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `favorites`, `added`, `finished`, `name`, `animations`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
 - **Text follows the size set on the phone,** up to about double. Use `rem` for text, and expect lines to wrap.

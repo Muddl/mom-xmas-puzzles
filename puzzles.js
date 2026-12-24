@@ -32,7 +32,7 @@ window.APP = {
   specialDays: {
     "12-24": "Christmas Word Search",
     "12-25": "Jigsaw Puzzle",
-    "12-26": "Hidden Pictures",
+    "12-26": "Matching Tiles",
     "12-27": "Solitaire"
   },
 
@@ -135,6 +135,10 @@ window.APP = {
     { name: "Hidden Pictures", group: "Pictures and places", picture: "pixels", url: "hidden-pictures.html",
       time: "5 minutes", level: "Gentle",
       about: "Made just for you. Follow the numbers to fill in the squares, and see what picture comes out." },
+
+    { name: "Matching Tiles", group: "Pictures and places", picture: "pair", url: "tiles.html",
+      time: "10 minutes", level: "Gentle",
+      about: "Made just for you. Clear the tiles two at a time, like mahjong solitaire. You can’t get stuck." },
 
     { name: "TimeGuessr", group: "Pictures and places", picture: "camera",
       url: "https://timeguessr.com/",
