@@ -2178,7 +2178,7 @@ test("Matching Tiles", { tag: "@tablet" }, async ({ page }) => {
   await page.addInitScript(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
   await at(page, "2026-12-28T10:00:00-05:00");
   await page.goto("./");
-  await tile(page, "Pictures and places").click();
+  await tile(page, "Cards and tiles").click();
   await follow(page, sheet(page).getByRole("link", { name: "Play Matching Tiles" }));
   await settled(page);
   const pairs = Number(/^(\d+) pairs to go\.$/.exec(await page.locator("#say").textContent())[1]);
@@ -2249,7 +2249,7 @@ test("Matching Tiles", { tag: "@tablet" }, async ({ page }) => {
     await expect(page.locator("#table button:visible").first()).toBeVisible();
   });
   await page.goto("./");
-  await tile(page, "Pictures and places").click();
+  await tile(page, "Cards and tiles").click();
   await step(page, "The menu remembers she finished today's", () => expect(sheet(page).locator(".puzzle").filter({ hasText: "Matching Tiles" })).toContainText("Finished today"));
 });
 

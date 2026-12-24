@@ -53,10 +53,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .words-of{flex:1 1 6.6rem;min-width:0}
 .today .one h3{margin:0;font-family:inherit;font-weight:700;font-size:1.3rem;line-height:1.1;overflow-wrap:anywhere}
 .one .meta{display:block;margin-top:.1rem;font-size:1.02rem;line-height:1.2}
-.go{flex:none;margin-left:auto;padding:.5rem 1.05rem;border-radius:2rem;background:var(--button);color:#fff;font-weight:700}
+.one .go{flex:none;margin-left:auto;padding:.5rem 1.05rem;border-radius:2rem;background:var(--button);color:#fff;font-weight:700}
 .one.got .go{padding:0 .5rem;background:none;color:var(--good)}
-.go svg{display:block;width:30px;height:30px}
-.all-done{margin-top:.8rem;font-family:Caprasimo,Georgia,serif;font-size:1.3rem;color:var(--terracotta-deep);overflow-wrap:anywhere}
+.one .go svg{display:block;width:30px;height:30px}
+.three-done{margin-top:.8rem;font-family:Caprasimo,Georgia,serif;font-size:1.3rem;color:var(--terracotta-deep);overflow-wrap:anywhere}
 /* Every game in sight, laid out like apps */
 .shelf h3{font-size:1rem}
 .kind{display:flex;align-items:center;gap:.6rem;width:100%;min-height:48px;padding:.3rem .2rem;text-align:left;font-weight:700;font-size:1.2rem;line-height:1.15}
@@ -252,6 +252,7 @@ footer a{display:inline-block;padding:.35rem .2rem;color:inherit;text-underline-
 .christmas header{margin-bottom:2.3rem}
 .christmas .choose::before,.christmas .choose::after{content:"";display:inline-block;vertical-align:-.15em;width:1.3rem;height:1.3rem;margin:0 .6rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232C5140' d='M12 15C6 15 2 11 1 4c4 0 5 1 6 3 2-1 5 3 5 8zM12 15c6 0 10-4 11-11-4 0-5 1-6 3-2-1-5 3-5 8z'/%3E%3Cg fill='%23AE2F2A'%3E%3Ccircle cx='9' cy='17' r='3.2'/%3E%3Ccircle cx='15' cy='17' r='3.2'/%3E%3Ccircle cx='12' cy='13' r='3.2'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
 html{overflow-x:clip}
+.christmas main{padding-bottom:1.2rem}
 /* The bottom of the page: the cottage, and the garden on the hill in front of it */
 .ground{position:relative;width:100%;max-width:44rem;margin:auto auto 0;padding-top:3.4rem}
 .village{display:block;width:100%;height:auto;overflow:visible}

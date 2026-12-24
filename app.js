@@ -230,7 +230,7 @@
       row.setAttribute("aria-label", (got ? "Open it again: " : begun ? "Carry on with " : "Play ") + called(p));
       box.appendChild(row);
     });
-    if (done && done === three.length) box.appendChild(el("p", "all-done", "That’s all three" + (app.name ? ", " + app.name : "") + "!"));
+    if (done && done === three.length) box.appendChild(el("p", "three-done", "That’s all three" + (app.name ? ", " + app.name : "") + "!"));
     $("another").className = "play";
     $("another").textContent = "Three more";
     $("another").hidden = !done || done < three.length;
