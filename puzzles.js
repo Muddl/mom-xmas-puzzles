@@ -108,11 +108,9 @@ window.APP = {
       time: "5 minutes", level: "Medium",
       about: "Made just for you. Swap the letters on a little quilt until every word reads right." },
 
-    { name: "Blossom", group: "Words", picture: "flower",
-      url: "https://www.merriam-webster.com/games/blossom-word-game/",
-      time: "10 minutes", level: "Gentle",
-      about: "Make twelve words from the letters on a flower’s petals.",
-      tip: "Tap Play to begin." },
+    { name: "Word Wreath", group: "Words", picture: "wreath", url: "wreath.html",
+      time: "5 minutes", level: "Gentle",
+      about: "Made just for you. Slide through six letters round a wreath to find the hidden words." },
 
     { name: "The Missing Letter", group: "Words", picture: "crossword",
       url: "https://www.merriam-webster.com/games/missing-letter",
