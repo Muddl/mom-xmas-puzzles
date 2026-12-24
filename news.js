@@ -4,6 +4,7 @@ window.NEWS = [
   { day: "2026-12-24", changes: [
     { picture: "moon", title: "Dark colors", words: "Easier on the eyes at night. Pick Dark in Options, or let it follow your phone." },
     { picture: "calendar", title: "Holidays all year", words: "Valentine’s Day, Halloween, Thanksgiving and more each bring their own colors, drawings and puzzles." },
+    { picture: "jigsaw", title: "Six new jigsaws", words: "The beach, a steam train, frogs on a pond, a flower shop, a kitchen full of pies, and a kitten in the knitting.", url: "jigsaw.html" },
     { picture: "question", title: "More trivia and places", words: "Hundreds of new questions, and new places to pin, join in the day after Christmas." },
     { picture: "tangle", title: "Untangle", words: "Slide things around until no strings cross.", url: "untangle.html" },
     { picture: "mystery", title: "Cozy Mystery", words: "Who did it? A few clues will tell you.", url: "mystery.html" },
@@ -21,7 +22,7 @@ window.NEWS = [
   { day: "2026-12-23", changes: [
     { picture: "pixels", title: "Hidden Pictures", words: "Follow the numbers and a picture comes out.", url: "hidden-pictures.html" },
     { picture: "beds", title: "Flower Beds", words: "A little logic puzzle that never needs a guess.", url: "flower-beds.html" },
-    { picture: "jigsaw", title: "More jigsaws", words: "Sixteen pictures and five for holidays. You can choose the one you like.", url: "jigsaw.html" },
+    { picture: "jigsaw", title: "Jigsaws", words: "Sixteen pictures and five for holidays. You can choose the one you like.", url: "jigsaw.html" },
     { picture: "solitaire", title: "Card games", words: "Solitaire, FreeCell and Tri Peaks. Solitaire even plays its own ending.", url: "cards.html?game=solitaire" }
   ] }
 ];

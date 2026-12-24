@@ -1443,7 +1443,7 @@ test("Halloween in the games @tablet", { tag: "@android" }, async ({ page }) => 
   await step(page, "The jigsaw has a Halloween picture to choose before the day, and starts with it on the day", async () => {
     await page.goto("jigsaw.html");
     await choosing(page).click();
-    await expect(page.locator(".pictures button")).toHaveCount(11);
+    await expect(page.locator(".pictures button")).toHaveCount(17);
     await expect(page.locator(".pictures button").first()).not.toHaveAccessibleName(/Halloween/);
     await expect(button(page, "A crooked old house on Halloween night")).toBeVisible();
     await at(page, "2027-10-31T10:00:00-05:00");
@@ -1496,7 +1496,7 @@ test("Choosing a jigsaw picture", { tag: "@tablet" }, async ({ page }) => {
   await step(page, "Every picture can be seen before choosing, with today's first", async () => {
     await choosing(page).click();
     await expect(page.getByRole("heading", { name: "Choose a picture" })).toBeVisible();
-    await expect(pictures).toHaveCount(16);
+    await expect(pictures).toHaveCount(22);
     await expect(pictures.first()).toHaveAccessibleName("Santa flying over a snowy village, today’s, started");
     await expect.poll(() => pictures.locator("img").evaluateAll((all) => all.every((i) => i.naturalWidth > 0))).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -1566,7 +1566,7 @@ test("The jigsaw on a phone", async ({ page }) => {
 });
 
 test("The jigsaw pictures", async ({ page }) => {
-  for (const [season, date, fewest] of [["Christmas", "2026-12-24T10:00:00-05:00", 16], ["The rest of the year", "2027-03-03T10:00:00-05:00", 10],
+  for (const [season, date, fewest] of [["Christmas", "2026-12-24T10:00:00-05:00", 22], ["The rest of the year", "2027-03-03T10:00:00-05:00", 16],
     ...[["Valentine’s Day", "2027-02-14"], ["Easter", "2027-03-28"], ["The Fourth of July", "2027-07-04"], ["Halloween", "2027-10-31"], ["Thanksgiving", "2027-11-25"]].map(([name, day]) => [name, day + "T10:00:00-05:00", 1])]) {
     await at(page, date);
     await page.goto("jigsaw.html");

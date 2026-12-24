@@ -26,6 +26,12 @@
     { name: "cottage", about: "A cottage with apples and flowers" },
     { name: "owls", about: "Four owls in the moonlight" },
     { name: "farm", about: "Sheep, a cow and a red barn on the farm" },
+    { name: "beach", about: "A sandcastle and a crab at the beach" },
+    { name: "knitting", about: "A kitten in the knitting basket" },
+    { name: "train", about: "A steam train crossing the valley" },
+    { name: "pond", about: "Frogs and water lilies on the pond" },
+    { name: "bakery", about: "Pies and cookies in the kitchen" },
+    { name: "flowershop", about: "A bicycle outside the flower shop" },
     // For the holidays in holidays.js, by their names there. They come out with the holiday's look, and are the day's picture on the day itself.
     { name: "valentine", about: "Two birds on a bench with heart balloons", holiday: "Valentine’s Day" },
     { name: "easter", about: "Bunnies, chicks and eggs in the meadow", holiday: "Easter" },
