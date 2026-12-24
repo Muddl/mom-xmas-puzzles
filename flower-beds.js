@@ -131,10 +131,22 @@
 
   // ---- Playing ----
   // state.marks: "dot" or "flower" by square. Everyone gets the same garden each day, and round counts the extra ones.
+  function fresh(round) { return { day: daily.today, round: round, marks: {}, hints: 0 }; }
   var state = null, puzzle, all, buttons = [];
   try { state = JSON.parse(localStorage.getItem("flowers")); } catch (e) {}
-  if (!state || state.day !== daily.today || !state.marks) state = { day: daily.today, round: daily.done(URL_HERE) ? 1 : 0, marks: {}, hints: 0 };
+  if (!state || state.day !== daily.today || !state.marks) state = fresh(daily.done(URL_HERE) ? 1 : 0);
   function save() { try { localStorage.setItem("flowers", JSON.stringify(state)); } catch (e) {} }
+  // From an extra one, the button goes back to today's until that's finished. kept: today's, as it was left.
+  function toTodays() { return state.round > 0 && !daily.done(URL_HERE); }
+  function another() {
+    var before = state;
+    if (toTodays()) state = before.kept || fresh(0);
+    else {
+      state = fresh(Math.max(before.round, before.last || 0) + 1);
+      if (!before.round) state.kept = before;
+    }
+    state.last = Math.max(before.round, state.round); // so an extra one never comes up twice
+  }
 
   function planted() { return each(ALL).filter(function (i) { return state.marks[i] === "flower"; }); }
   function shaded(i) { return planted().some(function (f) { return clash(puzzle.beds, f, i); }); }
@@ -182,8 +194,9 @@
     });
     var won = finished();
     $("hint").hidden = won;
+    if (won && !state.round) daily.finish(URL_HERE);
+    $("next").textContent = toTodays() ? "Today’s garden" : "New garden";
     if (!won) return;
-    if (!state.round) daily.finish(URL_HERE);
     daily.note($("say"), { game: "Flower Beds", url: URL_HERE, title: "Your garden is planted!", today: !state.round, result: [
       christmas ? "🌺🌺🌺🌺🌺🌺🌺🌺" : "🌼🌼🌼🌼🌼🌼🌼🌼",
       "All 8 flowers, " + (state.hints ? state.hints + (state.hints === 1 ? " hint" : " hints") : "no hints")] });
@@ -266,7 +279,7 @@
     point(step.dot, "A flower here would leave no room for one in the marked " + step.room.kind + ". Give it a dot.", step.room);
   });
   $("next").addEventListener("click", function () {
-    state = { day: daily.today, round: state.round + 1, marks: {}, hints: 0 };
+    another();
     save();
     draw();
     scrollTo(0, 0);

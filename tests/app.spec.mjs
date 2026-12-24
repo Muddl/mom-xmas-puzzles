@@ -231,6 +231,12 @@ test.describe("On a computer", () => {
   });
 });
 
+// With today's finished, every tap on "New" gives another one.
+const alreadyFinished = (page, address) => page.addInitScript((address) => {
+  const now = new Date();
+  localStorage.setItem("finished", JSON.stringify({ day: Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000, urls: [address] }));
+}, address);
+
 // Every place a word can be read in the grid, in all eight directions, as lists of cells.
 const findWord = (letters, word) => letters.flatMap((_, cell) => [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]].map(([down, right]) => {
   const row = Math.floor(cell / 8) + down * (word.length - 1), col = cell % 8 + right * (word.length - 1);
@@ -296,12 +302,14 @@ test("Christmas word search", { tag: "@tablet" }, async ({ page }) => {
 
 for (const [season, day] of [["at Christmas", "2026-12-24T10:00:00-05:00"], ["all year", "2027-02-02T10:00:00-05:00"]]) test(`The word search is a fair challenge ${season}`, async ({ page }) => {
   await at(page, day);
+  await alreadyFinished(page, "word-search.html");
   await page.goto("./word-search.html");
   const boards = [];
   for (let i = 0; i < 60; i++) { // "New word search" makes them the same way as each day's own
     boards.push(await page.evaluate(() => [...document.querySelectorAll("#letters button, #words li")].map((x) => x.textContent)));
     await page.locator("#next").evaluate((b) => b.click());
   }
+  expect(new Set(boards.map(String)).size).toBe(60);
   const used = { across: 0, backwards: 0, down: 0, up: 0, slanting: 0 };
   for (const board of boards) {
     const letters = board.slice(0, 64), words = board.slice(64), times = {};
@@ -1263,6 +1271,7 @@ test("Flower Beds", { tag: "@tablet" }, async ({ page }) => {
 
 test("Every garden is fair", async ({ page }) => {
   await at(page, "2027-04-03T10:00:00-05:00");
+  await alreadyFinished(page, "flower-beds.html");
   await page.goto("flower-beds.html");
   await step(page, "Thirty gardens each have exactly one answer, and beds in one piece", async () => {
     for (let i = 0; i < 30; i++) {
@@ -1523,6 +1532,36 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
       await tile(page, game.group).click();
       await expect(row).toBeVisible();
       await expect(row.locator(".finish")).toBeHidden();
+    });
+  });
+
+  for (const [address, again, back, begin, left] of [
+    ["word-search.html", "New word search", "Today’s word search", async (page) => {
+      const letters = await page.locator("#letters button").allTextContents(), cells = findWord(letters, await page.locator("#words li").first().textContent())[0];
+      for (const cell of [cells[0], cells.at(-1)]) await page.locator(`#letters [data-cell="${cell}"]`).click();
+    }, "#words .got"],
+    ["flower-beds.html", "New garden", "Today’s garden", (page) => page.locator("#garden button").first().click(), "#garden .dot"],
+  ]) test(`Going back to today's, in ${address.split(".")[0]}`, async ({ page }) => {
+    await at(page, "2026-12-26T10:00:00-05:00");
+    const first = await dealt(page, address);
+    await begin(page);
+    await expect(page.locator(left)).toHaveCount(1);
+    await step(page, "A new one is only one tap from today's again", async () => {
+      await button(page, again).click();
+      await expect(page.locator("#day")).toHaveText("An extra one");
+      await expect(page.locator(left)).toHaveCount(0);
+      await expect(button(page, back)).toBeVisible();
+    });
+    const second = await dealt(page, address); // also opens the page again
+    expect(second).not.toBe(first);
+    await step(page, "And today's is as she left it", async () => {
+      await button(page, back).click();
+      await expect(page.locator("#day")).toHaveText(/^Today’s/);
+      await expect(page.locator(left)).toHaveCount(1);
+    });
+    await step(page, "The next new one isn't the same one again", async () => {
+      await button(page, again).click();
+      expect(await dealt(page, address)).not.toBe(second);
     });
   });
 
