@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" class="waiting">
+<head>
+<meta charset="utf-8">
+<!-- Only files from this site may load or run here. GitHub Pages can't send this as a header. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A puzzle to open</title>
+<meta name="description" content="Find the hidden words, and there’s a note inside.">
+<meta property="og:site_name" content="Puzzle Nook">
+<meta property="og:title" content="A puzzle to open">
+<meta property="og:description" content="Find the hidden words, and there’s a note inside.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://puzzles.wkaiser.com/letter.html">
+<meta property="og:image" content="https://puzzles.wkaiser.com/icons/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A rainbow over green hills, with puzzle pieces, letters and cards">
+<meta name="twitter:card" content="summary_large_image">
+<!-- A note is only words: no phone numbers or addresses to tap. -->
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6EAD7">
+<meta name="color-scheme" content="light">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/tab-everyday.png">
+<script src="dark.js"></script>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="letter.css">
+</head>
+<body>
+<main class="search">
+  <a class="back" href="./">‹ All puzzles</a>
+  <header>
+    <h1 id="title" tabindex="-1">Make a puzzle</h1>
+    <p id="day">Hide your own words in a word search, with a note inside, and send it to someone.</p>
+  </header>
+
+  <!-- Writing one -->
+  <form id="write" class="ask" autocomplete="off" novalidate>
+    <fieldset>
+      <legend>Your words</legend>
+      <p id="rule" class="note">Four to eight of them, with three to eight letters each.</p>
+      <div id="boxes" class="boxes"></div>
+    </fieldset>
+    <label for="note">Your note, for when they finish</label>
+    <textarea id="note" maxlength="300"></textarea>
+    <label for="from">From</label>
+    <input id="from" type="text" maxlength="20" autocomplete="given-name" autocapitalize="words" enterkeyhint="done">
+    <!-- Only at letter.html?pick, for putting one on the home page. It only copies words: GitHub decides who may change the site. -->
+    <div id="pick" hidden>
+      <label for="first">First day on the home page</label>
+      <input id="first" type="date">
+      <label for="days">How many days it stays</label>
+      <input id="days" type="number" inputmode="numeric" min="1" max="60" value="7">
+      <p class="note">Anyone can read a pick, its note included, as soon as it’s on GitHub.</p>
+    </div>
+    <p id="wrong" class="wrong" role="alert"></p>
+    <button id="send" class="play" type="submit">Send it to someone</button>
+    <button id="try" class="quiet" type="button">Try it first</button>
+    <div id="steps" class="steps-pick" role="status" hidden>
+      <p><b>Copied.</b> Now, on GitHub:</p>
+      <ol>
+        <li>Open the file with the button below, and sign in if it asks.</li>
+        <li>Select everything in it, and paste.</li>
+        <li>Tap <b>Commit changes</b>, then <b>Propose changes</b>, then <b>Create pull request</b>.</li>
+        <li>When the checks are green, merge it. It shows a minute or two later.</li>
+      </ol>
+      <a class="play" href="https://github.com/Muddl/puzzle-nook/edit/main/pick.js" target="_blank" rel="noopener">Open it on GitHub</a>
+    </div>
+    <p id="travels" class="note">The puzzle travels inside the link. Nothing is saved on a website.</p>
+  </form>
+
+  <!-- One that arrived -->
+  <div id="closed" class="closed" hidden>
+    <svg viewBox="0 0 340 214" aria-hidden="true">
+      <rect x="4" y="8" width="332" height="202" rx="18" fill="var(--paper)"/>
+      <path d="M10 202 146 98M330 202 194 98" fill="none" stroke="var(--line)" stroke-width="4"/>
+      <path class="flap" d="M8 20c2-8 8-12 16-12h292c8 0 14 4 16 12L188 122a28 28 0 0 1-36 0z" fill="var(--ochre)"/>
+      <g class="seal"><circle cx="170" cy="116" r="30" fill="var(--button)"/><path d="M170 134s-16-10-16-21a8.5 8.5 0 0 1 16-5 8.5 8.5 0 0 1 16 5c0 11-16 21-16 21z" fill="#FFF9EF"/></g>
+    </svg>
+    <button id="open" class="play" type="button">Open it</button>
+  </div>
+  <div id="letters" class="letters" role="group" aria-label="Letters" hidden></div>
+  <ul id="words" class="words" aria-label="Words to find" hidden></ul>
+  <p id="done" class="done" role="status"></p>
+  <div id="choices" class="choices" hidden><button id="hint" class="quiet" type="button">Give me a hint</button></div>
+</main>
+<script src="puzzles.js"></script>
+<script src="holidays.js"></script>
+<script src="look.js"></script>
+<script src="daily.js"></script>
+<script src="pick.js"></script>
+<script src="letter.js"></script>
+</body>
+</html>

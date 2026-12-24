@@ -53,6 +53,8 @@ a server.
 | `decorate.html`, `decorate.css`, `decorate.js`, `decorate-scenes.js` | Trim the Tree and a gingerbread house (`?scene=house`) at Christmas, an egg at Easter, a pumpkin at Halloween and a cake otherwise (`craftOn` in `holidays.js`). Free play with no right answer, so it's `daily: false`. It stays from day to day, and is sent as a picture. The scenes and what goes on them are in `decorate-scenes.js` |
 | `untangle.html`, `untangle.css`, `untangle.js` | Untangle. Each tangle starts as a picture with no crossings, then gets mixed up, so there's always a way |
 | `pairs.html`, `pairs.css`, `pairs.js` | Picture Pairs, twenty cards face down. The pictures come from `seek-things.js` and `holidays.js` |
+| `letter.html`, `letter.css`, `letter.js` | Make a puzzle: a word search in someone's own words with a note inside, drawn by `word-search.js`. The whole puzzle is in the link after the `#`, which never reaches a website. Links already sent have to keep opening, so keep reading version 1 of them, and keep `build` in `word-search.js` giving the same grid |
+| `pick.js` | "Wade's pick", a made puzzle that shows on the home page for everyone for a few days. It's public, so no family details in its words or note, and never write one in someone's name. `letter.html?pick` writes the file. GitHub's sign-in is the only lock, on purpose: a page can't keep a password secret. A link that isn't in the file never says "pick", whoever signed it |
 | `move.html`, `move.css`, `move.js`, `saves.js`, `qr.js` | Moving to another device, from Options. The whole copy travels in a link after the `#`, which browsers never send to a website, or in a QR code. `saves.js` decides what goes along and checks everything that comes in. `qr.js` only draws the code |
 | `play.js` | Shared by the games from trivia on: saving, today's and extra puzzles, and the letter keys. Start a new game with it |
 | `sw.js` | Offline use |
@@ -105,12 +107,13 @@ a server.
   word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword each carry the same few lines for getting
   back to today's puzzle, rather than sharing them: a new game file would break beside an old `daily.js`.
 - **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-freecell`, `cards-peaks`,
-  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `mystery`, `untangle`, `pairs`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
+  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `mystery`, `untangle`, `pairs`, `letter`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
 - **A copy from another device is untrusted.** Anyone can make a link. `saves.js` rebuilds each part from checked values, so a new game
   goes in its `GAMES` with a check of its own, and a test fails until it's there. It only adds to what's on the device. Keep reading old
   copies, since people may have kept the message. Raise `VERSION` only when an older app couldn't read a new copy safely.
+  `letter` stays behind on purpose: its links are long, and nothing in it is precious.
 - **Older tablets skip any CSS line with a unit they don't know,** such as `svh` or `cqw`. Put the same line with `vh`, `rem` or
   `px` before it.
 - **Text follows the size set on the phone,** up to about double. Use `rem` for text, and expect lines to wrap.

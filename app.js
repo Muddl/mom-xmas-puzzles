@@ -204,6 +204,7 @@
       showEmblem(christmas);
     }
     showGarden();
+    showPick();
     var p = onTop();
     var box = $("today");
     box.textContent = "";
@@ -370,7 +371,40 @@
     box.appendChild(tile("Your favorites", "heart", puzzles.concat(load("added", [])).filter(function (p) {
       return favorites.indexOf(p.name) >= 0;
     }), "Tap the heart beside a puzzle you like, and it will wait for you here."));
+    box.appendChild(letterTile());
     box.appendChild(askTile());
+  }
+
+  // ---- Someone's pick for the whole family, from pick.js. Nothing shows when there's none for today. ----
+  function showPick() {
+    var spot = $("pick"), today = dayNumber(new Date());
+    if (!spot) return;
+    var now = (Array.isArray(window.PICKS) ? window.PICKS : []).filter(function (p) {
+      var first = Date.parse(p && p.from) / 86400000; // the same count of days as dayNumber
+      return today >= first && today < first + (p.days || 7) && /#[\w-]+Z$/.test(p.link);
+    }).sort(function (a, b) { return a.from < b.from ? -1 : 1; }).pop();
+    spot.hidden = !now;
+    if (!now) return;
+    var id = now.link.replace(/^[^#]*#/, "").replace(/[^\w-]/g, ""), words = el("span");
+    var done = (load("letter", {}).games || []).some(function (g) { return g && g.id === id && g.done; });
+    spot.href = "letter.html#" + id;
+    spot.textContent = "";
+    words.appendChild(el("b", "", (now.by || app.helper || "Someone") + "’s pick"));
+    words.appendChild(el("span", "count", done ? "You finished it" : "A word search with a note inside"));
+    spot.appendChild(window.drawPicture("envelope"));
+    spot.appendChild(words);
+  }
+
+  // To the page for making a word search out of your own words, and sending it.
+  function letterTile() {
+    var a = el("a", "tile"), words = el("span");
+    a.id = "make";
+    a.href = "letter.html";
+    words.appendChild(el("b", "", "Make a puzzle"));
+    words.appendChild(el("span", "count", "With your own words"));
+    a.appendChild(window.drawPicture("envelope"));
+    a.appendChild(words);
+    return a;
   }
 
   // ---- Asking for a puzzle, or adding one from a link ----

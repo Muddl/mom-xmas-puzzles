@@ -1,0 +1,28 @@
+/* Writing a puzzle for someone, and opening one that arrived. The grid itself is the word search's, in styles.css. */
+.ask fieldset{min-width:0;margin:0 0 1rem;padding:0;border:0}
+.ask legend{padding:0;font-weight:700}
+.ask>label,#pick label{margin-top:1rem;font-weight:700}
+.ask fieldset .note{margin:0 0 .6rem;text-align:left}
+.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));gap:.6rem}
+.ask .boxes input{padding:.6rem .8rem;text-transform:uppercase;font-weight:700;letter-spacing:.02em}
+.ask .boxes [aria-invalid]{border-color:var(--wrong)}
+.ask .wrong{margin-top:.8rem;font-weight:700;color:var(--wrong);text-align:center}
+.ask .play,.ask .quiet{width:100%}
+.ask .quiet{margin-top:.6rem;background-color:var(--paper)}
+.steps-pick{margin-top:1.2rem;padding:1rem 1.2rem;border-radius:1.4rem;background:var(--paper)}
+.steps-pick .play{text-align:center}
+.steps-pick ol{margin:.5rem 0;padding-left:1.3rem}
+.steps-pick li{display:list-item;padding:.2rem 0;border:0}
+.closed{text-align:center}
+.closed svg{display:block;width:min(100%,24rem);margin:1.6rem auto 0;overflow:visible;filter:drop-shadow(0 .3rem .6rem var(--shade))}
+.closed .play{width:100%;max-width:24rem;margin:1.6rem auto 0}
+.closed .seal{transform-origin:170px 116px;animation:beat 2.4s ease-in-out infinite}
+@keyframes beat{0%,60%,to{transform:none}30%{transform:scale(1.08)}}
+.flap{transform-origin:50% 8px;transition:transform .45s ease-in}
+.opening .flap{transform:scaleY(-.75)}
+.opening .seal{animation:none;opacity:0;transition:opacity .15s}
+.note-done.letter{padding:1.4rem 1.4rem 1.2rem;text-align:left}
+.letter .words-inside{font-size:1.3rem;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.letter .who{margin-top:.6rem;font-family:Caprasimo,Georgia,serif;font-size:1.35rem;color:var(--terracotta-deep);overflow-wrap:anywhere}
+.letter .play,.letter .quiet{display:block;text-align:center}
+.letter .quiet{margin-top:.7rem}
