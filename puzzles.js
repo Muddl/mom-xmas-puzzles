@@ -100,7 +100,7 @@ window.APP = {
     { name: "Blossom", group: "Words", picture: "flower",
       url: "https://www.merriam-webster.com/games/blossom-word-game/",
       time: "10 minutes", level: "Gentle",
-      about: "Make twelve words from the letters on a flower's petals.",
+      about: "Make twelve words from the letters on a flower’s petals.",
       tip: "Tap Play to begin." },
 
     { name: "The Missing Letter", group: "Words", picture: "crossword",
