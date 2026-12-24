@@ -110,6 +110,8 @@ a server.
 - **Older tablets skip any CSS line with a unit they don't know,** such as `svh` or `cqw`. Put the same line with `vh`, `rem` or
   `px` before it.
 - **Text follows the size set on the phone,** up to about double. Use `rem` for text, and expect lines to wrap.
+- **Phones can clear saved data to make room.** `look.js` asks them not to, on installed copies only, because some browsers would
+  show the person a question.
 - **An iPhone Home Screen app doesn't share storage with Safari.** That's why the install steps come first and the
   welcome waits for the installed app.
 

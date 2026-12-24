@@ -14,6 +14,12 @@
   var choice = saved("animations");
   page.classList.toggle("still", choice === null ? matchMedia("(prefers-reduced-motion: reduce)").matches : !choice);
   addEventListener("pageswap", function (e) { if (e.viewTransition && page.classList.contains("still")) e.viewTransition.skipTransition(); });
+
+  // An installed copy asks the phone to keep the garden and saved games when it's clearing space.
+  // Only there, since some browsers would put the question to the person.
+  if (navigator.standalone === true || matchMedia("(display-mode: standalone)").matches) {
+    try { navigator.storage.persist().catch(function () {}); } catch (e) {} // older phones can't
+  }
 })();
 
 // Is the Christmas look on? The dates are in puzzles.js.
