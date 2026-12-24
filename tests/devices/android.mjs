@@ -1,10 +1,10 @@
 // Moving to another device, on an Android emulator: a text message comes in, and its link is opened in the real Chrome.
-// Run by .github/workflows/devices.yml, with the site at localhost:4173 and LONG_LINK set.
+// Run by .github/workflows/devices.yml, by android.sh.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { _android } from "@playwright/test";
 
-const site = "http://localhost:4173", link = process.env.LONG_LINK, pictures = "phone";
+const site = "http://127.0.0.1:4173" /* Messages only makes a link of a real-looking address, and "localhost" isn't one */, link = process.env.LONG_LINK, pictures = "phone";
 mkdirSync(pictures, { recursive: true });
 const adb = (...args) => execFileSync("adb", args, { encoding: "utf8" });
 const wait = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
@@ -37,7 +37,7 @@ async function tap(pattern, seconds = 90) { // whatever on the screen says this,
 }
 const step = (text) => console.log("STEP " + text);
 
-adb("reverse", "tcp:4173", "tcp:4173"); // the phone's localhost:4173 is this computer's
+adb("reverse", "tcp:4173", "tcp:4173"); // the phone's own port 4173 is this computer's
 const [phone] = await _android.devices();
 try {
   const context = await phone.launchBrowser(), page = await context.newPage();
