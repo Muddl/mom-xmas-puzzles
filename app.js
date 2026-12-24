@@ -41,7 +41,9 @@
   }
   // On a holiday the word search has the day's own words, so it goes by the day's name.
   function special(p) { return p.url === "word-search.html" && window.holiday && window.holiday.today && window.holiday; }
-  function called(p) { var day = special(p); return day ? (day.title || day.name) + " Word Search" : p.name; }
+  // On some it's a hunt that day, and in the days before: eggs, ghosts, shamrocks and so on.
+  function hunt(p) { return p.url === "seek.html" && window.huntOn && window.huntOn(new Date()); }
+  function called(p) { var day = special(p); return hunt(p) ? hunt(p)[0] : day ? (day.title || day.name) + " Word Search" : p.name; }
   function link(p, className) {
     var a = el("a", className, "Play");
     // Always a web page or one of our own, whatever is saved, and never something that could run as a script.
@@ -60,7 +62,7 @@
   }
   var LEAVES = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 17 17.5 6.5M9 6h9v9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function details(p, tag) {
-    var parts = { about: el(tag, "about", special(p) ? "Made just for you. Find eight words that suit the day." : tag === "span" && p.short || p.about), meta: el(tag, "meta", p.time + (p.level ? " · " + p.level : "")), rest: [] };
+    var parts = { about: el(tag, "about", hunt(p) ? "Made just for you. Ten " + hunt(p)[2] + " are hiding in the picture." : special(p) ? "Made just for you. Find eight words that suit the day." : tag === "span" && p.short || p.about), meta: el(tag, "meta", p.time + (p.level ? " · " + p.level : "")), rest: [] };
     var site = website(p);
     if (site) {
       var sign = el(tag, "site", "Opens " + site);
@@ -161,7 +163,7 @@
   function startIndex(d) {
     var days = app.specialDays || {}, special = days[monthDay(d)] || days[weekdayOfMonth(d)];
     var holiday = window.holidayOn && window.holidayOn(d);
-    if (!special && holiday && holiday.today) special = window.isChristmasSeason(d) ? "Christmas Word Search" : "Word Search";
+    if (!special && holiday && holiday.today) special = window.isChristmasSeason(d) ? "Christmas Word Search" : holiday.hunt ? "Hide and Seek" : "Word Search";
     for (var i = 0; i < order.length; i++) if (order[i].name === special) return i;
     return dayNumber(d) % order.length;
   }

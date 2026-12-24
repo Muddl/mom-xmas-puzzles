@@ -137,6 +137,11 @@ window.APP = {
       short: "Clear them two at a time",
       about: "Made just for you. Clear the tiles two at a time, like mahjong solitaire. You can’t get stuck." },
 
+    { name: "Hide and Seek", group: "Pictures and places", picture: "seek", url: "seek.html",
+      time: "3 minutes", level: "Gentle",
+      short: "Spot what’s hidden in the picture",
+      about: "Made just for you. Find the small things hidden in a picture, with a new one every day." },
+
     { name: "TimeGuessr", group: "Pictures and places", picture: "camera",
       url: "https://timeguessr.com/",
       time: "10 minutes", level: "Medium",

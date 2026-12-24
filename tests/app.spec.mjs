@@ -1381,7 +1381,7 @@ test("Every holiday has its greeting, its look and its own word search", async (
     const newYear = name.startsWith("New Year"); // within the Christmas look
     await expect(page.locator(".arch .emblem")).toHaveCount(newYear ? 0 : 1);
     await expect(page.locator(".arch .everyday")).toBeHidden();
-    await expect(today(page)).toHaveText(name === "New Year’s Day" ? "Untangle" : name + " Word Search");
+    await expect(today(page)).toHaveText(name === "New Year’s Day" ? "Untangle" : await page.evaluate(() => !document.documentElement.classList.contains("christmas") && window.holiday.hunt?.[0]) || name + " Word Search");
     await page.goto("word-search.html");
     await expect(page.locator("h1")).toHaveText(name + " Word Search");
     await expect(page.locator("#words li")).toHaveCount(8);
@@ -2606,6 +2606,117 @@ test("Cozy Mystery @tablet", { tag: "@android" }, async ({ page }) => {
   });
 });
 
+// ---- Hide and Seek ----
+const spotted = (page) => page.locator("#board button");
+test("Hide and Seek @tablet", { tag: "@android" }, async ({ page }) => {
+  await page.addInitScript(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
+  await at(page, "2027-04-07T10:00:00-04:00");
+  await page.goto("./");
+  await tile(page, "Pictures and places").click();
+  await follow(page, sheet(page).getByRole("link", { name: "Play Hide and Seek" }));
+  await step(page, "Eight things are on the list, and hiding in the picture", async () => {
+    await expect(page.locator("#list li")).toHaveCount(8);
+    await expect(spotted(page)).toHaveCount(8);
+    expect(await page.locator("#board img").evaluate(async (i) => { await i.decode(); return i.naturalWidth; })).toBeGreaterThan(0);
+  });
+  await step(page, "Tapping one circles it and crosses it off", async () => {
+    await spotted(page).first().click();
+    await expect(page.locator("#board .found")).toHaveCount(1);
+    await expect(page.locator("#list .got")).toHaveCount(1);
+    await expect(page.locator("#say")).toHaveText(/^You found the .+! 7 to go\.$/);
+  });
+  await step(page, "A tap on nothing does no harm", async () => {
+    const empty = await page.locator("#board").evaluate((b) => {
+      const box = b.getBoundingClientRect();
+      for (let y = 20; y < box.height; y += 10) for (let x = 20; x < box.width; x += 10) if (document.elementFromPoint(box.left + x, box.top + y) === b) return { x, y };
+    });
+    await page.locator("#board").click({ position: empty });
+    await expect(page.locator("#board .found")).toHaveCount(1);
+  });
+  await step(page, "A hint says what to look for, and circles where", async () => {
+    await button(page, "Give me a hint").click();
+    const name = (await page.locator("#say").textContent()).match(/^Look for the (.+) inside the circle\.$/)[1];
+    await expect(page.locator("#list li:not(.got)").filter({ hasText: new RegExp(`^${name}$`, "i") })).toHaveCount(1);
+    await settled(page);
+    const inside = () => page.evaluate(() => {
+      const ring = document.querySelector(".around").getBoundingClientRect(), middle = [ring.x + ring.width / 2, ring.y + ring.height / 2];
+      return [...document.querySelectorAll("#board button:not(.found)")].filter((b) => { const r = b.getBoundingClientRect(); return Math.hypot(r.x + r.width / 2 - middle[0], r.y + r.height / 2 - middle[1]) < ring.width / 2; }).length;
+    });
+    expect(await inside()).toBeGreaterThan(0);
+    const wide = (await page.locator(".around").boundingBox()).width;
+    await button(page, "Give me a hint").click();
+    await expect.poll(async () => (await page.locator(".around").boundingBox()).width).toBeLessThan(wide);
+    expect(await inside()).toBeGreaterThan(0);
+  });
+  await step(page, "What's found is still found after leaving", async () => {
+    await page.reload();
+    await expect(page.locator("#board .found")).toHaveCount(1);
+  });
+  await step(page, "Finding them all finishes it", async () => {
+    while (await page.locator("#board button:not(.found)").count()) await page.locator("#board button:not(.found)").first().click();
+    await expect(page.locator(".note-done strong")).toHaveText("You found them all! Well done, Amy.");
+    await button(page, "Share how it went").click();
+    expect((await page.evaluate(() => window.shared)).text).toMatch(/^Hide and Seek, Apr 7\n🔍 Found all 8, 2 hints\nhttps?:.+\/seek\.html$/);
+  });
+});
+
+test("Holidays have hunts of their own", async ({ page }) => {
+  for (const [day, name, what] of [["2027-02-14", "Heart Hunt", "hearts"], ["2027-03-17", "Shamrock Hunt", "shamrocks"], ["2027-03-28", "Egg Hunt", "eggs"], ["2027-05-09", "Bouquet Hunt", "bouquets"],
+    ["2027-06-20", "Necktie Hunt", "neckties"], ["2027-07-04", "Star Hunt", "stars"], ["2027-10-31", "Ghost Hunt", "ghosts"], ["2027-11-25", "Pie Hunt", "slices of pie"]]) {
+    await step(page, `${name}, on ${day}`, async () => {
+      await at(page, day + "T10:00:00-05:00");
+      await page.goto("./");
+      await expect(today(page)).toHaveText(name);
+      await expect(page.locator("#today")).toContainText(`Ten ${what} are hiding`);
+      await follow(page, page.locator("#today").getByRole("link", { name: "Play " + name }));
+      await expect(page.locator("h1")).toHaveText(name);
+      await expect(spotted(page)).toHaveCount(10);
+      await expect(page.locator("#list li")).toHaveCount(10);
+    });
+  }
+  for (const [day, name, what] of [["2026-12-24", "Candy Cane Hunt", "candy canes"], ["2026-12-25", "Candy Cane Hunt", "candy canes"], ["2026-12-31", "Clock Hunt", "clocks"], ["2027-01-01", "Clock Hunt", "clocks"]]) await step(page, `${name}, on ${day}, in the menu`, async () => {
+    await at(page, day + "T10:00:00-05:00");
+    await page.goto("./");
+    await expect(today(page)).not.toHaveText(name);
+    await tile(page, "Pictures and places").click();
+    await follow(page, sheet(page).getByRole("link", { name: "Play " + name }));
+    await expect(page.locator("#how")).toContainText(`Ten ${what} are hiding`);
+    await expect(spotted(page)).toHaveCount(10);
+  });
+  await step(page, "Finding all ten fills the row", async () => {
+    for (let n = 1; n <= 10; n++) {
+      await page.locator("#board button:not(.found)").first().click();
+      await expect(page.locator("#list .got")).toHaveCount(n);
+    }
+    await expect(page.locator(".note-done")).toContainText("You found them all!");
+  });
+});
+
+test("Everything in Hide and Seek can be seen and tapped, all year", async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (let n = 0; n < 60; n++) {
+    await at(page, new Date(Date.UTC(2026, 11, 24 + n * 7, 15)).toISOString());
+    await page.goto("seek.html");
+    await expect(spotted(page).first()).toBeVisible();
+    const found = await page.evaluate(() => {
+      const box = document.getElementById("board").getBoundingClientRect(), all = [...document.querySelectorAll("#board button")].map((b) => b.getBoundingClientRect());
+      const middle = (r) => [r.x + r.width / 2, r.y + r.height / 2];
+      return {
+        many: all.length, wanted: document.querySelectorAll("#list li").length,
+        out: all.filter((r) => r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - 1 || r.bottom > box.bottom + 1).length,
+        closest: Math.min(...all.flatMap((a, i) => all.slice(i + 1).map((b) => Math.hypot(middle(a)[0] - middle(b)[0], middle(a)[1] - middle(b)[1])))) / box.width,
+        hidden: all.filter((r) => !document.elementFromPoint(...middle(r)).closest("button")).length,
+      };
+    });
+    expect(found.many, `week ${n}`).toBe(found.wanted);
+    expect([8, 10]).toContain(found.many);
+    expect(found.out).toBe(0);
+    expect(found.closest).toBeGreaterThan(.11);
+    expect(found.hidden).toBe(0);
+  }
+});
+
 // ---- Untangle ----
 // Which strings on the page cross, from where they're drawn, apart from the app's own sums.
 const crossings = (page) => page.locator("#board line").evaluateAll((all) => {
@@ -3059,6 +3170,8 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
       if (document.getElementById("table")) return [...document.querySelectorAll("#table button")].map((b) => b.getAttribute("aria-label")).join();
       const place = document.getElementById("place"); // Pin the Place's board is a map
       if (place) return place.textContent;
+      const hiding = document.querySelector("#board img"); // Hide and Seek
+      if (hiding) return hiding.src + [...document.querySelectorAll("#board button")].map((b) => b.style.cssText).join();
       const strings = document.querySelectorAll("#board line"); // Untangle
       if (strings.length) return [...strings].map((l) => l.outerHTML).join();
       if (document.getElementById("board")) return document.getElementById("board").textContent;
@@ -3299,6 +3412,7 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
       await page.locator("#board button:not(.given)").first().click();
       await page.locator("#keys button").first().click();
     }, "#board :not(.given) > b"],
+    ["seek.html", "New picture", "Today’s picture", (page) => page.locator("#board button").first().click(), "#board .found"],
     ["untangle.html", "New tangle", "Today’s tangle", async (page) => {
       await page.locator("#board button").first().focus();
       for (let n = 0; n < 20; n++) await page.keyboard.press("ArrowLeft"); // all the way to the side, where none of them start
@@ -3421,7 +3535,7 @@ test("Games caught halfway through an update", async ({ page }) => {
 // With this little room every page scrolls, and the button for a new one is at the bottom.
 for (const address of TABLETOP) {
   test(`A new one starts at the top of the page, in ${nameOf(address)}`, async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 470 });
+    await page.setViewportSize({ width: 375, height: 380 });
     await page.goto(address);
     await step(page, "Down at the bottom, for the button", async () => {
       await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
@@ -3703,7 +3817,7 @@ test("The page of pieces", async ({ page }) => {
 // Whatever is saved on the device, a page has to open: nobody would know how to clear it.
 test("Every page opens even when what it saved is damaged", async ({ page }) => {
   test.slow();
-  const keys = ["favorites", "added", "finished", "garden", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "mystery", "untangle"];
+  const keys = ["favorites", "added", "finished", "garden", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "mystery", "untangle", "seek"];
   const pages = { "": "#today a", ...OURS };
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

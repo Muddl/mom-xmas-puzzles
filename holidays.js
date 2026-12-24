@@ -8,46 +8,47 @@
 //   flower    what grows in Flower Beds: [a name, a drawing, an emoji]
 //   picture   that day's hidden picture, by its name in hidden-pictures.js
 //   mystery   that day's case in Cozy Mystery: [who did it?, what was found]
+//   hunt      what hides in Hide and Seek: [the day's name for it, a drawing, what ten are called, an emoji]
 //   without   everyday tiles to leave out of Matching Tiles
 window.HOLIDAYS = [
-  { name: "New Year’s Eve", mystery: ["Who set the clocks ahead?", "A paper party hat was found"], on: "12-31", early: 0, look: "newyear", greeting: "Happy New Year’s Eve", art: ["clock", "sparkle"],
+  { name: "New Year’s Eve", hunt: ["Clock Hunt", "clock", "clocks", "🕛"], mystery: ["Who set the clocks ahead?", "A paper party hat was found"], on: "12-31", early: 0, look: "newyear", greeting: "Happy New Year’s Eve", art: ["clock", "sparkle"],
     words: "MIDNIGHT TOAST CLOCK CONFETTI PARTY JANUARY WISHES CHEERS BALLOONS FRIENDS MUSIC SPARKLE DANCING CALENDAR STREAMER EVENING" },
-  { name: "New Year’s Day", mystery: ["Who popped the last balloon?", "A scrap of balloon was found"], on: "01-01", early: 0, look: "newyear", greeting: "Happy New Year", art: ["clock", "sparkle"],
+  { name: "New Year’s Day", hunt: ["Clock Hunt", "clock", "clocks", "🕛"], mystery: ["Who popped the last balloon?", "A scrap of balloon was found"], on: "01-01", early: 0, look: "newyear", greeting: "Happy New Year", art: ["clock", "sparkle"],
     words: "MIDNIGHT TOAST CLOCK CONFETTI PARTY JANUARY WISHES CHEERS BALLOONS FRIENDS MUSIC SPARKLE DANCING CALENDAR PARADE HOPE" },
   { name: "Martin Luther King Jr. Day", on: "01 Monday 3", early: 0, look: "flag", art: ["dove"], without: ["Watermelon"],
     words: "DREAM JUSTICE PEACE FREEDOM HOPE MARCH COURAGE EQUALITY UNITY SERVICE DIGNITY LEADER SPEECH FAITH PROGRESS ATLANTA" },
-  { name: "Valentine’s Day", mystery: ["Who sent the secret valentine?", "A red envelope was found"], on: "02-14", early: 6, look: "valentine", greeting: "Happy Valentine’s Day", art: ["heart", "letter", "rose"],
+  { name: "Valentine’s Day", hunt: ["Heart Hunt", "heart", "hearts", "💘"], mystery: ["Who sent the secret valentine?", "A red envelope was found"], on: "02-14", early: 6, look: "valentine", greeting: "Happy Valentine’s Day", art: ["heart", "letter", "rose"],
     title: "Valentine", flower: ["rose", "rose", "🌹"], picture: "A heart", without: ["Heart"],
     words: "HEART ROSES CUPID ARROW FLOWERS CANDY DARLING KISSES SWEET LOVE CARDS RIBBON LACE POETRY ROMANCE BOUQUET TRUFFLE BELOVED" },
   { name: "Presidents’ Day", on: "02 Monday 3", early: 0, look: "flag", greeting: "Happy Presidents’ Day", art: ["hat", "flag", "star"],
     words: "LINCOLN ADAMS MONROE MADISON GRANT TRUMAN KENNEDY TYLER POLK TAFT HOOVER REAGAN CARTER JACKSON WILSON HAYES" },
-  { name: "St. Patrick’s Day", mystery: ["Who found the pot of gold?", "One gold coin was found"], on: "03-17", early: 4, look: "shamrock", greeting: "Happy St. Patrick’s Day", art: ["shamrock", "pot"],
+  { name: "St. Patrick’s Day", hunt: ["Shamrock Hunt", "shamrock", "shamrocks", "☘️"], mystery: ["Who found the pot of gold?", "One gold coin was found"], on: "03-17", early: 4, look: "shamrock", greeting: "Happy St. Patrick’s Day", art: ["shamrock", "pot"],
     flower: ["shamrock", "shamrock", "☘️"], picture: "A rainbow",
     words: "SHAMROCK CLOVER RAINBOW GREEN LUCKY GOLD DUBLIN HARP PARADE IRELAND CABBAGE EMERALD FIDDLE LIMERICK BLARNEY CHARM" },
-  { name: "Easter", mystery: ["Who hid the golden egg?", "A bit of gold foil was found"], on: "easter", early: 7, look: "easter", greeting: "Happy Easter", art: ["egg", "bunny", "chick"],
+  { name: "Easter", hunt: ["Egg Hunt", "egg", "eggs", "🥚"], mystery: ["Who hid the golden egg?", "A bit of gold foil was found"], on: "easter", early: 7, look: "easter", greeting: "Happy Easter", art: ["egg", "bunny", "chick"],
     flower: ["tulip", "tulip", "🌷"], picture: "A rabbit",
     words: "BUNNY BASKET EGGS CHICK LILY TULIP BONNET SPRING LAMB CANDY SUNDAY HUNT PASTEL RABBIT CARROT PARADE BLOSSOM BRUNCH" },
-  { name: "Mother’s Day", mystery: ["Who made Mom breakfast in bed?", "A buttery spoon was found"], on: "05 Sunday 2", early: 2, look: "mother", greeting: "Happy Mother’s Day", art: ["bouquet", "tulip"],
+  { name: "Mother’s Day", hunt: ["Bouquet Hunt", "bouquet", "bouquets", "💐"], mystery: ["Who made Mom breakfast in bed?", "A buttery spoon was found"], on: "05 Sunday 2", early: 2, look: "mother", greeting: "Happy Mother’s Day", art: ["bouquet", "tulip"],
     flower: ["tulip", "tulip", "🌷"], picture: "A vase of flowers", without: ["Tulip"],
     words: "BRUNCH FLOWERS HUGS FAMILY LOVE TULIPS BOUQUET CARD GARDEN TEACUP CORSAGE THANKS KINDNESS PERFUME LOCKET SPRING QUEEN LAUGHTER" },
   { name: "Memorial Day", on: "05 Monday last", early: 0, look: "flag", art: ["poppy", "flag"], flower: ["poppy", "poppy", "🌺"],
     words: "HONOR REMEMBER FLAG POPPY SERVICE HEROES COUNTRY PARADE WREATH COURAGE GRATEFUL SOLDIER TRIBUTE BUGLE FREEDOM VALOR" },
   { name: "Juneteenth", on: "06-19", early: 0, look: "juneteenth", greeting: "Happy Juneteenth", art: ["nova"], without: ["Watermelon"],
     words: "FREEDOM JUBILEE TEXAS UNITY FAMILY PARADE HISTORY MUSIC PICNIC HERITAGE COOKOUT LIBERTY HOPE DANCE SUMMER STAR" },
-  { name: "Father’s Day", mystery: ["Who borrowed Dad’s toolbox?", "The tape measure was found"], on: "06 Sunday 3", early: 2, look: "father", greeting: "Happy Father’s Day", art: ["tie", "hammer"],
+  { name: "Father’s Day", hunt: ["Necktie Hunt", "tie", "neckties", "👔"], mystery: ["Who borrowed Dad’s toolbox?", "The tape measure was found"], on: "06 Sunday 3", early: 2, look: "father", greeting: "Happy Father’s Day", art: ["tie", "hammer"],
     picture: "A trophy",
     words: "NECKTIE GRILL FISHING GOLF TOOLBOX HAMMOCK BASEBALL JOKES STEAK HAMMER CAMPING FAMILY HUGS CARD THANKS HERO SLIPPERS ROOTBEER" },
-  { name: "Fourth of July", mystery: ["Who lit the first sparkler?", "A burnt match was found"], on: "07-04", early: 3, look: "flag", greeting: "Happy Fourth of July", art: ["fireworks", "flag", "star"],
+  { name: "Fourth of July", hunt: ["Star Hunt", "star", "stars", "⭐"], mystery: ["Who lit the first sparkler?", "A burnt match was found"], on: "07-04", early: 3, look: "flag", greeting: "Happy Fourth of July", art: ["fireworks", "flag", "star"],
     picture: "A rocket",
     words: "SPARKLER PARADE PICNIC FLAG STRIPES LIBERTY EAGLE FREEDOM BANNER ROCKET BARBECUE BAND SUMMER LEMONADE ANTHEM DRUMS" },
   { name: "Labor Day", mystery: ["Who burned the hot dogs?", "The long tongs were found"], on: "09 Monday 1", early: 2, look: "flag", greeting: "Happy Labor Day", art: ["basket", "hammer", "star"],
     words: "WORKER PICNIC PARADE REST WEEKEND UNION BUILDER TEACHER NURSE FARMER BARBECUE SUMMER LEISURE BAKER TOOLS PRIDE MONDAY" },
-  { name: "Halloween", mystery: ["Who ate all the candy corn?", "One candy corn was found"], on: "10-31", early: 16, look: "halloween", greeting: "Happy Halloween", art: ["lantern", "bat", "ghost", "corn"],
+  { name: "Halloween", hunt: ["Ghost Hunt", "ghost", "ghosts", "👻"], mystery: ["Who ate all the candy corn?", "One candy corn was found"], on: "10-31", early: 16, look: "halloween", greeting: "Happy Halloween", art: ["lantern", "bat", "ghost", "corn"],
     flower: ["pumpkin", "lantern", "🎃"], picture: "A pumpkin",
     words: "PUMPKIN GHOST WITCH COSTUME CANDY SPIDER COBWEB LANTERN GOBLIN BROOM OWLS CAULDRON MASK TREATS MOONLIT POTION MONSTER SCARY" },
   { name: "Veterans Day", on: "11-11", early: 0, look: "flag", art: ["flag", "star"], flower: ["poppy", "poppy", "🌺"],
     words: "SERVICE HONOR THANKS NAVY ARMY MARINES COURAGE PARADE MEDAL UNIFORM COUNTRY DUTY SALUTE FREEDOM BRAVE HEROES SAILOR" },
-  { name: "Thanksgiving", mystery: ["Who ate the last slice of pumpkin pie?", "A dab of whipped cream was found"], on: "11 Thursday 4", early: 9, look: "thanksgiving", greeting: "Happy Thanksgiving", art: ["turkey", "maple", "pie"],
+  { name: "Thanksgiving", hunt: ["Pie Hunt", "pie", "slices of pie", "🥧"], mystery: ["Who ate the last slice of pumpkin pie?", "A dab of whipped cream was found"], on: "11 Thursday 4", early: 9, look: "thanksgiving", greeting: "Happy Thanksgiving", art: ["turkey", "maple", "pie"],
     flower: ["sunflower", "sunflower", "🌻"], picture: "An acorn",
     words: "TURKEY GRAVY STUFFING PUMPKIN YAMS PILGRIM HARVEST FAMILY GRATEFUL FEAST CORN THANKS PARADE AUTUMN ACORN BISCUIT SQUASH PLATTER" }
 ];
@@ -86,11 +87,12 @@ window.HOLIDAYS = [
     maple: '<path d="M24 3l4 8 5-3-1 9 8-3-2 5 6 4-9 6 1 5-10-2v14h-4V32l-10 2 1-5-9-6 6-4-2-5 8 3-1-9 5 3z" fill="#C2562A"/>',
     pie: '<path d="M4 20c8-9 32-9 40 0L24 44z" fill="#D9803A"/><path d="M3 20c0-3 2-4 4-3 1-4 5-4 6-2 2-3 6-3 7-1 2-2 6-2 8 0 2-2 6-1 7 1 2-2 6-1 6 2 3-1 4 1 4 3-1 3-4 3-6 1-2 3-6 2-7 0-2 2-5 2-7 0-2 2-5 2-7 0-2 2-5 2-7 0-2 2-6 2-8-1z" fill="#E7B66C" stroke="#B9814A" stroke-width="1.2"/><path d="M18 26c0-4 5-5 6-2 3-1 6 1 5 4 1 3-10 3-11-2z" fill="#FFFDF8"/>',
     sunflower: around(12, function (n) { return '<ellipse transform="rotate(' + n + ' 24 24)" cx="24" cy="9" rx="4.3" ry="8" fill="#E9B23B" stroke="#B98320"/>'; }) + '<circle cx="24" cy="24" r="9.5" fill="#6B3F25"/><circle cx="24" cy="24" r="5" fill="#8E5A2C"/>',
+    cane: '<path d="M17 43V16a9 9 0 0 1 18 0v3" fill="none" stroke="#C9A985" stroke-width="10" stroke-linecap="round"/><path d="M17 43V16a9 9 0 0 1 18 0v3" fill="none" stroke="#FFFDF8" stroke-width="7.5" stroke-linecap="round"/><path d="M17 43V16a9 9 0 0 1 18 0v3" fill="none" stroke="#AE2F2A" stroke-width="7.5" stroke-dasharray="5 5"/>',
     clock: '<circle cx="24" cy="24" r="20" fill="#E3B24A"/><circle cx="24" cy="24" r="16" fill="#FFFDF8"/>' + around(12, function (n) { return '<path transform="rotate(' + n + ' 24 24)" d="M24 11v2.5" stroke="#43291D" stroke-width="1.8"/>'; }) + '<path d="M24 24V13M24 24l-2.5-7.5" stroke="#43291D" stroke-width="2.6" stroke-linecap="round"/>',
     sparkle: '<path d="M24 3c2 14 7 19 21 21-14 2-19 7-21 21-2-14-7-19-21-21C17 22 22 17 24 3z" fill="#E3B24A"/>'
   };
   // What a screen reader calls them, where that's more than the short name
-  var CALLED = { letter: "Love letter", pot: "Pot of gold", egg: "Easter egg", nova: "Bursting star", hat: "Top hat", tie: "Necktie", basket: "Picnic basket",
+  var CALLED = { cane: "Candy cane", letter: "Love letter", pot: "Pot of gold", egg: "Easter egg", nova: "Bursting star", hat: "Top hat", tie: "Necktie", basket: "Picnic basket",
     lantern: "Jack-o’-lantern", corn: "Candy corn", maple: "Maple leaf", pie: "Pumpkin pie", star: "Blue star" };
   window.holidayArtName = function (name) { return CALLED[name] || name.charAt(0).toUpperCase() + name.slice(1); };
   window.holidayArt = function (name) { return ART[name] || ""; };
@@ -122,5 +124,11 @@ window.HOLIDAYS = [
     var found = { today: wait === 0 };
     Object.keys(best).forEach(function (k) { found[k] = best[k]; });
     return found;
+  };
+  // The hunt in Hide and Seek on a day, or null. Christmas Eve and Christmas Day have candy canes.
+  window.huntOn = function (d) {
+    var christmas = window.isChristmasSeason(d), holiday = window.holidayOn(d);
+    if (christmas && d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25)) return ["Candy Cane Hunt", "cane", "candy canes", "🍭"];
+    return holiday && holiday.hunt || null;
   };
 })();

@@ -16,7 +16,7 @@ opened it from a QR code in her card. I liked it too much to stop there.
 
 - **A puzzle for today.** A new pick waits at the top each day, the same for everyone, and the kind of puzzle changes
   from day to day.
-- **Seventeen games of its own.** They have no ads and work offline.
+- **Eighteen games of its own.** They have no ads and work offline.
 - **A daily game to compare.** Nearly all of them start with one that's the same for everyone that day, and the result can be
   shared without giving anything away.
 - **A few good ones from around the web.** Each says which website it opens.
@@ -34,7 +34,7 @@ opened it from a QR code in her card. I liked it too much to stop there.
 | Words | Word Search, Little Crossword, Word Quilt (swap letters until six words read right), Word Wreath (find the words in six letters), Secret Saying (an old saying in a number code) |
 | Trivia and logic | Trivia, Sudoku in three levels, Cozy Mystery (follow the clues to who did it), Flower Beds (one flower in every row, column and bed), Hidden Pictures (numbers say which squares to fill) |
 | Cards, tiles and fun | Solitaire, FreeCell, Tri Peaks, Matching Tiles (mahjong solitaire that nobody can get stuck in), Untangle (slide the flowers until no strings cross) |
-| Pictures and places | Jigsaw, Pin the Place (tap the map where you think it is) |
+| Pictures and places | Hide and Seek (small things hidden in a picture, and a candy cane, egg or ghost hunt and more on holidays), Jigsaw, Pin the Place (tap the map where you think it is) |
 
 ![The home page in spring, on the Fourth of July, and on Halloween in dark colors](docs/looks.webp)
 

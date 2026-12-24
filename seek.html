@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" class="waiting">
+<head>
+<meta charset="utf-8">
+<!-- Only files from this site may load or run here. GitHub Pages can't send this as a header. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hide and Seek</title>
+<meta name="description" content="Find the small things hidden in the picture. A new one every day, and egg hunts and more on holidays.">
+<meta property="og:site_name" content="Puzzle Nook">
+<meta property="og:title" content="Hide and Seek">
+<meta property="og:description" content="Find the small things hidden in the picture. A new one every day, and egg hunts and more on holidays.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://puzzles.wkaiser.com/seek.html">
+<meta property="og:image" content="https://puzzles.wkaiser.com/icons/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A rainbow over green hills, with puzzle pieces, letters and cards">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6EAD7">
+<meta name="color-scheme" content="light">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/tab-everyday.png">
+<script src="dark.js"></script>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="seek.css">
+</head>
+<body>
+<main class="search seek">
+  <a class="back" href="./">‹ All puzzles</a>
+  <header>
+    <h1 id="title">Hide and Seek</h1>
+    <p id="how" class="how">Everything on the list is hiding in the picture. Tap each one you find.</p>
+    <p id="day" class="day"></p>
+  </header>
+  <div id="board" class="scene" role="group" aria-label="The picture"></div>
+  <ul id="list" class="wanted" aria-label="What to find"></ul>
+  <div id="say" class="say" role="status"></div>
+  <div class="choices tools">
+    <button id="hint" class="quiet" type="button">Give me a hint</button>
+    <button id="next" class="quiet" type="button">New picture</button>
+  </div>
+</main>
+<script src="puzzles.js"></script>
+<script src="holidays.js"></script>
+<script src="look.js"></script>
+<script src="daily.js"></script>
+<script src="play.js"></script>
+<script src="seek-things.js"></script>
+<script src="seek-places.js"></script>
+<script src="seek.js"></script>
+</body>
+</html>
