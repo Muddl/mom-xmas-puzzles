@@ -37,11 +37,12 @@
   }
   // The website a puzzle lives on, or "" for our own puzzles, which open right here.
   function website(p) {
-    return /^https?:/.test(p.url) ? new URL(p.url).hostname.replace(/^www\./, "") : "";
+    return /^https?:/i.test(p.url) ? new URL(p.url).hostname.replace(/^www\./, "") : "";
   }
   function link(p, className) {
     var a = el("a", className, "Play");
-    a.href = p.url;
+    // Always a web page or one of our own, whatever is saved, and never something that could run as a script.
+    a.href = website(p) ? (/^http:/i.test(p.url) ? "http://" : "https://") + p.url.replace(/^https?:\/*/i, "").replace(/[<>"]/g, encodeURIComponent) : "./" + p.url.replace(/[<>"]/g, "");
     a.setAttribute("aria-label", "Play " + p.name);
     if (website(p)) {
       a.target = "_blank";
@@ -206,6 +207,7 @@
 
   // Steps that end with their own button pass onlyWay, so there aren't two buttons for the same thing.
   function openSheet(title, content, onClose, onlyWay) {
+    var before = sheet.open && !still() && sheet.animate && sheet.offsetHeight;
     $("sheet-title").textContent = title;
     $("sheet-close").textContent = "Done";
     $("sheet-close").hidden = !!onlyWay;
@@ -217,6 +219,15 @@
     if (!sheet.open) sheet.showModal();
     $("sheet-title").focus(); // so a screen reader starts at the top of each step
     body.scrollTop = 0;
+    if (before) nextStep(before);
+  }
+  // From one step to the next, the sheet grows or shrinks to fit while the new words slide in.
+  function nextStep(before) {
+    var how = { duration: 380, easing: "cubic-bezier(.32,.72,0,1)" };
+    sheet.animate([{ height: before + "px" }, { height: sheet.offsetHeight + "px" }], how);
+    [$("sheet-title")].concat([].slice.call($("sheet-body").children)).forEach(function (part) {
+      part.animate([{ transform: "translateX(3rem)", opacity: 0 }, { transform: "none", opacity: 1 }], how);
+    });
   }
   function closeSheet() {
     if (!sheet.open || sheet.classList.contains("closing")) return;
@@ -481,7 +492,12 @@
 
   function showWelcome() {
     var form = el("form", "ask"), field = nameField("What should we call you?"), go = el("button", "play", "Continue");
+    // A few of the puzzles, saying hello
+    var hello = el("div", "hello");
+    ["search", "jigsaw", "beds", "pair", "question"].forEach(function (name) { hello.appendChild(window.drawPicture(name)); });
+    form.appendChild(hello);
     form.appendChild(field);
+    field.querySelector("input").addEventListener("input", function () { setName(this.value); }); // the page behind says hello by name
     form.appendChild(el("p", "note", "It stays on this device. You can leave it blank."));
     go.type = "submit";
     form.appendChild(go);
@@ -508,11 +524,41 @@
     });
     var go = el("button", "play", ending);
     go.type = "button";
-    go.addEventListener("click", closeSheet);
+    go.addEventListener("click", function () {
+      if (!load("welcomed", false) && window.daily) setTimeout(window.daily.celebrate, 200);
+      closeSheet();
+    });
     openSheet("How it works", [list, go], welcomed, true);
   }
 
   // ---- Options ----
+  // One of a few choices, side by side.
+  function pickOne(title, choices, chosen, pick) {
+    var box = el("fieldset", "pick-one"), row = el("div");
+    box.appendChild(el("legend", "", title));
+    choices.forEach(function (choice) {
+      var label = el("label"), dot = el("input");
+      dot.type = "radio";
+      dot.name = title;
+      dot.value = choice[0];
+      dot.checked = choice[0] === chosen;
+      dot.addEventListener("change", function () { pick(choice[0]); });
+      label.appendChild(dot);
+      label.appendChild(el("span", "", choice[1]));
+      row.appendChild(label);
+    });
+    box.appendChild(row);
+    return box;
+  }
+  function colorChoice() {
+    return pickOne("Colors", [["light", "Light"], ["dark", "Dark"], ["phone", "Same as phone"]], load("colors", "light"), function (colors) {
+      var page = document.documentElement;
+      save("colors", colors);
+      page.classList.add("changing"); // the colors melt into each other
+      if (window.wearColors) window.wearColors();
+      setTimeout(function () { page.classList.remove("changing"); }, 500);
+    });
+  }
   function showOptions() {
     var form = el("form", "ask"), field = nameField("Your name"), box = field.querySelector("input");
     box.addEventListener("input", function () { setName(box.value); });
@@ -535,9 +581,39 @@
     var how = el("button", "quiet", "How it works");
     how.type = "button";
     how.addEventListener("click", function () { showHowTo("Got it"); });
-    openSheet("Options", [form, toggle, how]);
+    openSheet("Options", [form, colorChoice(), toggle, how]);
   }
   if ($("options")) $("options").addEventListener("click", showOptions);
+
+  // ---- What's new ----
+  // A dot shows when something was added since this person last looked. Someone brand new hasn't missed anything.
+  var news = Array.isArray(window.NEWS) ? window.NEWS : [], latest = news[0] ? news[0].day + " " + news[0].changes.length : "";
+  function showNews() {
+    var list = el("div", "news");
+    news.forEach(function (day) {
+      var date = new Date(day.day + "T12:00:00"), ul = el("ul", "how");
+      list.appendChild(el("h3", "", date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })));
+      day.changes.forEach(function (change) {
+        var li = el("li"), words = el("span");
+        words.appendChild(el("b", "", change.title));
+        words.appendChild(el("span", "", change.words));
+        li.appendChild(window.drawPicture(change.picture));
+        li.appendChild(words);
+        if (change.url) li.appendChild(link({ name: change.title, url: change.url }, "pill"));
+        ul.appendChild(li);
+      });
+      list.appendChild(ul);
+    });
+    save("news", latest);
+    $("news").classList.remove("unseen");
+    openSheet("What’s new", [list]);
+  }
+  if ($("news") && latest) {
+    if (!load("news", "") && !load("welcomed", false)) save("news", latest);
+    $("news").hidden = false;
+    $("news").classList.toggle("unseen", load("news", "") !== latest);
+    $("news").addEventListener("click", showNews);
+  }
 
   // ---- Adding the app to the Home Screen ----
   // iPhones don't let a website ask to be installed, so this shows the steps for this version of iOS.
@@ -631,7 +707,12 @@
   // come first and the installed app does the welcoming. "Not now" goes on to the welcome right here.
   var first = (isApple || isAndroid) && !installed && !load("installShown", false) ? showInstall :
     !load("welcomed", false) ? showWelcome : null;
-  if (first) setTimeout(function () { if (!sheet.open) first(); }, 900);
+  if (first) setTimeout(function () { if (!sheet.open) first(); }, still() ? 900 : 1700);
+  // The very first time, the page puts itself together: the rainbow, then today's puzzle, then the menus.
+  if (first && !still()) {
+    document.documentElement.classList.add("arriving");
+    setTimeout(function () { document.documentElement.classList.remove("arriving"); }, 1650);
+  }
 
   // ---- Sharing ----
   if ($("share")) $("share").addEventListener("click", function () {

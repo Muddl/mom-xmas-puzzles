@@ -25,6 +25,7 @@
   }
 
   var drawings = {
+    moon: shape("M30 6a18 18 0 1 0 13 26A16 16 0 0 1 30 6z", gold) + dot(37, 13, 2.6, red) + dot(43, 21, 1.8, green) + dot(33, 21, 1.8, green),
     groups: box(5, 5, 17, 17, gold, 4) + box(26, 5, 17, 17, gold, 4) + box(5, 26, 17, 17, red, 4) + box(26, 26, 17, 17, green, 4),
     strands: line("M10 11 24 11 37 24 24 37 10 37", gold, 5) + dot(10, 11, 6, red) + dot(24, 11, 6, red) + dot(37, 24, 6, red) + dot(24, 37, 6, red) + dot(10, 37, 6, red) + dot(10, 24, 5, mid),
     quilt: box(4, 4, 40, 40, red, 8) + [gold, pale, green, pale, gold, pale, green, pale, gold].map(function (fill, i) { return box(8 + i % 3 * 11.3, 8 + Math.floor(i / 3) * 11.3, 9.6, 9.6, fill, 2.5); }).join(""),

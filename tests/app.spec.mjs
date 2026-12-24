@@ -133,7 +133,7 @@ test("Opening a puzzle", { tag: "@tablet" }, async ({ page }) => {
   await step(page, "The Play button opens the puzzle it's under", async () => {
     const name = await today(page).textContent();
     const play = page.getByRole("link", { name: "Play " + name, exact: true });
-    await expect(play).toHaveAttribute("href", puzzles.find((p) => p.name === name).url);
+    await expect(play).toHaveJSProperty("href", new URL(puzzles.find((p) => p.name === name).url, page.url()).href);
     // Open a stand-in page: a new tab can start loading before the test can intercept it.
     await play.evaluate((a) => { a.href = "about:blank"; });
     const newTab = page.waitForEvent("popup");
@@ -147,7 +147,7 @@ test("Opening a puzzle", { tag: "@tablet" }, async ({ page }) => {
         const row = sheet(page).locator(".puzzle").filter({ hasText: p.about });
         const link = row.getByRole("link", { name: "Play " + p.name, exact: true });
         await link.scrollIntoViewIfNeeded();
-        await expect(link).toHaveAttribute("href", p.url);
+        await expect(link).toHaveJSProperty("href", new URL(p.url, page.url()).href);
         if (p.url.startsWith("http")) await expect(link).toHaveAttribute("target", "_blank");
         expect(await row.locator(".picture").innerHTML()).not.toBe("");
       }
@@ -897,6 +897,54 @@ test.describe("First-time welcome", () => {
     });
   }
 
+  test("The first visit, in motion @tablet", { tag: "@android" }, async ({ page }) => {
+    await fromHomeScreen(page);
+    await page.addInitScript(() => { // notes everything that moves, however slow the computer
+      window.moved = [];
+      document.addEventListener("animationstart", (e) => window.moved.push(e.animationName));
+      const animate = Element.prototype.animate;
+      Element.prototype.animate = function (...how) { window.moved.push(this.id || this.className); return animate.apply(this, how); };
+    });
+    await page.goto("./");
+    const moved = () => page.evaluate(() => window.moved);
+    await step(page, "The page puts itself together, then the welcome slides up", async () => {
+      await expect(heading(page, "Welcome")).toBeVisible();
+      expect(await moved()).toContain("grow-up");
+      await expect(page.locator("html")).not.toHaveClass(/arriving/);
+    });
+    await step(page, "The page behind says hello while the name is typed", async () => {
+      await nameBox(page).pressSequentially("Rosie");
+      await expect(greeting(page)).toHaveText(/, Rosie$/);
+    });
+    await step(page, "The next step slides in", async () => {
+      await press(page, "Continue");
+      expect(await moved()).toContain("sheet-title");
+      await expect(heading(page, "How it works")).toBeVisible();
+    });
+    await step(page, "A little confetti starts things off, and cleans up after itself", async () => {
+      await press(page, "Let’s play");
+      await expect.poll(moved).toContain("confetti");
+      await expect(page.locator(".confetti")).toHaveCount(0, { timeout: 8000 });
+    });
+    await step(page, "The next visit opens without any of that", async () => {
+      await page.reload();
+      await expect(today(page)).toBeVisible();
+      expect(await moved()).not.toContain("grow-up");
+    });
+  });
+
+  test("The first visit with Reduce Motion on", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await fromHomeScreen(page);
+    await page.goto("./");
+    await step(page, "The same steps, with nothing moving", async () => {
+      await press(page, "Continue");
+      await press(page, "Let’s play");
+      await page.waitForTimeout(400);
+      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+    });
+  });
+
   test("Skipping the welcome", async ({ page }) => {
     await fromHomeScreen(page);
     await page.goto("./");
@@ -1003,6 +1051,7 @@ test.describe("First-time welcome", () => {
     await page.goto("./");
     await page.evaluate(() => { document.documentElement.style.font = "28px sans-serif"; });
     const fits = async () => {
+      await page.waitForTimeout(500); // the step has slid in
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
       expect(await page.locator("#sheet-body").evaluate((b) => b.scrollWidth - b.clientWidth)).toBeLessThanOrEqual(0);
     };
@@ -3005,6 +3054,104 @@ test("The boards show on an older tablet, upright and sideways", async ({ page }
       });
     }
   }
+});
+
+test("What's new", async ({ page }) => {
+  await page.goto("./"); // someone who already had the app
+  const open = button(page, "What’s new");
+  const dotted = () => open.evaluate((b) => b.classList.contains("unseen"));
+  await step(page, "A dot shows that something was added", async () => expect(await dotted()).toBe(true));
+  await step(page, "The list says what, newest first, with a way to try it", async () => {
+    await open.click();
+    const days = await sheet(page).getByRole("heading", { level: 3 }).allTextContents();
+    expect(days.length).toBeGreaterThan(1);
+    expect(days.map(Date.parse)).toEqual(days.map(Date.parse).sort((a, b) => b - a));
+    expect(await sheet(page).locator(".news .picture:has(svg)").count()).toBe(await sheet(page).getByRole("listitem").count());
+    const links = await sheet(page).getByRole("link").evaluateAll((all) => all.map((a) => a.getAttribute("href")));
+    for (const address of links) expect(PAGES).toContain(address.replace("./", ""));
+  });
+  await step(page, "The dot goes away once it's been read, and stays away", async () => {
+    await done(page);
+    expect(await dotted()).toBe(false);
+    await page.reload();
+    expect(await dotted()).toBe(false);
+  });
+});
+
+// ---- Dark colors ----
+const corner = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0, 3).reduce((sum, n) => sum + Number(n), 0));
+const colors = (page, name) => sheet(page).getByRole("radio", { name, exact: true });
+test("Dark colors @tablet", { tag: "@android" }, async ({ page }) => {
+  await at(page, "2027-02-02T19:00:00-05:00");
+  await page.goto("./");
+  await step(page, "The app is light until someone picks otherwise", async () => {
+    expect(await corner(page)).toBeGreaterThan(500);
+    await button(page, "Options").click();
+    await expect(colors(page, "Light")).toBeChecked();
+  });
+  await step(page, "Picking Dark in Options changes the page at once", async () => {
+    await colors(page, "Dark").check();
+    await expect.poll(() => corner(page)).toBeLessThan(150);
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#231813");
+  });
+  await done(page);
+  for (const address of PAGES) await step(page, `${nameOf(address)} is dark too`, async () => {
+    await page.goto(address);
+    await expect(page.locator(OURS[address]).first()).toBeVisible();
+    expect(await corner(page)).toBeLessThan(150);
+  });
+  await step(page, "Christmas has dark colors of its own", async () => {
+    await at(page, "2026-12-24T19:00:00-05:00");
+    await page.goto("./");
+    expect(await corner(page)).toBeLessThan(150);
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#15241C");
+  });
+  await step(page, "Picking Light changes it back", async () => {
+    await button(page, "Options").click();
+    await expect(colors(page, "Dark")).toBeChecked();
+    await colors(page, "Light").check();
+    await expect.poll(() => corner(page)).toBeGreaterThan(500);
+  });
+});
+
+test("Colors that follow the phone", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("./");
+  await step(page, "A dark phone doesn't change the app by itself", async () => expect(await corner(page)).toBeGreaterThan(500));
+  await step(page, "“Same as phone” makes it dark on a dark phone", async () => {
+    await button(page, "Options").click();
+    await colors(page, "Same as phone").check();
+    await expect.poll(() => corner(page)).toBeLessThan(150);
+  });
+  await step(page, "And light again when the phone turns light", async () => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await expect.poll(() => corner(page)).toBeGreaterThan(500);
+  });
+});
+
+test("A dark page never flashes light first", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("colors", '"dark"'));
+  await page.route("**/look.js", (route) => route.abort()); // everything after dark.js could still be on its way
+  await step(page, "It's dark before the rest of the page has loaded", async () => {
+    for (const address of ["./", "quilt.html", "404.html"]) {
+      await page.goto(address);
+      expect(await corner(page)).toBeLessThan(150);
+    }
+  });
+});
+
+test("The page of pieces", async ({ page }) => {
+  await page.goto("pieces.html");
+  await step(page, "It shows the shared pieces, and can switch between the looks", async () => {
+    await expect(button(page, "Q")).toBeVisible();
+    await expect(page.locator(".note-done")).toBeVisible();
+    await page.getByRole("radio", { name: "Dark", exact: true }).check();
+    expect(await corner(page)).toBeLessThan(150);
+  });
+  await step(page, "Without changing the app itself", async () => {
+    await page.goto("./");
+    expect(await corner(page)).toBeGreaterThan(500);
+  });
 });
 
 // Whatever is saved on the device, a page has to open: nobody would know how to clear it.

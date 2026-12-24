@@ -1,14 +1,14 @@
-/* Secret Saying. The letter keys are in crossword.css. */
+/* Secret Saying */
 .saying{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 15px;max-width:36rem;margin:.2rem auto .6rem;user-select:none;-webkit-user-select:none}
 .saying .word{display:flex;gap:3px}
 .saying i{align-self:flex-start;font:700 22px/30px "Alegreya Sans",sans-serif;color:var(--soft)}
 .saying button{display:block;width:25px;padding:0;background:none;text-align:center;touch-action:manipulation}
-.saying b{display:block;height:30px;border-radius:6px;background:#fffaf0;box-shadow:inset 0 0 0 1.5px #43291d3d;color:var(--terracotta-deep);font:700 21px/30px "Alegreya Sans",sans-serif}
+.saying b{display:block;height:30px;border-radius:6px;background:var(--box);box-shadow:inset 0 0 0 1.5px var(--edge);color:var(--terracotta-deep);font:700 21px/30px "Alegreya Sans",sans-serif}
 .saying small{display:block;font:500 12.5px/15px "Alegreya Sans",sans-serif;color:var(--soft)}
 .saying .given b{background:var(--soft-green);box-shadow:none;color:var(--ink)}
-.saying .same b{box-shadow:inset 0 0 0 2px var(--ochre);background:#FCEBC4}
+.saying .same b{box-shadow:inset 0 0 0 2px var(--ochre);background:var(--mark)}
 .saying .on b{box-shadow:inset 0 0 0 3px var(--terracotta-deep)}
-.saying.solved b{background:var(--sage-deep);box-shadow:none;color:#fff}
+.saying.solved b{background:var(--good);box-shadow:none;color:#fff}
 .saying.solved small{visibility:hidden}
 /* A long one, on a phone */
 @media (max-width:43.99rem){

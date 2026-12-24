@@ -2,22 +2,16 @@
 .crossword header p{font-size:1.1rem}
 .grid{container-type:inline-size;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:min(100%,clamp(248px,40vh,304px));width:min(100%,clamp(248px,40svh,304px));margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .grid button,.grid i{aspect-ratio:1;min-width:0}
-.grid button{position:relative;padding:0;border-radius:6px;background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px #43291d59;font-family:inherit;font-weight:700;line-height:1}
+.grid button{position:relative;padding:0;border-radius:6px;background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--edge);font-family:inherit;font-weight:700;line-height:1}
 .grid b{position:absolute;inset:14% 0 0;display:grid;place-items:center;font-size:24px;font-size:8.4cqw}
 .grid [data-number]::before{content:attr(data-number);position:absolute;top:6%;left:9%;font-size:10px;font-size:max(9px,3.5cqw);font-weight:500;color:var(--soft)}
-.grid .word{background:#F6E0B0}
-.grid .here{background:#E9B94F;box-shadow:inset 0 0 0 2.5px var(--ink)}
-.grid .wrong b{color:#AE2F2A;text-decoration:line-through}
+.grid .word{background:var(--mark)}
+.grid .here{background:var(--mark-strong);box-shadow:inset 0 0 0 2.5px var(--ink)}
+.grid .wrong b{color:var(--wrong);text-decoration:line-through}
 .clues{display:flex;align-items:center;gap:4px;max-width:30rem;min-height:3.4rem;margin:.4rem auto .3rem}
 .clues p{flex:1;min-width:0;text-align:center;text-wrap:balance;line-height:1.25;font-size:min(1.2rem,8vw)}
 .clues p b{display:block;font-size:min(1rem,7vw);color:var(--sage-deep)}
 .clues button{flex:none;width:44px;height:44px;border-radius:50%;background:var(--paper);color:var(--terracotta-deep);font-size:34px;line-height:1;padding:0 0 6px}
-.keys{display:grid;grid-template-columns:repeat(20,1fr);gap:5px;max-width:30rem;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.keys button{grid-column:span 2;min-width:0;height:44px;padding:0;border-radius:7px;background:var(--paper);color:var(--ink);box-shadow:0 1.5px 0 #43291d47;font:700 20px "Alegreya Sans",sans-serif}
-.keys button:active{background:#F6E0B0}
-.keys .a{grid-column:2/span 2}
-.keys .z{grid-column:3/span 2}
-.keys .rub{grid-column:span 4}
 .crossword .say{text-align:center;text-wrap:balance;line-height:1.3;font-weight:700}
 .crossword .note-done{font-weight:400}
 .crossword .say:not(:empty){margin-top:.7rem}
@@ -30,7 +24,6 @@
   .crossword{max-width:40rem}
   .crossword .grid{width:min(100%,46vh);width:min(100%,46svh)}
   .crossword .clues,.crossword .keys{max-width:36rem}
-  .keys button{height:56px;font-size:24px}
 }
 @media (min-width:40rem) and (orientation:landscape){
   .crossword{max-width:none;display:grid;grid-template-columns:auto min(24rem,46vw);grid-template-rows:auto auto auto auto auto auto 1fr;column-gap:2rem;justify-content:center;padding-bottom:.6rem}
@@ -40,10 +33,8 @@
   .crossword .clues,.crossword .keys{width:100%;max-width:none}
   .crossword .choices{align-content:flex-start}
 }
-@media (min-height:40rem) and (min-width:60rem) and (orientation:landscape){.keys button{height:54px;font-size:23px}}
 @media (max-height:30rem) and (orientation:landscape){
   .crossword header p:not(.day){display:none}
   .crossword header{margin:0}
   .crossword .clues{margin:.1rem 0}
-  .keys button{height:36px}
 }

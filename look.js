@@ -32,5 +32,6 @@ window.dressPage = function () {
   var christmas = window.isChristmasSeason(new Date());
   document.documentElement.classList.toggle("christmas", christmas);
   document.querySelector('link[rel="icon"]').href = "icons/tab-" + (christmas ? "christmas" : "everyday") + ".png";
+  if (window.wearColors) window.wearColors(); // from dark.js
   return christmas;
 };
