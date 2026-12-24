@@ -132,7 +132,7 @@
   // ---- Playing ----
   // state.marks: "dot" or "flower" by square. Everyone gets the same garden each day, and round counts the extra ones.
   function fresh(round) { return { day: daily.today, round: round, marks: {}, hints: 0 }; }
-  var state = null, puzzle, all, buttons = [];
+  var state = null, puzzle, all, buttons = [], slide = null;
   try { state = JSON.parse(localStorage.getItem("flowers")); } catch (e) {}
   if (!state || state.day !== daily.today || !state.marks) state = fresh(daily.done(URL_HERE) ? 1 : 0);
   function save() { try { localStorage.setItem("flowers", JSON.stringify(state)); } catch (e) {} }
@@ -149,10 +149,15 @@
   }
 
   function planted() { return each(ALL).filter(function (i) { return state.marks[i] === "flower"; }); }
-  function shaded(i) { return planted().some(function (f) { return clash(puzzle.beds, f, i); }); }
+  // The flowers that rule a square out. One being moved doesn't count.
+  function inTheWay(i) { return planted().filter(function (f) { return !(slide && slide.lifted && f === slide.from) && clash(puzzle.beds, f, i); }); }
+  function shaded(i) { return inTheWay(i).length > 0; }
+  // A dot on a square that a flower rules out steps back, and is there again when the flower comes out.
+  function dotted(i) { return state.marks[i] === "dot" && !shaded(i); }
   function finished() { return planted().length === SIZE; } // flowers can't clash, and there's only one answer
   function say(words) { // a hint, or else how to play
-    $("say").textContent = named(words || "Tap once for a dot, where a flower can’t go. Tap again for a flower.");
+    $("say").textContent = named(words || (planted().length ? "Slide a flower to move it, or tap it to take it out." :
+      "Tap once for a dot, where a flower can’t go. Tap again for a flower."));
     $("say").classList.toggle("hinting", !!words);
   }
 
@@ -173,6 +178,7 @@
   if (crop) document.querySelector("header p").textContent = named(document.querySelector("header p").textContent);
 
   function draw() {
+    slide = null;
     puzzle = build(daily.from(state.day * 1000 + 700 + state.round));
     all = groups(puzzle.beds);
     $("day").textContent = state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s garden, the same for everyone";
@@ -196,8 +202,9 @@
   }
   function show() {
     buttons.forEach(function (b, i) {
-      var mark = state.marks[i] || (shaded(i) ? "shade" : "");
-      b.className = "bed-" + puzzle.beds[i] + (mark ? " " + mark : "");
+      var mark = state.marks[i] === "flower" ? "flower" : shaded(i) ? "shade" : state.marks[i] || "";
+      b.className = "bed-" + puzzle.beds[i] + (mark ? " " + mark : "") +
+        (slide && slide.lifted ? i === slide.from ? " lifted" : i === slide.at && fits(i) ? " target" : "" : "");
       if ((mark === "flower") !== !!b.firstChild) b.innerHTML = mark === "flower" ? '<svg viewBox="0 0 48 48" aria-hidden="true">' + FLOWER + "</svg>" : "";
       b.setAttribute("aria-label", "Row " + (row(i) + 1) + ", column " + (column(i) + 1) + ", bed " + (puzzle.beds[i] + 1) +
         (mark ? ", " + named({ dot: "dot", flower: "flower", shade: "ruled out" }[mark]) : ""));
@@ -218,14 +225,16 @@
     save();
   }
 
+  function refuse(i) {
+    inTheWay(i).forEach(function (f) { move(buttons[f].firstChild, "shake"); });
+    say("A flower can’t go there. It’s in line with another, touching it, or in the same bed.");
+  }
+
   // Empty, then a dot, then a flower, then empty again.
   function tap(i) {
     if (finished()) return;
     var mark = state.marks[i];
-    if (mark !== "flower" && shaded(i)) {
-      planted().forEach(function (f) { if (clash(puzzle.beds, f, i)) move(buttons[f].firstChild, "shake"); }); // the ones in the way
-      return say("A flower can’t go there. It’s in line with another, touching it, or in the same bed.");
-    }
+    if (mark !== "flower" && shaded(i)) return refuse(i);
     set(i, !mark ? "dot" : mark === "dot" ? "flower" : "");
     say("");
     show();
@@ -234,8 +243,8 @@
     daily.celebrate();
   }
 
-  // Sliding across squares dots them, or clears them when it starts on a dot.
-  var slide = null;
+  // Sliding across squares dots them, or clears them when it starts on a dot. Sliding a flower moves it.
+  // slide: { id: the finger, x and y: where it came down, from and at: squares, moved, dots, lifted: a flower is being moved }
   function cellAt(e) {
     var box = garden.getBoundingClientRect();
     var c = Math.floor((e.clientX - box.left) / box.width * SIZE), r = Math.floor((e.clientY - box.top) / box.height * SIZE);
@@ -245,15 +254,47 @@
     if (state.marks[i] === "flower" || shaded(i)) return;
     set(i, slide.dots ? "dot" : "");
   }
+  function fits(i) { return i !== null && i !== slide.from && state.marks[i] !== "flower" && !shaded(i); }
+  function carry(e) {
+    slide.at = cellAt(e);
+    show();
+    buttons[slide.from].firstChild.style.transform = "translate(" + (e.clientX - slide.x) + "px," + (e.clientY - slide.y) + "px) scale(1.15)";
+  }
+  // Let go of a flower: it settles where it fits, and otherwise goes home.
+  function letGo(cancelled) {
+    if (!slide.lifted) return void (slide = null);
+    var s = slide, to = !cancelled && fits(s.at) ? s.at : s.from, flower = buttons[s.from].firstChild;
+    var before = flower.getBoundingClientRect(), blocked = !cancelled && to === s.from && s.at !== null && s.at !== s.from;
+    slide = null;
+    if (to !== s.from) { set(s.from, ""); set(to, "flower"); }
+    say("");
+    show();
+    flower = buttons[to].firstChild;
+    flower.style.animation = "none"; // it's already grown
+    flower.style.transition = "none";
+    flower.style.transform = "";
+    var after = flower.getBoundingClientRect();
+    flower.style.transform = "translate(" + (before.left + before.width / 2 - after.left - after.width / 2) + "px," +
+      (before.top + before.height / 2 - after.top - after.height / 2) + "px) scale(1.15)";
+    flower.getBoundingClientRect(); // so it starts from the finger
+    flower.style.transition = flower.style.transform = "";
+    if (blocked && state.marks[s.at] !== "flower") refuse(s.at);
+  }
   garden.addEventListener("pointerdown", function (e) {
     var i = cellAt(e);
+    if (slide && e.isPrimary) letGo(true); // the last finger went without a word, so don't wait for it
     if (i === null || finished() || slide) return;
     garden.setPointerCapture(e.pointerId);
-    slide = { from: i, at: i, moved: false, dots: state.marks[i] !== "dot" };
+    slide = { id: e.pointerId, x: e.clientX, y: e.clientY, from: i, at: i, moved: false, dots: !dotted(i), lifted: false };
   });
   garden.addEventListener("pointermove", function (e) {
-    var i = slide && cellAt(e);
-    if (!slide || i === null || i === slide.at) return;
+    if (!slide || e.pointerId !== slide.id) return;
+    // A tap often wobbles a little, sometimes over a line, so it takes a third of a square to be a slide.
+    if (!slide.moved && Math.max(Math.abs(e.clientX - slide.x), Math.abs(e.clientY - slide.y)) < garden.clientWidth / SIZE / 3) return;
+    if (!slide.moved && state.marks[slide.from] === "flower") slide.moved = slide.lifted = true;
+    if (slide.lifted) return carry(e);
+    var i = cellAt(e);
+    if (i === null || i === slide.at) return;
     if (!slide.moved) paint(slide.from);
     slide.moved = true;
     // A quick slide only reports some of the squares, so fill in the ones on the way.
@@ -263,12 +304,16 @@
     say("");
     show();
   });
-  garden.addEventListener("pointerup", function () {
+  garden.addEventListener("pointerup", function (e) {
     var s = slide;
+    if (!s || e.pointerId !== s.id) return;
+    if (s.lifted) return letGo();
     slide = null;
-    if (s && !s.moved) tap(s.from);
+    if (!s.moved) tap(s.from);
   });
-  garden.addEventListener("pointercancel", function () { slide = null; });
+  garden.addEventListener("pointercancel", function (e) {
+    if (slide && e.pointerId === slide.id) letGo(true);
+  });
   // Keyboards and VoiceOver click without a pointer.
   garden.addEventListener("click", function (e) {
     var cell = e.target.closest("[data-cell]");
@@ -288,7 +333,7 @@
     save();
     var wrong = flowers.filter(function (i) { return puzzle.flowers.indexOf(i) < 0; })[0];
     if (wrong !== undefined) return point(wrong, "This flower belongs somewhere else. Tap it to take it out.");
-    var hidden = puzzle.flowers.filter(function (i) { return state.marks[i] === "dot"; })[0];
+    var hidden = puzzle.flowers.filter(dotted)[0];
     if (hidden !== undefined) return point(hidden, "This dot is on a square that needs a flower. Tap it.");
     var open = each(ALL).map(function (i) { return !state.marks[i] && !shaded(i); });
     var step = nextStep(puzzle.beds, all, flowers, open);
