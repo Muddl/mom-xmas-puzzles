@@ -1165,11 +1165,10 @@ test.describe("Home Screen guide", () => {
 });
 
 // Her Android tablet. Chrome there can ask to install the app; other browsers get steps to follow.
-// The cut-down Chromium that tests normally use always darkens, so this one starts the whole browser.
+// Playwright's own switch for this darkens every page, so this starts a browser with Chrome's real setting, on a device in dark mode.
 test("Chrome's setting to darken websites leaves the colors alone", { tag: "@android" }, async ({ playwright, baseURL }) => {
-  const browser = await playwright.chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : { channel: "chromium" });
-  const page = await browser.newPage({ baseURL, serviceWorkers: "block" });
-  await (await page.context().newCDPSession(page)).send("Emulation.setAutoDarkModeOverride", { enabled: true });
+  const browser = await playwright.chromium.launch({ executablePath: process.env.CHROMIUM, args: ["--blink-settings=forceDarkModeEnabled=true"] });
+  const page = await browser.newPage({ baseURL, serviceWorkers: "block", colorScheme: "dark" });
   for (const address of ["./", "jigsaw.html", "hidden-pictures.html"]) {
     await page.goto(address);
     const picture = (await page.screenshot()).toString("base64");
