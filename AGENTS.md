@@ -32,7 +32,7 @@ a server.
 | `pieces.html`, `pieces.css`, `pieces.js` | A page that shows the shared colors, pieces and movements, in light and dark. Nothing links to it. Look there before making a new one, and add new shared ones to it |
 | `news.js` | The "What’s new" list in the footer. Add a line for anything people can see or play, and nothing else |
 | `look.js` | Shared by every page: the saved name, animations on or off, and the Christmas look |
-| `dark.js` | Light or dark colors. It's loaded before the styles, so a dark page never flashes light. It also says so when a script doesn't arrive |
+| `dark.js` | Light or dark colors. It's the last thing in the head and has no `defer`, so nothing shows before the colors are right. It also says so when a script doesn't arrive |
 | `daily.js` | Shared by our own games: the day's shared puzzle, the finished note with another game to go on to, sharing a result, planting the garden, bringing a hint into sight (`reveal`) and the small movements |
 | `garden.js` | Your garden, on the home page: a flower for each day with a puzzle finished, and the twelve drawings, one a month |
 | `cards.html`, `cards.js`, `card-rules.js` | The card games. The rules and solvers are apart from the drawing code |
@@ -107,7 +107,9 @@ a server.
 - **A new file has to be listed in `sw.js`,** or it won't work offline. No version number needs changing.
 - **A weak signal is waited for once.** `sw.js` asks the internet first, for up to a second and a half. A page is a dozen
   files, one after another, so once a file has been slow the rest come from the saved copies for a minute, and are fetched in the background.
-- **Scripts say `defer`,** except `dark.js`. Without it, the security policy makes Chrome ask for them one after another, which
+- **`dark.js` goes after the styles, and stays without `defer`.** Safari waits for the styles before a plain script, but not before a `defer` one, so
+  without it the games could lay themselves out before their styles arrive.
+- **Every other script says `defer`.** Without it, the security policy makes Chrome ask for them one after another, which
   doubles the wait on a weak signal.
 - **Old and new files can mix.** On a slow connection right after an update, a device may use a saved copy of one file
   with a new copy of another. Scripts have to cope with an older neighbor. There are tests for it. It's also why the

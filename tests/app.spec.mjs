@@ -5025,6 +5025,28 @@ test("A jigsaw picture opens in the size it was started in", async ({ page }) =>
   expect(await page.evaluate(() => { const j = JSON.parse(localStorage.getItem("jigsaw")); return j.games[j.picture + "-" + j.count].spots.filter((x) => x !== null).length; })).toBe(1);
 });
 
+test("Styles that come late don't upset how a game is laid out", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  const size = async () => { await settled(page); return page.locator(".card:visible").first().evaluate((card) => card.offsetWidth); };
+  await page.goto("cards.html?game=solitaire");
+  const usual = await size();
+  for (const file of ["styles.css", "cards.css"]) await step(page, file, async () => {
+    await page.route("**/" + file, async (route) => { await new Promise((done) => setTimeout(done, 1000)); await route.continue(); });
+    await page.reload();
+    expect(await size()).toBe(usual);
+    await page.unroute("**/" + file);
+  });
+  await step(page, "On every page, a plain script after the styles makes the others wait for them", async () => {
+    for (const address of PAGES) {
+      await page.goto(address);
+      expect(await page.evaluate(() => {
+        const head = [...document.head.querySelectorAll('link[rel="stylesheet"], script')], last = head.pop();
+        return last.src.endsWith("dark.js") && !last.defer && !last.async && head.every((n) => n.tagName === "LINK");
+      }), address).toBe(true);
+    }
+  });
+});
+
 test("The last card of Solitaire's pile stays in sight after a touch", async ({ page }) => {
   await at(page, "2026-12-25T10:00:00-05:00");
   await page.goto("cards.html?game=solitaire");
