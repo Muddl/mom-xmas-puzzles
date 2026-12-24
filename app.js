@@ -43,7 +43,15 @@
   function special(p) { return p.url === "word-search.html" && window.holiday && window.holiday.today && window.holiday; }
   // On some it's a hunt that day, and in the days before: eggs, ghosts, shamrocks and so on.
   function hunt(p) { return p.url === "seek.html" && window.huntOn && window.huntOn(new Date()); }
-  function called(p) { var day = special(p); return hunt(p) ? hunt(p)[0] : day ? (day.title || day.name) + " Word Search" : p.name; }
+  // What there is to decorate goes with the day too: a pumpkin at Halloween, an egg at Easter.
+  function craft(p) { return p.url === "decorate.html" && window.craftOn && window.craftOn(new Date()); }
+  // A puzzle's picture. A hunt shows what's hiding.
+  function pictureOf(p) {
+    var out = window.drawPicture(craft(p) ? craft(p).picture : p.picture), art = hunt(p) && window.holidayArt(hunt(p)[1]);
+    if (art) out.innerHTML = '<svg viewBox="-4 -4 56 56">' + art + "</svg>";
+    return out;
+  }
+  function called(p) { var day = special(p); return craft(p) ? craft(p).name : hunt(p) ? hunt(p)[0] : day ? (day.title || day.name) + " Word Search" : p.name; }
   function link(p, className) {
     var a = el("a", className, "Play");
     // Always a web page or one of our own, whatever is saved, and never something that could run as a script.
@@ -197,7 +205,7 @@
     var p = onTop();
     var box = $("today");
     box.textContent = "";
-    box.appendChild(window.drawPicture(p.picture));
+    box.appendChild(pictureOf(p));
     box.appendChild(el("h3", "", called(p)));
     var info = details(p, "p");
     [info.about, info.meta].concat(info.rest, link(p, "play")).forEach(function (n) { box.appendChild(n); });
@@ -310,7 +318,7 @@
       heart.setAttribute("aria-pressed", String(at < 0));
       showTiles();
     });
-    [window.drawPicture(p.picture), words, heart, play, more].forEach(function (n) { li.appendChild(n); });
+    [pictureOf(p), words, heart, play, more].forEach(function (n) { li.appendChild(n); });
     return li;
   }
 

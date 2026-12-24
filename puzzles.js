@@ -69,6 +69,12 @@ window.APP = {
       short: "Movies, songs, food and traditions",
       about: "Made just for you. Seven questions about Christmas movies, songs, food and traditions." },
 
+    { name: "Trim the Tree", group: "Christmas", picture: "tree", christmas: true, daily: false,
+      url: "decorate.html",
+      time: "5 minutes", level: "Gentle",
+      short: "Decorate it, and send the picture",
+      about: "Made just for you. Hang what you like on a Christmas tree, light it up, and send the picture." },
+
     { name: "Santa’s Village", group: "Christmas", picture: "santa", christmas: true, daily: false,
       url: "https://santatracker.google.com/",
       time: "As long as you like", level: "Gentle",
@@ -215,6 +221,13 @@ window.APP = {
       time: "5 minutes", level: "Gentle",
       short: "Slide things until no strings cross",
       about: "Made just for you. Slide things around until no strings cross, and watch them bloom." },
+
+    // An egg at Easter and a pumpkin at Halloween: see craftOn in holidays.js.
+    { name: "Decorate a Cake", group: "Just for fun", picture: "cake", christmas: false, daily: false,
+      url: "decorate.html",
+      time: "5 minutes", level: "Gentle",
+      short: "Dress it up, and send the picture",
+      about: "Made just for you. Dress up a cake just how you like it, and send the picture." },
 
     { name: "Size of Life", group: "Just for fun", picture: "butterfly",
       url: "https://neal.fun/size-of-life/",

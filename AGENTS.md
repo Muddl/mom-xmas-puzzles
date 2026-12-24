@@ -50,6 +50,7 @@ a server.
 | `sudoku.html`, `sudoku.css`, `sudoku.js` | Sudoku, in three levels (`?level=medium`, `?level=hard`). Each is made by taking numbers away for as long as it can still be worked out without guessing, and the same steps give the hints |
 | `mystery.html`, `mystery.css`, `mystery.js` | Cozy Mystery, a who-did-it with four people, places and things. Each can be worked out one clue at a time, and the same steps give the hints |
 | `seek.html`, `seek.css`, `seek.js`, `seek-things.js`, `seek-places.js` | Hide and Seek, in the jigsaw's pictures. `node tests/find-hiding-places.mjs` works out where each thing can hide, so run it after changing a picture or a drawing. On Christmas and most holidays it's a hunt for ten of one thing (`hunt` and `huntOn` in `holidays.js`) |
+| `decorate.html`, `decorate.css`, `decorate.js`, `decorate-scenes.js` | Trim the Tree at Christmas, an egg at Easter, a pumpkin at Halloween and a cake otherwise (`craftOn` in `holidays.js`). Free play with no right answer, so it's `daily: false`. It stays from day to day, and is sent as a picture. The scenes and what goes on them are in `decorate-scenes.js` |
 | `untangle.html`, `untangle.css`, `untangle.js` | Untangle. Each tangle starts as a picture with no crossings, then gets mixed up, so there's always a way |
 | `play.js` | Shared by the games from trivia on: saving, today's and extra puzzles, and the letter keys. Start a new game with it |
 | `sw.js` | Offline use |
@@ -102,7 +103,7 @@ a server.
   word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword each carry the same few lines for getting
   back to today's puzzle, rather than sharing them: a new game file would break beside an old `daily.js`.
 - **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-freecell`, `cards-peaks`,
-  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `mystery`, `untangle`, `seek`, `favorites`, `added`, `finished`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
+  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `mystery`, `untangle`, `seek`, `decorate`, `favorites`, `added`, `finished`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
 - **Older tablets skip any CSS line with a unit they don't know,** such as `svh` or `cqw`. Put the same line with `vh`, `rem` or
