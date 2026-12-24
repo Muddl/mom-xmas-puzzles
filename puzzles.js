@@ -104,10 +104,9 @@ window.APP = {
       time: "10 minutes", level: "Gentle",
       about: "A word search with a theme, where every letter gets used." },
 
-    { name: "Waffle", group: "Words", picture: "waffle",
-      url: "https://wafflegame.net/daily",
-      time: "5 minutes", level: "Gentle",
-      about: "Swap letters around until every word in the waffle is spelled right." },
+    { name: "Word Quilt", group: "Words", picture: "quilt", url: "quilt.html",
+      time: "5 minutes", level: "Medium",
+      about: "Made just for you. Swap the letters on a little quilt until every word reads right." },
 
     { name: "Blossom", group: "Words", picture: "flower",
       url: "https://www.merriam-webster.com/games/blossom-word-game/",

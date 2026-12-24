@@ -13,7 +13,7 @@ const outsideGame = (page) => page.evaluate(() => window.APP.puzzles.find((p) =>
 // A game made with play.js keeps its puzzle in #board.
 const OURS = {
   "word-search.html": "#letters button", "jigsaw.html": ".piece", "flower-beds.html": "#garden button", "hidden-pictures.html": "#board button",
-  "tiles.html": "#table button:visible", "crossword.html": "#grid button", "trivia.html": "#board button", "trivia.html?set=christmas": "#board button",
+  "tiles.html": "#table button:visible", "crossword.html": "#grid button", "quilt.html": "#board button", "trivia.html": "#board button", "trivia.html?set=christmas": "#board button",
   "cards.html?game=solitaire": ".card:visible", "cards.html?game=freecell": ".card:visible", "cards.html?game=peaks": ".card:visible",
 };
 const PAGES = Object.keys(OURS), TABLETOP = PAGES.filter((address) => !address.startsWith("cards"));
@@ -1910,6 +1910,107 @@ test("Little Crossword", { tag: "@tablet" }, async ({ page }) => {
   });
 });
 
+// What a finished quilt says, from letting hints finish the same one somewhere else.
+const sewnQuilt = async (browser, info, time) => {
+  const context = await browser.newContext({ baseURL: info.project.use.baseURL, timezoneId: "America/New_York", serviceWorkers: "block" });
+  const page = await context.newPage();
+  await at(page, time);
+  await page.goto("quilt.html");
+  while (await button(page, "Give me a hint").isVisible()) await button(page, "Give me a hint").evaluate((b) => b.click());
+  const letters = await page.locator("#board > *").allTextContents();
+  await context.close();
+  return letters;
+};
+const quiltWords = (letters) => [0, 2, 4].flatMap((n) => [[0, 1, 2, 3, 4].map((i) => letters[n * 5 + i]).join(""), [0, 1, 2, 3, 4].map((i) => letters[i * 5 + n]).join("")]);
+
+test("Word Quilt", { tag: "@tablet" }, async ({ page, browser }, info) => {
+  const day = "2026-12-26T10:00:00-05:00", answer = await sewnQuilt(browser, info, day);
+  await at(page, day);
+  await page.addInitScript(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
+  await page.goto("./");
+  await tile(page, "Words").click();
+  await follow(page, sheet(page).getByRole("link", { name: "Play Word Quilt" }));
+  const patches = page.locator("#board > *"), letters = () => patches.allTextContents();
+  // Two patches where a swap puts the first one right.
+  const pair = async () => {
+    const now = await letters(), to = now.findIndex((l, i) => l && l !== answer[i]);
+    return [now.findIndex((l, i) => i !== to && l === answer[to] && l !== answer[i]), to];
+  };
+  await step(page, "A few letters are already in place, and it all fits on the screen", async () => {
+    const set = await page.locator("#board .set").count();
+    expect(set).toBeGreaterThan(3);
+    expect(set).toBeLessThan(9);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+  });
+  await step(page, "Green and gold tell the truth", async () => {
+    const now = await letters(), looks = await patches.evaluateAll((all) => all.map((b) => b.className));
+    for (let i = 0; i < 25; i++) if (now[i]) {
+      expect(looks[i] === "set", `patch ${i}`).toBe(now[i] === answer[i]);
+      const lines = [];
+      if (Math.floor(i / 5) % 2 === 0) lines.push([0, 1, 2, 3, 4].map((n) => i - i % 5 + n));
+      if (i % 5 % 2 === 0) lines.push([0, 1, 2, 3, 4].map((n) => n * 5 + i % 5));
+      if (looks[i] === "near") expect(lines.some((line) => line.some((c) => c !== i && answer[c] === now[i] && now[c] !== answer[c])), `patch ${i}`).toBe(true);
+    }
+  });
+  await step(page, "Tapping two letters swaps them", async () => {
+    const before = await letters(), [from, to] = await pair();
+    await patches.nth(from).click();
+    await expect(patches.nth(from)).toHaveAttribute("aria-pressed", "true");
+    await patches.nth(to).click();
+    await expect(patches.nth(to)).toHaveText(before[from]);
+    await expect(patches.nth(from)).toHaveText(before[to]);
+    await expect(patches.nth(to)).toHaveClass(/set/);
+    await expect(page.locator("#count")).toHaveText("1 swap so far");
+  });
+  await step(page, "So does dragging one onto the other", async () => {
+    await settled(page);
+    const [from, to] = await pair(), a = await middle(patches.nth(from)), b = await middle(patches.nth(to));
+    await slide(page, a, b);
+    await expect(patches.nth(to)).toHaveClass(/set/);
+    await expect(page.locator("#count")).toHaveText("2 swaps so far");
+  });
+  await step(page, "A letter in its place stays there", async () => {
+    await settled(page);
+    await page.locator("#board .set").first().click();
+    await expect(page.locator("#say")).toHaveText("That one is already in its place.");
+    await expect(page.locator("#count")).toHaveText("2 swaps so far");
+  });
+  await step(page, "It's as she left it after coming back", async () => {
+    const before = await letters();
+    await page.reload();
+    expect(await letters()).toEqual(before);
+  });
+  await step(page, "The last swap finishes it", async () => {
+    while (!(await page.locator(".note-done").count())) for (const patch of await pair()) await patches.nth(patch).evaluate((b) => b.click());
+    await expect(page.locator(".note-done strong")).toHaveText("It all fits! Merry Christmas, Amy.");
+    await button(page, "Share how it went").click();
+    expect((await page.evaluate(() => window.shared)).text).toMatch(/^Word Quilt, Dec 26\n🧵 Six words in \d+ swaps\nNo hints\nhttps?:.+quilt\.html$/u);
+  });
+});
+
+for (const [season, day] of [["at Christmas", "2026-12-24T10:00:00-05:00"], ["all year", "2027-02-02T10:00:00-05:00"]]) test(`Every quilt is made of real words ${season}`, async ({ page }) => {
+  const script = await (await page.request.get("quilt.js")).text(), festive = [...cluesIn("CROSSWORD_CHRISTMAS").keys()];
+  const known = new Set([...script.match(/\b[A-Z]{5}\b/g), ...cluesIn("CROSSWORD").keys(), ...festive]);
+  await at(page, day);
+  await alreadyFinished(page, "quilt.html");
+  await page.goto("quilt.html");
+  const seen = new Set();
+  for (let i = 0; i < 25; i++) {
+    const letters = await page.evaluate(() => {
+      while (!document.getElementById("hint").hidden) document.getElementById("hint").click();
+      const letters = [...document.querySelectorAll("#board > *")].map((b) => b.textContent);
+      document.getElementById("next").click();
+      return letters;
+    });
+    const words = quiltWords(letters);
+    expect(words.filter((w) => !known.has(w))).toEqual([]);
+    expect(new Set(words).size).toBe(6);
+    if (season === "at Christmas") expect(words.some((w) => festive.includes(w)), words.join()).toBe(true);
+    seen.add(words.join());
+  }
+  expect(seen.size).toBe(25);
+});
+
 // The right answer comes first on each line of trivia-questions.js.
 const TRIVIA = readFileSync(new URL("../trivia-questions.js", import.meta.url), "utf8");
 const questionsIn = (name) => TRIVIA.split(`window.${name} = \``)[1].split("`")[0].trim().split("\n").map((line) => line.split("|"));
@@ -2324,6 +2425,9 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
     }, "#words .got"],
     ["flower-beds.html", "New garden", "Today’s garden", (page) => page.locator("#garden button").first().click(), "#garden .dot"],
     ["crossword.html", "New crossword", "Today’s crossword", (page) => button(page, "Give me a hint").click(), "#grid b:not(:empty)"],
+    ["quilt.html", "New quilt", "Today’s quilt", async (page) => {
+      for (const i of [0, 1]) await page.locator("#board button:not(.set)").nth(i).click();
+    }, "#count:not(:empty)"],
     ["trivia.html", "New questions", "Today’s questions", (page) => page.locator("#answers button").first().click(), "#stars .hit, #stars .miss"],
     ["hidden-pictures.html", "New picture", "Today’s picture", (page) => page.locator("#board button").first().click(), "#board .fill"],
   ]) test(`Going back to today's, in ${address.split(".")[0]}`, async ({ page }) => {
@@ -2616,7 +2720,7 @@ test("The boards show on an older tablet, upright and sideways", async ({ page }
 // Whatever is saved on the device, a page has to open: nobody would know how to clear it.
 test("Every page opens even when what it saved is damaged", async ({ page }) => {
   test.slow();
-  const keys = ["favorites", "added", "finished", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas"];
+  const keys = ["favorites", "added", "finished", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt"];
   const pages = { "": "#today a", ...OURS };
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

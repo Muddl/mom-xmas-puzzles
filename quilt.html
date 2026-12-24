@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" class="waiting">
+<head>
+<meta charset="utf-8">
+<!-- Only files from this site may load or run here. GitHub Pages can't send this as a header. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word Quilt</title>
+<meta name="description" content="Swap the letters on a little quilt until every word reads right. A new one every day.">
+<meta property="og:site_name" content="Puzzle Corner">
+<meta property="og:title" content="Word Quilt">
+<meta property="og:description" content="Swap the letters on a little quilt until every word reads right. A new one every day.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://puzzles.wkaiser.com/quilt.html">
+<meta property="og:image" content="https://puzzles.wkaiser.com/icons/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A rainbow over green hills, with puzzle pieces, letters and cards">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6EAD7">
+<meta name="color-scheme" content="light">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/tab-everyday.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="quilt.css">
+</head>
+<body>
+<main class="search word-quilt">
+  <a class="back" href="./">‹ All puzzles</a>
+  <header>
+    <h1>Word Quilt</h1>
+    <p>Swap letters until all six words read right. <b class="green">Green</b> is in its place. <b class="gold">Gold</b> belongs in that row or column.</p>
+    <p id="day" class="day"></p>
+  </header>
+  <div id="board" class="quilt" role="group" aria-label="Quilt of letters"></div>
+  <p id="count" class="count"></p>
+  <div id="say" class="say" role="status"></div>
+  <div class="choices">
+    <button id="hint" class="quiet" type="button">Give me a hint</button>
+    <button id="next" class="quiet" type="button">New quilt</button>
+  </div>
+</main>
+<script src="puzzles.js"></script>
+<script src="look.js"></script>
+<script src="daily.js"></script>
+<script src="play.js"></script>
+<script src="crossword-words.js"></script>
+<script src="quilt.js"></script>
+</body>
+</html>
