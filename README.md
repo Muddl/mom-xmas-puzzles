@@ -52,9 +52,11 @@ More than 50 [Playwright](https://playwright.dev) tests use the app the way a pe
 pieces, play card games through to a win, turn a tablet halfway through a puzzle, and cut the connection. They
 cover both looks, phones, three sizes of tablet, computers and very large text.
 
-[GitHub Actions](.github/workflows/tests.yml) runs them on every pull request and keeps a captioned video of the
+[GitHub Actions](.github/workflows/tests.yml) runs them on every pull request, in WebKit (the engine inside Safari) as
+an iPhone and in Chromium as an Android tablet held both ways. It keeps a captioned video of the
 whole run, under "Artifacts" on the run's page. It also runs Lighthouse, and fails below 95 for accessibility or
-best practices. On December 23, 2026, the four live pages checked scored 99 or 100 for performance and 100 for both
+best practices, or below 90 for performance. A [security scan](.github/workflows/security.yml) checks the code and the
+test packages with CodeQL and `npm audit`. On December 23, 2026, the four live pages checked scored 99 or 100 for performance and 100 for both
 of those. The SEO score is low on purpose: it's a present, so it asks search engines not to list it.
 
 ## Running it
@@ -67,8 +69,8 @@ To run the tests:
 
 ```sh
 npm install
-npx playwright install chromium
-npm test                                     # every feature, in a phone-size browser
+npx playwright install chromium webkit
+npm test                                     # everything, in the engines of Safari and Chrome
 npm run evidence                             # the same, recorded to evidence/run.mp4 (needs ffmpeg)
 npm run evidence -- -g "welcome"             # only the tests whose names match
 SITE=https://puzzles.wkaiser.com npm test    # against the live site

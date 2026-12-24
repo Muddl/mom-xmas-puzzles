@@ -1,4 +1,5 @@
 import { test as base, expect } from "@playwright/test";
+import { spawn } from "node:child_process";
 
 const recording = !!process.env.EVIDENCE;
 
@@ -47,6 +48,29 @@ async function caption(page, text) {
     bar.style.background = words.startsWith("✓") ? "#23603a" : "#1d1d1f";
   }, text);
   await page.waitForTimeout(1100);
+}
+
+// Taps a link to another of our own pages, and waits for that page. Playwright's WebKit can lose a question asked halfway there.
+export async function follow(page, link) {
+  const address = await link.evaluate((a) => a.href);
+  await link.click();
+  await page.waitForURL(address);
+}
+
+// This folder on a server of its own, which can be stopped.
+export async function serveFolder() {
+  const server = spawn("python3", ["tests/server.py", "0"], { stdio: ["ignore", "pipe", "ignore"] });
+  const port = await new Promise((resolve) => {
+    let said = ""; // it can arrive in pieces
+    server.stdout.on("data", (words) => {
+      const found = /port (\d+)\n/.exec(said += words);
+      if (found) resolve(found[1]);
+    });
+  });
+  return {
+    address: `http://localhost:${port}/`,
+    stop: () => new Promise((resolve) => { server.on("exit", resolve); server.kill(); }),
+  };
 }
 
 export { expect };

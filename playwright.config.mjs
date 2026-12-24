@@ -4,7 +4,9 @@ import { defineConfig, devices } from "@playwright/test";
 // Without SITE, the tests serve this folder themselves.
 const site = process.env.SITE;
 const recording = !!process.env.EVIDENCE;
-const { defaultBrowserType, ...iPhone } = devices["iPhone 15"];
+const device = (name) => { const { defaultBrowserType, ...rest } = devices[name]; return rest; };
+const iPhone = device("iPhone 15"), upright = device("Galaxy Tab S9"), sideways = device("Galaxy Tab S9 landscape");
+const launchOptions = process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {};
 
 export default defineConfig({
   testDir: "tests",
@@ -17,10 +19,18 @@ export default defineConfig({
     timezoneId: "America/New_York",
     serviceWorkers: "block", // only the offline test needs it
     video: recording ? { mode: "on", size: iPhone.viewport } : "off",
-    launchOptions: process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {},
   },
+  projects: [
+    { name: "phone", use: { launchOptions } },
+    // The engine inside Safari, and so inside every iPhone browser. On GitHub's machines it sometimes
+    // stops for a few seconds, and a whole game of Solitaire takes it up to a minute, so it gets more time.
+    { name: "iphone", timeout: 120000, expect: { timeout: 15000 }, use: { browserName: "webkit" }, grepInvert: /@android/ },
+    // Chromium again, since that is the engine inside Chrome on Android.
+    { name: "android", use: { ...upright, launchOptions }, grep: /@tablet/ },
+    { name: "android-sideways", use: { ...sideways, launchOptions }, grep: /@tablet/ },
+  ],
   webServer: site ? undefined : {
-    command: "python3 -m http.server 4173",
+    command: "python3 tests/server.py 4173",
     stderr: "ignore",
     port: 4173,
     reuseExistingServer: true,
