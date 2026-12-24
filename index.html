@@ -78,19 +78,19 @@
       </g>
     </svg>
     <div class="today-card">
-      <h2 id="today-label">Today’s puzzle</h2>
+      <h2 id="today-label">Today’s three</h2>
       <div id="today" aria-live="polite">
         <p class="about">The puzzles are taking a little rest. Please try again in a bit.</p>
       </div>
-      <button id="another" class="quiet" type="button" hidden>Show me a different one</button>
+      <button id="another" class="play" type="button" hidden>Three more</button>
     </div>
   </section>
 
   <a id="pick" class="tile pick-tile" hidden></a>
   <section class="pick">
-    <h2 class="choose">Or choose your own</h2>
+    <h2 class="choose">All the puzzles</h2>
+    <div id="shelf" class="shelf"></div>
     <div id="tiles" class="tiles"></div>
-    <button id="garden" class="tile garden-tile" type="button" aria-haspopup="dialog" hidden></button>
   </section>
 
   <footer>
@@ -115,17 +115,22 @@
   <div id="sheet-body" class="sheet-body"></div>
 </dialog>
 
-  <svg class="village festive" viewBox="0 0 390 130" aria-hidden="true">
-    <path d="M-1500 90C-900 40-400 104 0 78H3V130H-1500zM390 62L385 64.5V130H390zM390 62C700 34 1100 100 1900 70V130H390z" fill="#C5CBAA"/>
-    <path d="M0 78C70 48 130 58 200 74S330 92 390 62V130H0z" fill="#C5CBAA"/>
+  <!-- The bottom of the page: a cottage in the hills, with a flower for each day something was finished. garden.js plants them. -->
+  <div class="ground">
+  <svg class="village" viewBox="0 0 390 190" aria-hidden="true">
+    <defs><radialGradient id="window-light"><stop offset="0" stop-color="#F5C46B" stop-opacity=".75"/><stop offset="1" stop-color="#F5C46B" stop-opacity="0"/></radialGradient></defs>
+    <path d="M-1500 90C-900 40-400 104 0 78H3V190H-1500zM390 62L385 64.5V190H390zM390 62C700 34 1100 100 1900 70V190H390z" fill="#C5CBAA"/>
+    <path d="M0 78C70 48 190 58 200 74S330 92 390 62V190H0z" fill="#C5CBAA"/>
     <path d="M38 37.2l7.2 12.8h-3.2l7.2 12h-4l7.2 12h-28.8l7.2 -12h-4l7.2 -12h-3.2z" fill="var(--sage)"/><path d="M66 21.7l9.5 16.8h-4.2l9.5 15.8h-5.2l9.5 15.8h-37.8l9.5 -15.8h-5.2l9.5 -15.8h-4.2z" fill="var(--sage)"/><path d="M338 29.4l9.9 17.6h-4.4l9.9 16.5h-5.5l9.9 16.5h-39.6l9.9 -16.5h-5.5l9.9 -16.5h-4.4z" fill="var(--sage)"/><path d="M368 39.2l7.2 12.8h-3.2l7.2 12h-4l7.2 12h-28.8l7.2 -12h-4l7.2 -12h-3.2z" fill="var(--sage)"/>
-    <circle cx="226" cy="72" r="52" fill="url(#hearth)"/>
+    <circle cx="226" cy="72" r="52" fill="url(#window-light)"/>
     <path d="M196 62h60v34h-60z" fill="var(--terracotta)"/><path d="M188 64l38-30 38 30z" fill="#6B4E3D"/><path d="M240 34h9v18h-9z" fill="#6B4E3D"/>
     <path d="M203 72h13v12h-13zM236 72h13v12h-13z" fill="#FFE2A0"/><path d="M220 96V77a6 6 0 0 1 12 0v19z" fill="#6B4E3D"/><circle cx="226" cy="80" r="3.4" fill="none" stroke="#C5CBAA" stroke-width="1.8"/>
-    <path d="M-1500 104C-900 84-300 122 0 100H3V130H-1500zM390 100H387V130H390zM390 100C600 114 1100 84 1900 104V130H390z" fill="var(--sage)"/>
-    <path d="M0 100C80 78 150 92 220 94S340 88 390 100V130H0z" fill="var(--sage)"/>
+    <path d="M-1500 104C-900 84-300 122 0 100H3V190H-1500zM390 100H387V190H390zM390 100C600 114 1100 84 1900 104V190H390z" fill="var(--sage)"/>
+    <path d="M0 100C80 78 150 92 220 94S340 88 390 100V190H0z" fill="var(--sage)"/>
     <path d="M20 57.4l9.9 17.6h-4.4l9.9 16.5h-5.5l9.9 16.5h-39.6l9.9 -16.5h-5.5l9.9 -16.5h-4.4z" fill="var(--sage-deep)"/><path d="M112 62.6l8.1 14.4h-3.6l8.1 13.5h-4.5l8.1 13.5h-32.4l8.1 -13.5h-4.5l8.1 -13.5h-3.6z" fill="var(--sage-deep)"/><path d="M140 52.8l10.8 19.2h-4.8l10.8 18h-6l10.8 18h-43.2l10.8 -18h-6l10.8 -18h-4.8z" fill="var(--sage-deep)"/><path d="M296 53.1l10.3 18.4h-4.6l10.3 17.2h-5.8l10.3 17.2h-41.4l10.3 -17.2h-5.8l10.3 -17.2h-4.6z" fill="var(--sage-deep)"/><path d="M322 70.9l7.6 13.6h-3.4l7.6 12.8h-4.2l7.6 12.8h-30.6l7.6 -12.8h-4.2l7.6 -12.8h-3.4z" fill="var(--sage-deep)"/>
   </svg>
+    <button id="garden" class="meadow" type="button" aria-haspopup="dialog" hidden></button>
+  </div>
 <script src="puzzles.js"></script>
 <script src="pictures.js"></script>
 <script src="holidays.js"></script>

@@ -14,6 +14,8 @@ async function open(page, address, time, colors = "light") {
   await page.clock.setFixedTime(new Date(time));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript((c) => localStorage.setItem("colors", JSON.stringify(c)), colors);
+  // From a made puzzle's page to another's only the end of the address changes. That page then starts itself again, maybe while it's being measured.
+  if (address.includes("#")) await page.goto("about:blank");
   await page.goto(address);
   await ready(page, address);
 }
