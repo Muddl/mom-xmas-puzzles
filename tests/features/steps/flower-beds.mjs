@@ -81,6 +81,80 @@ Then("the menu remembers they finished today's garden", async ({ page }) => {
   await expect(sheet(page).locator(".puzzle").filter({ hasText: "Flower Beds" })).toContainText("Finished today");
 });
 
+Then("a dot steps back when a flower rules its square out", async ({ page, kept }) => {
+  [kept.answer] = plantings(await garden(page));
+  await settled(page);
+  kept.near = kept.answer[3] + 8;
+  kept.free = kept.answer[4]; // the square under a flower, and one the next flower can go in
+  kept.flowers = () => page.locator("#garden .flower").evaluateAll((all) => all.map((b) => Number(b.dataset.cell)));
+  // Hold the flower at the first square over the second, without letting go.
+  kept.carry = async (from, to) => {
+      const a = await middle(square(page, from)), b = await middle(square(page, to));
+      await page.mouse.move(a.x, a.y);
+      await page.mouse.down();
+      await page.mouse.move(b.x, b.y, { steps: 10 });
+    };
+  await square(page, kept.near).click();
+  await expect(square(page, kept.near)).toHaveClass(/dot/);
+  for (let n = 0; n < 2; n++) await square(page, kept.answer[3]).click();
+  await expect(square(page, kept.near)).toHaveClass(/shade/);
+  await expect(square(page, kept.near)).not.toHaveClass(/dot/);
+  await expect(square(page, kept.answer[3])).toHaveCSS("animation-name", "none"); // only the flower grows, not its square
+  await expect(square(page, kept.near)).toHaveAccessibleName(/, ruled out$/);
+});
+
+Then("the dot is back when the flower comes out", async ({ page, kept }) => {
+  await square(page, kept.answer[3]).click();
+  await expect(square(page, kept.near)).toHaveClass(/dot/);
+  await expect(page.locator("#garden .shade")).toHaveCount(0);
+});
+
+Then("a flower slides to another square, and the squares it rules out go with it", async ({ page, kept }) => {
+  await square(page, kept.near).click(); // a flower on the wrong square
+  await kept.carry(kept.near, kept.answer[3]);
+  await expect(square(page, kept.answer[3])).toHaveClass(/target/);
+  await page.mouse.up();
+  expect(await kept.flowers()).toEqual([kept.answer[3]]);
+  await expect(square(page, kept.near)).toHaveClass(/shade/);
+  await expect(page.locator("#garden .dot, #garden .target, #garden .lifted")).toHaveCount(0);
+});
+
+Then("a flower goes home from a square another flower rules out, and it says why", async ({ page, kept }) => {
+  for (let n = 0; n < 2; n++) await square(page, kept.free).click();
+  await kept.carry(kept.free, kept.near);
+  await expect(page.locator("#garden .target")).toHaveCount(0);
+  await page.mouse.up();
+  await expect(page.locator("#say")).toContainText("can’t go there");
+  expect(await kept.flowers()).toEqual([kept.answer[3], kept.free]);
+  await expect(async () => {
+    const a = await middle(square(page, kept.free)), b = await middle(square(page, kept.free).locator("svg"));
+    expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeLessThan(2);
+  }).toPass();
+});
+
+Then("a flower let go outside the garden goes home too", async ({ page, kept }) => {
+  await kept.carry(kept.free, kept.free);
+  await page.mouse.move(2, 2, { steps: 5 });
+  await page.mouse.up();
+  expect(await kept.flowers()).toEqual([kept.answer[3], kept.free]);
+});
+
+Then("both flowers are still there after closing it", async ({ page, kept }) => {
+  await garden(page);
+  expect(await kept.flowers()).toEqual([kept.answer[3], kept.free]);
+});
+
+Then("a tap that wobbles over a line is still one tap", async ({ page, kept }) => {
+  for (const i of [kept.answer[3], kept.free]) await square(page, i).click();
+  const box = await square(page, 0).boundingBox();
+  await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width + 4, box.y + box.height / 2, { steps: 3 });
+  await page.mouse.up();
+  await expect(page.locator("#garden .dot")).toHaveCount(1);
+  await expect(square(page, 0)).toHaveClass(/dot/);
+});
+
 Then("thirty gardens each have exactly one answer, and beds in one piece", async ({ page }) => {
   for (let i = 0; i < 30; i++) {
     const beds = await garden(page);

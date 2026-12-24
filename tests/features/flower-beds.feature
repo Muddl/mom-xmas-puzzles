@@ -19,6 +19,19 @@ Feature: Flower Beds
     And they open the "Trivia and logic" menu
     Then the menu remembers they finished today's garden
 
+  @tablet
+  Scenario: Dots and flowers get along in Flower Beds
+    Given it is 10 AM on December 28, 2026
+    And they open Flower Beds
+    Then a dot steps back when a flower rules its square out
+    And the dot is back when the flower comes out
+    And a flower slides to another square, and the squares it rules out go with it
+    And a flower goes home from a square another flower rules out, and it says why
+    And a flower let go outside the garden goes home too
+    When they open the page again
+    Then both flowers are still there after closing it
+    And a tap that wobbles over a line is still one tap
+
   Scenario: Every garden is fair
     Given it is 10 AM on April 3, 2027
     And Flower Beds is already finished for today

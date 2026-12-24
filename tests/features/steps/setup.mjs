@@ -1,7 +1,7 @@
 // What every scenario starts from: the kind of device, by its @tag, and the lines that many scenarios share.
 import { devices, mergeTests } from "@playwright/test";
 import { test as bdd, createBdd } from "playwright-bdd";
-import { test as ours, expect, step } from "../../helpers.mjs";
+import { test as ours, expect, caption } from "../../helpers.mjs";
 
 // The addresses of the pages, by the names the scenarios use.
 export const GAMES = {
@@ -87,6 +87,6 @@ When("they tap {string}", ({ page }, name) => page.getByRole("button", { name, e
 // Captions, when recording, with a tick only on what worked. EVIDENCE=1 has to be there for bddgen too, or these scenarios have no person.
 if (process.env.EVIDENCE) AfterStep(async ({ person, page: own, $step }) => {
   const page = person.page || own;
-  if (page.url() !== "about:blank" && !page.isClosed()) await step(page, $step.title, () => { if ($step.error) throw $step.error; })
-    .catch((error) => { if (!/context was destroyed/.test(error)) throw error; }); // the page moved on before its caption
+  if ($step.error || page.isClosed() || page.url() === "about:blank") return;
+  await caption(page, "✓ " + $step.title).catch((error) => { if (!/context was destroyed/.test(error)) throw error; }); // the page moved on before its caption
 });

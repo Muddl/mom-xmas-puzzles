@@ -43,7 +43,7 @@ export async function step(page, text, check) {
   });
 }
 
-async function caption(page, text) {
+export async function caption(page, text) {
   if (!recording) return;
   await page.evaluate((words) => {
     let bar = document.getElementById("test-caption");
