@@ -281,6 +281,7 @@
     if (n < 0) return;
     game.helped = (game.helped || []).concat(n);
     sendHome(n);
+    if (window.daily.reveal) window.daily.reveal(table); // an older daily.js has none
   });
   $("size").addEventListener("click", function () { count = count === 24 ? 12 : 24; open(); });
 

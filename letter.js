@@ -7,7 +7,7 @@
   var still = document.documentElement.classList.contains("still");
   window.dressPage(); // from look.js
 
-  // { draft: { words, note, from }, games: [{ id, done, found, hinted }] }
+  // { draft: { words, note, from }, games: [{ id, done, found, hinted }], tried: the one its maker is looking over, picking: made as a pick }
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem("letter")); } catch (e) {}
   if (!saved || typeof saved !== "object" || Array.isArray(saved)) saved = {};
@@ -169,7 +169,14 @@
         $("steps").scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
       }, function () { complain(["That couldn’t be copied. Try again in Safari or Chrome."]); });
     }
-    $("try").addEventListener("click", function () { var link = finished(); if (link) location.href = link; });
+    $("try").addEventListener("click", function () { 
+      var link = finished();
+      if (!link) return;
+      saved.tried = link.split("#")[1];
+      saved.picking = picking;
+      keep();
+      location.href = link;
+    });
     withGrid(null, function () {});
     ready();
   }
@@ -178,6 +185,13 @@
   function arrive(letter) {
     var id = location.hash.slice(1), game = saved.games.filter(function (g) { return g && g.id === id && Array.isArray(g.found); })[0];
     var picker = pickedBy(id);
+    // Only this device knows that it was made here. The link can't say so, or anyone's could.
+    letter.mine = saved.tried === id && (saved.picking ? "letter.html?pick" : "letter.html");
+    if (letter.mine) {
+      var back = document.querySelector(".back");
+      back.href = letter.mine;
+      back.textContent = "‹ Change it or send it";
+    }
     if (/\bpicks?\b/i.test(letter.from)) letter.from = "";
     letter.title = picker ? picker + "’s pick" : letter.from ? "A puzzle from " + letter.from : "A puzzle to open";
     letter.seed = numberFor(letter.words);
@@ -191,7 +205,7 @@
     document.title = $("title").textContent = letter.title;
     $("write").hidden = true;
     if (letter.state.found.length) return play(letter);
-    $("day").textContent = letter.words.length + " words to find, and a note inside." + (picker ? "" : " It came in a link someone sent.");
+    $("day").textContent = letter.words.length + " words to find, and a note inside." + (letter.mine ? " This is how it will look." : picker ? "" : " It came in a link someone sent.");
     $("closed").hidden = false;
     $("open").addEventListener("click", function () {
       $("closed").classList.add("opening");
@@ -230,7 +244,7 @@
     card.className = "note-done letter";
     add("div", "words-inside", letter.note || "You found them all!");
     if (letter.from) add("div", "who", letter.from);
-    add("a", "play", "Make one of your own").href = "letter.html";
+    add("a", "play", letter.mine ? "Back to send it" : "Make one of your own").href = letter.mine || "letter.html";
     add("a", "quiet", "More puzzles").href = "./";
     box.textContent = "";
     box.appendChild(card);

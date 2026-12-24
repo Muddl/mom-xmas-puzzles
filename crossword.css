@@ -15,6 +15,9 @@
 .crossword .note-done{font-weight:400}
 .crossword .say:not(:empty){margin-top:.7rem}
 
+/* Where there's room, the line a hint goes on is kept free, so nothing moves under a finger. */
+@media (min-height:55.9rem),(min-width:44rem){.crossword .say{min-height:1.3em;margin-top:.4rem}.crossword .say:not(:empty){margin-top:.4rem}}
+
 /* In Safari on a phone the keyboard needs the room more than the how-to does. */
 @media (max-height:43.75rem) and (max-width:43.99rem) and (orientation:portrait){.crossword header p:not(.day){display:none}}
 

@@ -401,6 +401,7 @@ html[class*="on-"] body{background:radial-gradient(34rem 30rem at 50% 15rem,var(
 .letters button.nudge{outline:3px solid var(--terracotta);outline-offset:-4px;border-radius:50%}
 .words{list-style:none;padding:0;margin:1rem 0 .4rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(6.6rem,1fr));gap:.3rem .4rem}
 .words li{border:0;justify-content:center;text-align:center;font-weight:700;font-size:1.15rem;letter-spacing:.02em}
+.words .asked{background:var(--mark);border-radius:.6rem}
 .words .got{color:var(--soft);font-weight:400;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--sage)}
 .done{font-family:Caprasimo,Georgia,serif;font-size:1.5rem;line-height:1.2;text-align:center;margin:.8rem 0;color:var(--terracotta-deep)}
 .search header .day{min-height:1.4em;margin-top:.1rem;font-weight:700;color:var(--sage-deep);font-size:1.05rem}
