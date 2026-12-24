@@ -71,7 +71,7 @@
   var crop = !christmas && window.holidayArt && window.holiday && window.holiday.flower; // a holiday's own, such as pumpkins, from holidays.js
   function drawing(i) {
     var color = COLORS[i % COLORS.length];
-    if (christmas) return '<g class="glow"><circle cx="24" cy="26" r="21" fill="' + color + '" opacity=".28"/></g><path d="M24 11c9 8 11 14 11 19a11 11 0 0 1-22 0c0-5 2-11 11-19z" class="glass" fill="' + color + '" stroke="#fffaf0" stroke-width="2"/>' +
+    if (christmas) return '<g class="glow"><circle cx="24" cy="26" r="21" fill="' + color + '" opacity=".28"/></g><path d="M24 11c9 8 11 14 11 19a11 11 0 0 1-22 0c0-5 2-11 11-19z" class="unlit"/><path d="M24 11c9 8 11 14 11 19a11 11 0 0 1-22 0c0-5 2-11 11-19z" class="glass" fill="' + color + '" stroke="#fffaf0" stroke-width="2"/>' +
       '<path d="M19.5 7h9v7h-9z" fill="#3C4A2F" stroke="#fffaf0" stroke-width="1.5"/><path class="glow" d="M19 27c0-3 1.5-5 3-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>';
     return '<circle class="bud" cx="24" cy="24" r="11" fill="#6F8455" stroke="#fffaf0" stroke-width="2"/><g class="bloom">' + (crop ? window.holidayArt(crop[1]) :
       each(7, function (turn) { return '<ellipse transform="rotate(' + turn + ' 24 24)" cx="24" cy="11.5" rx="6.5" ry="9.5" fill="' + color + '" stroke="#fffaf0" stroke-width="1.3"/>'; }) +

@@ -214,7 +214,7 @@
       "🖼️ Found with " + (state.hints ? state.hints + (state.hints === 1 ? " hint" : " hints") : "no hints")] });
   }
   // Small movements. A daily.js saved before an update may not have them yet.
-  var move = window.daily.move || function () {}, moveAll = window.daily.moveAll || function () {};
+  var move = window.daily.move || function () {};
   function set(i, mark) {
     if (mark) state.marks[i] = mark; else delete state.marks[i];
   }

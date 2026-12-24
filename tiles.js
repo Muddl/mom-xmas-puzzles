@@ -180,7 +180,7 @@
   }
 
   // Small movements. A daily.js saved before an update may not have them yet.
-  var move = window.daily.move || function () {}, moveAll = window.daily.moveAll || function () {};
+  var move = window.daily.move || function () {};
   // The two that go fade away on their own, so the next tap never has to wait.
   function leave(i) {
     var b = buttons[i];
