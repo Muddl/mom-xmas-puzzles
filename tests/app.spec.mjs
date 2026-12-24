@@ -1856,7 +1856,7 @@ test("Choosing a jigsaw picture", { tag: "@tablet" }, async ({ page }) => {
   await step(page, "Every picture can be seen before choosing, with today's first", async () => {
     await choosing(page).click();
     await expect(page.getByRole("heading", { name: "Choose a picture" })).toBeVisible();
-    await expect(pictures).toHaveCount(22);
+    await expect(pictures).toHaveCount(26);
     await expect(pictures.first()).toHaveAccessibleName("Santa flying over a snowy village, today’s, started");
     await expect.poll(() => pictures.locator("img").evaluateAll((all) => all.every((i) => i.naturalWidth > 0))).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
