@@ -293,6 +293,8 @@
     if (next.clue) game.move(clueButtons[puzzle.clues.indexOf(next.clue)], "pop");
     after(sure.kind, sure.person, item);
   });
+  var touched = false;
+  ["touchmove", "wheel"].forEach(function (how) { addEventListener(how, function () { touched = true; }, { passive: true }); });
   // Scrolls until something is in sight, between the clues and the words when those stay put.
   function reach(thing, again) {
     var box = thing.getBoundingClientRect(), stuck = getComputedStyle(document.querySelector(".case")).position === "sticky";
@@ -300,9 +302,9 @@
     var by = box.top < top ? box.top - top : box.bottom > low ? Math.min(box.bottom - low, box.top - top) : 0;
     // Even when there's nowhere to go, so a quick second hint stops the slide from the first.
     scrollTo({ top: pageYOffset + by, behavior: document.documentElement.classList.contains("still") ? "auto" : "smooth" });
-    // A browser can drop a slide that starts just as another ends. If the page never moved, ask once more.
-    var from = pageYOffset;
-    if (by && !again) setTimeout(function () { if (pageYOffset === from) reach(thing, true); }, 250);
+    // A browser can drop a slide that starts just as another ends, so look once more, unless a finger has moved the page since.
+    touched = false;
+    if (by && !again) setTimeout(function () { if (!touched) reach(thing, true); }, 700);
   }
   function point(which, words) {
     show(which);

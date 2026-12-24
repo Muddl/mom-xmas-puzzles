@@ -224,6 +224,7 @@
   });
   function a(n) { return (n === 8 ? "an " : "a ") + n; }
   function point(i, words, group) {
+    if (noting) note(); // the hint is for a number, not a small note
     chosen = i;
     show(group);
     game.say(words);

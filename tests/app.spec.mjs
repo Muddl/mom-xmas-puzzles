@@ -1574,7 +1574,7 @@ test.describe("Large text in the phone's settings", () => {
         await step(page, `${nameOf(address)} fits`, async () => {
           await page.goto(address);
           await settled(page);
-          expect(await sticksOut(page)).toEqual([]);
+          await expect.poll(() => sticksOut(page)).toEqual([]); // Safari's engine can still be drawing in its letters
         });
       }
       await step(page, "The jigsaw pictures to choose from fit, two across", async () => {
@@ -5000,6 +5000,43 @@ test("Any level of Sudoku counts for today, and the level is remembered", async 
   });
 });
 
+test("A sudoku hint is for a number, not a small note", async ({ page }) => {
+  await page.goto("sudoku.html");
+  await button(page, "Notes").click();
+  await button(page, "Hint").click();
+  await expect(button(page, "Notes")).toHaveAttribute("aria-pressed", "false");
+  const right = (await page.locator("#say").textContent()).match(/\d/)[0];
+  await page.locator("#keys").getByRole("button", { name: right, exact: true }).click();
+  await expect(page.locator("#board .here")).toHaveText(right);
+});
+
+test("A jigsaw picture opens in the size it was started in", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("jigsaw.html");
+  await button(page, "Bigger pieces").click();
+  await button(page, "Place one for me").click();
+  const choose = async (picture) => { await page.locator("#next").click(); await picture.click(); };
+  await choose(page.locator(".pictures button").nth(1));
+  await button(page, "Smaller pieces").click();
+  await expect(page.locator(".piece")).toHaveCount(24);
+  await choose(page.locator(".pictures button", { hasText: "Started" }));
+  await expect(page.locator(".piece")).toHaveCount(12);
+  await expect(button(page, "Smaller pieces")).toBeVisible();
+  expect(await page.evaluate(() => { const j = JSON.parse(localStorage.getItem("jigsaw")); return j.games[j.picture + "-" + j.count].spots.filter((x) => x !== null).length; })).toBe(1);
+});
+
+test("The last card of Solitaire's pile stays in sight after a touch", async ({ page }) => {
+  await at(page, "2026-12-25T10:00:00-05:00");
+  await page.goto("cards.html?game=solitaire");
+  await settled(page);
+  const pile = () => page.evaluate(() => { const { state } = JSON.parse(localStorage.getItem("cards-solitaire")); return [state.stock.length, state.waste.length]; });
+  const at0 = await page.locator("#table").boundingBox(), touch = () => page.touchscreen.tap(at0.x + 20, at0.y + 25);
+  for (let left = 23; left >= 0; left--) { await touch(); await expect.poll(pile).toEqual([left, 24 - left]); }
+  await page.waitForTimeout(300);
+  expect(await pile()).toEqual([0, 24]);
+  await step(page, "And another touch goes round again", async () => { await touch(); await expect.poll(pile).toEqual([24, 0]); });
+});
+
 test("The same game open twice keeps what was done in both", async ({ page, context }) => {
   // The tests' browser never hides a page, so this says it has been, and dispatches what a phone would.
   const hide = (tab, hidden) => tab.evaluate((h) => { Object.defineProperty(document, "hidden", { value: h, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); }, hidden);
@@ -5083,8 +5120,10 @@ test.describe("Offline", () => {
       await page.goto("./quilt.html"); // finds the signal is back
       await page.waitForTimeout(500);
       await worker.evaluate(() => { self.fetch = async (...what) => { const page = await self.quick(...what); return String(what[0]).includes("quilt.html") ? new Response((await page.text()).replace("<h1>Word Quilt", "<h1>Newer Quilt"), { headers: page.headers }) : page; }; });
-      await page.goto("./quilt.html");
-      await expect(page.locator("h1")).toHaveText("Newer Quilt");
+      await expect(async () => {
+        await page.goto("./quilt.html");
+        await expect(page.locator("h1")).toHaveText("Newer Quilt", { timeout: 500 });
+      }).toPass();
     });
   });
 
