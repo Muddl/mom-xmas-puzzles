@@ -1419,6 +1419,11 @@ test("Hidden Pictures", { tag: "@tablet" }, async ({ page }) => {
     await expect(page.locator("#say strong")).toHaveText(/^It’s an? .+! Merry Christmas, Amy\.$/);
     await expect(page.locator("#board [class^=color-]")).toHaveCount(goes.length);
   });
+  await step(page, "The picture and its name are on the screen together", async () => {
+    await page.evaluate(() => scrollTo(0, 0));
+    const box = await page.locator("#say strong").boundingBox();
+    expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize().height);
+  });
   await step(page, "Sharing doesn't give the picture away", async () => {
     await button(page, "Share how it went").click();
     expect((await page.evaluate(() => window.shared)).text).toMatch(/^Hidden Pictures, Dec 26\n🖼️ Found with 2 hints\nhttps?:.+hidden-pictures\.html$/u);

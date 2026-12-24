@@ -21,8 +21,9 @@
 
 /* The numbers and lines go once the picture is found, and its colors come up */
 .board.won .clue b{visibility:hidden}
+.board.won .down,.board.won>i{display:none}
 .board.won{transform:translateX(-9.09%);transition:transform .7s} /* to the middle, now that nothing is beside it */
-.board.won button{color:var(--paper);background:currentColor;box-shadow:0 .7px currentColor;border:0!important;transition:background .7s}
+.board.won button{color:var(--paper);background:currentColor;box-shadow:.7px .7px currentColor;border:0!important;transition:background .7s}
 .board.won button::before{display:none!important}
 .board.won .color-r{color:#AE2F2A}.board.won .color-o{color:#B9532F}.board.won .color-y{color:#D9A441}
 .board.won .color-g{color:#2B5140}.board.won .color-s{color:#7C9A6E}.board.won .color-l{color:#7FA9B8}
