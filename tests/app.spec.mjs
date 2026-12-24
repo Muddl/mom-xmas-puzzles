@@ -2466,6 +2466,27 @@ test("Large text and small phones", async ({ page }) => {
   }
 });
 
+// Browsers from before 2022, such as on an Android 6 tablet, don't know "svh" and skip any line with it.
+test("The boards show on an older tablet, upright and sideways", async ({ page }) => {
+  await page.route("**/*.css", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()).replaceAll("svh", "unknown") });
+  });
+  const boards = { "crossword.html": "#grid", "tiles.html": "#table", "hidden-pictures.html": "#board", "flower-beds.html": "#garden",
+    "word-search.html": "#letters", "jigsaw.html": ".table", "cards.html?game=solitaire": ".card:visible" };
+  for (const [way, width, height] of [["sideways", 1138, 640], ["upright", 712, 1040]]) {
+    await page.setViewportSize({ width, height });
+    for (const [address, board] of Object.entries(boards)) {
+      await step(page, `${address.replace(/\.html.*/, "")}, ${way}`, async () => {
+        await page.goto("./" + address);
+        const box = await page.locator(board).first().boundingBox();
+        expect(box.width).toBeGreaterThan(board.startsWith(".card") ? 50 : 300);
+        expect(box.y + box.height).toBeLessThanOrEqual(height);
+      });
+    }
+  }
+});
+
 // Whatever is saved on the device, a page has to open: nobody would know how to clear it.
 test("Every page opens even when what it saved is damaged", async ({ page }) => {
   test.slow();
