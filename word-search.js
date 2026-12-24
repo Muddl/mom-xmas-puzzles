@@ -41,12 +41,24 @@
   var grid = $("letters");
   var daily = window.daily, day = daily.today, URL_HERE = "word-search.html";
   // round 0 is the day's own puzzle. found: [word, first cell, last cell]. hinted: words a hint pointed at.
-  var state = { day: day, round: 0, found: [], layout: LAYOUT };
+  function fresh(round) { return { day: day, round: round, found: [], layout: LAYOUT }; }
+  var state = fresh(0);
   try {
     var saved = JSON.parse(localStorage.getItem("wordSearch"));
     if (saved && saved.day === day && saved.layout === LAYOUT) state = saved;
   } catch (e) {}
   function save() { try { localStorage.setItem("wordSearch", JSON.stringify(state)); } catch (e) {} }
+  // From an extra one, the button goes back to today's until that's finished. kept: today's, as it was left.
+  function toTodays() { return state.round > 0 && !daily.done(URL_HERE); }
+  function another() {
+    var before = state;
+    if (toTodays()) state = before.kept || fresh(0);
+    else {
+      state = fresh(Math.max(before.round, before.last || 0) + 1);
+      if (!before.round) state.kept = before;
+    }
+    state.last = Math.max(before.round, state.round); // so an extra one never comes up twice
+  }
 
   var puzzle; // { letters: [64], places: { WORD: [cells] } }
   function build(random, list) {
@@ -165,6 +177,7 @@
         "All " + all.length + " words, " + (hinted.length ? hinted.length + (hinted.length === 1 ? " hint" : " hints") : "no hints")] });
     }
     $("hint").hidden = finished;
+    $("next").textContent = toTodays() ? "Today’s word search" : "New word search";
   }
 
   function choose(from, to) {
@@ -236,7 +249,7 @@
     buttons[puzzle.places[word][0]].classList.add("nudge");
   });
   $("next").addEventListener("click", function () {
-    state = { day: day, round: state.round + 1, found: [], layout: LAYOUT };
+    another();
     save();
     draw();
   });
