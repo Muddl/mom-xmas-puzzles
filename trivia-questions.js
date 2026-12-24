@@ -211,7 +211,7 @@ Which city has the Golden Gate Bridge?|San Francisco|Los Angeles|Seattle|San Die
 Which city is called the Windy City?|Chicago|Boston|Denver|Detroit
 Which city is the Big Easy?|New Orleans|Miami|Las Vegas|Savannah
 Which mountain is the highest in the world above sea level?|Mount Everest|K2|Denali|Mont Blanc
-Which mountain is the highest in North America?|Denali|Mount Whitney|Mount Rainier|Pikes Peak
+Which mountain is the highest in North America?|Denali, or Mount McKinley|Mount Whitney|Mount Rainier|Pikes Peak
 Which is the largest hot desert?|The Sahara|The Gobi|The Mojave|The Kalahari
 Which continent has the most countries?|Africa|Europe|Asia|South America
 Which country is shaped like a boot?|Italy|Greece|Portugal|Norway

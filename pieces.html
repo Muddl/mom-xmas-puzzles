@@ -50,6 +50,11 @@
     <fieldset class="pick-one"><legend>Season</legend><div><label><input type="radio" name="season" value="everyday"><span>Everyday</span></label><label><input type="radio" name="season" value="christmas"><span>Christmas</span></label></div></fieldset>
   </section>
   <section>
+    <h2>Holidays</h2>
+    <p class="note">From <code>holidays.js</code>. Tap one to see its colors on this page, and again to take them off.</p>
+    <div id="holidays" class="holidays"></div>
+  </section>
+  <section>
     <h2>Dots</h2>
     <p class="note">How it’s going in a game with a few turns: hit, miss, now and still to come.</p>
     <div class="stars" role="img" aria-label="One right, one missed, five to go"><i class="hit"></i><i class="miss"></i><i class="now"></i><i></i><i></i><i></i><i></i></div>
@@ -61,7 +66,7 @@
   </section>
   <section>
     <h2>Movements</h2>
-    <p class="note"><code>game.move(thing, how)</code> in <code>play.js</code>. Each is under a third of a second, and none happen when animations are off. Tap one.</p>
+    <p class="note"><code>game.move(thing, how)</code> in our newer games and <code>daily.move</code> in the others, both from <code>daily.js</code>. Each is under a third of a second, and none happen when animations are off. Tap one.</p>
     <div class="moves"><button type="button">pop</button><button type="button">shake</button><button type="button">drop</button><button type="button">flip</button></div>
   </section>
   <section>
