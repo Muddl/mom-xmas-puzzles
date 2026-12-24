@@ -1,6 +1,6 @@
 # Notes for anyone picking this up, person or agent
 
-A puzzle app made as a Christmas present, live at https://puzzles.wkaiser.com. The [README](README.md) says what it does,
+A daily puzzle app that began as a Christmas present, live at https://puzzles.wkaiser.com. The [README](README.md) says what it does,
 how to change the puzzles and what to do when something breaks. This file has the rules and reasons that aren't obvious
 from the code.
 
@@ -122,7 +122,7 @@ pull request. The commands are in the README.
 
 ## Choices already made
 
-- **Not in search engines, on purpose.** It was a present, so pages say `noindex` and Lighthouse's SEO score is low.
+- **Not in search engines, on purpose.** It's for family, so pages say `noindex` and Lighthouse's SEO score is low.
   `robots.txt` still allows visits, since a blocked search engine would never see `noindex`, and link previews need them.
 - **Few ads.** Outside games are on well-kept sites with light ads. When a good game's site was covered in them, we
   dropped it or built our own.

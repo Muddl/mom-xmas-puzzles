@@ -4,35 +4,37 @@
 
 **[puzzles.wkaiser.com](https://puzzles.wkaiser.com)**
 
-A Christmas present for my mom, who wanted something new to play beyond her usual daily puzzles. She opens it from
-a QR code in her card. It suggests a puzzle for the day, keeps about two dozen more a tap or two away, and installs
-on a phone or tablet like any other app.
+A calm little place for daily puzzles. It suggests one each day, keeps about thirty more a tap or two away, dresses up
+for the holidays, and installs on a phone or tablet like any other app. There are no accounts, no tracking and no ads of its own.
 
-![Four phones showing the home page at Christmas, a half-finished jigsaw, Matching Tiles, and a finished Hidden Picture of a Christmas tree](docs/phones.webp)
+It began as a Christmas present for my mom, who wanted something new to play beyond her usual daily puzzles, and she
+opened it from a QR code in her card. I liked it too much to stop there.
+
+![Four phones showing the home page at Christmas, Matching Tiles, Cozy Mystery, and Sudoku in dark colors](docs/phones.webp)
 
 ## What it does
 
 - **A puzzle for today.** A new pick waits at the top each day, the same for everyone, and the kind of puzzle changes
   from day to day.
-- **Fourteen games of its own**, with no ads, that work offline: Solitaire, FreeCell, Tri Peaks, a jigsaw, a word search,
-  a logic puzzle called Flower Beds, Hidden Pictures, where numbers say which squares to fill until a picture appears,
-  Matching Tiles, a mahjong solitaire with little drawings that nobody can get stuck in, a Little Crossword, Word Quilt, where
-  letters are swapped until six words read right, Word Wreath, where words hide in six letters, Secret Saying, where an old
-  saying is written in a number code, Pin the Place, where a pin goes on a map, and trivia. The
-  word search has Christmas words in season, and a new theme each day the rest of the year, with its own words on holidays.
-- **About two dozen more around the web.** They're good free ones, and each says which website it opens.
-- **A daily game to compare.** Each of its own games starts with one that's the same for everyone that day, and the
-  result can be shared without giving anything away.
-- **No impossible card games.** Solitaire and Tri Peaks deals are solved by the app before they're dealt, and
-  FreeCell skips the one classic deal that can't be won.
-- **Dresses for the season.** The Christmas look and puzzles arrive on December 1 and leave after January 6 by
-  themselves. Snowflakes drift by at Christmas, and petals the rest of the year.
+- **Sixteen games of its own.** They have no ads and work offline.
+- **A daily game to compare.** Nearly all of them start with one that's the same for everyone that day, and the result can be
+  shared without giving anything away.
+- **A few good ones from around the web.** Each says which website it opens.
+- **Dressed for the day.** Christmas arrives on December 1 and leaves after January 6 by itself. Sixteen other American
+  holidays bring their own colors, drawings, words and game pieces, and days of remembrance are quieter.
+- **Light or dark**, or the same as the phone.
 - **Made for people who aren't technical.** It has big buttons and short sentences, and follows the iPhone's text
   size and the device's Reduce Motion setting.
-- **For the whole family.** Each person's name, favorites and saved games stay on their own device. There are no
-  accounts, no tracking and no server.
+- **For the whole family.** Each person's name, favorites and saved games stay on their own device.
 
-![The home page side by side on a tablet at Christmas and on a phone in spring](docs/looks.webp)
+| | Its own games |
+| --- | --- |
+| Words | Word Search, Little Crossword, Word Quilt (swap letters until six words read right), Word Wreath (find the words in six letters), Secret Saying (an old saying in a number code) |
+| Trivia and logic | Trivia, Sudoku in three levels, Cozy Mystery (follow the clues to who did it), Flower Beds (one flower in every row, column and bed), Hidden Pictures (numbers say which squares to fill) |
+| Cards and tiles | Solitaire, FreeCell, Tri Peaks, Matching Tiles (mahjong solitaire that nobody can get stuck in) |
+| Pictures and places | Jigsaw, Pin the Place (tap the map where you think it is) |
+
+![The home page in spring, on the Fourth of July, and on Halloween in dark colors](docs/looks.webp)
 
 ## How it's built
 
@@ -46,15 +48,20 @@ Some of the more interesting parts:
 - **Installing on an iPhone.** Websites can't ask to be installed there, so the app shows the steps for that
   version of iOS. The installed app doesn't share storage with Safari, so the welcome waits until after installing
   and nobody has to do it twice. Chrome on Android gets a real install button.
-- **Solvers for the card games.** The rules in [`card-rules.js`](card-rules.js) are kept apart from the drawing
+- **Card games that can be won.** Solitaire and Tri Peaks deals are solved before they're dealt, and FreeCell skips the one
+  classic deal that can't be won. The rules in [`card-rules.js`](card-rules.js) are kept apart from the drawing
   code. The same solvers check the deals, give the hints and let the tests play full games.
 - **Logic puzzles that never need a guess.** [`flower-beds.js`](flower-beds.js) makes a new garden each day and works it
   out the way a person would, one certain step at a time. A garden that would need a guess is thrown away, and the
-  same reasoning gives the hints.
+  same reasoning gives the hints. Sudoku and Cozy Mystery are made the same way, so a hint can always say why.
 - **A mahjong that can't be lost.** [`tiles.js`](tiles.js) deals by taking the stacks apart two tiles at a time, with each
   picture on exactly two. So any pair you clear can only open things up, and it needs no solver, undo or reshuffle.
 - **A crossword a day from one list of words.** [`crossword.js`](crossword.js) fills a new grid from about 630 friendly
   words and clues, stepping back whenever it gets stuck. Words take turns sitting out, so none comes back too soon.
+- **One set of parts.** Every color is named for what it does, once, in [`styles.css`](styles.css), so dark mode and each
+  holiday only swap the values. [`pieces.html`](https://puzzles.wkaiser.com/pieces.html) shows the shared colors, buttons, switches and movements.
+- **Holidays by rule.** [`holidays.js`](holidays.js) works out the dates that move, such as Easter and Thanksgiving, so there
+  is no calendar to update.
 - **A jigsaw cut on the spot.** [`jigsaw.js`](jigsaw.js) cuts each picture into interlocking pieces in the browser,
   sized for the screen, and moves the loose pieces beside the picture when a tablet is turned.
 
@@ -62,9 +69,9 @@ I set the direction and priorities, and built it with [Claude Code](https://clau
 
 ## How it's tested
 
-More than 100 [Playwright](https://playwright.dev) tests use the app the way a person would. They slide cards and jigsaw
+More than 150 [Playwright](https://playwright.dev) tests use the app the way a person would. They slide cards and jigsaw
 pieces, play card games through to a win, turn a tablet halfway through a puzzle, and cut the connection. They
-cover both looks, phones, three sizes of tablet, computers and very large text.
+cover light and dark, Christmas and everyday, phones, three sizes of tablet, computers and very large text.
 
 [GitHub Actions](.github/workflows/tests.yml) runs them on every pull request, in WebKit (the engine inside Safari) as
 an iPhone and in Chromium as an Android tablet held both ways. It keeps a captioned video of the
@@ -73,7 +80,8 @@ best practices, or below 90 for performance. A [security scan](.github/workflows
 test packages with CodeQL and `npm audit`.
 
 On December 23, 2026, the four live pages checked scored 99 or 100 for performance, and 100 for accessibility and best
-practices. The SEO score is low on purpose: it's a present, so it asks search engines not to list it.
+practices. The SEO score is low on purpose: it's made for family, so it asks search
+engines not to list it.
 
 ## Running it
 
@@ -105,7 +113,10 @@ GitHub, even from a phone.
 
 | To change | Look in |
 | --- | --- |
-| The puzzles, the Christmas dates, the holiday greetings, and who gets a text when someone asks for a puzzle | `puzzles.js` |
+| The puzzles, the Christmas dates, a greeting for a day of your own, and who gets a text when someone asks for a puzzle | `puzzles.js` |
+| The holidays: their dates, greetings, colors, drawings and words | `holidays.js`, and their colors in `styles.css` |
+| The "What's new" list | `news.js` |
+| Trivia questions, sayings, places and word sets | `trivia-questions.js`, `sayings.js`, `places-map.js`, `wreath-words.js` |
 | The small drawing for a puzzle (an emoji works too) | `pictures.js` |
 | The words and themes in the word search | the top of `word-search.js` |
 | The words and clues in the Little Crossword | `crossword-words.js` |
