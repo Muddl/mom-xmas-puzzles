@@ -1,0 +1,90 @@
+# Notes for anyone picking this up, person or agent
+
+A puzzle app made as a Christmas present, live at https://puzzles.wkaiser.com. The [README](README.md) says what it does,
+how to change the puzzles and what to do when something breaks. This file has the rules and reasons that aren't obvious
+from the code.
+
+## Who it's for
+
+People who aren't technical, on their own phones and tablets. iPhones come first, then Android tablets. Keep it calm,
+with big buttons, short plain sentences and little scrolling. Don't add accounts, tracking, ads, or anything that needs
+a server.
+
+## Before you change anything
+
+- **Merging to `main` publishes the site.** `main` only takes pull requests. Leave the merge to the owner unless they
+  have said to do it.
+- **The address can't change.** It's printed in a QR code on a card.
+- **The repo is public.** No phone numbers, email addresses or family details in code, tests, pictures or pull requests.
+- **No build step and no libraries in the app.** It's plain HTML, CSS and JavaScript, so it keeps working untouched. The
+  packages in `package.json` are only for tests.
+- **The security policy blocks inline scripts and `<style>`.** It's a tag at the top of each page, and only allows files
+  from this site. Links to other websites are fine.
+
+## Where things are
+
+| File | What it does |
+| --- | --- |
+| `puzzles.js` | The puzzle list, the Christmas dates and the special days. Most changes happen here |
+| `index.html`, `app.js` | The home page, menus, welcome, options and install steps |
+| `look.js` | Shared by every page: the saved name, animations on or off, and the Christmas look |
+| `daily.js` | Shared by our own games: the day's shared puzzle, the finished note and sharing a result |
+| `cards.html`, `cards.js`, `card-rules.js` | The card games. The rules and solvers are apart from the drawing code |
+| `jigsaw.html`, `jigsaw.js`, `jigsaw/` | The jigsaw and its pictures |
+| `word-search.html`, `word-search.js` | The Christmas word search |
+| `sw.js` | Offline use |
+| `tests/` | `app.spec.mjs` is the whole suite |
+
+## How the daily puzzles work
+
+- Everything comes from the calendar date on the device, so there's no list of dates to run out.
+- **Today's pick** takes one puzzle from each menu in turn, and the day's number chooses the place in that order. Adding
+  or removing a puzzle therefore changes the picks from then on. `specialDays` overrides it on a given date.
+- `daily: false` marks a puzzle that isn't the same for everyone each day. It's never today's pick.
+- **Our own games** make random numbers from the date (`daily.from`), so everyone gets the same one. Changing the numbers
+  fed to it, the word list, or the dealing rules changes that day's puzzle, so people who haven't updated yet would get
+  a different one until they do.
+- Finishing is remembered on the device for that day only. Another website can't tell us, so there we show an "I finished
+  it" button once the puzzle has been opened.
+
+## How the Christmas look works
+
+- It follows `christmasLook` in `puzzles.js`: December 1 to January 6, every year. `look.js` puts the class `christmas`
+  on the page, and `styles.css` does the rest.
+- Puzzles marked `christmas: true` only show while it's on. The jigsaw's Christmas pictures do the same.
+- The Home Screen icon is one design all year, because iPhones seem to keep the one from the day it was added.
+
+## Things that will catch you out
+
+- **A new file has to be listed in `sw.js`,** or it won't work offline. No version number needs changing.
+- **Old and new files can mix.** On a slow connection right after an update, a device may use a saved copy of one file
+  with a new copy of another. Scripts have to cope with an older neighbor. There are tests for it.
+- **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-freecell`, `cards-peaks`,
+  `jigsaw`, `wordSearch`, `favorites`, `added`, `finished`, `name`, `animations`, `welcomed` and `installShown`. Keep
+  reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
+  in `word-search.js`, so old marks don't land on the wrong letters.
+- **An iPhone Home Screen app doesn't share storage with Safari.** That's why the install steps come first and the
+  welcome waits for the installed app.
+
+## Testing
+
+Every feature has a test that uses the app the way a person would. Add one with each change, and run it before opening a
+pull request. The commands are in the README.
+
+- Tests set their own dates, so they don't go stale.
+- Don't name a particular outside game in a test. Use `outsideGame(page)`, so that removing a puzzle breaks nothing.
+- After tapping a link to another of our pages, use `follow(page, link)`. WebKit can lose track of the page otherwise.
+- `CHROMIUM=/path/to/chromium` uses a browser that's already installed. WebKit has to come from
+  `npx playwright install webkit`.
+- A random deal can hide a problem. After touching the card games, add `--repeat-each 3`.
+
+## Choices already made
+
+- **Not in search engines, on purpose.** It was a present, so pages say `noindex` and Lighthouse's SEO score is low.
+  `robots.txt` still allows visits, since a blocked search engine would never see `noindex`, and link previews need them.
+- **Few ads.** Outside games are on well-kept sites with light ads. When a good game's site was covered in them, we
+  dropped it or built our own.
+- **No default name.** Everyone in the family types their own.
+- **Asking for a puzzle writes a text message** for the person to send. They choose the contact, so no number is stored.
+- **No `security.txt` or `agents.txt`.** The first needs its expiry date renewed, and the second isn't a standard.
+- **No scheduled jobs.** The checks run when something changes. GitHub also pauses schedules after 60 quiet days.

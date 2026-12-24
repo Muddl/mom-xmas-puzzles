@@ -6,6 +6,8 @@ const tile = (page, title) => page.locator(`[data-menu="${title}"]`);
 const sheet = (page) => page.getByRole("dialog");
 const done = (page) => sheet(page).getByRole("button", { name: "Done" }).click();
 const heart = (area, name) => area.getByRole("button", { name: "Favorite " + name, exact: true });
+// Any game on another website, so that taking one off the list doesn't break a test.
+const outsideGame = (page) => page.evaluate(() => window.APP.puzzles.find((p) => p.url.startsWith("http") && !p.christmas && p.daily !== false));
 let finger; // slides are made with a finger, not a mouse
 test.beforeEach(({ browserName }) => { finger = browserName === "chromium"; });
 const at = (page, time) => page.clock.setFixedTime(new Date(time));
@@ -195,10 +197,11 @@ test("Asking for a puzzle", async ({ page }) => {
   });
   await done(page);
   await step(page, "A puzzle the app already has isn't added twice", async () => {
+    const game = await outsideGame(page);
     await ask();
-    await box.fill("https://wafflegame.net/daily");
+    await box.fill(game.url);
     await page.getByRole("button", { name: "Add it to my favorites" }).click();
-    await expect(sheet(page).getByText("Waffle is in your favorites now.")).toBeVisible();
+    await expect(sheet(page).getByText(`${game.name} is in your favorites now.`)).toBeVisible();
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem("added")).length)).toBe(1);
   });
 });
@@ -1126,23 +1129,25 @@ test.describe("Games on other websites", { tag: "@tablet" }, () => {
 
   test("Going to an outside game and back", async ({ page, context }) => {
     await page.goto("./");
-    await tile(page, "Words").click();
+    const game = await outsideGame(page);
+    await tile(page, game.group).click();
     await step(page, "It opens on its own page, and the menu is still there afterwards", async () => {
       const opening = context.waitForEvent("page");
-      await sheet(page).getByRole("link", { name: "Play Waffle" }).click();
+      await sheet(page).getByRole("link", { name: "Play " + game.name }).click();
       const outside = await opening;
       await outside.waitForLoadState();
       await outside.close();
-      await expect(sheet(page).getByRole("heading", { name: "Words" })).toBeVisible();
+      await expect(sheet(page).getByRole("heading", { name: game.group })).toBeVisible();
     });
   });
 
   test("Tapping an outside game with no signal", async ({ page, context }) => {
     await page.goto("./");
-    await tile(page, "Words").click();
+    const game = await outsideGame(page);
+    await tile(page, game.group).click();
     await context.setOffline(true);
     await step(page, "Says so kindly, and offers the games that still work", async () => {
-      await sheet(page).getByRole("link", { name: "Play Waffle" }).click();
+      await sheet(page).getByRole("link", { name: "Play " + game.name }).click();
       await expect(sheet(page).getByRole("heading", { name: "No internet right now" })).toBeVisible();
       await expect(sheet(page).getByRole("link", { name: "Play Solitaire" })).toBeVisible();
       await expect(sheet(page).locator(".site")).toHaveCount(0);
@@ -1257,32 +1262,33 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
   test("A puzzle on another website", async ({ page, context }) => {
     await at(page, "2026-12-24T10:00:00-05:00");
     await page.goto("./");
-    await tile(page, "Words").click();
-    const waffle = sheet(page).locator(".puzzle").filter({ hasText: "Waffle" });
-    const finished = waffle.getByRole("button", { name: "I finished it" });
+    const game = await outsideGame(page);
+    await tile(page, game.group).click();
+    const row = sheet(page).locator(".puzzle").filter({ hasText: game.about });
+    const finished = row.getByRole("button", { name: "I finished it" });
     await step(page, "Nothing extra until it's been opened", () => expect(finished).toBeHidden());
     await step(page, "Then there's a button to say it's finished", async () => {
       const opening = context.waitForEvent("page");
-      await waffle.getByRole("link", { name: "Play Waffle" }).click();
+      await row.getByRole("link", { name: "Play " + game.name }).click();
       await (await opening).close();
       await finished.click();
-      await expect(waffle).toContainText("Finished today");
+      await expect(row).toContainText("Finished today");
       expect(context.pages(), "the button doesn't open the website again").toHaveLength(1);
     });
     await step(page, "A tap by mistake can be taken back", async () => {
-      await waffle.getByRole("button", { name: "Finished today" }).click();
+      await row.getByRole("button", { name: "Finished today" }).click();
       await expect(finished).toBeVisible();
       await finished.click();
     });
     await step(page, "It's remembered that day, and forgotten the next", async () => {
       await page.reload();
-      await tile(page, "Words").click();
-      await expect(waffle).toContainText("Finished today");
+      await tile(page, game.group).click();
+      await expect(row).toContainText("Finished today");
       await at(page, "2026-12-26T10:00:00-05:00");
       await page.reload();
-      await tile(page, "Words").click();
-      await expect(waffle).toBeVisible();
-      await expect(waffle.locator(".finish")).toBeHidden();
+      await tile(page, game.group).click();
+      await expect(row).toBeVisible();
+      await expect(row.locator(".finish")).toBeHidden();
     });
   });
 

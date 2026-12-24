@@ -12,10 +12,13 @@ on a phone or tablet like any other app.
 
 ## What it does
 
-- **A puzzle for today.** A new pick waits at the top each day, and the kind of puzzle changes from day to day.
+- **A puzzle for today.** A new pick waits at the top each day, the same for everyone, and the kind of puzzle changes
+  from day to day.
 - **Five games of its own**, with no ads, that work offline: Solitaire, FreeCell, Tri Peaks, a jigsaw and a
   Christmas word search. The other puzzles are links to good free ones around
   the web, and each says which website it opens.
+- **A daily game to compare.** Each of its own games starts with one that's the same for everyone that day, and the
+  result can be shared without giving anything away.
 - **No impossible card games.** Solitaire and Tri Peaks deals are solved by the app before they're dealt, and
   FreeCell skips the one classic deal that can't be won.
 - **Dresses for the season.** The Christmas look and puzzles arrive on December 1 and leave after January 6 by
@@ -56,8 +59,10 @@ cover both looks, phones, three sizes of tablet, computers and very large text.
 an iPhone and in Chromium as an Android tablet held both ways. It keeps a captioned video of the
 whole run, under "Artifacts" on the run's page. It also runs Lighthouse, and fails below 95 for accessibility or
 best practices, or below 90 for performance. A [security scan](.github/workflows/security.yml) checks the code and the
-test packages with CodeQL and `npm audit`. On December 23, 2026, the four live pages checked scored 99 or 100 for performance and 100 for both
-of those. The SEO score is low on purpose: it's a present, so it asks search engines not to list it.
+test packages with CodeQL and `npm audit`.
+
+On December 23, 2026, the four live pages checked scored 99 or 100 for performance, and 100 for accessibility and best
+practices. The SEO score is low on purpose: it's a present, so it asks search engines not to list it.
 
 ## Running it
 
@@ -78,14 +83,14 @@ SITE=https://puzzles.wkaiser.com npm test    # against the live site
 
 ## Changing the puzzles
 
-Nearly everything you would change is in [`puzzles.js`](puzzles.js), with notes at the top.
+Nearly everything you would change is in [`puzzles.js`](puzzles.js), with notes at the top. It can all be done on
+GitHub, even from a phone.
 
 1. Open `puzzles.js` on GitHub and tap the pencil.
 2. Edit the text between the quote marks, or copy, change or delete a whole `{ ... },` block.
-3. Commit. The site updates in a minute or two, and the app picks it up the next time it opens online.
-
-If the page says the puzzles are "taking a little rest", `puzzles.js` has a typo, usually a missing comma or quote.
-Fix it, or undo the last commit.
+3. Tap **Commit changes**, choose to start a pull request, and wait about ten minutes for the checks.
+4. When they're green, tap **Merge**. The site updates in a minute or two, and the app picks it up the next time it
+   opens online.
 
 | To change | Look in |
 | --- | --- |
@@ -94,6 +99,23 @@ Fix it, or undo the last commit.
 | The words in the Christmas word search | the top of `word-search.js` |
 | The jigsaw pictures | `jigsaw/`, listed at the top of `jigsaw.js` and in `sw.js` |
 | The preview shown when the link is sent in Messages | `icons/share.png` and the top of `index.html` |
+
+## Looking after it
+
+It can be left alone. The daily puzzles and the Christmas look go by the calendar and never run out, and GitHub renews
+the site's certificate. The one thing that has to stay paid is the `wkaiser.com` domain, so keep its auto-renew on.
+
+| If this happens | Do this |
+| --- | --- |
+| An outside game disappears, or starts asking for money | Delete its block in `puzzles.js`. Nothing else needs changing |
+| The page says the puzzles are "taking a little rest" | `puzzles.js` has a typo, usually a missing comma or quote. Fix it, or open the last merged pull request and tap **Revert** |
+| An update breaks something | Open its pull request and tap **Revert**, then merge that. The site goes back in a minute or two |
+| A check takes far longer than usual, or stops while installing a browser | GitHub's downloads are slow. Give it up to an hour, then open the check and choose **Re-run failed jobs** |
+| Every check fails months later, before the tests start | The test tools have aged. Run `npm install -D @playwright/test@latest`, and use the newest versions of the actions named in `.github/workflows/` |
+| `Security scan (packages)` fails | A test tool needs an update: `npm audit fix`. The site itself doesn't use any packages |
+| Any other check fails | Open it to see which test failed, and what it expected. Nothing is live until you merge |
+
+[`AGENTS.md`](AGENTS.md) explains how the parts work and why, for whoever picks this up next, person or AI agent.
 
 It's hosted on GitHub Pages from the root of `main`, and `CNAME` holds the address. The fonts are Caprasimo and
 Alegreya Sans, under the SIL Open Font License (see [`fonts/`](fonts)).
