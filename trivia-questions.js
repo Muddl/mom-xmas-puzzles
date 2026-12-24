@@ -252,3 +252,291 @@ Which bird is known for its colorful fan of tail feathers?|The peacock|The parro
 Why do flamingos turn pink?|From their food|From the sun|From the water|From their eggs
 Which bird can fly backward?|The hummingbird|The swallow|The robin|The owl
 `;
+// More of both, asked from December 26, 2026, so nobody's questions changed on Christmas Eve.
+window.TRIVIA_CHRISTMAS_MORE = `
+Which reindeer’s name is like the German word for lightning?|Blitzen|Donner|Dasher|Vixen
+In “A Visit from St. Nicholas,” what shook like a bowl full of jelly?|His belly|The sleigh|The roof|His beard
+In “A Visit from St. Nicholas,” what did he hold tight in his teeth?|A pipe|A list|A candy cane|A glove
+In “The Twelve Days of Christmas,” how many geese are laying?|Six|Five|Seven|Eight
+In “The Twelve Days of Christmas,” how many drummers are drumming?|Twelve|Ten|Eleven|Nine
+In “The Twelve Days of Christmas,” which birds are French?|The hens|The geese|The swans|The turtle doves
+Who played George Bailey in “It’s a Wonderful Life”?|James Stewart|Cary Grant|Henry Fonda|Gary Cooper
+In which town does “It’s a Wonderful Life” take place?|Bedford Falls|Mayberry|Grover’s Corners|Pine Valley
+In which state is the inn in the film “White Christmas”?|Vermont|Maine|Colorado|Connecticut
+Who starred in “White Christmas” with Bing Crosby, Danny Kaye and Vera-Ellen?|Rosemary Clooney|Doris Day|Judy Garland|Debbie Reynolds
+Which 1942 film introduced the song “White Christmas”?|Holiday Inn|Meet Me in St. Louis|Going My Way|Miracle on 34th Street
+Which film gave us “Have Yourself a Merry Little Christmas”?|Meet Me in St. Louis|Easter Parade|The Wizard of Oz|Holiday Inn
+Who had the first big hit with “Rudolph, the Red-Nosed Reindeer”?|Gene Autry|Bing Crosby|Perry Como|Roy Rogers
+Who sang “A Holly Jolly Christmas”?|Burl Ives|Andy Williams|Dean Martin|Johnny Mathis
+Who sang “Rockin’ Around the Christmas Tree” in 1958?|Brenda Lee|Patsy Cline|Connie Francis|Peggy Lee
+Who made “The Christmas Song” a hit, with its chestnuts roasting on an open fire?|Nat King Cole|Louis Armstrong|Perry Como|Tony Bennett
+Who had a hit with “Jingle Bell Rock” in 1957?|Bobby Helms|Buddy Holly|Bill Haley|Chuck Berry
+Who sang “Santa Baby” in 1953?|Eartha Kitt|Marilyn Monroe|Lena Horne|Rosemary Clooney
+Who sang “Last Christmas”?|Wham!|Duran Duran|The Bee Gees|Culture Club
+Who wrote and sang “Feliz Navidad”?|José Feliciano|Ritchie Valens|Julio Iglesias|Carlos Santana
+Who got run over by a reindeer, in the song?|Grandma|Grandpa|Uncle Fred|The mailman
+Who did the child see Mommy kissing, in the song?|Santa Claus|The milkman|Frosty|An elf
+In “Winter Wonderland,” who do they pretend the snowman is?|Parson Brown|Santa Claus|Jack Frost|Mister Jones
+In “Let It Snow!,” what is the weather outside?|Frightful|Delightful|Wonderful|Bitter
+Who nips at your nose in “The Christmas Song”?|Jack Frost|A reindeer|The North Wind|A puppy
+On the feast of which saint did Good King Wenceslas look out?|Stephen|Nicholas|Patrick|Valentine
+What is “O Christmas Tree” called in German?|O Tannenbaum|Stille Nacht|O du fröhliche|Kling, Glöckchen
+In “Away in a Manger,” what does the baby have no crib for?|A bed|A home|A toy|A gift
+In “Silver Bells,” where is it Christmas time?|In the city|In the country|In the mountains|At the North Pole
+What does the Little Drummer Boy give?|A song on his drum|A lamb|A blanket|A gold coin
+In “The Gift of the Magi,” what does Della sell to buy a gift?|Her hair|Her ring|Her coat|Her piano
+Who wrote “The Gift of the Magi”?|O. Henry|Mark Twain|Edgar Allan Poe|Charles Dickens
+Which book begins with “Christmas won’t be Christmas without any presents”?|Little Women|Little House on the Prairie|A Christmas Carol|Heidi
+Who rules the Land of Sweets in “The Nutcracker”?|The Sugar Plum Fairy|The Snow Queen|The Mouse King|The Swan Queen
+What is the name of Scrooge’s clerk?|Bob Cratchit|Jacob Marley|Mr. Fezziwig|Oliver Twist
+Who was Scrooge’s business partner?|Jacob Marley|Bob Cratchit|David Copperfield|Mr. Fezziwig
+What does Scrooge say about Christmas?|Bah! Humbug!|Good grief!|Fiddlesticks!|Ho, ho, ho!
+What is Santa usually called in England?|Father Christmas|Grandfather Frost|Kris Kringle|Uncle Holly
+In which country does a kind witch called La Befana bring gifts?|Italy|Greece|Poland|Norway
+On St. Lucia’s Day in Sweden, what does Lucia wear on her head?|A crown of candles|A straw hat|A red hood|A silver star
+What do Dutch children put out for Sinterklaas to fill?|A shoe|A hat|A basket|A pillowcase
+What do many families in Japan eat at Christmas?|Fried chicken|Roast goose|Spaghetti|Pizza
+What is the German Christmas bread with dried fruit and sugar on top?|Stollen|Strudel|Pretzel|Pumpernickel
+Which country does panettone come from?|Italy|Spain|France|Portugal
+What is usually inside a British Christmas cracker?|A paper crown|A cookie|Some cheese|A candle
+How many Sundays are in Advent?|Four|Three|Five|Twelve
+On which date is Epiphany?|January 6|January 1|December 26|December 31
+Which queen’s husband helped make Christmas trees popular in Britain?|Victoria’s|Elizabeth II’s|Anne’s|Mary II’s
+Who tracks Santa’s sleigh every Christmas Eve?|NORAD|NASA|The Coast Guard|The Post Office
+What was the name of the girl who asked a newspaper if there was a Santa Claus?|Virginia|Carolina|Georgia|Susan
+Which company first gave away the story of Rudolph, in 1939?|Montgomery Ward|Sears|Macy’s|Coca-Cola
+Who rides at the end of Macy’s Thanksgiving Day Parade?|Santa Claus|Snoopy|The mayor|Uncle Sam
+Which dancers star in the Christmas show at Radio City Music Hall?|The Rockettes|The Ziegfeld Girls|The June Taylor Dancers|The Solid Gold Dancers
+What did Snoopy decorate to win a prize in “A Charlie Brown Christmas”?|His doghouse|A tree|A sleigh|His piano
+Who wrote the music for “A Charlie Brown Christmas”?|Vince Guaraldi|Henry Mancini|Dave Brubeck|Burt Bacharach
+Who told the story in the 1966 cartoon “How the Grinch Stole Christmas!”?|Boris Karloff|Burl Ives|Fred Astaire|Vincent Price
+Where do the toys nobody wants live, in “Rudolph the Red-Nosed Reindeer”?|The Island of Misfit Toys|Toyland|The Land of Sweets|Whoville
+In “Miracle on 34th Street,” which store hires Kris Kringle?|Macy’s|Gimbels|Bloomingdale’s|Sears
+Who played Buddy in “Elf”?|Will Ferrell|Tim Allen|Jim Carrey|Steve Martin
+Who becomes Santa in the film “The Santa Clause”?|Tim Allen|Bill Murray|Tom Hanks|Chevy Chase
+What is the shape of the lamp in “A Christmas Story”?|A leg|A fish|A palm tree|A swan
+Which family has a very bad Christmas in “Christmas Vacation”?|The Griswolds|The McCallisters|The Parkers|The Baileys
+What are the two burglars in “Home Alone” called?|The Wet Bandits|The Snow Gang|The Silent Knights|The Night Owls
+What flavor is a traditional candy cane?|Peppermint|Cinnamon|Cherry|Wintergreen
+How many sides does a snowflake usually have?|Six|Five|Eight|Four
+How many nights does Hanukkah last?|Eight|Seven|Nine|Twelve
+On which day does Kwanzaa begin?|December 26|December 24|January 1|December 21
+In which ocean is Christmas Island, a territory of Australia?|The Indian|The Atlantic|The Arctic|The Southern
+In which state is the town of Santa Claus?|Indiana|Alaska|Vermont|Minnesota
+Which river did George Washington cross on Christmas night in 1776?|The Delaware|The Hudson|The Potomac|The Charles
+What did the crew of Apollo 8 go around on Christmas Eve in 1968?|The Moon|Mars|The Sun|A space station
+Which poet wrote the words of “Auld Lang Syne”?|Robert Burns|William Wordsworth|Lord Byron|Robert Frost
+`;
+window.TRIVIA_MORE = `
+What is the capital of California?|Sacramento|Los Angeles|San Francisco|San Diego
+What is the capital of New York?|Albany|New York City|Buffalo|Syracuse
+What is the capital of Florida?|Tallahassee|Miami|Orlando|Jacksonville
+What is the capital of Illinois?|Springfield|Chicago|Peoria|Rockford
+What is the capital of Alaska?|Juneau|Anchorage|Fairbanks|Sitka
+What is the capital of Kentucky?|Frankfort|Louisville|Lexington|Bowling Green
+Which state is the Lone Star State?|Texas|Oklahoma|New Mexico|Arizona
+Which state is the Volunteer State?|Tennessee|Kentucky|Virginia|North Carolina
+Which state is the Show Me State?|Missouri|Kansas|Iowa|Arkansas
+Which state is the Garden State?|New Jersey|Oregon|Vermont|Ohio
+Which state is the Green Mountain State?|Vermont|New Hampshire|Maine|West Virginia
+Which state is the Beehive State?|Utah|Nevada|Idaho|Nebraska
+Which state is the Palmetto State?|South Carolina|Florida|Georgia|Hawaii
+Which state is the Magnolia State?|Mississippi|Louisiana|Alabama|Arkansas
+Which state was the last to join the United States?|Hawaii|Alaska|Arizona|New Mexico
+Which state was the first to approve the Constitution?|Delaware|Virginia|Pennsylvania|Massachusetts
+Which state touches only one other state?|Maine|Florida|Washington|Rhode Island
+How many states begin with the letter A?|Four|Three|Five|Six
+Which bird is the state bird of seven states, more than any other?|The cardinal|The robin|The mockingbird|The bluebird
+Which is the largest of the Great Lakes?|Superior|Michigan|Huron|Erie
+Which Great Lake lies entirely in the United States?|Michigan|Superior|Ontario|Huron
+Which river runs between Texas and Mexico?|The Rio Grande|The Colorado|The Red River|The Pecos
+Which city is the Mile High City?|Denver|Salt Lake City|Albuquerque|Cheyenne
+Which city is known as the City of Brotherly Love?|Philadelphia|Boston|Baltimore|Charleston
+Which city has the Gateway Arch?|St. Louis|Kansas City|Memphis|Cincinnati
+Which city has the Space Needle?|Seattle|Portland|Denver|Vancouver
+In which city is the Alamo?|San Antonio|Dallas|Houston|El Paso
+In which state are the Everglades?|Florida|Louisiana|Georgia|Mississippi
+In which state is Crater Lake?|Oregon|Washington|Idaho|Montana
+In which state is Mammoth Cave, the longest known cave in the world?|Kentucky|Tennessee|Missouri|New Mexico
+In which national park is Old Faithful?|Yellowstone|Yosemite|Glacier|Zion
+In which national park is Half Dome?|Yosemite|Yellowstone|Zion|Grand Teton
+Who was the second president of the United States?|John Adams|Thomas Jefferson|James Madison|James Monroe
+Which president was elected four times?|Franklin Roosevelt|Theodore Roosevelt|George Washington|Dwight Eisenhower
+Who was the youngest person elected president?|John F. Kennedy|Bill Clinton|Barack Obama|Ulysses S. Grant
+Who wrote the first draft of the Declaration of Independence?|Thomas Jefferson|Benjamin Franklin|George Washington|Alexander Hamilton
+Whose face is on the hundred-dollar bill?|Benjamin Franklin|Ulysses S. Grant|Andrew Jackson|Abraham Lincoln
+Whose face is on the nickel?|Thomas Jefferson|George Washington|Franklin Roosevelt|John F. Kennedy
+On which ship did the Pilgrims sail in 1620?|The Mayflower|The Santa Maria|The Godspeed|The Beagle
+Who rode from Boston to Lexington in 1775 to warn of the British?|Paul Revere|Samuel Adams|Nathan Hale|John Hancock
+Which amendment gave American women the right to vote?|The 19th|The 13th|The 21st|The 15th
+In what year did the Berlin Wall come down?|1989|1979|1993|1969
+Who was the first American woman in space?|Sally Ride|Mae Jemison|Christa McAuliffe|Eileen Collins
+In which state did the Wright brothers first fly an airplane?|North Carolina|Ohio|Virginia|Florida
+Who got the first United States patent for the telephone?|Alexander Graham Bell|Thomas Edison|Samuel Morse|Guglielmo Marconi
+Which crop is George Washington Carver best known for studying?|Peanuts|Cotton|Tobacco|Rice
+Who led about 70 people to freedom on the Underground Railroad?|Harriet Tubman|Rosa Parks|Clara Barton|Ida B. Wells
+Who founded the American Red Cross?|Clara Barton|Florence Nightingale|Jane Addams|Eleanor Roosevelt
+In which city did Juliette Gordon Low start the Girl Scouts?|Savannah|Boston|New York|Richmond
+Which nurse was called the Lady with the Lamp?|Florence Nightingale|Clara Barton|Edith Cavell|Mary Seacole
+Which king of England had six wives?|Henry VIII|Richard III|George III|Charles I
+Which queen reigned over the United Kingdom for 70 years?|Elizabeth II|Victoria|Anne|Mary I
+Which volcano buried Pompeii?|Vesuvius|Etna|Krakatoa|Stromboli
+Which of the Seven Wonders of the Ancient World still stands?|The Great Pyramid|The Colossus of Rhodes|The Hanging Gardens|The Lighthouse of Alexandria
+Which boy king’s tomb was found in Egypt in 1922?|Tutankhamun|Ramses|Khufu|Alexander
+Who discovered penicillin?|Alexander Fleming|Louis Pasteur|Jonas Salk|Joseph Lister
+Who made the first widely used polio vaccine?|Jonas Salk|Louis Pasteur|Edward Jenner|Alexander Fleming
+Who was the first woman to win a Nobel Prize?|Marie Curie|Jane Addams|Mother Teresa|Pearl Buck
+What is the capital of New Zealand?|Wellington|Auckland|Christchurch|Queenstown
+What is the capital of Switzerland?|Bern|Zurich|Geneva|Basel
+What is the capital of Brazil?|Brasília|Rio de Janeiro|São Paulo|Salvador
+What is the capital of Turkey?|Ankara|Istanbul|Izmir|Antalya
+What is the capital of Wales?|Cardiff|Swansea|Newport|Bristol
+Which river runs through London?|The Thames|The Severn|The Avon|The Mersey
+Which river runs through Paris?|The Seine|The Loire|The Rhône|The Rhine
+Which river runs through both Vienna and Budapest?|The Danube|The Rhine|The Elbe|The Volga
+Which is the smallest country in the world?|Vatican City|Monaco|San Marino|Malta
+Which is the largest country by area?|Russia|Canada|China|The United States
+Which country has a maple leaf on its flag?|Canada|Switzerland|Lebanon|New Zealand
+In which country is the city of Casablanca?|Morocco|Spain|Tunisia|Egypt
+In which country is Stonehenge?|England|Ireland|Scotland|France
+In which country is Angkor Wat?|Cambodia|Thailand|India|Vietnam
+In which city is the Little Mermaid statue?|Copenhagen|Stockholm|Oslo|Amsterdam
+In which country is the Blarney Stone?|Ireland|Scotland|Wales|England
+Which country does the island of Crete belong to?|Greece|Italy|Turkey|Spain
+Which country does the island of Bali belong to?|Indonesia|Thailand|The Philippines|Malaysia
+Which country do the Galápagos Islands belong to?|Ecuador|Peru|Chile|Colombia
+In which country is Mount Kilimanjaro?|Tanzania|Kenya|Ethiopia|South Africa
+Which is the longest mountain range on land?|The Andes|The Rockies|The Himalayas|The Alps
+What is the currency of India?|The rupee|The yen|The dinar|The peso
+What is a group of crows called?|A murder|A gaggle|A pride|A pod
+What is a group of geese on the ground called?|A gaggle|A pack|A colony|A litter
+What is a group of whales called?|A pod|A gaggle|A pride|A litter
+What is a group of owls called?|A parliament|A congress|A court|A choir
+What is a baby goat called?|A kid|A lamb|A calf|A pup
+What is a baby seal called?|A pup|A calf|A cub|A kit
+What is a male duck called?|A drake|A gander|A cob|A rooster
+What is a male goose called?|A gander|A drake|A tom|A buck
+What is a female pig called?|A sow|A ewe|A mare|A hen
+Which is the only mammal that can truly fly?|The bat|The flying squirrel|The sugar glider|The colugo
+Which of these mammals lays eggs?|The platypus|The koala|The beaver|The otter
+What do ladybugs like to eat in the garden?|Aphids|Petals|Earthworms|Seeds
+Which of these birds hunts mostly at night?|The barn owl|The bald eagle|The osprey|The kestrel
+Which of these birds can’t fly?|The penguin|The puffin|The pelican|The swan
+How many humps does a Bactrian camel have?|Two|One|Three|None
+Which animal would you never meet in the wild near the North Pole?|A penguin|A polar bear|A walrus|An Arctic fox
+What is a beaver’s home called?|A lodge|A burrow|A den|A sett
+What do koalas eat?|Eucalyptus leaves|Bamboo|Fish|Honey
+Which plant do monarch caterpillars eat?|Milkweed|Clover|Ivy|Mint
+Which cat breed is known for having no tail?|The Manx|The Siamese|The Persian|The Maine Coon
+Which breed of dog was Lassie?|A collie|A beagle|A setter|A spaniel
+Which seahorse parent carries the babies in a pouch?|The father|The mother|Both|Neither
+Who played Dorothy in the film “The Wizard of Oz”?|Judy Garland|Shirley Temple|Deanna Durbin|Ginger Rogers
+What does the Cowardly Lion want from the Wizard?|Courage|A heart|A brain|A way home
+Who wrote “The Wonderful Wizard of Oz”?|L. Frank Baum|Lewis Carroll|J. M. Barrie|Rudyard Kipling
+Who danced with an umbrella in “Singin’ in the Rain”?|Gene Kelly|Fred Astaire|Donald O’Connor|Bing Crosby
+Who played Scarlett O’Hara in “Gone with the Wind”?|Vivien Leigh|Olivia de Havilland|Bette Davis|Katharine Hepburn
+Who played Holly Golightly in “Breakfast at Tiffany’s”?|Audrey Hepburn|Grace Kelly|Marilyn Monroe|Natalie Wood
+Which film has the line “Here’s looking at you, kid”?|Casablanca|Citizen Kane|The Maltese Falcon|The African Queen
+Who said that life was like a box of chocolates?|Forrest Gump|Willy Wonka|Mary Poppins|Rocky Balboa
+Who directed “Rear Window” and “The Birds”?|Alfred Hitchcock|Frank Capra|Billy Wilder|John Ford
+Who directed “E.T. the Extra-Terrestrial”?|Steven Spielberg|George Lucas|Ron Howard|Robert Zemeckis
+In which city does “Driving Miss Daisy” take place?|Atlanta|Savannah|Charleston|New Orleans
+What do Lady and the Tramp share by candlelight?|Spaghetti|A steak|Ice cream|A hot dog
+What is the name of Bambi’s rabbit friend?|Thumper|Flower|Peter|Roger
+What kind of animal is Dumbo?|An elephant|A mouse|A donkey|A bear
+What kind of fish is Nemo?|A clownfish|A goldfish|A blue tang|A pufferfish
+What is the cowboy in “Toy Story” called?|Woody|Buzz|Andy|Rex
+In “Mary Poppins,” what helps the medicine go down?|A spoonful of sugar|A cup of tea|A drop of honey|A happy song
+In which city did the Golden Girls live?|Miami|Phoenix|San Diego|Tampa
+What was the name of the boat on “Gilligan’s Island”?|The Minnow|The Orca|The Pearl|The Dolphin
+How many children were in the Brady Bunch?|Six|Five|Seven|Eight
+Who wrote the “Little House” books?|Laura Ingalls Wilder|Louisa May Alcott|Beverly Cleary|Lucy Maud Montgomery
+Which mystery writer lived in Cabot Cove?|Jessica Fletcher|Nancy Drew|Miss Marple|Jane Tennison
+What did Mister Rogers put on when he came home?|A cardigan|A bow tie|An apron|A straw hat
+What color is Cookie Monster?|Blue|Green|Red|Yellow
+In “Bewitched,” what did Samantha wiggle to work magic?|Her nose|Her ears|Her fingers|Her toes
+On which quiz show must you answer with a question?|Jeopardy!|Wheel of Fortune|Family Feud|The $64,000 Question
+Which family lives at Downton Abbey?|The Crawleys|The Bellamys|The Forsytes|The Bennets
+What is the starship in the first “Star Trek” called?|Enterprise|Voyager|Discovery|Galactica
+Who sang “I Walk the Line” and “Ring of Fire”?|Johnny Cash|Hank Williams|Merle Haggard|Willie Nelson
+Who had a hit with “Crazy” in 1961?|Patsy Cline|Loretta Lynn|Brenda Lee|Tammy Wynette
+Which singer was a coal miner’s daughter?|Loretta Lynn|Dolly Parton|Patsy Cline|Crystal Gayle
+Who sang “What a Wonderful World”?|Louis Armstrong|Nat King Cole|Ray Charles|Sam Cooke
+Who was known as Ol’ Blue Eyes?|Frank Sinatra|Dean Martin|Perry Como|Tony Bennett
+Who sang “Piano Man”?|Billy Joel|Elton John|Barry Manilow|Neil Diamond
+Who sang “Bridge over Troubled Water”?|Simon and Garfunkel|The Everly Brothers|Peter, Paul and Mary|The Righteous Brothers
+Who sang “(They Long to Be) Close to You”?|The Carpenters|The Mamas and the Papas|ABBA|The Partridge Family
+Who was the Beatles’ drummer?|Ringo Starr|Paul McCartney|George Harrison|John Lennon
+Who sang lead for the Supremes?|Diana Ross|Gladys Knight|Aretha Franklin|Dionne Warwick
+Who composed the ballet “Swan Lake”?|Tchaikovsky|Stravinsky|Prokofiev|Chopin
+Who composed “Rhapsody in Blue”?|George Gershwin|Cole Porter|Irving Berlin|Aaron Copland
+Which musical has the song “Memory”?|Cats|Evita|Annie|Chicago
+Which musical has the song “Tomorrow”?|Annie|Oliver!|Gypsy|Hello, Dolly!
+Which musical has the song “If I Were a Rich Man”?|Fiddler on the Roof|Guys and Dolls|Oliver!|The Music Man
+Who wrote “Moby-Dick”?|Herman Melville|Jack London|Joseph Conrad|Nathaniel Hawthorne
+Who wrote “The Great Gatsby”?|F. Scott Fitzgerald|Ernest Hemingway|John Steinbeck|William Faulkner
+Who wrote “The Grapes of Wrath”?|John Steinbeck|William Faulkner|Sinclair Lewis|Jack London
+Who wrote “Frankenstein”?|Mary Shelley|Bram Stoker|Edgar Allan Poe|Emily Brontë
+Who wrote “Jane Eyre”?|Charlotte Brontë|Jane Austen|George Eliot|Mary Shelley
+Who wrote “Goodnight Moon”?|Margaret Wise Brown|Beatrix Potter|Eric Carle|Maurice Sendak
+Who wrote “The Lion, the Witch and the Wardrobe”?|C. S. Lewis|J. R. R. Tolkien|Roald Dahl|Lewis Carroll
+Where does Anne of Green Gables live?|Prince Edward Island|Nova Scotia|Vermont|Maine
+What kind of animal is Black Beauty?|A horse|A dog|A cat|A panther
+How many sisters are in “Little Women”?|Four|Three|Five|Two
+What animal ticks as it follows Captain Hook?|A crocodile|A shark|A parrot|A whale
+What does the raven say in Edgar Allan Poe’s poem?|Nevermore|Forevermore|Farewell|Beware
+What is tofu made from?|Soybeans|Rice|Milk|Chickpeas
+What is sauerkraut made from?|Cabbage|Turnips|Cucumbers|Onions
+Which country does paella come from?|Spain|Mexico|Italy|Portugal
+Which country does feta cheese come from?|Greece|France|Italy|Spain
+Which country does Gouda cheese come from?|The Netherlands|Germany|Switzerland|Denmark
+What are grits made from?|Corn|Oats|Wheat|Rice
+Which part of the egg is whipped to make meringue?|The white|The yolk|The whole egg|The shell
+Which sauce goes on eggs Benedict?|Hollandaise|Marinara|Pesto|Tartar
+Which plant family does the vanilla bean come from?|Orchids|Roses|Lilies|Palms
+Which part of the tree does cinnamon come from?|The bark|The root|The leaf|The seed
+Which state do Vidalia onions come from?|Georgia|Texas|Florida|California
+How many cups are in a quart?|Four|Two|Six|Eight
+How many cups are in a gallon?|Sixteen|Eight|Twelve|Twenty
+How many tablespoons are in a stick of butter?|Eight|Four|Six|Ten
+How many are in a baker’s dozen?|Thirteen|Twelve|Fourteen|Eleven
+Which planet is called the Red Planet?|Mars|Venus|Jupiter|Saturn
+Which is the largest planet in our solar system?|Jupiter|Saturn|Neptune|Earth
+How many planets go round the Sun?|Eight|Seven|Nine|Ten
+What is our galaxy called?|The Milky Way|Andromeda|Orion|The Big Dipper
+What is the North Star also called?|Polaris|Sirius|Vega|Betelgeuse
+What mostly causes the tides in the ocean?|The Moon|The wind|Earthquakes|Rivers
+Which metal has the symbol Au?|Gold|Silver|Aluminum|Copper
+Which gas makes up most of the air?|Nitrogen|Oxygen|Carbon dioxide|Hydrogen
+Which two metals make bronze?|Copper and tin|Iron and zinc|Gold and silver|Lead and nickel
+At what temperature does water boil at sea level, in Fahrenheit?|212 degrees|100 degrees|180 degrees|250 degrees
+How many chambers does the human heart have?|Four|Two|Three|Six
+How many teeth does a grown person have, counting wisdom teeth?|32|28|24|36
+Where is the smallest bone in the body?|In the ear|In the nose|In the toe|In the finger
+Which animals did Jane Goodall study in Africa?|Chimpanzees|Gorillas|Elephants|Lions
+In which city is the Masters golf tournament played?|Augusta|Pebble Beach|Orlando|Pinehurst
+What color jacket does the winner of the Masters get?|Green|Red|Blue|Yellow
+In which city is the Kentucky Derby run?|Louisville|Lexington|Baltimore|Frankfort
+Which flowers go to the winner of the Kentucky Derby?|Roses|Carnations|Lilies|Daisies
+What color jersey does the leader wear in the Tour de France?|Yellow|Green|Red|White
+What surface is Wimbledon played on?|Grass|Clay|Carpet|Concrete
+How many points is a touchdown worth, before the kick?|Six|Seven|Five|Three
+How many goals make a hat trick?|Three|Two|Four|Five
+In which game do you hit a shuttlecock?|Badminton|Croquet|Squash|Lacrosse
+Which chess piece can jump over others?|The knight|The bishop|The rook|The queen
+How many letter tiles do you hold in Scrabble?|Seven|Six|Eight|Ten
+How much do you collect for passing Go in Monopoly?|$200|$100|$50|$500
+How many dice do you roll in Yahtzee?|Five|Two|Six|Four
+What does the Roman numeral C stand for?|100|50|500|1,000
+How many sides does a stop sign have?|Eight|Six|Seven|Ten
+How many feet are in a mile?|5,280|1,760|3,000|6,000
+How many days are in a fortnight?|Fourteen|Seven|Ten|Forty
+How many minutes are in a day?|1,440|1,200|2,400|3,600
+Which language does “RSVP” come from?|French|Latin|German|Italian
+Which language does the word “kindergarten” come from?|German|Dutch|Danish|French
+What do you call a word that reads the same backward, like “level”?|A palindrome|An anagram|A synonym|A homonym
+What do you call the soft layer in the middle of a quilt?|Batting|Binding|Backing|Piping
+Which stitch goes with “knit” in most knitting patterns?|Purl|Chain|Cross|Satin
+What do you call a plant that comes back year after year?|A perennial|An annual|A biennial|A seedling
+Which of these flowers grows from a bulb?|The daffodil|The sunflower|The marigold|The zinnia
+`;
