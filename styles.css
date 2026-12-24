@@ -374,6 +374,8 @@ html[class*="on-"] body{background:radial-gradient(34rem 30rem at 50% 15rem,var(
 .note-done strong{display:block;margin-bottom:.3rem;font-family:Caprasimo,Georgia,serif;font-weight:400;font-size:1.5rem;line-height:1.2;text-wrap:balance;color:var(--terracotta-deep)}
 .note-done span{text-wrap:balance}
 .note-done .play{width:100%}
+.note-done .onward{display:block;margin-top:.35rem;padding:.6rem .4rem;font-weight:700;color:var(--terracotta-deep);text-decoration:none}
+.note-done .onward::after{content:" ›"}
 /* Tablets: a bigger grid, and sideways the words sit beside it so nothing scrolls */
 @media (min-width:44rem) and (orientation:portrait){
   .word-search{max-width:min(46rem,calc(100vh - 24rem));max-width:min(46rem,calc(100svh - 24rem))}

@@ -89,6 +89,19 @@
     }, function () {});
   }
 
+  // One of our own games to go on to: another kind, not finished today, and right for the time of year. Null once they're all done.
+  function another(url) {
+    var app = window.APP, christmas = document.documentElement.classList.contains("christmas"), file = url.split("?")[0], all = record().urls;
+    var ours = (app && app.puzzles || []).filter(function (p) { return !/^https?:/i.test(p.url) && p.daily !== false && (p.christmas === undefined || p.christmas === christmas); });
+    var here = ours.filter(function (p) { return p.url === url; })[0] || ours.filter(function (p) { return p.url.split("?")[0] === file; })[0];
+    var left = ours.filter(function (p) { return p !== here && p.url !== url && all.indexOf(p.url) < 0; });
+    var other = left.filter(function (p) { return !here || p.group !== here.group; });
+    if (other.length) left = other;
+    if (!left.length) return null;
+    var p = left[(today + all.length * 5) % left.length], hunt = p.url === "seek.html" && window.huntOn && window.huntOn(now);
+    return { url: p.url, name: hunt ? hunt[0] : p.name };
+  }
+
   // Fills box with the note for a finished game.
   // what: { game: "Solitaire", url, title: "You won!", today: true for the day's own puzzle, result: ["one line", "another"] }
   function note(box, what) {
@@ -107,6 +120,14 @@
       share([what.game + (what.today ? ", " + date : "")].concat(what.result, new URL(what.url, location.href).href).join("\n"), button);
     });
     words.appendChild(button);
+    var next = another(what.url);
+    if (next) {
+      var link = document.createElement("a");
+      link.className = "onward";
+      link.href = next.url;
+      link.textContent = "Next, try " + next.name;
+      words.appendChild(link);
+    }
     box.textContent = "";
     box.appendChild(words);
   }

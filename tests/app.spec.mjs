@@ -2894,6 +2894,32 @@ test("A gingerbread house to decorate, as well as the tree @tablet", async ({ pa
   });
 });
 
+// ---- On to another one ----
+test("A finished puzzle leads on to another of ours", async ({ page }) => {
+  await at(page, "2027-02-02T10:00:00-05:00");
+  await page.goto("trivia.html");
+  const seen = await page.evaluate(() => {
+    const ours = window.APP.puzzles.filter((p) => !/^https/.test(p.url) && p.daily !== false && p.christmas !== true), names = [];
+    const box = document.createElement("div"), group = (name) => ours.find((p) => p.name === name).group;
+    for (let url = "trivia.html", n = 0; url && n < 50; n++) {
+      window.daily.finish(url);
+      window.daily.note(box, { game: "", url, title: "", today: true, result: [] });
+      const link = box.querySelector(".onward"), was = ours.find((p) => p.url === url);
+      if (!link) break;
+      const next = ours.find((p) => p.url === link.getAttribute("href"));
+      names.push([next.name, link.textContent, next.group === was.group]);
+      url = next.url;
+    }
+    return { names, count: ours.length };
+  });
+  await step(page, "Every one comes up once, and then there are no more", async () => {
+    expect(new Set(seen.names.map((n) => n[0])).size).toBe(seen.count - 1);
+    expect(seen.names).toHaveLength(seen.count - 1);
+    for (const [name, words] of seen.names) expect(words).toBe("Next, try " + name);
+  });
+  await step(page, "They're of different kinds, as long as there are any", async () => expect(seen.names.slice(0, 8).some((n) => n[2])).toBe(false));
+});
+
 // ---- Picture Pairs ----
 // What's on each card, found the way a person would: turn over two, look, and remember.
 async function lookAtAll(page) {
@@ -2950,6 +2976,12 @@ test("Picture Pairs @tablet", { tag: "@android" }, async ({ page }) => {
     await expect(page.locator(".note-done strong")).toHaveText("You found them all! Well done, Amy.");
     await button(page, "Share how it went").click();
     expect((await page.evaluate(() => window.shared)).text).toMatch(/^Picture Pairs, Feb 2\n🔎 10 pairs in 11 turns, 1 peek\nhttps?:.+pairs\.html$/u);
+  });
+  await step(page, "And another kind of puzzle is one tap away", async () => {
+    const next = page.locator(".note-done").getByRole("link", { name: /^Next, try / });
+    const name = (await next.textContent()).replace("Next, try ", "");
+    await follow(page, next);
+    await expect(page.locator("h1")).toHaveText(name);
   });
 });
 
