@@ -2253,6 +2253,77 @@ test("Flower Beds", { tag: "@tablet" }, async ({ page }) => {
   await step(page, "The menu remembers she finished today's", () => expect(sheet(page).locator(".puzzle").filter({ hasText: "Flower Beds" })).toContainText("Finished today"));
 });
 
+test("Dots and flowers get along in Flower Beds", { tag: "@tablet" }, async ({ page }) => {
+  await at(page, "2026-12-28T10:00:00-05:00");
+  await page.goto("flower-beds.html");
+  const [answer] = plantings(await garden(page));
+  await settled(page);
+  const near = answer[3] + 8, free = answer[4]; // the square under a flower, and one the next flower can go in
+  const flowers = () => page.locator("#garden .flower").evaluateAll((all) => all.map((b) => Number(b.dataset.cell)));
+  // Hold the flower at the first square over the second, without letting go.
+  const carry = async (from, to) => {
+    const a = await middle(square(page, from)), b = await middle(square(page, to));
+    await page.mouse.move(a.x, a.y);
+    await page.mouse.down();
+    await page.mouse.move(b.x, b.y, { steps: 10 });
+  };
+  await step(page, "A dot steps back when a flower rules its square out", async () => {
+    await square(page, near).click();
+    await expect(square(page, near)).toHaveClass(/dot/);
+    for (let n = 0; n < 2; n++) await square(page, answer[3]).click();
+    await expect(square(page, near)).toHaveClass(/shade/);
+    await expect(square(page, near)).not.toHaveClass(/dot/);
+    await expect(square(page, near)).toHaveAccessibleName(/, ruled out$/);
+  });
+  await step(page, "It's back when the flower comes out", async () => {
+    await square(page, answer[3]).click();
+    await expect(square(page, near)).toHaveClass(/dot/);
+    await expect(page.locator("#garden .shade")).toHaveCount(0);
+  });
+  await step(page, "A flower slides to another square, and the squares it rules out go with it", async () => {
+    await square(page, near).click(); // a flower on the wrong square
+    await carry(near, answer[3]);
+    await expect(square(page, answer[3])).toHaveClass(/target/);
+    await page.mouse.up();
+    expect(await flowers()).toEqual([answer[3]]);
+    await expect(square(page, near)).toHaveClass(/shade/);
+    await expect(page.locator("#garden .dot, #garden .target, #garden .lifted")).toHaveCount(0);
+  });
+  await step(page, "It goes home from a square another flower rules out, and says why", async () => {
+    for (let n = 0; n < 2; n++) await square(page, free).click();
+    await carry(free, near);
+    await expect(page.locator("#garden .target")).toHaveCount(0);
+    await page.mouse.up();
+    await expect(page.locator("#say")).toContainText("can’t go there");
+    expect(await flowers()).toEqual([answer[3], free]);
+    await expect(async () => {
+      const a = await middle(square(page, free)), b = await middle(square(page, free).locator("svg"));
+      expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeLessThan(2);
+    }).toPass();
+  });
+  await step(page, "Let go outside the garden, it goes home too", async () => {
+    await carry(free, free);
+    await page.mouse.move(2, 2, { steps: 5 });
+    await page.mouse.up();
+    expect(await flowers()).toEqual([answer[3], free]);
+  });
+  await page.reload();
+  await step(page, "Both are still there after closing it", async () => {
+    await garden(page);
+    expect(await flowers()).toEqual([answer[3], free]);
+  });
+  await step(page, "A tap that wobbles over a line is still one tap", async () => {
+    for (const i of [answer[3], free]) await square(page, i).click();
+    const box = await square(page, 0).boundingBox();
+    await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width + 4, box.y + box.height / 2, { steps: 3 });
+    await page.mouse.up();
+    await expect(page.locator("#garden .dot")).toHaveCount(1);
+    await expect(square(page, 0)).toHaveClass(/dot/);
+  });
+});
+
 test("Every garden is fair", async ({ page }) => {
   await at(page, "2027-04-03T10:00:00-05:00");
   await alreadyFinished(page, "flower-beds.html");
