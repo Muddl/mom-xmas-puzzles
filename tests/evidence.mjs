@@ -5,7 +5,8 @@ import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:f
 
 rmSync("evidence", { recursive: true, force: true });
 mkdirSync("evidence");
-const run = spawnSync("npx", ["playwright", "test", "--project=phone", ...process.argv.slice(2)], { stdio: "inherit", env: { ...process.env, EVIDENCE: "1" } });
+// Recorded tests mostly wait for their captions to be read, so four can run at once.
+const run = spawnSync("npx", ["playwright", "test", "--project=phone", "--workers=4", ...process.argv.slice(2)], { stdio: "inherit", env: { ...process.env, EVIDENCE: "1" } });
 
 const report = JSON.parse(readFileSync("test-results/results.json"));
 const specs = [];
