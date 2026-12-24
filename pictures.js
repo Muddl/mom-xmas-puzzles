@@ -41,7 +41,7 @@
     globe: dot(24, 24, 19, mid) + shape("M14 9c6-1 9 3 7 7s-8 3-9 8-5 3-7 1C5 17 9 11 14 9zM30 20c5-3 10-1 13 3 0 8-5 15-11 18-4-3-1-8-3-11s-3-7 1-10z", green),
     camera: box(4, 13, 40, 27, red, 6) + box(16, 7, 16, 9, red, 3) + dot(24, 26, 10, pale) + line("M24 20v6l4 3", green, 3),
     domino: '<g transform="rotate(20 24 24)">' + box(13, 4, 22, 40, green, 5) + line("M16 24h16", pale, 2) + dot(19, 10, 2.6, pale) + dot(29, 18, 2.6, pale) + dot(24, 14, 2.6, pale) + dot(19, 30, 2.6, gold) + dot(29, 30, 2.6, gold) + dot(19, 38, 2.6, gold) + dot(29, 38, 2.6, gold) + "</g>",
-    waves: dot(33, 12, 6, gold) + line("M5 24c5-5 8-5 12 0s8 5 13 0 8-5 13 0", mid, 4) + line("M5 33c5-5 8-5 12 0s8 5 13 0 8-5 13 0", green, 4) + line("M5 42c5-5 8-5 12 0s8 5 13 0 8-5 13 0", green, 4),
+    question: box(4, 6, 40, 30, red, 9) + line("M15 34v8l9-7", red, 5) + line("M18.5 17c0-7 11.5-7 11.5 0 0 4-5.7 4-5.7 8", pale, 4) + dot(24.3, 30.5, 2.4, pale),
     fish: shape("M4 24c7-13 22-14 30-3l10-7c-2 7-2 13 0 20l-10-7c-8 11-23 10-30-3z", gold) + dot(13, 22, 2.6, green) + line("M21 17c3 4 3 10 0 14", red, 2.5),
     search: box(5, 5, 38, 38, pale, 6) + '<rect x="2" y="17" width="44" height="14" rx="7" fill="' + gold + '" transform="rotate(45 24 24)"/>' + letter(13, 18, "J", 13, green) + letter(24, 29, "O", 13, red) + letter(35, 40, "Y", 13, green) + letter(35, 18, "S", 13, mid) + letter(13, 40, "E", 13, mid),
     ornament: box(20, 5, 8, 7, gold, 2) + dot(24, 27, 16, red) + line("M9 25c5 5 10-4 15 0s10 5 15 0", gold, 3) + line("M12 34c4 3 8-3 12 0s8 3 12 0", pale, 2),
