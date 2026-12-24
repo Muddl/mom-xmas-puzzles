@@ -27,7 +27,7 @@ jobs:
       - run: brew install --quiet xcodegen
       - name: Start the phone and the site
         run: |
-          PHONE="$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS-26")) | .value[] | select(.name == "iPhone 17") | .udid] | last')"
+          PHONE="$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS-26-2")) | .value[] | select(.name == "iPhone 17") | .udid] | last')"
           echo "PHONE=$PHONE" >> "$GITHUB_ENV"
           xcrun simctl boot "$PHONE"
           xcrun simctl bootstatus "$PHONE" >/dev/null
