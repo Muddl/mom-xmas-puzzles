@@ -21,6 +21,10 @@ self.addEventListener("install", function (event) {
 
 self.addEventListener("activate", function (event) { event.waitUntil(self.clients.claim()); });
 
+// A page is made of a dozen files, one after another, so a weak signal is only waited for once. After that the saved
+// copies come straight away, until a file arrives quickly again or a minute has gone by.
+var WAIT = 1500, QUICK = 700, weakUntil = 0; // in thousandths of a second
+
 self.addEventListener("fetch", function (event) {
   var request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== location.origin) return;
@@ -28,14 +32,24 @@ self.addEventListener("fetch", function (event) {
   event.respondWith(caches.open(CACHE).then(function (cache) {
     var key = request.url.split(/[?#]/)[0].replace(/index\.html$/, "");
     return cache.match(key).then(function (saved) {
+      var asked = Date.now();
       var fresh = fetch(request.url, { cache: "no-cache" }).then(function (response) {
+        weakUntil = Date.now() - asked < QUICK ? 0 : Date.now() + 60000;
         if (!response.ok) return saved || response;
         function show() { return response; } // even when the phone has no room to save it
         return cache.put(key, response.clone()).then(show, show);
       });
       if (!saved) return fresh;
-      event.waitUntil(fresh.catch(function () {}));
-      var slow = new Promise(function (resolve) { setTimeout(resolve, 1500, saved); });
+      var arrived = false;
+      function over() { arrived = true; }
+      event.waitUntil(fresh.then(over, over));
+      var weak = Date.now() < weakUntil;
+      var slow = new Promise(function (resolve) {
+        setTimeout(function () {
+          if (!arrived && !weak) weakUntil = Date.now() + 60000;
+          resolve(saved);
+        }, weak ? 0 : WAIT);
+      });
       return Promise.race([fresh.catch(function () { return saved; }), slow]);
     });
   }).catch(function () { return fetch(request); })); // the saved copies can't be reached
