@@ -72,6 +72,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_7
+          cores: 4
+          ram-size: 4096M
           script: bash tests/devices/android.sh
       - name: Show in the log what a failed test saw
         if: failure()

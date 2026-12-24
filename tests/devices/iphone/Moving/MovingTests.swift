@@ -75,7 +75,8 @@ final class MovingTests: XCTestCase {
     open(setting("SITE") + "/")
     if find(safari, ["Not now"], wait: 90) == nil { open(setting("SITE") + "/") } // a new phone's first page can take very long
     see(safari, "Not now", wait: 90)
-    tapSafari("MoreMenuButton")
+    if let tip = find(safari, ["xmark.circle.fill"], wait: 5) { tip.tap() } // Safari's own tip about the button
+    tapSafari("MoreMenuButton", "More")
     sleep(2) // each list slides in, and a tap on the way misses
     tapSafari("Share")
     sleep(3)
@@ -131,8 +132,58 @@ final class MovingTests: XCTestCase {
       let found = detector.matches(in: link, range: NSRange(location: 0, length: link.utf16.count))
       print("STEP Apple's link finder, \(link.count) letters: \(found.map { $0.range.length })")
     }
-    let real = "https://puzzles.wkaiser.com"
-    let local = setting("SITE")
+    let real = "https://puzzles.wkaiser.com", local = setting("SITE")
+    openConversation()
+    for (name, link) in [("tiny", real + "/letter.html#hello"), ("some", real + "/move.html#1z" + String(repeating: "aB3_x-9Q", count: 10)), ("short", setting("LINK").replacingOccurrences(of: local, with: real)), ("long", setting("LONG_LINK").replacingOccurrences(of: local, with: real))] {
+      UIPasteboard.general.string = link
+      print("STEP \(name): copied \(link.count) letters, \(link.prefix(50))")
+      tap(messages, "messageBodyField")
+      if let keyboard = find(messages, ["Continue"], wait: 3) { keyboard.tap() } // a new phone explains its keyboard
+      messages.descendants(matching: .any)["messageBodyField"].firstMatch.press(forDuration: 1.2)
+      tap(messages, "Paste")
+      sleep(2)
+      let typed = messages.descendants(matching: .any)["messageBodyField"].firstMatch.value as? String ?? ""
+      print("STEP \(name): the box has \(typed.count) letters, \(typed.prefix(50))")
+      picture("typed-" + name)
+      tap(messages, "sendButton")
+      sleep(12)
+      picture("sent-" + name)
+      transcript(name)
+    }
+  }
+
+  // The way the page itself does it: its Send button, then Messages from the iPhone's share list.
+  func test3SendingFromThePage() {
+    open(setting("LONG_LINK"))
+    see(safari, "Your puzzles are here", wait: 90)
+    tap(safari, "Use it here in Safari")
+    tap(safari, "Bring it in")
+    see(safari, "All here")
+    open(setting("SITE") + "/move.html")
+    see(safari, "Send from this device", wait: 60)
+    tap(safari, "Send a copy")
+    sleep(4)
+    picture("share-copy")
+    tap(safari, "Messages")
+    sleep(5)
+    picture("share-messages")
+    let to = safari.textFields["To:"].firstMatch
+    if to.waitForExistence(timeout: 15) { to.typeText("8885551212\n") }
+    if let keyboard = find(safari, ["Continue"], wait: 3) { keyboard.tap() }
+    sleep(2)
+    picture("share-to")
+    tap(safari, "sendButton", "Send")
+    sleep(10)
+    openConversation()
+    sleep(3)
+    picture("share-sent")
+    transcript("shared")
+    let sent = messages.collectionViews["TranscriptCollectionView"].cells.allElementsBoundByIndex.last { $0.label.contains("essage") || $0.links.count > 0 }
+    (sent?.links.firstMatch.exists == true ? sent!.links.firstMatch : sent ?? messages.links.firstMatch).coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5)).tap()
+    if !safari.wait(for: .runningForeground, timeout: 20) { return lost(messages, "Tapping what was sent didn't open Safari") }
+    see(safari, "Your puzzles are here", wait: 60)
+  }
+  func openConversation() {
     messages.launch()
     for _ in 0..<3 { if let hello = find(messages, ["Continue", "OK", "Not Now"], wait: 5) { hello.tap() } } // what's new, on a new phone
     sleep(3)
@@ -142,17 +193,8 @@ final class MovingTests: XCTestCase {
       if !someone.waitForExistence(timeout: 30) { return lost(messages, "Nobody to write to") }
       someone.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
-    for (name, link) in [("short-local", setting("LINK")), ("short", setting("LINK").replacingOccurrences(of: local, with: real)), ("long", setting("LONG_LINK").replacingOccurrences(of: local, with: real))] {
-      UIPasteboard.general.string = link
-      tap(messages, "messageBodyField")
-      if let keyboard = find(messages, ["Continue"], wait: 3) { keyboard.tap() } // a new phone explains its keyboard
-      messages.descendants(matching: .any)["messageBodyField"].firstMatch.press(forDuration: 1.2)
-      tap(messages, "Paste")
-      sleep(2)
-      tap(messages, "sendButton")
-      sleep(12)
-      picture("sent-" + name)
-      for line in messages.collectionViews["TranscriptCollectionView"].debugDescription.split(separator: "\n") where line.contains("Link") || line.contains("Button") || line.contains("Sticker") { print("SCREEN \(name) \(line.prefix(200))") }
-    }
+  }
+  func transcript(_ name: String) {
+    for line in messages.collectionViews["TranscriptCollectionView"].debugDescription.split(separator: "\n") where line.contains("label:") || line.contains("Link") { print("SCREEN \(name) \(line.trimmingCharacters(in: .whitespaces).prefix(230))") }
   }
 }

@@ -73,7 +73,7 @@ try {
   }
   picture("messages");
   let texted;
-  for (let tries = 0; tries < 40 && !texted; tries++) {
+  for (let tries = 0; tries < 120 && !texted; tries++) {
     if (tries % 10 === 0) await tap(/^http:/); // the first can be lost while the screen settles
     await wait(1);
     texted = context.pages().find((p) => p.url().includes("move.html#"));
