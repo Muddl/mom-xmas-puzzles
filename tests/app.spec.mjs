@@ -5067,6 +5067,16 @@ test("A page asks for its files all at once", async ({ page }) => {
   });
 });
 
+test("When a page's styles don't arrive, it says so and tries again", async ({ page }) => {
+  await page.route("**/sudoku.css", (route) => route.abort());
+  await page.goto("sudoku.html");
+  await expect(page.getByRole("alert")).toContainText("Part of this page didn’t load.");
+  await page.unroute("**/sudoku.css");
+  await button(page, "Try again").click();
+  await expect(page.locator("#board button")).toHaveCount(81);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
 test("When part of a page doesn't arrive, it says so and tries again", async ({ page }) => {
   let lost = true;
   await page.route("**/play.js", (route) => lost ? route.abort() : route.continue());

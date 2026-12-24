@@ -14,9 +14,9 @@ window.wearColors();
 (function (phone) { if (phone.addEventListener) phone.addEventListener("change", window.wearColors); })(matchMedia("(prefers-color-scheme: dark)"));
 
 // On a weak signal a file can go missing on the way, and a page without all of its scripts has buttons that do nothing. It says so.
-addEventListener("error", function (e) {
+function lost() {
   "use strict";
-  if (!e.target || e.target.tagName !== "SCRIPT" || document.getElementById("lost")) return;
+  if (document.getElementById("lost")) return;
   var note = document.createElement("div"), words = document.createElement("p"), again = document.createElement("button");
   note.id = "lost";
   note.className = "note-done";
@@ -30,4 +30,9 @@ addEventListener("error", function (e) {
   note.appendChild(again);
   document.body.insertBefore(note, document.body.firstChild);
   document.documentElement.classList.remove("waiting");
-}, true);
+}
+addEventListener("error", function (e) { if (e.target && e.target.tagName === "SCRIPT") lost(); }, true);
+// The styles come before this script, so by now each has arrived or been lost.
+if ([].some.call(document.querySelectorAll('link[rel="stylesheet"]'), function (link) {
+  try { return !link.sheet.cssRules.length; } catch (e) { return true; }
+})) addEventListener("DOMContentLoaded", lost);
