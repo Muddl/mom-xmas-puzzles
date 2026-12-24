@@ -124,10 +124,13 @@ test("A new home page beside files saved before it", async ({ page }) => {
   await step(page, "An older page, without the places for the new parts", async () => {
     await page.route("**/", async (route) => {
       const r = await route.fetch();
-      await route.fulfill({ response: r, body: (await r.text()).replace(/<div id="shelf"[^>]*><\/div>/, "").replace(/ id="today-label"/, "") });
+      await route.fulfill({ response: r, body: (await r.text()).replace(/<div id="shelf"[^>]*><\/div>/, "").replace(/<button id="garden"[^>]*><\/button>/, "").replace('<div id="tiles"', '<button id="garden" class="garden" type="button" hidden></button><div id="tiles"') });
     });
+    await page.evaluate(() => localStorage.setItem("garden", '{"20800":1}'));
     await page.goto("./");
     await expect(today(page)).toHaveCount(3);
+    const garden = await page.locator("#garden").boundingBox(), three = await page.locator("#today").boundingBox();
+    expect(garden.y).toBeGreaterThan(three.y + three.height);
     await expect(page.locator(".icon").first()).toBeVisible();
     await page.unroute("**/");
   });

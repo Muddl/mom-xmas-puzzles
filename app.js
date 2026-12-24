@@ -96,7 +96,12 @@
     if (window.daily && window.daily.plant) window.daily.plant();
     showGarden();
   }
-  function showGarden() { if (window.garden && $("garden")) (window.garden.fillMeadow || window.garden.fillTile)($("garden")); }
+  function showGarden() {
+    var spot = $("garden");
+    if (!spot || !window.garden) return;
+    // The page or garden.js can be a copy saved before the garden moved to the hillside.
+    (spot.className === "meadow" && window.garden.fillMeadow || window.garden.fillTile)(spot);
+  }
   if ($("garden")) $("garden").addEventListener("click", function () {
     openSheet("Your garden", [window.garden.months(dayNumber(new Date()))]);
   });
@@ -216,6 +221,7 @@
   }
 
   function showThree() {
+    document.querySelector(".today h2").textContent = "Today’s three";
     var box = $("today"), three = threeFor(new Date()), done = 0;
     box.textContent = "";
     three.forEach(function (one) {
