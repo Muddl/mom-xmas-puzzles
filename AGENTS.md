@@ -41,7 +41,7 @@ a server.
 | `flower-beds.html`, `flower-beds.css`, `flower-beds.js` | Flower Beds, the daily logic puzzle. Every garden has one answer, and never needs a guess |
 | `hidden-pictures.html`, `hidden-pictures.css`, `hidden-pictures.js` | Hidden Pictures. The pictures are drawn in letters at the top of the script, and a test checks each can be worked out from its numbers |
 | `tiles.html`, `tiles.css`, `tiles.js` | Matching Tiles, like mahjong solitaire. Each picture is on exactly two tiles, and that is why nobody can get stuck |
-| `crossword.html`, `crossword.css`, `crossword.js`, `crossword-words.js` | Little Crossword. The words and clues are in their own file, and a new grid is filled from them each day |
+| `crossword.html`, `crossword.css`, `crossword.js`, `crossword-words.js` | Little Crossword. The words and clues are in their own file, with each holiday’s own, and a new grid is filled from them each day |
 | `trivia.html`, `trivia.css`, `trivia.js`, `trivia-questions.js` | Trivia, seven questions a day. `?set=christmas` asks the Christmas ones. The questions are in their own file. The `_MORE` lists there and in `places-map.js` join in from December 26, 2026, so nothing changed on Christmas Eve. On a holiday it asks that day's own seven, from `TRIVIA_HOLIDAYS` |
 | `quilt.html`, `quilt.css`, `quilt.js` | Word Quilt. Six crossing words with their letters mixed up, made from a word list each day |
 | `wreath.html`, `wreath.css`, `wreath.js`, `wreath-words.js` | Word Wreath. Words hidden in six letters. The sets are in their own file, with the other real words that count as extras |

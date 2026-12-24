@@ -29,7 +29,8 @@
     });
     return clues;
   }
-  var CLUES = read(window.CROSSWORD), FESTIVE = christmas ? read(window.CROSSWORD_CHRISTMAS) : {};
+  var CLUES = read(window.CROSSWORD), OWN = window.holiday && (window.CROSSWORD_HOLIDAYS || {})[window.holiday.name];
+  var FESTIVE = OWN ? read(OWN) : christmas ? read(window.CROSSWORD_CHRISTMAS) : {};
   function clueFor(word) { return FESTIVE[word] || CLUES[word]; }
   function shuffle(list, random) {
     for (var i = list.length - 1; i > 0; i--) {
@@ -64,8 +65,9 @@
   // BELL and BELLS, or SNOW and SNOWY, shouldn't meet.
   function alike(a, b) { return a.indexOf(b) === 0 || b.indexOf(a) === 0; }
 
-  // Each word sits out two days of every three, so none comes back too soon.
+  // Each word sits out two days of every three, so none comes back too soon. A holiday's own are always in.
   function isIn(word, turn) {
+    if (OWN && word in FESTIVE) return true;
     var sum = turn;
     for (var i = 0; i < word.length; i++) sum += word.charCodeAt(i) * (i + 1);
     return sum % 3 === 0;
@@ -87,7 +89,7 @@
         if (++tries > 400) return false;
         var best = null, choices = null;
         left.forEach(function (p) {
-          // At Christmas, two that don't cross are festive for certain.
+          // At Christmas and on holidays, two that don't cross are festive for certain.
           var some = words.filter(function (w) { return fits(p, w) && (!p.festive || w in FESTIVE); });
           if (!choices || some.length < choices.length) { best = p; choices = some; }
         });
