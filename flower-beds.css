@@ -8,6 +8,7 @@
 .garden .shade::after{transform:scale(.55);opacity:.35}
 .garden button svg{display:block;width:86%;height:86%;margin:7%;transition:transform .2s ease-out;animation:bloom .3s ease-out}
 @keyframes bloom{from{transform:scale(.3) rotate(-40deg)}}
+.garden .flower{animation:none} /* that grows the ones in Your garden, on the home page. Here it made the whole square fade */
 .garden .lifted svg{position:relative;z-index:1;transition:none;filter:drop-shadow(0 3px 3px #43291d66)}
 .garden .target{box-shadow:inset 0 0 0 3px var(--edge)}
 .garden .fence{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--ink);stroke-width:.06;stroke-linecap:round}

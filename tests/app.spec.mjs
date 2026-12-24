@@ -2273,6 +2273,7 @@ test("Dots and flowers get along in Flower Beds", { tag: "@tablet" }, async ({ p
     for (let n = 0; n < 2; n++) await square(page, answer[3]).click();
     await expect(square(page, near)).toHaveClass(/shade/);
     await expect(square(page, near)).not.toHaveClass(/dot/);
+    await expect(square(page, answer[3])).toHaveCSS("animation-name", "none"); // only the flower grows, not its square
     await expect(square(page, near)).toHaveAccessibleName(/, ruled out$/);
   });
   await step(page, "It's back when the flower comes out", async () => {
