@@ -15,7 +15,8 @@
         "http://localhost/jigsaw.html",
         "http://localhost/cards.html?game=freecell",
         "http://localhost/cards.html?game=solitaire",
-        "http://localhost/cards.html?game=peaks"
+        "http://localhost/cards.html?game=peaks",
+        "http://localhost/cards.html?game=scorpion"
       ]
     },
     "assert": {
