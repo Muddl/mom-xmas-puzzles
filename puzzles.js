@@ -112,11 +112,9 @@ window.APP = {
       time: "5 minutes", level: "Gentle",
       about: "Made just for you. Slide through six letters round a wreath to find the hidden words." },
 
-    { name: "The Missing Letter", group: "Words", picture: "crossword",
-      url: "https://www.merriam-webster.com/games/missing-letter",
-      time: "10 minutes", level: "Medium",
-      about: "A small crossword with one letter of the alphabet left over at the end.",
-      tip: "Tap “Play Today’s Puzzle”." },
+    { name: "Secret Saying", group: "Words", picture: "saying", url: "saying.html",
+      time: "5 minutes", level: "Medium",
+      about: "Made just for you. An old saying in a number code: work out which letter each number is." },
 
     { name: "Ninefold", group: "Words", picture: "nine",
       url: "https://playninefold.com/",
