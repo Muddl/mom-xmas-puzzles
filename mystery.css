@@ -18,12 +18,14 @@
 .grid .look{box-shadow:0 0 0 2.5px var(--terracotta-deep)}
 .grid button.did{background:var(--mark-strong)}
 .grid span.did{background:var(--good);color:#fff}
-.mystery .say{display:grid;place-items:center;min-height:2.5rem;margin:.1rem auto;text-align:center;text-wrap:balance;font-weight:700;line-height:1.25}
+.mystery .say{display:grid;place-items:center;min-height:2.5rem;margin:.4rem auto .1rem;text-align:center;text-wrap:balance;font-weight:700;line-height:1.25}
 .mystery .note-done{font-weight:400}
 
 /* On a phone the grid can go below the screen, so the clues stay in sight while it slides by. */
 @media (min-height:34rem) and (max-width:43.99rem) and (orientation:portrait){
-  .case{position:sticky;top:env(safe-area-inset-top);z-index:1;box-shadow:0 .5rem 1rem -.6rem var(--shade)}
+  .mystery:not(.solved) .case{position:sticky;top:env(safe-area-inset-top);z-index:1;box-shadow:0 .5rem 1rem -.6rem var(--shade)}
+  /* What a tap or a hint has to say stays in sight too, along the bottom. */
+  .mystery:not(.solved) .say{position:sticky;bottom:env(safe-area-inset-bottom);z-index:1;box-sizing:border-box;max-width:27rem;padding:.3rem .8rem;border-radius:1rem;background:var(--paper);box-shadow:0 0 1rem -.3rem var(--shade)}
 }
 @media (max-height:52rem) and (max-width:43.99rem) and (orientation:portrait){.mystery .how{display:none}}
 @media (max-height:46rem) and (max-width:43.99rem) and (orientation:portrait){

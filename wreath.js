@@ -79,7 +79,9 @@
       var row = $("words").appendChild(make("li"));
       for (var i = 0; i < w.length; i++) row.appendChild(make("b"));
     });
-    tell("");
+    // On a small phone there's no room for the how-to at the top, so it's here until the first move.
+    var first = !state.found.length && !state.extra.length && !state.hints;
+    tell(first && getComputedStyle(document.querySelector(".how")).display === "none" ? "Slide or tap letters to spell a word." : "");
     show();
     game.moveAll(letters, "drop", 50);
   }

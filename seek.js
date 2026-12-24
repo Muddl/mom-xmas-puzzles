@@ -112,6 +112,7 @@
     $("hint").hidden = finished();
   }
   function called(i) { return hunt ? window.holidayArtName(hidden[i].name) : hidden[i].name; }
+  function circled() { return "Look for " + (hunt ? "one" : "the " + hidden[ring.i].name.toLowerCase()) + " inside the circle."; }
   function find(i) {
     if (has(i)) return;
     game.state.found.push(i);
@@ -121,7 +122,7 @@
     game.move(buttons[i].firstChild, "pop");
     game.move(list.children[hunt ? game.state.found.length - 1 : i], "pop");
     var left = hidden.length - game.state.found.length;
-    game.say(left ? "You found " + (hunt ? "one" : "the " + hidden[i].name.toLowerCase()) + "! " + left + " to go." : "");
+    game.say(left ? "You found " + (hunt ? "one" : "the " + hidden[i].name.toLowerCase()) + "! " + left + " to go." + (ring ? " " + circled() : "") : "");
     if (finished()) end(true);
   }
   function end(now) {
@@ -155,7 +156,7 @@
     ring.mark.style.top = thing.y / HIGH * 100 - off * side + "%";
     game.state.hints++;
     game.save();
-    game.say("Look for " + (hunt ? "one" : "the " + hidden[ring.i].name.toLowerCase()) + " inside the circle.");
+    game.say(circled());
     game.move(ring.mark, "pop");
   });
   game.start();

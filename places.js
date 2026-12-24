@@ -51,7 +51,7 @@
     $("round").hidden = over;
     if (over) {
       var marks = game.state.miles.map(mark), hits = marks.filter(function (m) { return m === "hit"; }).length, best = Math.min.apply(null, game.state.miles);
-      return game.finish(hits === MANY ? "Six out of six!" : hits > 2 ? "You know your way around!" : "What a trip!", [
+      return game.finish(hits === MANY ? "Six out of six!" : (hits > 2 ? "You know your way around! " : "What a trip! ") + (hits ? hits + " of " + MANY + " spot on." : "Your nearest was " + tell(best) + " away."), [
         marks.map(function (m) { return m === "hit" ? "📍" : m === "close" ? "🟡" : "▫️"; }).join(""),
         hits + " of " + MANY + " spot on, the best within " + tell(best)], now);
     }
@@ -61,7 +61,7 @@
     $("on").textContent = "Pin it here";
     $("on").className = "play wait"; // keeps its room, so nothing jumps
     $("out").className = "quiet wait";
-    $("out").hidden = false;
+    $("out").hidden = board.offsetWidth > 560; // a big map never moves closer, so there's no way back to offer
     told = false;
     spot = null;
     if (!board.firstChild || map !== window.MAPS[round.map]) unfold(round.map);
@@ -108,6 +108,7 @@
     var by = map === window.MAPS.world ? 3 : 2.2, wide = map.size[0] / by, high = map.size[1] / by;
     look([keep(0, spot[0] - wide / 2, map.size[0] - wide), keep(0, spot[1] - high / 2, map.size[1] - high), by]);
     $("out").className = "quiet";
+    $("out").hidden = false;
   }
   function put(where) {
     if (told || at >= MANY) return;
@@ -166,8 +167,12 @@
     game.move($("stars").children[at], "pop");
     $("on").textContent = at === MANY - 1 ? "See how you did" : "Next place";
     $("on").scrollIntoView({ block: "nearest" });
+    // It's the same button, so a double tap would go straight past the answer.
+    $("on").setAttribute("aria-disabled", "true");
+    setTimeout(function () { $("on").removeAttribute("aria-disabled"); }, 700);
   }
   $("on").addEventListener("click", function () {
+    if ($("on").getAttribute("aria-disabled")) return;
     if (!told) { if (spot) pinned(); return; }
     at++;
     show(true);
