@@ -51,7 +51,7 @@ a server.
 | `mystery.html`, `mystery.css`, `mystery.js` | Cozy Mystery, a who-did-it with four people, places and things. Each can be worked out one clue at a time, and the same steps give the hints |
 | `seek.html`, `seek.css`, `seek.js`, `seek-things.js`, `seek-places.js` | Hide and Seek, in the jigsaw's pictures. `node tests/find-hiding-places.mjs` works out where each thing can hide, so run it after changing a picture or a drawing. On Christmas and most holidays it's a hunt for ten of one thing (`hunt` and `huntOn` in `holidays.js`) |
 | `decorate.html`, `decorate.css`, `decorate.js`, `decorate-scenes.js` | Trim the Tree and a gingerbread house (`?scene=house`) at Christmas, a snowman in January, an egg at Easter, a pumpkin at Halloween and a cake otherwise (`craftOn` in `holidays.js`). Free play with no right answer, so it's `daily: false`. It stays from day to day, and is sent as a picture. The scenes and what goes on them are in `decorate-scenes.js` |
-| `untangle.html`, `untangle.css`, `untangle.js` | Untangle. Each tangle starts as a picture with no crossings, then gets mixed up, so there's always a way |
+| `untangle.html`, `untangle.css`, `untangle.js`, `untangle-pictures.js` | Untangle. Each tangle starts as a picture with no crossings, then gets mixed up, so there's always a way. A finished one glides into a drawing. The drawings, and which holiday has which, are in their own file, eleven points each |
 | `pairs.html`, `pairs.css`, `pairs.js` | Picture Pairs, twenty cards face down. The pictures come from `seek-things.js` and `holidays.js` |
 | `letter.html`, `letter.css`, `letter.js` | Make a puzzle: a word search in someone's own words with a note inside, drawn by `word-search.js`. The whole puzzle is in the link after the `#`, which never reaches a website. A maker trying their own is known by `tried` on their device, never by anything in the link. Links already sent have to keep opening, so keep reading version 1 of them, and keep `build` in `word-search.js` giving the same grid |
 | `pick.js` | "Wade's pick", a made puzzle, or a game from the list by name, at the top of the home page for everyone for a few days. It's public, so no family details in its words or note, and never write one in someone's name. `letter.html?pick` writes the file. GitHub's sign-in is the only lock, on purpose: a page can't keep a password secret. A link that isn't in the file never says "pick", whoever signed it |
@@ -89,7 +89,7 @@ a server.
   move, like Easter, are worked out, so there's nothing to update. `window.holiday` is today's, or null.
 - Each has a look in `styles.css` (`on-halloween` and so on), a drawing under the rainbow, a word search on the day, seven trivia questions and a secret saying, often a hunt in Hide and Seek, and its
   own pieces in Matching Tiles. Its drawings come down with the confetti too, and New Year’s and the Fourth of July have fireworks (`fireworks`). Some also have a jigsaw, a hidden picture, a case in Cozy Mystery, or
-  something of their own to grow in Flower Beds and Untangle. `pieces.html` can put on any of the looks.
+  something of their own to grow in Flower Beds and Untangle, and each has a drawing a finished tangle turns into. `pieces.html` can put on any of the looks.
 - Days of remembrance are quieter: the page names the day under the greeting, and the petals stay.
 - During the Christmas look only New Year's joins in, and it keeps the tree.
 
