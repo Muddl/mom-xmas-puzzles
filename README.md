@@ -8,7 +8,7 @@ A Christmas present for my mom, who wanted something new to play beyond her usua
 a QR code in her card. It suggests a puzzle for the day, keeps about two dozen more a tap or two away, and installs
 on a phone or tablet like any other app.
 
-![Four phones showing the home page at Christmas, a half-finished jigsaw, Flower Beds, and a finished Hidden Picture of a Christmas tree](docs/phones.webp)
+![Four phones showing the home page at Christmas, a half-finished jigsaw, Matching Tiles, and a finished Hidden Picture of a Christmas tree](docs/phones.webp)
 
 ## What it does
 
@@ -48,6 +48,8 @@ Some of the more interesting parts:
 - **Logic puzzles that never need a guess.** [`flower-beds.js`](flower-beds.js) makes a new garden each day and works it
   out the way a person would, one certain step at a time. A garden that would need a guess is thrown away, and the
   same reasoning gives the hints.
+- **A mahjong that can't be lost.** [`tiles.js`](tiles.js) deals by taking the stacks apart two tiles at a time, with each
+  picture on exactly two. So any pair you clear can only open things up, and it needs no solver, undo or reshuffle.
 - **A jigsaw cut on the spot.** [`jigsaw.js`](jigsaw.js) cuts each picture into interlocking pieces in the browser,
   sized for the screen, and moves the loose pieces beside the picture when a tablet is turned.
 
@@ -55,7 +57,7 @@ I set the direction and priorities, and built it with [Claude Code](https://clau
 
 ## How it's tested
 
-More than 50 [Playwright](https://playwright.dev) tests use the app the way a person would. They slide cards and jigsaw
+More than 100 [Playwright](https://playwright.dev) tests use the app the way a person would. They slide cards and jigsaw
 pieces, play card games through to a win, turn a tablet halfway through a puzzle, and cut the connection. They
 cover both looks, phones, three sizes of tablet, computers and very large text.
 
@@ -102,6 +104,7 @@ GitHub, even from a phone.
 | The small drawing for a puzzle (an emoji works too) | `pictures.js` |
 | The words and themes in the word search | the top of `word-search.js` |
 | The small pictures in Hidden Pictures | the top of `hidden-pictures.js` |
+| The drawings and table shapes in Matching Tiles | the top of `tiles.js` |
 | The jigsaw pictures | `jigsaw/`, listed at the top of `jigsaw.js` and in `sw.js` |
 | The preview shown when the link is sent in Messages | `icons/share.png` and the top of `index.html` |
 

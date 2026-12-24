@@ -1701,6 +1701,21 @@ test("Matching Tiles", { tag: "@tablet" }, async ({ page }) => {
     await expect(page.locator("#say")).toHaveText(`${pairs - 1} pairs to go.`);
     expect((await tiles(page)).some((t) => t.name === two[0].name)).toBe(false);
   });
+  await step(page, "Safari doesn't focus what's tapped, and no other tile gets a ring for it", async () => {
+    const two = matching(await tiles(page));
+    await page.evaluate((two) => {
+      document.activeElement.blur();
+      two.forEach((t) => document.querySelector(`#table [data-cell="${t.at}"]`).click());
+    }, two);
+    await expect(page.locator("#table :focus")).toHaveCount(0);
+  });
+  await step(page, "With a keyboard, she carries on from the nearest tile", async () => {
+    for (const t of matching(await tiles(page))) {
+      await tileAt(page, t.at).focus();
+      await page.keyboard.press("Enter");
+    }
+    await expect(page.locator("#table :focus")).toHaveCount(1);
+  });
   await step(page, "A hint shows two that match", async () => {
     await button(page, "Give me a hint").click();
     const two = page.locator("#table .nudge");
@@ -1712,7 +1727,7 @@ test("Matching Tiles", { tag: "@tablet" }, async ({ page }) => {
   await page.reload();
   await step(page, "The tiles are just as she left them", async () => expect(await tiles(page)).toEqual(before));
   await step(page, "Clearing the rest finishes it", async () => {
-    for (let n = pairs - 1; n > 0; n--) for (const t of matching(await tiles(page))) await tileAt(page, t.at).click();
+    for (let n = pairs - 3; n > 0; n--) for (const t of matching(await tiles(page))) await tileAt(page, t.at).click();
     await expect(page.locator("#say strong")).toHaveText("You cleared every tile! Merry Christmas, Amy.");
     await button(page, "Share how it went").click();
     expect((await page.evaluate(() => window.shared)).text).toMatch(new RegExp(`^Matching Tiles, Dec 28\\n.+\\nAll ${pairs} pairs, 1 hint\\nhttps?:.+tiles\\.html$`, "u"));

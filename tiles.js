@@ -199,6 +199,7 @@
       show();
       return say("");
     }
+    var focused = document.activeElement === buttons[i];
     leave(i);
     leave(chosen);
     state.gone.push(top(i));
@@ -207,8 +208,8 @@
     show();
     if (finished()) return daily.celebrate();
     say("");
-    // For a keyboard or VoiceOver: carry on from the nearest tile, if this one has gone.
-    if (buttons[i].hidden) {
+    // For a keyboard: carry on from the nearest tile, if this one has gone.
+    if (focused && buttons[i].hidden) {
       var near = buttons.filter(function (b) { return !b.hidden; }).sort(function (a, b) {
         return Math.abs(a.getAttribute("data-cell") - i) - Math.abs(b.getAttribute("data-cell") - i);
       })[0];
