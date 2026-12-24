@@ -419,9 +419,9 @@ async function slide(page, from, to) {
   await phone.detach();
 }
 const button = (page, name) => page.getByRole("button", { name, exact: true });
-// The next picture along in the jigsaw's choices.
 // The button that shows the jigsaw pictures. It says "Another picture" once one is finished.
 const choosing = (page) => page.getByRole("button", { name: /^(Pictures|Another picture)$/ });
+// The next picture along in the jigsaw's choices.
 const anotherPicture = async (page) => {
   await choosing(page).click();
   const all = page.locator(".pictures button"), now = await all.evaluateAll((list) => list.findIndex((b) => b.getAttribute("aria-current")));
@@ -1992,6 +1992,22 @@ test("Games caught halfway through an update", async ({ page }) => {
       await expect(page.locator(thing).first()).toBeVisible();
     });
 });
+
+// On a small phone these pages scroll, and the button for a new one is at the bottom.
+for (const address of ["word-search.html", "jigsaw.html", "flower-beds.html", "hidden-pictures.html"]) {
+  test(`A new one starts at the top of the page, in ${address.split(".")[0]}`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 553 });
+    await page.goto(address);
+    await step(page, "Down at the bottom, for the button", async () => {
+      await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+      await expect(page.locator("h1")).not.toBeInViewport({ ratio: 1 });
+    });
+    await step(page, "The new one is in sight from its top", async () => {
+      if (address === "jigsaw.html") await anotherPicture(page); else await page.locator("#next").click();
+      await expect(page.locator("h1")).toBeInViewport({ ratio: 1 });
+    });
+  });
+}
 
 test.describe("Sharing", () => {
   test("Link preview", async ({ request }) => {

@@ -252,6 +252,7 @@
     another();
     save();
     draw();
+    scrollTo(0, 0);
   });
 
   draw();
