@@ -1803,7 +1803,7 @@ test("Halloween in the games @tablet", { tag: "@android" }, async ({ page }) => 
   await step(page, "The jigsaw has a Halloween picture to choose before the day, and starts with it on the day", async () => {
     await page.goto("jigsaw.html");
     await choosing(page).click();
-    await expect(page.locator(".pictures button")).toHaveCount(17);
+    await expect(page.locator(".pictures button")).toHaveCount(21);
     await expect(page.locator(".pictures button").first()).not.toHaveAccessibleName(/Halloween/);
     await expect(button(page, "A crooked old house on Halloween night")).toBeVisible();
     await at(page, "2027-10-31T10:00:00-05:00");
@@ -1856,7 +1856,7 @@ test("Choosing a jigsaw picture", { tag: "@tablet" }, async ({ page }) => {
   await step(page, "Every picture can be seen before choosing, with today's first", async () => {
     await choosing(page).click();
     await expect(page.getByRole("heading", { name: "Choose a picture" })).toBeVisible();
-    await expect(pictures).toHaveCount(22);
+    await expect(pictures).toHaveCount(26);
     await expect(pictures.first()).toHaveAccessibleName("Santa flying over a snowy village, today’s, started");
     await expect.poll(() => pictures.locator("img").evaluateAll((all) => all.every((i) => i.naturalWidth > 0))).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -2373,7 +2373,7 @@ const WORDS = readFileSync(new URL("../crossword-words.js", import.meta.url), "u
 const cluesIn = (name) => new Map(WORDS.split(`window.${name} = \``)[1].split("`")[0].trim().split("\n").map((line) => line.split("|")));
 // The answers, worked out from the clues on the screen: [{ clue, word, cells }].
 const answers = async (page, christmas) => {
-  const known = [...(christmas ? cluesIn("CROSSWORD_CHRISTMAS") : []), ...cluesIn("CROSSWORD")], found = [], count = await page.locator("#grid [data-number]").count();
+  const known = [...(christmas ? cluesIn("CROSSWORD_CHRISTMAS") : []), ...cluesIn("CROSSWORD"), ...cluesIn("CROSSWORD_MORE")], found = [], count = await page.locator("#grid [data-number]").count();
   for (let i = 0; i < 12; i++) {
     const clue = await page.locator("#clue").textContent();
     if (found.some((f) => f.clue === clue)) break;
@@ -3761,12 +3761,26 @@ test("No two movements in the styles share a name", () => { // the later one wou
 
 test("Every word in the crossword is ready to use", async ({ page }) => {
   await step(page, "Three to five capital letters, with a clue that doesn't give it away", () => {
-    for (const name of ["CROSSWORD", "CROSSWORD_CHRISTMAS"]) for (const [word, clue] of cluesIn(name)) {
+    for (const name of ["CROSSWORD", "CROSSWORD_MORE", "CROSSWORD_CHRISTMAS"]) for (const [word, clue] of cluesIn(name)) {
       expect(word).toMatch(/^[A-Z]{3,5}$/);
       expect(clue, word).toBeTruthy();
       expect(clue, word).not.toMatch(new RegExp(`\\b${word}\\b`, "i"));
     }
   });
+});
+
+test("An answer in the crossword stays away for two weeks", async ({ page }) => {
+  expect([...cluesIn("CROSSWORD_MORE").keys()].filter((word) => cluesIn("CROSSWORD").has(word))).toEqual([]);
+  const seen = new Map();
+  for (let day = 20; day < 40; day++) {
+    await at(page, new Date(Date.UTC(2027, 1, day, 15)).toISOString()); // February 20 to March 11, with no holiday's words
+    await page.goto("crossword.html");
+    for (const { clue } of await answers(page, false)) {
+      const says = clue.replace(/^\d+ (Across|Down)/, "");
+      expect(day - (seen.get(says) ?? -99), `${says}, day ${day}`).toBeGreaterThan(13);
+      seen.set(says, day);
+    }
+  }
 });
 
 test("A holiday has its own words in the crossword", async ({ page }) => {

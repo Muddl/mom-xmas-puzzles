@@ -11,6 +11,7 @@ const EVERYDAY = {
   lighthouse: "Bird Lamp", desert: "Cactus Lamp", cottage: "Apple Cherries Bird Tulip Leaf", owls: "Mushroom Leaf Bird Acorn", farm: "Bird Leaf",
   beach: "Umbrella Kite Bird Book", knitting: "Button Book Leaf Lamp", train: "Balloon Bird", pond: "Fish Bird Leaf Butterfly", bakery: "Cherries Teapot Cupcake Leaf Book Button",
   flowershop: "Tulip Leaf Bird Lamp",
+  cabin: "Bird Lamp", rain: "Umbrella Book Teapot Leaf Bird Tulip Lamp", carousel: "Balloon Cupcake Bird", orchard: "Apple Leaf Mushroom Acorn Bird Cherries",
 };
 const CHRISTMAS = {
   gingerbread: "Gingerbread|Candy cane|Holly|Ornament|Candle", penguins: "Snowflake|Holly|Present|Mitten", reindeer: "Holly",
@@ -18,7 +19,7 @@ const CHRISTMAS = {
 };
 const ALSO = ["Key", "Teapot", "Button", "Acorn", "Guitar"]; // everyday things that help fill the Christmas pictures
 const HUNTS = ["heart", "shamrock", "egg", "bouquet", "tie", "star", "ghost", "pie", "clock", "hat", "basket"]; // the holidays' own, from holidays.js
-const NOT_THERE = { heart: ["teatime", "bakery"], bouquet: ["flowershop"], star: ["owls", "desert"], pie: ["bakery"], shamrock: [], egg: ["bakery"], tie: [], ghost: [], hat: [], basket: ["knitting", "bakery", "flowershop"], clock: [] };
+const NOT_THERE = { heart: ["teatime", "bakery", "rain"], bouquet: ["flowershop"], star: ["owls", "desert"], pie: ["bakery"], shamrock: [], egg: ["bakery"], tie: [], ghost: [], hat: ["orchard"], basket: ["knitting", "bakery", "flowershop", "orchard"], clock: [] };
 
 // Hunts at Christmas and New Year's: candy canes and clocks, in the pictures that don't already show one.
 const CHRISTMAS_HUNTS = { cane: ["gingerbread", "fireside"], clock: ["fireside"] };
@@ -80,7 +81,7 @@ const find = (picture, things, many) => page.evaluate(async ([picture, things, m
 const all = await page.evaluate(([hunts]) => ({ things: Object.entries(window.SEEK_THINGS), festive: Object.entries(window.SEEK_FESTIVE), hunts: hunts.map((h) => [h, window.holidayArt(h)]), cane: window.holidayArt("cane") }), [HUNTS]);
 const places = {};
 for (const [picture, not] of Object.entries(EVERYDAY)) places[picture] = {
-  ...await find(picture, all.things.filter(([name]) => !not.split(" ").includes(name)), 4),
+  ...await find(picture, all.things.filter(([name]) => !not.split(" ").includes(name)), 6),
   ...await find(picture, all.hunts.filter(([name]) => !NOT_THERE[name].includes(picture)), 18),
 };
 for (const [picture, not] of Object.entries(CHRISTMAS)) places[picture] = {

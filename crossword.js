@@ -29,7 +29,8 @@
     });
     return clues;
   }
-  var CLUES = read(window.CROSSWORD), OWN = window.holiday && (window.CROSSWORD_HOLIDAYS || {})[window.holiday.name];
+  var many = daily.today >= 20813 && window.CROSSWORD_MORE; // the day the newer words join in
+  var CLUES = read(window.CROSSWORD + (many || "")), OWN = window.holiday && (window.CROSSWORD_HOLIDAYS || {})[window.holiday.name];
   var FESTIVE = OWN ? read(OWN) : christmas ? read(window.CROSSWORD_CHRISTMAS) : {};
   function clueFor(word) { return FESTIVE[word] || CLUES[word]; }
   function shuffle(list, random) {
@@ -65,17 +66,20 @@
   // BELL and BELLS, or SNOW and SNOWY, shouldn't meet.
   function alike(a, b) { return a.indexOf(b) === 0 || b.indexOf(a) === 0; }
 
-  // Each word sits out two days of every three, so none comes back too soon. A holiday's own are always in.
+  // Each word is in one day of every fifteen, so none comes back too soon. There are fewer for Christmas, so those are in one
+  // day of three, and a holiday's own always are.
   function isIn(word, turn) {
     if (OWN && word in FESTIVE) return true;
+    var days = many && !(word in FESTIVE) ? 15 : 3;
     var sum = turn;
     for (var i = 0; i < word.length; i++) sum += word.charCodeAt(i) * (i + 1);
-    return sum % 3 === 0;
+    return sum % days === 0;
   }
 
   function build(random, turn) {
     var festive = Object.keys(FESTIVE);
-    for (;;) {
+    for (var tried = 0; ; tried++) {
+      if (tried > 60) turn++, tried = 0; // the day's words don't fit together, so try another day's
       var open = SHAPES[Math.floor(random() * SHAPES.length)].replace(/ /g, "").split("").map(function (c) { return c === "o"; });
       var all = places(open), letters = [], used = [], tries = 0;
       var words = shuffle(Object.keys(CLUES).filter(function (w) { return !(w in FESTIVE); }).concat(festive).filter(function (w) { return isIn(w, turn); }), random);
