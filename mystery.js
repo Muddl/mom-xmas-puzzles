@@ -144,6 +144,8 @@
 
   function draw() {
     var random = game.random(1700), cases = game.christmas ? CHRISTMAS_CASES : CASES, what = cases[game.turn() % cases.length];
+    var day = !game.state.round && window.holiday && window.holiday.today && window.holiday.mystery; // a holiday has a case of its own
+    if (day) what = day;
     if (!/^[-xo]{32}$/.test(game.state.marks)) game.state.marks = EMPTY;
     puzzle = make(random);
     var by = Math.floor(random() * 4), where = random() < .5;

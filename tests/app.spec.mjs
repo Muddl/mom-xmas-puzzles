@@ -1389,7 +1389,7 @@ test("Every holiday has its greeting, its look and its own word search", async (
     const newYear = name.startsWith("New Year"); // within the Christmas look
     await expect(page.locator(".arch .emblem")).toHaveCount(newYear ? 0 : 1);
     await expect(page.locator(".arch .everyday")).toBeHidden();
-    await expect(today(page)).toHaveText(newYear ? "Christmas Word Search" : "Word Search");
+    await expect(today(page)).toHaveText(name === "New Year’s Day" ? "Untangle" : name + " Word Search");
     await page.goto("word-search.html");
     await expect(page.locator("h1")).toHaveText(name + " Word Search");
     await expect(page.locator("#words li")).toHaveCount(8);
@@ -2540,6 +2540,16 @@ test("Every mystery has one answer, and hints that reach it", async ({ page }) =
     if (n % 8) continue;
     while (await button(page, "Give me a hint").isVisible()) await button(page, "Give me a hint").click();
     expect((await page.locator(".note-done strong").textContent()).toLowerCase()).toContain(`it was ${who[0]}!`);
+  }
+});
+
+test("A holiday has a mystery of its own", async ({ page }) => {
+  for (const [day, asks] of [["2027-10-31", "Who ate all the candy corn?"], ["2027-11-25", "Who ate the last slice of pumpkin pie?"], ["2027-05-09", "Who made Mom breakfast in bed?"]]) {
+    await at(page, day + "T10:00:00-05:00");
+    await page.goto("mystery.html");
+    await expect(page.locator("#ask")).toHaveText(asks);
+    await button(page, "New mystery").click(); // an extra one is an ordinary one
+    await expect(page.locator("#ask")).not.toHaveText(asks);
   }
 });
 
