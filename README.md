@@ -123,7 +123,7 @@ GitHub, even from a phone.
 | Trivia questions, sayings, places and word sets | `trivia-questions.js`, `sayings.js`, `places-map.js`, `wreath-words.js` |
 | The small drawing for a puzzle (an emoji works too) | `pictures.js` |
 | The words and themes in the word search | the top of `word-search.js` |
-| Your pick for the family on the home page | `pick.js`, by way of <https://puzzles.wkaiser.com/letter.html?pick>. Make the puzzle there and it copies the whole file for you to paste on GitHub. Only people who can merge here can put one up. Never merge a pick someone else sent in without opening it first |
+| Your pick for the family on the home page | `pick.js`, by way of <https://puzzles.wkaiser.com/letter.html?pick>. Make the puzzle there and it copies the whole file for you to paste on GitHub. To pick a game from the list instead, add a line such as `{ from: "2027-02-14", days: 1, game: "Word Wreath" }`. Only people who can merge here can put one up. Never merge a pick someone else sent in without opening it first |
 | The words and clues in the Little Crossword | `crossword-words.js` |
 | The small pictures in Hidden Pictures | the top of `hidden-pictures.js` |
 | The drawings and table shapes in Matching Tiles | the top of `tiles.js` |

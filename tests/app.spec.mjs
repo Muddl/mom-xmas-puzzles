@@ -124,13 +124,16 @@ test("A new home page beside files saved before it", async ({ page }) => {
   await step(page, "An older page, without the places for the new parts", async () => {
     await page.route("**/", async (route) => {
       const r = await route.fetch();
-      await route.fulfill({ response: r, body: (await r.text()).replace(/<div id="shelf"[^>]*><\/div>/, "").replace(/<button id="garden"[^>]*><\/button>/, "").replace('<div id="tiles"', '<button id="garden" class="garden" type="button" hidden></button><div id="tiles"') });
+      await route.fulfill({ response: r, body: (await r.text()).replace(/<div id="shelf"[^>]*><\/div>/, "").replace(/<button id="garden"[^>]*><\/button>/, "").replace('<div id="tiles"', '<button id="garden" class="garden" type="button" hidden></button><div id="tiles"')
+        .replace('<div id="pick" hidden></div>', "").replace('<section class="pick">', '<a id="pick" class="tile pick-tile" hidden></a><section class="pick">') });
     });
+    await page.route("**/pick.js", (route) => route.fulfill({ contentType: "text/javascript", body: 'window.PICKS = [{ from: "2020-01-01", days: 9999, game: "Trivia" }]' }));
     await page.evaluate(() => localStorage.setItem("garden", '{"20800":1}'));
     await page.goto("./");
     await expect(today(page)).toHaveCount(3);
     const garden = await page.locator("#garden").boundingBox(), three = await page.locator("#today").boundingBox();
     expect(garden.y).toBeGreaterThan(three.y + three.height);
+    await expect(page.locator("#pick").getByRole("button")).toContainText("Trivia");
     await expect(page.locator(".icon").first()).toBeVisible();
     await page.unroute("**/");
   });
@@ -660,7 +663,7 @@ test("Someone's pick on the home page", async ({ page, request }) => {
   await step(page, "It opens here, and the home page knows when it's finished", async () => {
     await at(page, "2027-01-04T08:00:00-05:00");
     await page.goto("./");
-    await follow(page, pick);
+    await follow(page, pick.getByRole("link"));
     await expect(page.locator("h1")).toHaveText("Wade’s pick");
     await expect(page.locator("#day")).not.toContainText("link");
     await button(page, "Open it").click();
@@ -685,11 +688,50 @@ test("Someone's pick on the home page", async ({ page, request }) => {
     await page.goto(LETTER);
     await expect(page.locator("h1")).toHaveText("A puzzle from Sam");
   });
+  await step(page, "A pick can be a game from the list instead", async () => {
+    await page.unroute("**/pick.js");
+    await show([{ from: "2026-12-25", days: 1, game: "Krillion Christmas" }, { from: "2026-12-25", days: 1, game: "No such game" }]);
+    await at(page, "2026-12-25T08:00:00-05:00");
+    await page.goto("./");
+    await expect(pick).toContainText("Krillion Christmas");
+    await expect(pick).toContainText("Wade’s pick");
+    expect((await pick.boundingBox()).y).toBeLessThan((await page.locator("#today").boundingBox()).y);
+  });
+  await step(page, "It opens on what to know first, then the website", async () => {
+    await pick.getByRole("button").click();
+    await expect(sheet(page).getByRole("heading", { name: "Wade’s pick" })).toBeVisible();
+    await expect(sheet(page)).toContainText("tap Daily Climb");
+    await expect(sheet(page).locator(".site")).toContainText("krillionchristmas.com");
+    const play = sheet(page).getByRole("link", { name: "Play Krillion Christmas" });
+    await expect(play).toHaveAttribute("href", "https://krillionchristmas.com/");
+    await play.evaluate((a) => { a.href = "about:blank"; }); // a stand-in page
+    const opening = page.waitForEvent("popup");
+    await play.click();
+    await (await opening).close();
+  });
+  await step(page, "Saying it's finished shows on the home page, and a flower grows", async () => {
+    await sheet(page).getByRole("button", { name: "I finished it" }).click();
+    await done(page);
+    await expect(pick).toContainText("Finished");
+    await expect(page.locator("#garden svg")).toHaveCount(2); // one more than the made puzzle grew
+  });
+  await step(page, "The day after, it's gone from the top but still in its menu", async () => {
+    await at(page, "2026-12-26T08:00:00-05:00");
+    await page.goto("./");
+    await expect(pick).toBeHidden();
+    await tile(page, "Christmas").click();
+    await expect(sheet(page).getByRole("link", { name: "Play Krillion Christmas" })).toBeVisible();
+  });
   await step(page, "Every pick in the real list can be opened", async () => {
     const window = {};
     new Function("window", await (await request.get("pick.js")).text())(window);
+    await page.goto("./");
     for (const p of window.PICKS) {
       expect(p.from).toMatch(/^20\d\d-\d\d-\d\d$/);
+      if (p.game) {
+        expect((await page.evaluate(() => window.APP.puzzles)).map((one) => one.name)).toContain(p.game);
+        continue;
+      }
       await page.goto("about:blank");
       await page.goto("letter.html#" + p.link.split("#")[1]);
       await expect(button(page, "Open it")).toBeVisible();
