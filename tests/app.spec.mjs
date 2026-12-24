@@ -992,6 +992,66 @@ test.describe("Options", () => {
   });
 });
 
+// Text sizes from an iPhone's settings: the largest on the normal slider, then two of the larger accessibility sizes.
+test.describe("Large text in the phone's settings", () => {
+  // Words, buttons and boxes that stick out past the side of the screen.
+  const sticksOut = (page) => page.evaluate(() => {
+    const wide = document.documentElement.clientWidth, top = document.querySelector("dialog[open]") || document.body;
+    const all = [...top.querySelectorAll("h1, h2, h3, p, a, button, input, label, span")].filter((e) => e.checkVisibility());
+    return all.filter((e) => {
+      const box = document.createRange();
+      box.selectNodeContents(e);
+      return [e.getBoundingClientRect(), box.getBoundingClientRect()].some((r) => r.width && (r.left < -1 || r.right > wide + 1));
+    }).map((e) => e.tagName + " " + e.textContent.trim().slice(0, 30));
+  });
+  for (const [size, named] of [[23, "large"], [33, "very large"], [53, "the largest"]]) {
+    test(`Text set to ${named}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.route("**/styles.css", async (route) => {
+        const answer = await route.fetch();
+        await route.fulfill({ response: answer, body: await answer.text() + `html{font-size:${size}px}` });
+      });
+      await page.goto("./");
+      await step(page, "The words really are bigger", async () => {
+        expect(await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize))).toBeGreaterThan(22);
+      });
+      await step(page, "The home page fits", async () => expect(await sticksOut(page)).toEqual([]));
+      await step(page, "Options fits, and the switch is clear of its words", async () => {
+        await page.getByRole("button", { name: "Options" }).click();
+        await settled(page);
+        expect(await sticksOut(page)).toEqual([]);
+        expect(await page.locator(".toggle").evaluate((toggle) => {
+          const words = document.createRange(), knob = toggle.querySelector("i").getBoundingClientRect();
+          words.selectNodeContents(toggle.querySelector("span"));
+          const box = words.getBoundingClientRect();
+          return box.right <= knob.left || box.bottom <= knob.top;
+        })).toBe(true);
+        await done(page);
+      });
+      await step(page, "A menu of puzzles fits", async () => {
+        await page.locator("[data-menu]").first().click();
+        await settled(page);
+        expect(await sticksOut(page)).toEqual([]);
+        await done(page);
+      });
+      for (const address of ["word-search.html", "flower-beds.html", "cards.html?game=solitaire", "jigsaw.html"]) {
+        await step(page, `${address.split(".")[0]} fits`, async () => {
+          await page.goto(address);
+          await settled(page);
+          expect(await sticksOut(page)).toEqual([]);
+        });
+      }
+      await step(page, "The jigsaw pictures to choose from fit, two across", async () => {
+        await button(page, "Another picture").click();
+        await settled(page);
+        expect(await sticksOut(page)).toEqual([]);
+        const [one, two] = await page.locator(".pictures img").evaluateAll((all) => all.slice(0, 2).map((i) => i.getBoundingClientRect().width));
+        expect(Math.abs(one - two)).toBeLessThan(2);
+      });
+    });
+  }
+});
+
 test.describe("Home Screen guide", () => {
   test.use({ firstVisit: true });
   const guide = (page) => sheet(page).getByRole("heading", { name: "Add to your Home Screen" });
