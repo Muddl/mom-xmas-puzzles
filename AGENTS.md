@@ -67,7 +67,7 @@ a server.
   its own part of the three. December 24 to 29 are set, so the first days are gentle.
 - **The home page** shows every game of ours, and the name of a kind opens its menu, with the ones on other websites. The home page
   leaves today's three in `three`, so the note in a finished game can offer the next one.
-- `daily: false` marks a puzzle that isn't the same for everyone each day. It's never one of today's three.
+- `daily: false` marks a puzzle that isn't the same for everyone each day, or is a hard one to be handed, like Scorpion. It's never one of today's three.
 - **Our own games** make random numbers from the date (`daily.from`), so everyone gets the same one. Changing the numbers
   fed to it, the word list, or the dealing rules changes that day's puzzle, so people who haven't updated yet would get
   a different one until they do.

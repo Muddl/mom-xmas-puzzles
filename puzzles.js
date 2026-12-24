@@ -53,7 +53,7 @@ window.APP = {
        about  one plain sentence
        short  the same in six words or so, for the menus
        tip    (optional) what to tap or know when it opens
-       daily  (optional) false for one that isn't the same for everyone each day. It stays out of "Today's three"
+       daily  (optional) false for one that isn't the same for everyone each day, or is hard. It stays out of "Today's three"
        christmas  (optional) true shows it only while the Christmas look is on, false only while it's off
      To add one, copy a whole { ... }, block. To remove one, delete its block. */
   puzzles: [
@@ -226,9 +226,10 @@ window.APP = {
       short: "Clear the cards, one up or one down",
       about: "Clear three little mountains of cards by going one up or one down." },
 
+    // Kept out of "Today's three": it's a hard one to be handed, and one more there would change every day's three.
     { name: "Scorpion", group: "Cards and tiles", picture: "scorpion",
       url: "cards.html?game=scorpion",
-      when: "thinker", time: "15 minutes", level: "A challenge",
+      daily: false, time: "15 minutes", level: "A challenge",
       short: "Whole piles move, suit by suit",
       about: "A trickier solitaire. Put each suit in order, moving whole piles at once. Every deal can be won." },
 

@@ -1217,6 +1217,15 @@ test("Scorpion", { tag: "@tablet" }, async ({ page }) => {
   });
 });
 
+test("Scorpion is never one of today's three", async ({ page }) => {
+  await at(page, "2026-12-25T10:00:00-05:00");
+  await page.goto("./");
+  await step(page, "Christmas Day has the crossword, Sudoku and a jigsaw", async () => expect(await names(page)).toEqual(["Little Crossword", "Sudoku", "Jigsaw Puzzle"]));
+  await step(page, "It's a choice in the menu, and marked as a hard one", async () => {
+    expect(await page.evaluate(() => window.APP.puzzles.filter((p) => p.name === "Scorpion").map((p) => [p.daily, p.level]))).toEqual([[false, "A challenge"]]);
+  });
+});
+
 test("Scorpion says when there are no more moves", async ({ page }) => {
   // Hearts and spades are home. Once the last three are dealt, no card can go anywhere.
   const run = (from, to, suit) => Array.from({ length: from - to + 1 }, (_, i) => (from - i) * 4 + suit);
