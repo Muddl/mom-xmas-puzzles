@@ -248,7 +248,7 @@ window.APP = {
       short: "Slide things until no strings cross",
       about: "Made just for you. Slide things around until no strings cross, and watch them bloom." },
 
-    // An egg at Easter and a pumpkin at Halloween: see craftOn in holidays.js.
+    // A snowman in January, an egg at Easter and a pumpkin at Halloween: see craftOn in holidays.js.
     { name: "Decorate a Cake", group: "Just for fun", picture: "cake", christmas: false, daily: false,
       url: "decorate.html",
       time: "5 minutes", level: "Gentle",

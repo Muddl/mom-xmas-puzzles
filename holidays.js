@@ -132,6 +132,7 @@ window.HOLIDAYS = [
     if (window.isChristmasSeason(d)) return { scene: "tree", name: "Trim the Tree", picture: "tree" };
     if (look === "easter") return { scene: "egg", name: "Decorate an Egg", picture: "egg" };
     if (look === "halloween") return { scene: "pumpkin", name: "Carve a Pumpkin", picture: "pumpkin" };
+    if (d.getMonth() === 0) return { scene: "snowman", name: "Build a Snowman", picture: "snowman" };
     return { scene: "cake", name: "Decorate a Cake", picture: "cake" };
   };
   // The hunt in Hide and Seek on a day, or null. Christmas Eve and Christmas Day have candy canes.

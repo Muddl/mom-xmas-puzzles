@@ -1832,6 +1832,27 @@ test.describe("Home Screen guide", () => {
     });
   }
 
+  // Safari follows the page's own link to the icon. Firefox on an iPhone passes on only the address, so the iPhone looks at the top of the site.
+  test("The icon for the Home Screen", async ({ page, request }) => {
+    const icon = async (address) => {
+      const answer = await request.get(address);
+      expect(answer.status(), address).toBe(200);
+      return (await answer.body()).toString("base64");
+    };
+    await page.goto("./");
+    await step(page, "The page says where its icon is, and how big", async () => {
+      const link = page.locator('link[rel="apple-touch-icon"]');
+      await expect(link).toHaveAttribute("sizes", "180x180");
+      const size = await page.evaluate(async (png) => {
+        const image = new Image(); image.src = "data:image/png;base64," + png; await image.decode();
+        return [image.naturalWidth, image.naturalHeight];
+      }, await icon(await link.evaluate((l) => l.href)));
+      expect(size).toEqual([180, 180]);
+    });
+    await step(page, "The same icon is at the top of the site, for browsers that don't pass that on", async () =>
+      expect(await icon("/apple-touch-icon.png")).toBe(await icon("/icons/apple-touch-icon.png")));
+  });
+
   test("Opened from the Home Screen", async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
     await page.goto("./");
@@ -3585,7 +3606,7 @@ test("Things to decorate can be slid into place, and off again @tablet", async (
 });
 
 test("There's something to decorate for each time of year", async ({ page }) => {
-  for (const [day, group, name, first] of [["2027-02-02", "Just for fun", "Decorate a Cake", "Icing swirl"], ["2027-03-27", "Just for fun", "Decorate an Egg", "Pink flower"], ["2027-07-04", "Just for fun", "Decorate a Cake", "Fireworks"],
+  for (const [day, group, name, first] of [["2027-01-07", "Just for fun", "Build a Snowman", "Coal eyes"], ["2027-02-02", "Just for fun", "Decorate a Cake", "Icing swirl"], ["2027-03-27", "Just for fun", "Decorate an Egg", "Pink flower"], ["2027-07-04", "Just for fun", "Decorate a Cake", "Fireworks"],
     ["2027-10-31", "Just for fun", "Carve a Pumpkin", "Triangle eye"], ["2027-12-05", "Christmas", "Trim the Tree", "Gold star"]]) await step(page, `${name}, on ${day}`, async () => {
     await at(page, day + "T10:00:00-05:00");
     await page.goto("./");
@@ -3598,6 +3619,31 @@ test("There's something to decorate for each time of year", async ({ page }) => 
     expect(await hung(page).evaluateAll((all) => all.filter((b) => !b.querySelector("svg > *")).length)).toBe(0);
     await button(page, "All done").click();
     await expect(page.locator(".note-done")).toBeVisible();
+  });
+});
+
+test("The snowman's things go where they belong", async ({ page }) => {
+  await at(page, "2027-01-12T10:00:00-05:00");
+  await page.goto("decorate.html");
+  const put = (name) => page.locator(`[data-name="${name}"]`).click();
+  const middle = async (n) => { const box = await hung(page).nth(n).boundingBox(), all = await page.locator("#board").boundingBox(); return [(box.x + box.width / 2 - all.x) / all.width, (box.y + box.height / 2 - all.y) / all.height]; };
+  await step(page, "A tap puts the hat on the head, and the buttons down the front", async () => {
+    await put("Top hat");
+    await put("Buttons");
+    const [hat, buttons] = [await middle(0), await middle(1)];
+    expect(hat[0]).toBeCloseTo(.5, 1);
+    expect(hat[1]).toBeLessThan(.2);
+    expect(buttons[1]).toBeGreaterThan(.45);
+  });
+  await step(page, "A second hat goes beside it, not on top", async () => {
+    await put("Top hat");
+    const [first, second] = [await middle(0), await middle(2)];
+    expect(Math.hypot(first[0] - second[0], first[1] - second[1])).toBeGreaterThan(.1);
+  });
+  await step(page, "Its evening is lit once it's done", async () => {
+    await button(page, "All done").click();
+    await expect(page.locator(".note-done strong")).toContainText("What a fine snowman!");
+    await expect(page.locator("#picture .shine")).toHaveCount(1);
   });
 });
 
@@ -5109,6 +5155,40 @@ test("Every page opens even when what it saved is damaged", async ({ page }) => 
   }
 });
 
+test("The same game open twice keeps what was done in both", async ({ page, context }) => {
+  // The tests' browser never hides a page, so this says it has been, and dispatches what a phone would.
+  const hide = (tab, hidden) => tab.evaluate((h) => { Object.defineProperty(document, "hidden", { value: h, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); }, hidden);
+  const other = await context.newPage();
+  for (const tab of [page, other]) { await at(tab, "2027-02-02T10:00:00-05:00"); await tab.goto("crossword.html"); }
+  const filled = (tab) => tab.locator("#grid b:not(:empty)"), hint = (tab) => button(tab, "Give me a hint").click();
+  await hide(page, true);
+  for (let i = 0; i < 4; i++) await hint(other);
+  const had = await filled(other).count();
+  expect(had).toBeGreaterThan(1);
+  await hide(other, true);
+  await step(page, "Coming back to the first shows what was done in the other", async () => {
+    await hide(page, false);
+    await expect(filled(page)).toHaveCount(had);
+    await hint(page);
+    await expect.poll(() => filled(page).count()).toBeGreaterThan(had);
+  });
+  await step(page, "And it stays as it is when nothing else changed", async () => {
+    await page.evaluate(() => { window.same = true; });
+    await hide(page, true);
+    await hide(page, false);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.same)).toBe(true);
+  });
+  await step(page, "So does a page Safari kept in memory, on swiping back to it", async () => {
+    const now = await filled(page).count();
+    await page.evaluate(() => { dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true })); });
+    await other.reload();
+    await hint(other);
+    await page.evaluate(() => { dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })); });
+    await expect.poll(() => filled(page).count()).toBeGreaterThan(now);
+  });
+});
+
 test.describe("Offline", () => {
   test.use({ serviceWorkers: "allow" });
 
@@ -5129,6 +5209,38 @@ test.describe("Offline", () => {
     await context.serviceWorkers()[0].evaluate(() => { caches.open = () => Promise.reject(new Error("Storage is broken")); });
     await page.goto("./flower-beds.html");
     await step(page, "And so does everything if the saved copies can't be reached at all", () => expect(page.locator("#garden button")).toHaveCount(64));
+  });
+
+  test("A weak signal is only waited for once", async ({ page, context, browserName }) => {
+    test.skip(browserName === "webkit", "Playwright can't reach inside WebKit's service worker");
+    await page.goto("./");
+    test.skip(!(await page.evaluate(() => isSecureContext)), "Offline use needs HTTPS, which isn't on for this address yet");
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    const worker = context.serviceWorkers()[0];
+    await worker.evaluate(() => { self.quick = self.fetch; self.fetch = (...what) => new Promise((go) => setTimeout(go, 6000)).then(() => self.quick(...what)); });
+    const opens = async (address, shows) => { const start = Date.now(); await page.goto(address); await expect(page.locator(shows).first()).toBeVisible(); return Date.now() - start; };
+    await step(page, "The first page still opens, from the saved copy", async () => { expect(await opens("./crossword.html", "#grid button")).toBeLessThan(6000); });
+    await step(page, "The next ones don't wait at all", async () => {
+      expect(await opens("./quilt.html", "#board button")).toBeLessThan(1400);
+      expect(await opens("./trivia.html", "#board button")).toBeLessThan(1400);
+    });
+    await step(page, "Nor does a page whose files each take a second", async () => {
+      await worker.evaluate(() => { self.fetch = self.quick; });
+      await page.goto("./sudoku.html"); // a good signal, for now
+      await page.waitForTimeout(500);
+      await worker.evaluate(() => { self.fetch = (...what) => new Promise((go) => setTimeout(go, 1000)).then(() => self.quick(...what)); });
+      expect(await opens("./mystery.html", "#board button")).toBeLessThan(3000);
+    });
+    await step(page, "With a good signal again, a change shows once more", async () => {
+      await worker.evaluate(() => { self.fetch = self.quick; });
+      await page.waitForTimeout(1500); // the slow ones still on their way
+      await page.goto("./quilt.html"); // finds the signal is back
+      await page.waitForTimeout(500);
+      await worker.evaluate(() => { self.fetch = async (...what) => { const page = await self.quick(...what); return String(what[0]).includes("quilt.html") ? new Response((await page.text()).replace("<h1>Word Quilt", "<h1>Newer Quilt"), { headers: page.headers }) : page; }; });
+      await page.goto("./quilt.html");
+      await expect(page.locator("h1")).toHaveText("Newer Quilt");
+    });
   });
 
   test("Opening with no signal", async ({ page, context, browserName }) => {

@@ -50,7 +50,7 @@ a server.
 | `sudoku.html`, `sudoku.css`, `sudoku.js` | Sudoku, in three levels (`?level=medium`, `?level=hard`). Each is made by taking numbers away for as long as it can still be worked out without guessing, and the same steps give the hints |
 | `mystery.html`, `mystery.css`, `mystery.js` | Cozy Mystery, a who-did-it with four people, places and things. Each can be worked out one clue at a time, and the same steps give the hints |
 | `seek.html`, `seek.css`, `seek.js`, `seek-things.js`, `seek-places.js` | Hide and Seek, in the jigsaw's pictures. `node tests/find-hiding-places.mjs` works out where each thing can hide, so run it after changing a picture or a drawing. On Christmas and most holidays it's a hunt for ten of one thing (`hunt` and `huntOn` in `holidays.js`) |
-| `decorate.html`, `decorate.css`, `decorate.js`, `decorate-scenes.js` | Trim the Tree and a gingerbread house (`?scene=house`) at Christmas, an egg at Easter, a pumpkin at Halloween and a cake otherwise (`craftOn` in `holidays.js`). Free play with no right answer, so it's `daily: false`. It stays from day to day, and is sent as a picture. The scenes and what goes on them are in `decorate-scenes.js` |
+| `decorate.html`, `decorate.css`, `decorate.js`, `decorate-scenes.js` | Trim the Tree and a gingerbread house (`?scene=house`) at Christmas, a snowman in January, an egg at Easter, a pumpkin at Halloween and a cake otherwise (`craftOn` in `holidays.js`). Free play with no right answer, so it's `daily: false`. It stays from day to day, and is sent as a picture. The scenes and what goes on them are in `decorate-scenes.js` |
 | `untangle.html`, `untangle.css`, `untangle.js` | Untangle. Each tangle starts as a picture with no crossings, then gets mixed up, so there's always a way |
 | `pairs.html`, `pairs.css`, `pairs.js` | Picture Pairs, twenty cards face down. The pictures come from `seek-things.js` and `holidays.js` |
 | `letter.html`, `letter.css`, `letter.js` | Make a puzzle: a word search in someone's own words with a note inside, drawn by `word-search.js`. The whole puzzle is in the link after the `#`, which never reaches a website. A maker trying their own is known by `tried` on their device, never by anything in the link. Links already sent have to keep opening, so keep reading version 1 of them, and keep `build` in `word-search.js` giving the same grid |
@@ -82,6 +82,8 @@ a server.
 - Puzzles marked `christmas: true` only show while it's on, and `christmas: false` only while it's off. The Christmas
   pictures in the jigsaw, Hidden Pictures and Matching Tiles do the same, and so do the Christmas words in Little Crossword.
 - The Home Screen icon is one design all year, because iPhones seem to keep the one from the day it was added.
+- That icon is in two places, `icons/apple-touch-icon.png` and `apple-touch-icon.png`. Firefox on an iPhone doesn't pass on the page's link to it,
+  so the iPhone has to find it at the top of the site. A test checks they're the same.
 
 ## How the other holidays work
 
@@ -103,6 +105,8 @@ a server.
 ## Things that will catch you out
 
 - **A new file has to be listed in `sw.js`,** or it won't work offline. No version number needs changing.
+- **A weak signal is waited for once.** `sw.js` asks the internet first, for up to a second and a half. A page is a dozen
+  files, one after another, so once a file has been slow the rest come from the saved copies for a minute, and are fetched in the background.
 - **Old and new files can mix.** On a slow connection right after an update, a device may use a saved copy of one file
   with a new copy of another. Scripts have to cope with an older neighbor. There are tests for it. It's also why the
   word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword each carry the same few lines for getting
