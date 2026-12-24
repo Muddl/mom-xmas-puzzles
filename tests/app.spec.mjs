@@ -145,6 +145,20 @@ test("Opening a puzzle", { tag: "@tablet" }, async ({ page }) => {
   }
 });
 
+test("A drawing that isn't there", async ({ page }) => {
+  // A mistyped name, or a new puzzle that arrives before its drawing.
+  await page.route("**/puzzles.js", async (route) => {
+    const answer = await route.fetch();
+    await route.fulfill({ response: answer, body: await answer.text() + '\nwindow.APP.puzzles.forEach(function (p, i) { p.picture = i % 2 ? "jigsww" : "🐢"; });' });
+  });
+  await page.goto("./");
+  await tile(page, "Words").click();
+  await step(page, "Shows a puzzle piece, never the name itself, and emoji still work", async () => {
+    const pictures = await sheet(page).locator(".picture").allTextContents();
+    expect(new Set(pictures)).toEqual(new Set(["🧩", "🐢"]));
+  });
+});
+
 test("Favorites", { tag: "@tablet" }, async ({ page }) => {
   await page.goto("./");
   const { name, group } = await page.evaluate(() => window.APP.puzzles.at(-1));
