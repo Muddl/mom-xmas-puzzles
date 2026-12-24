@@ -1,0 +1,22 @@
+// What's new, newest day first, as the footer's "What's new" shows it. Only things people can see or play, in plain words.
+//   picture  a drawing named in pictures.js        url  (optional) one of our own games, for a Play button
+window.NEWS = [
+  { day: "2026-12-24", changes: [
+    { picture: "moon", title: "Dark colors", words: "Easier on the eyes at night. Pick Dark in Options, or let it follow your phone." },
+    { picture: "pin", title: "Pin the Place", words: "Tap the map where you think each place is.", url: "places.html" },
+    { picture: "saying", title: "Secret Saying", words: "An old saying, written in numbers.", url: "saying.html" },
+    { picture: "wreath", title: "Word Wreath", words: "Slide through six letters to find the words.", url: "wreath.html" },
+    { picture: "quilt", title: "Word Quilt", words: "Swap letters until every word reads right.", url: "quilt.html" },
+    { picture: "question", title: "Trivia", words: "Seven friendly questions a day, and a Christmas set.", url: "trivia.html" },
+    { picture: "little", title: "Little Crossword", words: "A small one with new clues every day.", url: "crossword.html" },
+    { picture: "pair", title: "Matching Tiles", words: "Like mahjong solitaire, and you can’t get stuck.", url: "tiles.html" },
+    { picture: "magnifier", title: "Word searches with a theme", words: "A new theme every day, with special ones on holidays.", url: "word-search.html" },
+    { picture: "door", title: "Fewer ads", words: "Blossom, Farflung, Krillion, The Missing Letter and Waffle had ads, so our own games took their places." }
+  ] },
+  { day: "2026-12-23", changes: [
+    { picture: "pixels", title: "Hidden Pictures", words: "Follow the numbers and a picture comes out.", url: "hidden-pictures.html" },
+    { picture: "beds", title: "Flower Beds", words: "A little logic puzzle that never needs a guess.", url: "flower-beds.html" },
+    { picture: "jigsaw", title: "More jigsaws", words: "Sixteen pictures, and you can choose the one you like.", url: "jigsaw.html" },
+    { picture: "solitaire", title: "Card games", words: "Solitaire, FreeCell and Tri Peaks. Solitaire even plays its own ending.", url: "cards.html?game=solitaire" }
+  ] }
+];
