@@ -1107,7 +1107,6 @@ for (const [look, day] of [["Christmas look", "2026-12-24T10:00:00-05:00"], ["ev
 
 test("The jigsaw pictures", async ({ page }) => {
   for (const [season, date, fewest] of [["Christmas", "2026-12-24T10:00:00-05:00", 10], ["The rest of the year", "2027-03-03T10:00:00-05:00", 7]]) {
-    await page.goto("about:blank");
     await at(page, date);
     await page.goto("jigsaw.html");
     const pictures = [];
