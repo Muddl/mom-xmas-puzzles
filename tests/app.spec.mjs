@@ -658,12 +658,10 @@ test("Jigsaw", { tag: "@tablet" }, async ({ page }) => {
     await button(page, "Another picture").click();
     await expect(guide).not.toHaveAttribute("src", first);
     await expect(home).toHaveCount(0);
-    for (let i = 0; i < 5; i++) {
-      const now = await guide.getAttribute("src");
+    for (let now; (now = await guide.getAttribute("src")) !== first;) { // round to the first one again
       await button(page, "Another picture").click();
       await expect(guide).not.toHaveAttribute("src", now);
     }
-    await expect(guide).toHaveAttribute("src", first);
     await button(page, "Bigger pieces").click();
     await expect(pieces).toHaveCount(12);
     await button(page, "Smaller pieces").click();
@@ -685,8 +683,8 @@ test("Jigsaw", { tag: "@tablet" }, async ({ page }) => {
   await at(page, "2027-02-02T10:00:00-05:00");
   await page.reload();
   await step(page, "The Christmas pictures go away after the season", async () => {
-    await expect(guide).toHaveAttribute("alt", /garden|teapot|whale/);
-    for (let i = 0; i < 3; i++) {
+    await expect(guide).not.toHaveAttribute("alt", /snow|Christmas/);
+    for (let i = 0; i < 7; i++) {
       const now = await guide.getAttribute("src");
       await button(page, "Another picture").click();
       await expect(guide).not.toHaveAttribute("src", now);
@@ -1106,6 +1104,40 @@ for (const [look, day] of [["Christmas look", "2026-12-24T10:00:00-05:00"], ["ev
     });
   });
 }
+
+test("The jigsaw pictures", async ({ page }) => {
+  for (const [season, date, fewest] of [["Christmas", "2026-12-24T10:00:00-05:00", 10], ["The rest of the year", "2027-03-03T10:00:00-05:00", 7]]) {
+    await at(page, date);
+    await page.goto("jigsaw.html");
+    const pictures = [];
+    await step(page, `${season}: there are plenty to choose from`, async () => {
+      for (;;) {
+        await expect(page.locator(".piece")).toHaveCount(24);
+        const now = await page.locator("#guide").getAttribute("src");
+        if (pictures.includes(now)) break;
+        pictures.push(now);
+        await button(page, "Another picture").click();
+        await expect(page.locator("#guide")).not.toHaveAttribute("src", now);
+      }
+      expect(pictures.length).toBeGreaterThanOrEqual(fewest);
+    });
+    await step(page, "No two pieces of a picture look the same", async () => {
+      for (const picture of pictures) {
+        const closest = await page.evaluate(async (src) => { // how different the two most alike pieces are, from 0 to 255
+          const image = new Image(); image.src = src; await image.decode();
+          const canvas = document.createElement("canvas"); canvas.width = 240; canvas.height = 160;
+          const pen = canvas.getContext("2d"); pen.drawImage(image, 0, 0, 240, 160);
+          const pieces = Array.from({ length: 24 }, (_, n) => pen.getImageData((n % 6) * 40, Math.floor(n / 6) * 40, 40, 40).data);
+          let least = 255;
+          for (let a = 0; a < 24; a++) for (let b = a + 1; b < 24; b++)
+            least = Math.min(least, pieces[a].reduce((sum, value, i) => sum + Math.abs(value - pieces[b][i]), 0) / 4800);
+          return least;
+        }, picture);
+        expect(closest, picture).toBeGreaterThan(4);
+      }
+    });
+  }
+});
 
 test("Turning a tablet mid-jigsaw", { tag: "@android" }, async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 1280 });
@@ -1577,7 +1609,7 @@ test.describe("Offline", () => {
     await step(page, "So do the card games", () => expect(page.locator(".card:visible")).toHaveCount(52));
     await go("jigsaw.html");
     await step(page, "And every jigsaw picture", async () => {
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 10; i++) {
         await expect(page.locator(".piece")).toHaveCount(24);
         const now = await page.locator("#guide").getAttribute("src");
         await button(page, "Another picture").click();

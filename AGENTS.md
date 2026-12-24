@@ -30,7 +30,7 @@ a server.
 | `look.js` | Shared by every page: the saved name, animations on or off, and the Christmas look |
 | `daily.js` | Shared by our own games: the day's shared puzzle, the finished note and sharing a result |
 | `cards.html`, `cards.js`, `card-rules.js` | The card games. The rules and solvers are apart from the drawing code |
-| `jigsaw.html`, `jigsaw.js`, `jigsaw/` | The jigsaw and its pictures |
+| `jigsaw.html`, `jigsaw.js`, `jigsaw/` | The jigsaw and its pictures. A test checks that no two pieces of a picture look alike |
 | `word-search.html`, `word-search.js` | The word search: Christmas words in season, a theme a day the rest of the year |
 | `sw.js` | Offline use |
 | `tests/` | `app.spec.mjs` is the whole suite |

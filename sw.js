@@ -4,6 +4,7 @@ var CACHE = "mom-puzzles";
 var FILES = ["./", "styles.css", "app.js", "puzzles.js", "pictures.js", "look.js", "daily.js",
   "word-search.html", "word-search.js", "cards.html", "cards.css", "card-rules.js", "cards.js", "jigsaw.html", "jigsaw.css", "jigsaw.js",
   "jigsaw/village.svg", "jigsaw/fireside.svg", "jigsaw/cardinals.svg", "jigsaw/garden.svg", "jigsaw/teatime.svg", "jigsaw/sea.svg",
+  "jigsaw/balloons.svg", "jigsaw/fox.svg", "jigsaw/lighthouse.svg", "jigsaw/desert.svg",
   "manifest.webmanifest",
   "fonts/Caprasimo-400.woff2", "fonts/AlegreyaSans-400.woff2", "fonts/AlegreyaSans-500.woff2",
   "fonts/AlegreyaSans-700.woff2", "icons/icon-192.png", "icons/tab-christmas.png", "icons/tab-everyday.png", "icons/apple-touch-icon.png"];
