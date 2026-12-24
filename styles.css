@@ -219,7 +219,7 @@ html{overflow-x:clip}
 .letters svg{position:absolute;inset:.4rem;width:calc(100% - .8rem);height:calc(100% - .8rem);pointer-events:none}
 .letters svg line{stroke-linecap:round;stroke-width:.78;stroke:var(--ochre);opacity:.55}
 .letters svg .found{stroke:var(--sage);opacity:.5}
-.letters button{position:relative;aspect-ratio:1;padding:0;font-size:max(min(1.5rem,7vw),5.6cqi);font-weight:700;line-height:1}
+.letters button{position:relative;aspect-ratio:1;padding:0;font-size:min(1.5rem,7vw);font-size:max(min(1.5rem,7vw),5.6cqi);font-weight:700;line-height:1}
 .letters button.start{color:#fff;background:var(--terracotta-deep);border-radius:50%}
 .letters button.nudge{outline:3px solid var(--terracotta);outline-offset:-4px;border-radius:50%}
 .words{list-style:none;padding:0;margin:1rem 0 .4rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(6.6rem,1fr));gap:.3rem .4rem}
@@ -235,14 +235,14 @@ html{overflow-x:clip}
 .note-done .play{width:100%}
 /* Tablets: a bigger grid, and sideways the words sit beside it so nothing scrolls */
 @media (min-width:44rem) and (orientation:portrait){
-  .word-search{max-width:min(46rem,calc(100svh - 24rem))}
+  .word-search{max-width:min(46rem,calc(100vh - 24rem));max-width:min(46rem,calc(100svh - 24rem))}
   .word-search .words{grid-template-columns:repeat(3,1fr)}
 }
 @media (min-width:40rem) and (orientation:landscape){
   .word-search{max-width:none;display:grid;grid-template-columns:auto 18rem;grid-template-rows:auto auto auto auto 1fr;column-gap:2.2rem;justify-content:center;padding-bottom:.6rem}
   .word-search>*{grid-column:2}
   .word-search .back{justify-self:start}
-  .word-search .letters{grid-column:1;grid-row:1/-1;align-self:start;width:min(100svh - 1.6rem,100vw - 24rem,46rem)}
+  .word-search .letters{grid-column:1;grid-row:1/-1;align-self:start;width:min(100vh - 1.6rem,100vw - 24rem,46rem);width:min(100svh - 1.6rem,100vw - 24rem,46rem)}
   .word-search .words{margin-top:0}
   .word-search .choices{align-content:flex-start}
 }

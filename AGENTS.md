@@ -71,6 +71,8 @@ a server.
   `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `favorites`, `added`, `finished`, `name`, `animations`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
+- **Older tablets skip any CSS line with a unit they don't know,** such as `svh` or `cqw`. Put the same line with `vh`, `rem` or
+  `px` before it.
 - **Text follows the size set on the phone,** up to about double. Use `rem` for text, and expect lines to wrap.
 - **An iPhone Home Screen app doesn't share storage with Safari.** That's why the install steps come first and the
   welcome waits for the installed app.

@@ -17,11 +17,11 @@
 .matching .hinting{font-weight:700;color:var(--ink)}
 
 /* Tablets: bigger tiles, and sideways everything else sits beside them */
-@media (min-width:44rem) and (orientation:portrait){.matching{max-width:min(46rem,calc((100svh - 25rem)/1.04))}}
+@media (min-width:44rem) and (orientation:portrait){.matching{max-width:min(46rem,calc((100vh - 25rem)/1.04));max-width:min(46rem,calc((100svh - 25rem)/1.04))}}
 @media (min-width:40rem) and (orientation:landscape){
   .matching{max-width:none;display:grid;grid-template-columns:auto 18rem;grid-template-rows:auto auto auto auto 1fr;column-gap:2.2rem;justify-content:center;padding-bottom:.6rem}
   .matching>*{grid-column:2}
   .matching .back{justify-self:start}
-  .matching .table{grid-column:1;grid-row:1/-1;align-self:start;width:min((100svh - 2.4rem)/1.04,100vw - 24rem,46rem)}
+  .matching .table{grid-column:1;grid-row:1/-1;align-self:start;width:min((100vh - 2.4rem)/1.04,100vw - 24rem,46rem);width:min((100svh - 2.4rem)/1.04,100vw - 24rem,46rem)}
   .matching .choices{align-content:flex-start}
 }

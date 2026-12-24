@@ -1,6 +1,6 @@
 /* Little Crossword */
 .crossword header p{font-size:1.1rem}
-.grid{container-type:inline-size;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:min(100%,clamp(248px,40svh,304px));margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.grid{container-type:inline-size;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;width:min(100%,clamp(248px,40vh,304px));width:min(100%,clamp(248px,40svh,304px));margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .grid button,.grid i{aspect-ratio:1;min-width:0}
 .grid button{position:relative;padding:0;border-radius:6px;background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px #43291d59;font-family:inherit;font-weight:700;line-height:1}
 .grid b{position:absolute;inset:14% 0 0;display:grid;place-items:center;font-size:24px;font-size:8.4cqw}
@@ -28,7 +28,7 @@
 /* Tablets: a bigger grid, and sideways everything else sits beside it */
 @media (min-width:44rem) and (orientation:portrait){
   .crossword{max-width:40rem}
-  .crossword .grid{width:min(100%,46svh)}
+  .crossword .grid{width:min(100%,46vh);width:min(100%,46svh)}
   .crossword .clues,.crossword .keys{max-width:36rem}
   .keys button{height:56px;font-size:24px}
 }
@@ -36,7 +36,7 @@
   .crossword{max-width:none;display:grid;grid-template-columns:auto min(24rem,46vw);grid-template-rows:auto auto auto auto auto auto 1fr;column-gap:2rem;justify-content:center;padding-bottom:.6rem}
   .crossword>*{grid-column:2}
   .crossword .back{justify-self:start}
-  .crossword .grid{grid-column:1;grid-row:1/-1;align-self:start;width:min(100svh - 1.6rem,44vw,44rem)}
+  .crossword .grid{grid-column:1;grid-row:1/-1;align-self:start;width:min(100vh - 1.6rem,44vw,44rem);width:min(100svh - 1.6rem,44vw,44rem)}
   .crossword .clues,.crossword .keys{width:100%;max-width:none}
   .crossword .choices{align-content:flex-start}
 }
