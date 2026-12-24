@@ -550,6 +550,36 @@ test("Solitaire", { tag: "@tablet" }, async ({ page }) => {
   });
 });
 
+test("Card games on a phone", async ({ page }) => {
+  await at(page, "2026-12-24T10:00:00-05:00");
+  const buttons = async () => { const box = await button(page, "Hint").boundingBox(); return box.y + box.height; };
+  for (const [game, title] of [["solitaire", "Solitaire"], ["freecell", "FreeCell"], ["peaks", "Tri Peaks"]]) {
+    await page.goto("cards.html?game=" + game);
+    await settled(page);
+    await step(page, `${title}: Undo and Hint are on the screen from the start`, async () => {
+      expect(await buttons()).toBeLessThanOrEqual(page.viewportSize().height);
+      expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), "nothing to scroll").toBeLessThanOrEqual(0);
+    });
+    if (game === "peaks") continue;
+    await step(page, `${title}: every card in a long column can still be read`, async () => {
+      await page.evaluate((game) => { // a game with one long run of cards
+        const run = [51, 46, 43, 38, 35, 30, 27, 22, 19, 14], rest = Array.from({ length: 52 }, (_, c) => c).filter((c) => !run.includes(c));
+        const state = game === "freecell"
+          ? { homes: [0, 0, 0, 0], cells: [-1, -1, -1, -1], cols: [run, ...Array.from({ length: 7 }, (_, i) => rest.filter((_, at) => at % 7 === i))] }
+          : { homes: [0, 0, 0, 0], stock: rest.slice(6), waste: [], down: [0, 0, 0, 0, 0, 0, 0], cols: [run, ...rest.slice(0, 6).map((c) => [c])] };
+        const saved = JSON.stringify({ state, past: [state] });
+        addEventListener("pagehide", () => localStorage.setItem("cards-" + game, saved));
+      }, game);
+      await page.reload();
+      await settled(page);
+      const tops = [];
+      for (const c of [51, 46, 43, 38, 35, 30, 27, 22, 19, 14]) tops.push((await card(page, c).boundingBox()).y);
+      const number = await card(page, 51).locator("b").evaluate((b) => b.getBoundingClientRect().height);
+      for (let i = 1; i < tops.length; i++) expect(tops[i] - tops[i - 1]).toBeGreaterThan(number * .75);
+    });
+  }
+});
+
 for (const [name, width, height] of [["small", 600, 960], ["medium", 800, 1280], ["large", 900, 1440]]) {
   test.describe(() => {
     test.use({ viewport: { width, height }, deviceScaleFactor: 2, userAgent: "Mozilla/5.0 (Linux; Android 14; Tablet) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36" });
