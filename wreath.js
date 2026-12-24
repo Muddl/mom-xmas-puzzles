@@ -11,7 +11,7 @@
   var LIST = lines(game.christmas && window.WREATH_CHRISTMAS ? "WREATH_CHRISTMAS" : "WREATH");
   // Any word on a line of the lists is a real one, wherever it turns up.
   var REAL = {};
-  ["WREATH", "WREATH_CHRISTMAS", "WREATH_EXTRA"].forEach(function (name) {
+  ["WREATH", "WREATH_CHRISTMAS", "WREATH_HOLIDAYS", "WREATH_EXTRA"].forEach(function (name) {
     (window[name] || "").split(/[\s|]+/).forEach(function (w) { REAL[w] = true; });
   });
 
@@ -57,7 +57,10 @@
   }
 
   function draw() {
-    var random = game.random(1200), line = LIST[game.turn() % LIST.length].split("|"), state = game.state;
+    var random = game.random(1200), state = game.state, day = !state.round && window.holiday, line = LIST[game.turn() % LIST.length].split("|");
+    if (day && day.today) lines("WREATH_HOLIDAYS").forEach(function (own) { // name|letters|words
+      if (own.split("|")[0] === day.name) line = own.split("|").slice(1);
+    });
     words = line[1].split(" ");
     state.found = state.found.filter(function (w, i, all) { return words.indexOf(w) >= 0 && all.indexOf(w) === i; });
     state.extra = state.extra.filter(function (w, i, all) { return typeof w === "string" && all.indexOf(w) === i; });

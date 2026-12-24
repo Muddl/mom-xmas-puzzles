@@ -33,11 +33,12 @@
     fresh: function () { return { tiles: [], swaps: 0, hints: 0 }; }, draw: draw });
   var board = $("board"), answer, boxes = {}, held = null;
 
-  function five(name) {
-    return (window[name] || "").trim().split("\n").map(function (line) { return line.split("|")[0].trim(); }).filter(function (w) { return w.length === 5; });
+  function five(text) {
+    return (text || "").trim().split("\n").map(function (line) { return line.split("|")[0].trim(); }).filter(function (w) { return w.length === 5; });
   }
-  var FESTIVE = game.christmas ? five("CROSSWORD_CHRISTMAS") : [];
-  var ALL = WORDS.split(" ").concat(five("CROSSWORD"), FESTIVE).filter(function (w, i, all) { return all.indexOf(w) === i; });
+  var OWN = window.holiday && five((window.CROSSWORD_HOLIDAYS || {})[window.holiday.name]);
+  var FESTIVE = OWN && OWN.length ? OWN : game.christmas ? five(window.CROSSWORD_CHRISTMAS) : [];
+  var ALL = WORDS.split(" ").concat(five(window.CROSSWORD), FESTIVE).filter(function (w, i, all) { return all.indexOf(w) === i; });
   var CROSSES = {}; // the words that go down through three given letters
   ALL.forEach(function (w) {
     var key = w[0] + w[2] + w[4];
@@ -53,7 +54,7 @@
     return list;
   }
 
-  // Six words that cross each other, as 25 letters with four gaps. At Christmas the first is a festive one.
+  // Six words that cross each other, as 25 letters with four gaps. At Christmas and on holidays the first is a festive one.
   function sew(random) {
     var start = shuffle((FESTIVE.length ? FESTIVE : ALL).slice(), random), others = shuffle(ALL.slice(), random);
     for (var s = 0; s < start.length; s++) {
