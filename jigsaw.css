@@ -11,6 +11,7 @@
 .piece.chosen{filter:drop-shadow(0 0 3px var(--terracotta)) drop-shadow(0 0 3px var(--terracotta))}
 .finished .piece{opacity:0}
 .jigsaw .done:empty{margin:.2rem 0}
+.jigsaw .choices button{padding:.6rem min(1rem,2vw)} /* all three on one line on a phone */
 /* Choosing a picture */
 .gallery .sheet-bar::before{display:none}
 .gallery .sheet-bar .quiet{font-size:1.25rem;text-decoration:none}
@@ -20,6 +21,10 @@
 .pictures span{display:block;min-height:1.4em;margin-top:.45rem;font-size:1.05rem;font-weight:700;color:var(--sage-deep)}
 .pictures [aria-current] img{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--terracotta-deep)}
 .pictures button:active{transform:scale(.97)}
+/* Phones: a little smaller, so the installed app has room for the buttons */
+@media (max-width:36rem) and (orientation:portrait){
+  .table{max-width:max(330px,calc((100svh - 16.4rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))/1.5))}
+}
 /* Tablets: as big as fits. Sideways, jigsaw.js puts the loose pieces beside the picture. */
 @media (min-width:36rem) and (orientation:portrait){
   .jigsaw{max-width:60rem}

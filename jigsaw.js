@@ -181,6 +181,7 @@
     table.classList.toggle("finished", done);
     if (done) table.style.height = shape.H + "px";
     $("help").hidden = $("size").hidden = done;
+    $("next").textContent = done ? "Another picture" : "Pictures";
     save();
     if (done && allDone) return;
     allDone = done;

@@ -8,7 +8,7 @@ A Christmas present for my mom, who wanted something new to play beyond her usua
 a QR code in her card. It suggests a puzzle for the day, keeps about two dozen more a tap or two away, and installs
 on a phone or tablet like any other app.
 
-![Three phones showing the home page at Christmas, Solitaire, and a half-finished jigsaw](docs/phones.webp)
+![Four phones showing the home page at Christmas, a half-finished jigsaw, Flower Beds, and a finished Hidden Picture of a Christmas tree](docs/phones.webp)
 
 ## What it does
 

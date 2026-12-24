@@ -406,8 +406,10 @@ async function slide(page, from, to) {
 }
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 // The next picture along in the jigsaw's choices.
+// The button that shows the jigsaw pictures. It says "Another picture" once one is finished.
+const choosing = (page) => page.getByRole("button", { name: /^(Pictures|Another picture)$/ });
 const anotherPicture = async (page) => {
-  await button(page, "Another picture").click();
+  await choosing(page).click();
   const all = page.locator(".pictures button"), now = await all.evaluateAll((list) => list.findIndex((b) => b.getAttribute("aria-current")));
   await all.nth((now + 1) % await all.count()).click();
   await expect(all.first()).toBeHidden();
@@ -1044,7 +1046,7 @@ test.describe("Large text in the phone's settings", () => {
         });
       }
       await step(page, "The jigsaw pictures to choose from fit, two across", async () => {
-        await button(page, "Another picture").click();
+        await choosing(page).click();
         await settled(page);
         expect(await sticksOut(page)).toEqual([]);
         const [one, two] = await page.locator(".pictures img").evaluateAll((all) => all.slice(0, 2).map((i) => i.getBoundingClientRect().width));
@@ -1233,7 +1235,7 @@ test("Choosing a jigsaw picture", { tag: "@tablet" }, async ({ page }) => {
   await button(page, "Place one for me").click();
   const pictures = page.locator(".pictures button"), home = page.locator(".piece.home");
   await step(page, "Every picture can be seen before choosing, with today's first", async () => {
-    await button(page, "Another picture").click();
+    await choosing(page).click();
     await expect(page.getByRole("heading", { name: "Choose a picture" })).toBeVisible();
     await expect(pictures).toHaveCount(13);
     await expect(pictures.first()).toHaveAccessibleName("Santa flying over a snowy village, today’s, started");
@@ -1246,21 +1248,34 @@ test("Choosing a jigsaw picture", { tag: "@tablet" }, async ({ page }) => {
     await expect(home).toHaveCount(1);
   });
   await step(page, "Neither does choosing the same one", async () => {
-    await button(page, "Another picture").click();
+    await choosing(page).click();
     await pictures.first().click();
     await expect(pictures.first()).toBeHidden();
     await expect(home).toHaveCount(1);
   });
   await step(page, "Choosing another puts it on the table", async () => {
-    await button(page, "Another picture").click();
+    await choosing(page).click();
     await page.getByRole("button", { name: "A gingerbread house for Christmas" }).click();
     await expect(page.locator("#guide")).toHaveAttribute("src", /gingerbread/);
     await expect(home).toHaveCount(0);
   });
   await step(page, "And the first is still there, partly done", async () => {
-    await button(page, "Another picture").click();
+    await choosing(page).click();
     await pictures.first().click();
     await expect(home).toHaveCount(1);
+  });
+});
+
+test("The jigsaw on a phone", async ({ page }) => {
+  await at(page, "2026-12-25T10:00:00-05:00");
+  await page.setViewportSize({ width: 393, height: 760 }); // what the installed app has between the clock and the bottom edge
+  await page.goto("jigsaw.html");
+  await expect(page.locator(".piece")).toHaveCount(24);
+  await settled(page);
+  await step(page, "The picture, the pieces and the buttons all fit without scrolling", async () => {
+    const tops = await page.locator(".choices button").evaluateAll((all) => all.map((b) => b.getBoundingClientRect().top));
+    expect(new Set(tops).size, "one line of buttons").toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
   });
 });
 
