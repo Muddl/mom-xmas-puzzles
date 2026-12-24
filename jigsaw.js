@@ -262,10 +262,54 @@
     sendHome(n);
   });
   $("size").addEventListener("click", function () { count = count === 24 ? 12 : 24; open(); });
+
+  // ---- Choosing a picture, in a sheet like the menus on the home page ----
+  var gallery = document.createElement("dialog");
+  gallery.className = "gallery";
+  gallery.setAttribute("aria-labelledby", "gallery-title");
+  gallery.innerHTML = '<div class="sheet-bar"><h2 id="gallery-title">Choose a picture</h2><button class="quiet" type="button">Done</button></div>' +
+    '<div class="sheet-body"><div class="pictures"></div></div>';
+  document.body.appendChild(gallery);
+  function closeGallery() {
+    if (gallery.classList.contains("closing")) return;
+    gallery.classList.add("closing");
+    setTimeout(function () {
+      gallery.classList.remove("closing");
+      gallery.close();
+    }, document.documentElement.classList.contains("still") ? 0 : 230);
+  }
+  function choice(p) {
+    var button = document.createElement("button"), image = document.createElement("img"), words = document.createElement("span");
+    var mine = Object.keys(SIZES).map(function (n) { return games[p.name + "-" + n]; });
+    var notes = [p === todays() && "Today’s", mine.some(underway) ? "Started" : mine.some(complete) && "Finished"].filter(Boolean);
+    button.type = "button";
+    button.setAttribute("aria-label", [p.about].concat(notes.map(function (n) { return n.toLowerCase(); })).join(", "));
+    if (p === picture) button.setAttribute("aria-current", "true");
+    image.src = "jigsaw/" + p.name + ".svg";
+    image.alt = "";
+    image.width = 160;
+    image.height = 120;
+    words.textContent = notes.join(" · ");
+    button.appendChild(image);
+    button.appendChild(words);
+    button.addEventListener("click", function () {
+      closeGallery();
+      if (p === picture) return;
+      picture = p;
+      open();
+    });
+    return button;
+  }
   $("next").addEventListener("click", function () {
-    picture = choices[(choices.indexOf(picture) + 1) % choices.length];
-    open();
+    var list = gallery.querySelector(".pictures");
+    list.textContent = "";
+    [todays()].concat(choices.filter(function (p) { return p !== todays(); })).forEach(function (p) { list.appendChild(choice(p)); });
+    gallery.showModal();
+    gallery.querySelector(".sheet-body").scrollTop = 0;
   });
+  gallery.querySelector(".quiet").addEventListener("click", closeGallery);
+  gallery.addEventListener("click", function (e) { if (e.target === gallery) closeGallery(); }); // a tap beside the sheet
+  gallery.addEventListener("cancel", function (e) { e.preventDefault(); closeGallery(); }); // the Escape key
 
   open(today.done(URL_HERE));
   var width = table.clientWidth;

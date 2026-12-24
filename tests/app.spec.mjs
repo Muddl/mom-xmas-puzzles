@@ -403,6 +403,13 @@ async function slide(page, from, to) {
   await phone.detach();
 }
 const button = (page, name) => page.getByRole("button", { name, exact: true });
+// The next picture along in the jigsaw's choices.
+const anotherPicture = async (page) => {
+  await button(page, "Another picture").click();
+  const all = page.locator(".pictures button"), now = await all.evaluateAll((list) => list.findIndex((b) => b.getAttribute("aria-current")));
+  await all.nth((now + 1) % await all.count()).click();
+  await expect(all.first()).toBeHidden();
+};
 const card = (page, number) => page.locator(`[data-card="${number}"]`);
 const cardGame = (page, game) => page.evaluate((g) => JSON.parse(localStorage.getItem("cards-" + g)).state, game);
 // After a move, cards nobody needs go home one by one, and touches wait until that's done.
@@ -693,11 +700,11 @@ test("Jigsaw", { tag: "@tablet" }, async ({ page }) => {
   });
   await step(page, "Another picture, and bigger pieces", async () => {
     const first = await guide.getAttribute("src");
-    await button(page, "Another picture").click();
+    await anotherPicture(page);
     await expect(guide).not.toHaveAttribute("src", first);
     await expect(home).toHaveCount(0);
     for (let now; (now = await guide.getAttribute("src")) !== first;) { // round to the first one again
-      await button(page, "Another picture").click();
+      await anotherPicture(page);
       await expect(guide).not.toHaveAttribute("src", now);
     }
     await button(page, "Bigger pieces").click();
@@ -724,7 +731,7 @@ test("Jigsaw", { tag: "@tablet" }, async ({ page }) => {
     await expect(guide).not.toHaveAttribute("alt", /snow|Christmas/);
     for (let i = 0; i < 7; i++) {
       const now = await guide.getAttribute("src");
-      await button(page, "Another picture").click();
+      await anotherPicture(page);
       await expect(guide).not.toHaveAttribute("src", now);
       await expect(guide).not.toHaveAttribute("alt", /snow|Christmas/);
     }
@@ -1157,6 +1164,44 @@ test("A greeting for each holiday", async ({ page }) => {
   }
 });
 
+test("Choosing a jigsaw picture", { tag: "@tablet" }, async ({ page }) => {
+  await at(page, "2026-12-24T10:00:00-05:00");
+  await page.goto("jigsaw.html");
+  await expect(page.locator(".piece")).toHaveCount(24);
+  await button(page, "Place one for me").click();
+  const pictures = page.locator(".pictures button"), home = page.locator(".piece.home");
+  await step(page, "Every picture can be seen before choosing, with today's first", async () => {
+    await button(page, "Another picture").click();
+    await expect(page.getByRole("heading", { name: "Choose a picture" })).toBeVisible();
+    await expect(pictures).toHaveCount(13);
+    await expect(pictures.first()).toHaveAccessibleName("Santa flying over a snowy village, today’s, started");
+    await expect.poll(() => pictures.locator("img").evaluateAll((all) => all.every((i) => i.naturalWidth > 0))).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+  await step(page, "Done changes nothing", async () => {
+    await button(page, "Done").click();
+    await expect(pictures.first()).toBeHidden();
+    await expect(home).toHaveCount(1);
+  });
+  await step(page, "Neither does choosing the same one", async () => {
+    await button(page, "Another picture").click();
+    await pictures.first().click();
+    await expect(pictures.first()).toBeHidden();
+    await expect(home).toHaveCount(1);
+  });
+  await step(page, "Choosing another puts it on the table", async () => {
+    await button(page, "Another picture").click();
+    await page.getByRole("button", { name: "A gingerbread house for Christmas" }).click();
+    await expect(page.locator("#guide")).toHaveAttribute("src", /gingerbread/);
+    await expect(home).toHaveCount(0);
+  });
+  await step(page, "And the first is still there, partly done", async () => {
+    await button(page, "Another picture").click();
+    await pictures.first().click();
+    await expect(home).toHaveCount(1);
+  });
+});
+
 test("The jigsaw pictures", async ({ page }) => {
   for (const [season, date, fewest] of [["Christmas", "2026-12-24T10:00:00-05:00", 13], ["The rest of the year", "2027-03-03T10:00:00-05:00", 7]]) {
     await at(page, date);
@@ -1168,7 +1213,7 @@ test("The jigsaw pictures", async ({ page }) => {
         const now = await page.locator("#guide").getAttribute("src");
         if (pictures.includes(now)) break;
         pictures.push(now);
-        await button(page, "Another picture").click();
+        await anotherPicture(page);
         await expect(page.locator("#guide")).not.toHaveAttribute("src", now);
       }
       expect(pictures.length).toBeGreaterThanOrEqual(fewest);
@@ -1832,7 +1877,7 @@ test.describe("Offline", () => {
       for (let i = 0; i < 13; i++) {
         await expect(page.locator(".piece")).toHaveCount(24);
         const now = await page.locator("#guide").getAttribute("src");
-        await button(page, "Another picture").click();
+        await anotherPicture(page);
         await expect(page.locator("#guide")).not.toHaveAttribute("src", now);
       }
     });
