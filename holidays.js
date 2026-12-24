@@ -125,6 +125,14 @@ window.HOLIDAYS = [
     Object.keys(best).forEach(function (k) { found[k] = best[k]; });
     return found;
   };
+  // What there is to decorate on a day, for decorate.html: its scene in decorate-scenes.js, its name, and its picture in the menu.
+  window.craftOn = function (d) {
+    var holiday = window.holidayOn(d), look = holiday && holiday.look;
+    if (window.isChristmasSeason(d)) return { scene: "tree", name: "Trim the Tree", picture: "tree" };
+    if (look === "easter") return { scene: "egg", name: "Decorate an Egg", picture: "egg" };
+    if (look === "halloween") return { scene: "pumpkin", name: "Carve a Pumpkin", picture: "pumpkin" };
+    return { scene: "cake", name: "Decorate a Cake", picture: "cake" };
+  };
   // The hunt in Hide and Seek on a day, or null. Christmas Eve and Christmas Day have candy canes.
   window.huntOn = function (d) {
     var christmas = window.isChristmasSeason(d), holiday = window.holidayOn(d);

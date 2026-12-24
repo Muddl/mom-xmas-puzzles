@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" class="waiting">
+<head>
+<meta charset="utf-8">
+<!-- Only files from this site may load or run here. GitHub Pages can't send this as a header. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Something to Decorate</title>
+<meta name="description" content="A tree to trim, a cake to dress up, and an egg or a pumpkin when the day comes. Make it your own, and send the picture.">
+<meta property="og:site_name" content="Puzzle Nook">
+<meta property="og:title" content="Something to Decorate">
+<meta property="og:description" content="A tree to trim, a cake to dress up, and an egg or a pumpkin when the day comes. Make it your own, and send the picture.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://puzzles.wkaiser.com/decorate.html">
+<meta property="og:image" content="https://puzzles.wkaiser.com/icons/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A rainbow over green hills, with puzzle pieces, letters and cards">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6EAD7">
+<meta name="color-scheme" content="light">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/tab-everyday.png">
+<script src="dark.js"></script>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="decorate.css">
+</head>
+<body>
+<main class="search decorate">
+  <a class="back" href="./">‹ All puzzles</a>
+  <header>
+    <h1 id="title">Something to Decorate</h1>
+  </header>
+  <div id="board" class="canvas" role="group" aria-label="Your picture"><div id="picture"></div></div>
+  <div id="colors" class="colors" role="group" aria-label="Colors"></div>
+  <div class="row">
+    <div id="say" class="say" role="status"></div>
+    <div id="tools" class="sizes" role="group" aria-label="Change the one you chose" hidden>
+      <button id="smaller" type="button">Smaller</button>
+      <button id="bigger" type="button">Bigger</button>
+      <button id="turn" type="button">Turn</button>
+      <button id="off" type="button">Take off</button>
+    </div>
+  </div>
+  <div id="tray" class="tray" role="group" aria-label="Things to put on"></div>
+  <div class="choices tools">
+    <button id="again" class="quiet" type="button">Start again</button>
+    <button id="change" class="quiet" type="button" hidden>Change something</button>
+    <button id="finish" class="quiet all-done" type="button">All done</button>
+  </div>
+</main>
+<script src="puzzles.js"></script>
+<script src="holidays.js"></script>
+<script src="look.js"></script>
+<script src="daily.js"></script>
+<script src="seek-things.js"></script>
+<script src="decorate-scenes.js"></script>
+<script src="decorate.js"></script>
+</body>
+</html>

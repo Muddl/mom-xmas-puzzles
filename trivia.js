@@ -21,8 +21,19 @@
     }
     return list;
   }
+  // On a holiday, the day's own questions. The extra ones are from the usual list.
+  function special() {
+    var today = !festive && !game.state.round && window.holidayOn && window.holidayOn(new Date()), sets = window.TRIVIA_HOLIDAYS;
+    return today && today.today && sets && sets[today.name] ? { name: today.title || today.name, list: sets[today.name].trim().split("\n").map(function (line) { return line.split("|"); }) } : null;
+  }
   // Each day takes the next seven, so nothing is asked again until all of them have been.
   function choose() {
+    var own = special();
+    document.title = document.querySelector("h1").textContent = (own ? own.name + " " : "") + NAME;
+    if (own) {
+      var mix = game.random(1000);
+      return shuffle(own.list, mix).map(function (line) { return { line: line, order: shuffle([1, 2, 3, 4], mix) }; });
+    }
     var sets = Math.floor(ALL.length / MANY), turn = game.turn(), order = shuffle(ALL.map(function (q, i) { return i; }), window.daily.from(Math.floor(turn / sets) + 40));
     var random = game.random(1000 + (festive ? 50 : 0));
     return order.slice(turn % sets * MANY, (turn % sets + 1) * MANY).map(function (i) {

@@ -540,3 +540,135 @@ Which stitch goes with “knit” in most knitting patterns?|Purl|Chain|Cross|Sa
 What do you call a plant that comes back year after year?|A perennial|An annual|A biennial|A seedling
 Which of these flowers grows from a bulb?|The daffodil|The sunflower|The marigold|The zinnia
 `;
+
+// On a holiday, Trivia asks its own seven: exactly seven for each, under its name in holidays.js.
+window.TRIVIA_HOLIDAYS = {
+"New Year’s Eve": `
+In which year did the ball first drop in Times Square?|1907|1857|1933|1954
+What do people in Spain eat at midnight, one for each chime?|Twelve grapes|Twelve olives|Twelve almonds|Twelve cherries
+What do people in Scotland call New Year’s Eve?|Hogmanay|Burns Night|Beltane|Michaelmas
+What does “auld lang syne” mean?|Old times past|Good luck to all|Midnight bells|A long journey
+Which of these cities reaches midnight first?|Auckland|Tokyo|London|New York
+Which drink has a cork that pops at midnight?|Champagne|Eggnog|Cider|Cocoa
+How long does the ball in Times Square take to come down?|One minute|Ten seconds|Five minutes|Half an hour`,
+"New Year’s Day": `
+January is named after which Roman god?|Janus|Mars|Jupiter|Neptune
+In which California city is the Rose Parade held?|Pasadena|San Diego|Sacramento|Oakland
+What covers the floats in the Rose Parade?|Flowers and plants|Balloons|Ribbons|Paper lanterns
+In the South, which peas are eaten for luck on New Year’s Day?|Black-eyed peas|Snow peas|Split peas|Sweet peas
+What is a promise to do better in the new year called?|A resolution|A revolution|A retreat|A reunion
+What is January’s birthstone?|Garnet|Ruby|Opal|Topaz
+How many weeks are there in a year, or very nearly?|52|48|50|60`,
+"Martin Luther King Jr. Day": `
+In which city was Dr. King born?|Atlanta|Memphis|Birmingham|Chicago
+Where did Dr. King give his “I Have a Dream” speech?|The Lincoln Memorial|The White House|The Capitol|Independence Hall
+In which year did he give that speech?|1963|1953|1958|1973
+Which Nobel Prize did Dr. King win?|The Peace Prize|Literature|Medicine|Economics
+What was Dr. King’s job, like his father’s?|A minister|A lawyer|A doctor|A farmer
+Which president signed Martin Luther King Jr. Day into law?|Ronald Reagan|Jimmy Carter|Lyndon Johnson|Bill Clinton
+What did people in Montgomery stop riding for a year to end segregation?|The buses|The trains|The ferries|The streetcars`,
+"Valentine’s Day": `
+Cupid is the son of which Roman goddess?|Venus|Juno|Diana|Minerva
+What does Cupid carry?|A bow and arrows|A harp|A lantern|A silver key
+Which of Shakespeare’s couples fell in love in Verona?|Romeo and Juliet|Antony and Cleopatra|Hamlet and Ophelia|Othello and Desdemona
+What are the little candies with messages on them called?|Conversation hearts|Love drops|Sweet notes|Cupid’s buttons
+Which Colorado town stamps and sends on thousands of valentines a year?|Loveland|Boulder|Aspen|Durango
+The Taj Mahal was built in memory of whom?|An emperor’s wife|A great general|A poet|A princess’s horse
+Who wrote “How do I love thee? Let me count the ways”?|Elizabeth Barrett Browning|Emily Dickinson|Louisa May Alcott|Jane Austen`,
+"Presidents’ Day": `
+Which president was the first to live in the White House?|John Adams|George Washington|Thomas Jefferson|James Madison
+Whose birthday did the holiday begin as?|George Washington’s|Abraham Lincoln’s|Thomas Jefferson’s|John Adams’s
+Which president was married in the White House?|Grover Cleveland|Woodrow Wilson|John Tyler|Theodore Roosevelt
+Which president was once a Hollywood actor?|Ronald Reagan|Gerald Ford|John F. Kennedy|Richard Nixon
+What is the president’s official airplane called?|Air Force One|Marine One|Eagle One|Liberty One
+What shape is the president’s famous office?|Oval|Square|Round|Eight-sided
+Who was president when people first walked on the moon?|Richard Nixon|John F. Kennedy|Lyndon Johnson|Jimmy Carter`,
+"St. Patrick’s Day": `
+Which American city dyes its river green?|Chicago|Boston|New York|Savannah
+How many leaves does a shamrock have?|Three|Four|Five|Six
+In the legend, what did St. Patrick drive out of Ireland?|Snakes|Wolves|Dragons|Rats
+Which instrument is a symbol of Ireland?|The harp|The fiddle|The flute|The bagpipes
+In the old stories, what do leprechauns make?|Shoes|Hats|Cheese|Clocks
+What is supposed to come from kissing the Blarney Stone?|A way with words|A pot of gold|Good health|A long life
+Which is the longest river in Ireland?|The Shannon|The Thames|The Severn|The Tweed`,
+"Easter": `
+Which Australian animal brings eggs there, in place of a bunny?|The bilby|The koala|The wombat|The platypus
+Who made jeweled eggs for the Russian royal family?|Fabergé|Tiffany|Cartier|Rolex
+What shape were the first marshmallow Peeps?|Chicks|Bunnies|Eggs|Lambs
+Whose garden does Peter Rabbit sneak into?|Mr. McGregor’s|Mr. Tod’s|Mrs. Tittlemouse’s|Farmer Brown’s
+Where do children roll eggs on the president’s lawn?|The White House|Mount Vernon|Monticello|Camp David
+Which day marks the start of Lent?|Ash Wednesday|Palm Sunday|Good Friday|Easter Monday
+What is on top of a hot cross bun?|A cross|A cherry|A star|A walnut`,
+"Mother’s Day": `
+Who began Mother’s Day in the United States?|Anna Jarvis|Clara Barton|Betsy Ross|Abigail Adams
+Which flower did she choose for the day?|The white carnation|The red rose|The pink tulip|The yellow daisy
+Which president made Mother’s Day official, in 1914?|Woodrow Wilson|William Taft|Theodore Roosevelt|Calvin Coolidge
+What do the girls in “Little Women” call their mother?|Marmee|Mama|Nana|Mother dear
+What is a mother sheep called?|A ewe|A doe|A sow|A mare
+Which mother carries her baby in a pouch?|A koala|A panda|A sloth|A raccoon
+Who is Simba’s mother in “The Lion King”?|Sarabi|Nala|Shenzi|Kiara`,
+"Memorial Day": `
+What was Memorial Day first called?|Decoration Day|Armistice Day|Flag Day|Heroes’ Day
+On which day is Memorial Day?|The last Monday in May|The first Monday in May|May 30, always|The first Sunday in June
+On Memorial Day, until when does the flag fly at half-staff?|Noon|Nine in the morning|Three o’clock|Sunset
+Which flower is worn to remember those who died in war?|The poppy|The lily|The violet|The daisy
+Which cemetery has the Tomb of the Unknown Soldier?|Arlington|Gettysburg|Oakland|Mount Auburn
+Which bugle call is played at military funerals?|Taps|Reveille|First Call|Assembly
+Decoration Day began in the years after which war?|The Civil War|The Revolution|The First World War|The War of 1812`,
+"Juneteenth": `
+In which state did Juneteenth begin?|Texas|Georgia|Virginia|Alabama
+In which city was freedom announced on June 19, 1865?|Galveston|Houston|Dallas|Austin
+Which two words make the name Juneteenth?|June and nineteenth|June and tenth|July and teenth|June and thirteenth
+In which year did it become a national holiday?|2021|1965|1983|2001
+What color are the traditional food and drinks?|Red|Green|Yellow|Blue
+What is in the middle of the Juneteenth flag?|A star|A bell|A torch|An eagle
+Which president signed the Emancipation Proclamation?|Abraham Lincoln|Ulysses S. Grant|Andrew Johnson|James Buchanan`,
+"Father’s Day": `
+In which state was Father’s Day celebrated in 1910?|Washington|Ohio|Texas|Maine
+Which president made Father’s Day a national holiday, in 1972?|Richard Nixon|Lyndon Johnson|Gerald Ford|Jimmy Carter
+Who is Scout’s father in “To Kill a Mockingbird”?|Atticus Finch|Boo Radley|Bob Ewell|Jay Gatsby
+Who was Opie’s father on TV?|Andy Taylor|Ward Cleaver|Howard Cunningham|Mike Brady
+Which bird father keeps the egg warm on his feet all winter?|The emperor penguin|The ostrich|The bald eagle|The flamingo
+Who is Luke Skywalker’s father?|Darth Vader|Obi-Wan Kenobi|Han Solo|Yoda
+What does Father Time carry, besides an hourglass?|A scythe|A lantern|A trumpet|An umbrella`,
+"Fourth of July": `
+Who wrote most of the Declaration of Independence?|Thomas Jefferson|George Washington|Paul Revere|Alexander Hamilton
+In which city was the Declaration signed?|Philadelphia|Boston|New York|Washington
+What do the stripes on the American flag stand for?|The first colonies|The rivers|The presidents|The oceans
+Who wrote the words of “The Star-Spangled Banner”?|Francis Scott Key|John Philip Sousa|Irving Berlin|Thomas Paine
+Which bell is famous for its crack?|The Liberty Bell|Big Ben|The Freedom Bell|The Bow Bell
+Which two presidents both died on July 4, 1826?|Adams and Jefferson|Washington and Adams|Madison and Monroe|Jefferson and Madison
+Which signer of the Declaration is known for his large signature?|John Hancock|Benjamin Franklin|Samuel Adams|John Adams`,
+"Labor Day": `
+In which city did workers march in the first Labor Day parade, in 1882?|New York|Chicago|Detroit|Pittsburgh
+On which day is Labor Day?|The first Monday in September|The last Monday in August|September 1, always|The first Friday in September
+Which president made Labor Day a national holiday, in 1894?|Grover Cleveland|William McKinley|Benjamin Harrison|Chester Arthur
+In many other countries, when is the workers’ holiday?|May 1|March 1|July 1|October 1
+What do you call a person who puts shoes on horses?|A farrier|A cobbler|A tanner|A saddler
+What was Rosie’s job on the famous wartime poster and song?|Riveter|Nurse|Baker|Pilot
+Who sings “Heigh-Ho” on the way home from the mine?|The Seven Dwarfs|The Lost Boys|The Munchkins|The Three Little Pigs`,
+"Halloween": `
+Before pumpkins, what did people in Ireland carve?|Turnips|Apples|Potatoes|Cabbages
+What was candy corn first called?|Chicken Feed|Witches’ Teeth|Harvest Drops|Pumpkin Seeds
+Which magician died on Halloween in 1926?|Harry Houdini|Harry Blackstone|David Copperfield|Merlin
+Where does the Headless Horseman ride?|Sleepy Hollow|Salem|Transylvania|Gettysburg
+Who waits all night for the Great Pumpkin?|Linus|Charlie Brown|Snoopy|Schroeder
+Who wrote “Dracula”?|Bram Stoker|Mary Shelley|Edgar Allan Poe|Henry James
+What is the fear of spiders called?|Arachnophobia|Claustrophobia|Acrophobia|Hydrophobia`,
+"Veterans Day": `
+What was Veterans Day first called?|Armistice Day|Decoration Day|Victory Day|Flag Day
+On November 11, 1918, at what hour did the fighting stop?|Eleven in the morning|Noon|Midnight|Six in the evening
+Which war ended on that day?|The First World War|The Civil War|The Second World War|The Korean War
+Which is the oldest branch of the United States military?|The Army|The Air Force|The Coast Guard|The Space Force
+Whose motto is “Semper Fidelis,” always faithful?|The Marines|The Navy|The Air Force|The Coast Guard
+Which branch sings “Anchors Aweigh”?|The Navy|The Army|The Marines|The Air Force
+What is the day called in Canada?|Remembrance Day|Memorial Day|Victoria Day|Canada Day`,
+"Thanksgiving": `
+On which rock are the Pilgrims said to have landed?|Plymouth Rock|Pilgrim Rock|Pulpit Rock|Castle Rock
+Which people shared the harvest feast of 1621 with the Pilgrims?|The Wampanoag|The Cherokee|The Navajo|The Sioux
+How many days did that feast last?|Three|One|Seven|Ten
+Which president called for a national Thanksgiving in 1863?|Abraham Lincoln|Ulysses S. Grant|James Monroe|Andrew Jackson
+In which month is Thanksgiving in Canada?|October|September|November|December
+In which city is Macy’s Thanksgiving Day Parade?|New York|Chicago|Philadelphia|Boston
+What is a baby turkey called?|A poult|A gosling|A cygnet|A squab`
+};

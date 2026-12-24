@@ -59,9 +59,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .garden-tile b{display:inline;margin-right:.4rem}
 .bed{display:flex;justify-content:center;align-items:flex-end;width:100%;height:4.2rem;margin-bottom:.4rem;border-bottom:.35rem solid var(--sage);border-radius:0 0 .3rem .3rem}
 .bed i{flex:0 1 2.8rem;height:100%}
-.flower{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 100%;animation:grow .6s cubic-bezier(.2,.9,.3,1.2) backwards}
+.flower{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 100%;animation:sprout .6s cubic-bezier(.2,.9,.3,1.2) backwards}
 .flower .stem{fill:var(--sage);stroke:var(--sage);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-@keyframes grow{from{transform:scale(.2);opacity:0}}
+@keyframes sprout{from{transform:scale(.2);opacity:0}}
 .month{display:flex;align-items:center;justify-content:space-between;min-height:48px}
 .month h3{flex:1;text-align:center;font-size:1.3rem}
 .month button{width:48px;height:48px;border-radius:50%;background:var(--tile);font-size:1.7rem;line-height:1}
@@ -151,7 +151,11 @@ button.finish.got{border-color:transparent}
 /* What's new */
 .news h3{margin:1.2rem 0 .1rem;font-size:1.1rem;color:var(--sage-deep)}
 .news h3:first-child{margin-top:.2rem}
-.news .how li{position:relative;animation-delay:0s}
+.news .how li{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.1rem 1rem;animation-delay:0s}
+.news .how li>span:first-child{grid-row:1/3;align-self:start}
+.news .how li>span:nth-child(2){display:contents}
+.news .how li>span:nth-child(2)>span{grid-area:2/2/auto/-1}
+@container (max-width:15rem){.news .how li>.pill{grid-area:3/2/auto/-1;justify-self:start}}
 .unseen::before{content:"";order:1;width:.6rem;height:.6rem;margin-left:.5rem;border-radius:50%;background:var(--terracotta)}
 .toggle{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;width:100%;min-height:56px;margin-top:1.1rem;padding:.6rem .9rem;border-radius:1rem;background:var(--tile);text-align:left;font-weight:700}
 .toggle span{flex:1 1 auto} /* very large words put the switch below */

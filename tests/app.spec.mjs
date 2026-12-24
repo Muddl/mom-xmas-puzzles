@@ -1,6 +1,6 @@
 // What the app does, not how it looks, so design changes shouldn't break these.
-import { readFileSync } from "node:fs";
-import { test, expect, step, follow, serveFolder, OURS, PAGES, TABLETOP, nameOf } from "./helpers.mjs";
+import { readFileSync, readdirSync } from "node:fs";
+import { test, expect, step, follow, serveFolder, OURS, PAGES, DAILY, TABLETOP, nameOf } from "./helpers.mjs";
 
 const today = (page) => page.locator("#today h3");
 const tile = (page, title) => page.locator(`[data-menu="${title}"]`);
@@ -2661,6 +2661,7 @@ test("Hide and Seek @tablet", { tag: "@android" }, async ({ page }) => {
 });
 
 test("Holidays have hunts of their own", async ({ page }) => {
+  const pictures = new Set();
   for (const [day, name, what] of [["2027-02-14", "Heart Hunt", "hearts"], ["2027-03-17", "Shamrock Hunt", "shamrocks"], ["2027-03-28", "Egg Hunt", "eggs"], ["2027-05-09", "Bouquet Hunt", "bouquets"],
     ["2027-06-20", "Necktie Hunt", "neckties"], ["2027-07-04", "Star Hunt", "stars"], ["2027-10-31", "Ghost Hunt", "ghosts"], ["2027-11-25", "Pie Hunt", "slices of pie"]]) {
     await step(page, `${name}, on ${day}`, async () => {
@@ -2668,6 +2669,7 @@ test("Holidays have hunts of their own", async ({ page }) => {
       await page.goto("./");
       await expect(today(page)).toHaveText(name);
       await expect(page.locator("#today")).toContainText(`Ten ${what} are hiding`);
+      pictures.add(await page.locator("#today .picture").innerHTML()); // of what's hiding
       await follow(page, page.locator("#today").getByRole("link", { name: "Play " + name }));
       await expect(page.locator("h1")).toHaveText(name);
       await expect(spotted(page)).toHaveCount(10);
@@ -2683,6 +2685,7 @@ test("Holidays have hunts of their own", async ({ page }) => {
     await expect(page.locator("#how")).toContainText(`Ten ${what} are hiding`);
     await expect(spotted(page)).toHaveCount(10);
   });
+  expect(pictures.size).toBe(8);
   await step(page, "Finding all ten fills the row", async () => {
     for (let n = 1; n <= 10; n++) {
       await page.locator("#board button:not(.found)").first().click();
@@ -2715,6 +2718,125 @@ test("Everything in Hide and Seek can be seen and tapped, all year", async ({ pa
     expect(found.closest).toBeGreaterThan(.11);
     expect(found.hidden).toBe(0);
   }
+});
+
+// ---- Trim the Tree, and other things to decorate ----
+const hung = (page) => page.locator("#board > button"), tray = (page) => page.locator("#tray button");
+const middleOf = async (thing) => { const b = await thing.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+test("Trim the Tree @tablet", { tag: "@android" }, async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.canShare = () => true;
+    navigator.share = (what) => { window.shared = what; return Promise.resolve(); };
+  });
+  await at(page, "2026-12-24T10:00:00-05:00");
+  await page.goto("./");
+  await tile(page, "Christmas").click();
+  await follow(page, sheet(page).getByRole("link", { name: "Play Trim the Tree" }));
+  await step(page, "Tapping hangs things on the tree, each in its own place", async () => {
+    await expect(tray(page)).toHaveCount(12);
+    await expect(page.locator("#say")).toContainText("Tap something to hang it");
+    for (const name of ["Gold star", "Red ball", "Bell"]) await button(page, "Add: " + name).click();
+    await expect(hung(page)).toHaveCount(3);
+    const [a, b, c] = await Promise.all([0, 1, 2].map((i) => middleOf(hung(page).nth(i))));
+    expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeGreaterThan(20);
+    expect(Math.hypot(c[0] - b[0], c[1] - b[1])).toBeGreaterThan(20);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+  });
+  await step(page, "One can be bigger, turned, or taken off", async () => {
+    const before = (await hung(page).nth(2).boundingBox()).width;
+    await button(page, "Bigger").click();
+    expect((await hung(page).nth(2).boundingBox()).width).toBeGreaterThan(before * 1.1);
+    await button(page, "Turn").click();
+    await expect(hung(page).nth(2).locator("svg")).toHaveCSS("transform", /matrix\(0\.9/);
+    await button(page, "Take off").click();
+    await expect(hung(page)).toHaveCount(2);
+    await expect(button(page, "Bigger")).toBeHidden();
+  });
+  await step(page, "The color of the lights can change", async () => {
+    const lights = () => page.locator("#picture").innerHTML(), before = await lights();
+    await button(page, "Red lights").click();
+    expect(await lights()).not.toBe(before);
+    await expect(button(page, "Red lights")).toHaveAttribute("aria-pressed", "true");
+  });
+  await step(page, "It's just as she left it, even tomorrow", async () => {
+    await at(page, "2026-12-25T09:00:00-05:00");
+    await page.goto("decorate.html");
+    await expect(hung(page)).toHaveCount(2);
+    await expect(button(page, "Red lights")).toHaveAttribute("aria-pressed", "true");
+  });
+  await step(page, "All done lights it up, and the picture can be sent", async () => {
+    await button(page, "All done").click();
+    await expect(page.locator(".note-done strong")).toHaveText("What a beautiful tree! Merry Christmas, Amy.");
+    await expect(page.locator("#board.lit .shine").first()).toBeAttached();
+    const send = button(page, "Send the picture");
+    await expect(async () => {
+      await send.click();
+      expect(await page.evaluate(() => !!window.shared)).toBe(true);
+    }).toPass();
+    const sent = await page.evaluate(async () => {
+      const [file] = window.shared.files, picture = await createImageBitmap(file), c = document.createElement("canvas").getContext("2d");
+      c.drawImage(picture, -540, -300); // the green near the top of the tree
+      const [r, g, b] = c.getImageData(0, 0, 1, 1).data;
+      return { name: file.name, type: file.type, size: [picture.width, picture.height], green: g > r && g > b, text: window.shared.text };
+    });
+    expect(sent).toMatchObject({ name: "trim-the-tree.png", type: "image/png", size: [1200, 1200], green: true });
+    expect(sent.text).toMatch(/^Look at my Christmas tree! 🎄\nhttps?:.+\/decorate\.html$/u);
+  });
+  await step(page, "She can change something, or start again and think better of it", async () => {
+    await button(page, "Change something").click();
+    await button(page, "Add: Candy cane").click();
+    await expect(hung(page)).toHaveCount(3);
+    await button(page, "Start again").click();
+    await expect(hung(page)).toHaveCount(0);
+    await button(page, "Put it all back").click();
+    await expect(hung(page)).toHaveCount(3);
+  });
+});
+
+test("Things to decorate can be slid into place, and off again @tablet", async ({ page }) => {
+  await page.goto("decorate.html");
+  const slide = async (from, to) => { await page.mouse.move(...from); await page.mouse.down(); await page.mouse.move((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, { steps: 4 }); await page.mouse.move(...to, { steps: 4 }); await page.mouse.up(); };
+  const [x, y] = await middleOf(page.locator("#board"));
+  await step(page, "Straight from the tray to where it goes", async () => {
+    await slide(await middleOf(tray(page).nth(1)), [x + 30, y + 20]);
+    await expect(hung(page)).toHaveCount(1);
+    await settled(page);
+    const [a, b] = await middleOf(hung(page).first());
+    expect(Math.hypot(a - x - 30, b - y - 20)).toBeLessThan(6);
+  });
+  await step(page, "From one place to another", async () => {
+    await slide([x + 30, y + 20], [x - 40, y - 50]);
+    const [a, b] = await middleOf(hung(page).first());
+    expect(Math.hypot(a - x + 40, b - y + 50)).toBeLessThan(6);
+  });
+  await step(page, "With the arrow keys", async () => {
+    const [a] = await middleOf(hung(page).first());
+    await hung(page).first().focus();
+    for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
+    expect((await middleOf(hung(page).first()))[0]).toBeGreaterThan(a + 10);
+  });
+  await step(page, "And off the side, to take it away", async () => {
+    const box = await page.locator("#board").boundingBox();
+    await slide(await middleOf(hung(page).first()), box.x + box.width + 40 < page.viewportSize().width ? [box.x + box.width + 40, y] : [x, box.y + box.height + 40]);
+    await expect(hung(page)).toHaveCount(0);
+  });
+});
+
+test("There's something to decorate for each time of year", async ({ page }) => {
+  for (const [day, group, name, first] of [["2027-02-02", "Just for fun", "Decorate a Cake", "Icing swirl"], ["2027-03-27", "Just for fun", "Decorate an Egg", "Pink flower"], ["2027-07-04", "Just for fun", "Decorate a Cake", "Fireworks"],
+    ["2027-10-31", "Just for fun", "Carve a Pumpkin", "Triangle eye"], ["2027-12-05", "Christmas", "Trim the Tree", "Gold star"]]) await step(page, `${name}, on ${day}`, async () => {
+    await at(page, day + "T10:00:00-05:00");
+    await page.goto("./");
+    await tile(page, group).click();
+    await follow(page, sheet(page).getByRole("link", { name: "Play " + name }));
+    await expect(page.locator("h1")).toHaveText(name);
+    await expect(tray(page).first()).toHaveAttribute("aria-label", "Add: " + first);
+    for (let i = 0; i < 12; i++) await tray(page).nth(i).click(); // every one has a drawing, and lands on the picture
+    await expect(hung(page)).toHaveCount(12);
+    expect(await hung(page).evaluateAll((all) => all.filter((b) => !b.querySelector("svg > *")).length)).toBe(0);
+    await button(page, "All done").click();
+    await expect(page.locator(".note-done")).toBeVisible();
+  });
 });
 
 // ---- Untangle ----
@@ -2977,7 +3099,7 @@ test("Trivia", { tag: "@tablet" }, async ({ page }) => {
 test("The longest trivia questions fit on a small tablet held sideways", async ({ page }) => {
   await page.setViewportSize({ width: 960, height: 600 });
   await page.goto("trivia.html");
-  for (const [question, ...answers] of ["TRIVIA", "TRIVIA_MORE", "TRIVIA_CHRISTMAS", "TRIVIA_CHRISTMAS_MORE"].flatMap(questionsIn).sort((a, b) => b[0].length - a[0].length).slice(0, 6)) {
+  for (const [question, ...answers] of ["TRIVIA", "TRIVIA_MORE", "TRIVIA_CHRISTMAS", "TRIVIA_CHRISTMAS_MORE"].flatMap(questionsIn).concat(Object.values(ownOf("trivia-questions.js", "TRIVIA_HOLIDAYS")).flatMap((set) => set.trim().split("\n").map((line) => line.split("|")))).sort((a, b) => b[0].length - a[0].length).slice(0, 6)) {
     await page.evaluate(([question, answers]) => {
       document.getElementById("question").textContent = question;
       document.querySelectorAll("#answers button").forEach((b, i) => { b.textContent = answers[i]; });
@@ -3016,6 +3138,61 @@ test("The newer questions and places wait until after Christmas Day, so nobody's
     await page.goto(address);
     expect(newer.has(await page.locator("#question").textContent()), `${address} on ${day}`).toBe(false);
   }
+});
+
+// Seven questions and a saying for every holiday, asked on the day only.
+const ownOf = (file, name) => { const window = {}; new Function("window", readFileSync(new URL("../" + file, import.meta.url), "utf8"))(window); return window[name]; };
+test("Every holiday has trivia and a secret saying of its own", async ({ page }) => {
+  test.slow();
+  const questions = ownOf("trivia-questions.js", "TRIVIA_HOLIDAYS"), sayings = ownOf("sayings.js", "SAYINGS_HOLIDAYS");
+  await step(page, "Each has seven good questions, none of them asked anywhere else", () => {
+    const all = Object.values(questions).flatMap((set) => set.trim().split("\n").map((line) => line.split("|")));
+    for (const [name, set] of Object.entries(questions)) expect(set.trim().split("\n"), name).toHaveLength(7);
+    expect(all.filter((line) => line.length !== 5 || new Set(line).size !== 5 || line.some((part) => part !== part.trim() || !part))).toEqual([]);
+    const everything = [...all, ...["TRIVIA", "TRIVIA_MORE", "TRIVIA_CHRISTMAS", "TRIVIA_CHRISTMAS_MORE"].flatMap(questionsIn)].map(([question]) => question);
+    expect(new Set(everything).size).toBe(everything.length);
+  });
+  await page.goto("trivia.html");
+  const days = await page.evaluate(() => window.HOLIDAYS.map((h) => {
+    for (let d = new Date(2026, 11, 26, 12); ; d.setDate(d.getDate() + 1)) {
+      const on = window.holidayOn(d);
+      if (on && on.today && on.name === h.name) return [h.name, h.title || h.name, d.getTime()];
+    }
+  }));
+  expect(days.map(([name]) => name).sort()).toEqual(Object.keys(questions).sort());
+  expect(Object.keys(sayings).sort()).toEqual(Object.keys(questions).sort());
+  for (const [name, title, day] of days) await step(page, name, async () => {
+    await at(page, day);
+    await page.goto("trivia.html");
+    await expect(page.locator("h1")).toHaveText(title + " Trivia");
+    const mine = questions[name].trim().split("\n").map((line) => line.split("|")[0]), asked = [];
+    for (let i = 0; i < 7; i++) {
+      asked.push(await page.locator("#question").textContent());
+      await page.locator("#answers button").first().evaluate((b) => b.click());
+      await page.locator("#on").evaluate((b) => b.click());
+    }
+    expect(asked.sort()).toEqual(mine.sort());
+    await page.goto("saying.html");
+    await expect(page.locator("#meaning")).toHaveText(sayings[name].split("|")[1]);
+    await expect(page.locator("#board .word")).toHaveCount(sayings[name].split("|")[0].split(" ").length);
+    expect(sayings[name].split("|")[0]).toMatch(/^[A-Za-z’,.!;: -]+[.!]$/);
+    expect(await page.locator("#keys").evaluate((b) => b.getBoundingClientRect().bottom - innerHeight)).toBeLessThanOrEqual(0);
+  });
+  await step(page, "An extra round, and the day before, are from the usual list", async () => {
+    await page.goto("trivia.html");
+    await button(page, "New questions").click();
+    await expect(page.locator("h1")).toHaveText("Trivia");
+    await at(page, days.find(([name]) => name === "Halloween")[2] - 864e5);
+    await page.goto("trivia.html");
+    await expect(page.locator("h1")).toHaveText("Trivia");
+  });
+});
+
+test("No two movements in the styles share a name", () => { // the later one would quietly win
+  const names = (file) => [...readFileSync(new URL("../" + file, import.meta.url), "utf8").matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]);
+  const shared = names("styles.css");
+  expect(shared.filter((name, i) => shared.indexOf(name) !== i)).toEqual([]);
+  for (const file of readdirSync(new URL("..", import.meta.url)).filter((f) => f.endsWith(".css") && f !== "styles.css")) expect(names(file).filter((name) => shared.includes(name)), file).toEqual([]);
 });
 
 test("Every word in the crossword is ready to use", async ({ page }) => {
@@ -3194,7 +3371,7 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
     await at(page, "2026-12-26T21:00:00-05:00");
     await at(brother, "2026-12-26T09:00:00-08:00");
     const first = {};
-    for (const address of PAGES) {
+    for (const address of DAILY) {
       await step(page, `${address}: the same on a phone and a computer, all day`, async () => {
         first[address] = await dealt(page, address);
         expect(await dealt(brother, address)).toBe(first[address]);
@@ -3208,7 +3385,7 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
     });
     await other.close();
     await at(page, "2026-12-27T09:00:00-05:00");
-    for (const address of PAGES) await step(page, `${address}: a different one tomorrow`, async () =>
+    for (const address of DAILY) await step(page, `${address}: a different one tomorrow`, async () =>
       expect(await dealt(page, address)).not.toBe(first[address]));
   });
 
@@ -3817,7 +3994,7 @@ test("The page of pieces", async ({ page }) => {
 // Whatever is saved on the device, a page has to open: nobody would know how to clear it.
 test("Every page opens even when what it saved is damaged", async ({ page }) => {
   test.slow();
-  const keys = ["favorites", "added", "finished", "garden", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "mystery", "untangle", "seek"];
+  const keys = ["favorites", "added", "finished", "garden", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "mystery", "untangle", "seek", "decorate"];
   const pages = { "": "#today a", ...OURS };
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

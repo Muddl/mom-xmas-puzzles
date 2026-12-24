@@ -144,3 +144,23 @@ While shepherds watched their flocks by night.|From the carol of the same name.
 Christmas comes but once a year.|So make the most of it.
 Ring out, wild bells, to the wild sky.|From a poem by Tennyson, 1850.
 `;
+
+// On a holiday, the day has its own, under its name in holidays.js.
+window.SAYINGS_HOLIDAYS = {
+"New Year’s Eve": "Ring out the old, ring in the new.|From a poem by Tennyson, 1850.",
+"New Year’s Day": "We’ll take a cup of kindness yet, for auld lang syne.|From the song by Robert Burns. It means for old times’ sake.",
+"Martin Luther King Jr. Day": "Free at last! Free at last!|From an old spiritual that Dr. King quoted to end his best-known speech.",
+"Valentine’s Day": "The course of true love never did run smooth.|From “A Midsummer Night’s Dream,” by Shakespeare.",
+"Presidents’ Day": "With malice toward none, with charity for all.|From a speech by Abraham Lincoln, 1865.",
+"St. Patrick’s Day": "May the road rise up to meet you.|From an old Irish blessing.",
+"Easter": "One a penny, two a penny, hot cross buns!|From an old street cry and nursery rhyme.",
+"Mother’s Day": "The hand that rocks the cradle is the hand that rules the world.|From a poem by William Ross Wallace, 1865.",
+"Memorial Day": "How sleep the brave, who sink to rest by all their country’s wishes blest!|From a poem by William Collins, 1746.",
+"Juneteenth": "Lift every voice and sing, till earth and heaven ring.|From a song by James Weldon Johnson, 1900.",
+"Father’s Day": "It is a wise father that knows his own child.|From “The Merchant of Venice,” by Shakespeare.",
+"Fourth of July": "We hold these truths to be self-evident, that all men are created equal.|From the Declaration of Independence, 1776.",
+"Labor Day": "It’s all in a day’s work.|What people say when a hard job is just part of the job.",
+"Halloween": "Double, double toil and trouble; fire burn, and cauldron bubble.|From “Macbeth,” by Shakespeare.",
+"Veterans Day": "The land of the free and the home of the brave.|From “The Star-Spangled Banner,” 1814.",
+"Thanksgiving": "Over the river and through the wood, to grandfather’s house we go.|From a poem by Lydia Maria Child, 1844."
+};
