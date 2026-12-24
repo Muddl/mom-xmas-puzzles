@@ -1,5 +1,5 @@
 // What the app does, not how it looks, so design changes shouldn't break these.
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { test, expect, step, follow, serveFolder, OURS, PAGES, TABLETOP, nameOf } from "./helpers.mjs";
 
 const today = (page) => page.locator("#today h3");
@@ -2977,7 +2977,7 @@ test("Trivia", { tag: "@tablet" }, async ({ page }) => {
 test("The longest trivia questions fit on a small tablet held sideways", async ({ page }) => {
   await page.setViewportSize({ width: 960, height: 600 });
   await page.goto("trivia.html");
-  for (const [question, ...answers] of ["TRIVIA", "TRIVIA_MORE", "TRIVIA_CHRISTMAS", "TRIVIA_CHRISTMAS_MORE"].flatMap(questionsIn).sort((a, b) => b[0].length - a[0].length).slice(0, 6)) {
+  for (const [question, ...answers] of ["TRIVIA", "TRIVIA_MORE", "TRIVIA_CHRISTMAS", "TRIVIA_CHRISTMAS_MORE"].flatMap(questionsIn).concat(Object.values(ownOf("trivia-questions.js", "TRIVIA_HOLIDAYS")).flatMap((set) => set.trim().split("\n").map((line) => line.split("|")))).sort((a, b) => b[0].length - a[0].length).slice(0, 6)) {
     await page.evaluate(([question, answers]) => {
       document.getElementById("question").textContent = question;
       document.querySelectorAll("#answers button").forEach((b, i) => { b.textContent = answers[i]; });
@@ -3016,6 +3016,61 @@ test("The newer questions and places wait until after Christmas Day, so nobody's
     await page.goto(address);
     expect(newer.has(await page.locator("#question").textContent()), `${address} on ${day}`).toBe(false);
   }
+});
+
+// Seven questions and a saying for every holiday, asked on the day only.
+const ownOf = (file, name) => { const window = {}; new Function("window", readFileSync(new URL("../" + file, import.meta.url), "utf8"))(window); return window[name]; };
+test("Every holiday has trivia and a secret saying of its own", async ({ page }) => {
+  test.slow();
+  const questions = ownOf("trivia-questions.js", "TRIVIA_HOLIDAYS"), sayings = ownOf("sayings.js", "SAYINGS_HOLIDAYS");
+  await step(page, "Each has seven good questions, none of them asked anywhere else", () => {
+    const all = Object.values(questions).flatMap((set) => set.trim().split("\n").map((line) => line.split("|")));
+    for (const [name, set] of Object.entries(questions)) expect(set.trim().split("\n"), name).toHaveLength(7);
+    expect(all.filter((line) => line.length !== 5 || new Set(line).size !== 5 || line.some((part) => part !== part.trim() || !part))).toEqual([]);
+    const everything = [...all, ...["TRIVIA", "TRIVIA_MORE", "TRIVIA_CHRISTMAS", "TRIVIA_CHRISTMAS_MORE"].flatMap(questionsIn)].map(([question]) => question);
+    expect(new Set(everything).size).toBe(everything.length);
+  });
+  await page.goto("trivia.html");
+  const days = await page.evaluate(() => window.HOLIDAYS.map((h) => {
+    for (let d = new Date(2026, 11, 26, 12); ; d.setDate(d.getDate() + 1)) {
+      const on = window.holidayOn(d);
+      if (on && on.today && on.name === h.name) return [h.name, h.title || h.name, d.getTime()];
+    }
+  }));
+  expect(days.map(([name]) => name).sort()).toEqual(Object.keys(questions).sort());
+  expect(Object.keys(sayings).sort()).toEqual(Object.keys(questions).sort());
+  for (const [name, title, day] of days) await step(page, name, async () => {
+    await at(page, day);
+    await page.goto("trivia.html");
+    await expect(page.locator("h1")).toHaveText(title + " Trivia");
+    const mine = questions[name].trim().split("\n").map((line) => line.split("|")[0]), asked = [];
+    for (let i = 0; i < 7; i++) {
+      asked.push(await page.locator("#question").textContent());
+      await page.locator("#answers button").first().evaluate((b) => b.click());
+      await page.locator("#on").evaluate((b) => b.click());
+    }
+    expect(asked.sort()).toEqual(mine.sort());
+    await page.goto("saying.html");
+    await expect(page.locator("#meaning")).toHaveText(sayings[name].split("|")[1]);
+    await expect(page.locator("#board .word")).toHaveCount(sayings[name].split("|")[0].split(" ").length);
+    expect(sayings[name].split("|")[0]).toMatch(/^[A-Za-z’,.!;: -]+[.!]$/);
+    expect(await page.locator("#keys").evaluate((b) => b.getBoundingClientRect().bottom - innerHeight)).toBeLessThanOrEqual(0);
+  });
+  await step(page, "An extra round, and the day before, are from the usual list", async () => {
+    await page.goto("trivia.html");
+    await button(page, "New questions").click();
+    await expect(page.locator("h1")).toHaveText("Trivia");
+    await at(page, days.find(([name]) => name === "Halloween")[2] - 864e5);
+    await page.goto("trivia.html");
+    await expect(page.locator("h1")).toHaveText("Trivia");
+  });
+});
+
+test("No two movements in the styles share a name", () => { // the later one would quietly win
+  const names = (file) => [...readFileSync(new URL("../" + file, import.meta.url), "utf8").matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]);
+  const shared = names("styles.css");
+  expect(shared.filter((name, i) => shared.indexOf(name) !== i)).toEqual([]);
+  for (const file of readdirSync(new URL("..", import.meta.url)).filter((f) => f.endsWith(".css") && f !== "styles.css")) expect(names(file).filter((name) => shared.includes(name)), file).toEqual([]);
 });
 
 test("Every word in the crossword is ready to use", async ({ page }) => {

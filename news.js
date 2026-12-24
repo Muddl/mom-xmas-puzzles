@@ -6,7 +6,7 @@ window.NEWS = [
     { picture: "beds", title: "Your garden", words: "Finish any puzzle and a flower grows on the home page. Each month has its own." },
     { picture: "heart", title: "Easier to tap and read", words: "Real buttons in every game, shorter menus, and a tidy list at the bottom of the home page." },
     { picture: "moon", title: "Dark colors", words: "Easier on the eyes at night. Pick Dark in Options, or let it follow your phone." },
-    { picture: "calendar", title: "Holidays all year", words: "Valentine’s Day, Halloween, Thanksgiving and more each bring their own colors, drawings and puzzles." },
+    { picture: "calendar", title: "Holidays all year", words: "Valentine’s Day, Halloween, Thanksgiving and more each bring their own colors, drawings, puzzles and trivia." },
     { picture: "jigsaw", title: "Six new jigsaws", words: "The beach, a steam train, frogs on a pond, a flower shop, a kitchen full of pies, and a kitten in the knitting.", url: "jigsaw.html" },
     { picture: "question", title: "More trivia and places", words: "Hundreds of new questions, and new places to pin, join in the day after Christmas." },
     { picture: "tangle", title: "Untangle", words: "Slide things around until no strings cross.", url: "untangle.html" },

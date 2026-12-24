@@ -42,10 +42,10 @@ a server.
 | `hidden-pictures.html`, `hidden-pictures.css`, `hidden-pictures.js` | Hidden Pictures. The pictures are drawn in letters at the top of the script, and a test checks each can be worked out from its numbers |
 | `tiles.html`, `tiles.css`, `tiles.js` | Matching Tiles, like mahjong solitaire. Each picture is on exactly two tiles, and that is why nobody can get stuck |
 | `crossword.html`, `crossword.css`, `crossword.js`, `crossword-words.js` | Little Crossword. The words and clues are in their own file, and a new grid is filled from them each day |
-| `trivia.html`, `trivia.css`, `trivia.js`, `trivia-questions.js` | Trivia, seven questions a day. `?set=christmas` asks the Christmas ones. The questions are in their own file. The `_MORE` lists there and in `places-map.js` join in from December 26, 2026, so nothing changed on Christmas Eve |
+| `trivia.html`, `trivia.css`, `trivia.js`, `trivia-questions.js` | Trivia, seven questions a day. `?set=christmas` asks the Christmas ones. The questions are in their own file. The `_MORE` lists there and in `places-map.js` join in from December 26, 2026, so nothing changed on Christmas Eve. On a holiday it asks that day's own seven, from `TRIVIA_HOLIDAYS` |
 | `quilt.html`, `quilt.css`, `quilt.js` | Word Quilt. Six crossing words with their letters mixed up, made from a word list each day |
 | `wreath.html`, `wreath.css`, `wreath.js`, `wreath-words.js` | Word Wreath. Words hidden in six letters. The sets are in their own file, with the other real words that count as extras |
-| `saying.html`, `saying.css`, `saying.js`, `sayings.js` | Secret Saying, a number code. The sayings are proverbs, or lines from carols and stories old enough to be in the public domain. Check the wording of a new one at a source |
+| `saying.html`, `saying.css`, `saying.js`, `sayings.js` | Secret Saying, a number code. The sayings are proverbs, or lines from carols and stories old enough to be in the public domain. Check the wording of a new one at a source. Each holiday has its own, in `SAYINGS_HOLIDAYS` |
 | `places.html`, `places.css`, `places.js`, `places-map.js` | Pin the Place, six places a day on a map. The places, both maps and the sums that turn latitude and longitude into a spot are in `places-map.js` |
 | `sudoku.html`, `sudoku.css`, `sudoku.js` | Sudoku, in three levels (`?level=medium`, `?level=hard`). Each is made by taking numbers away for as long as it can still be worked out without guessing, and the same steps give the hints |
 | `mystery.html`, `mystery.css`, `mystery.js` | Cozy Mystery, a who-did-it with four people, places and things. Each can be worked out one clue at a time, and the same steps give the hints |
@@ -81,7 +81,7 @@ a server.
 
 - `holidays.js` lists each one with its date, how many days early the look begins, its colors, drawings and words. Dates that
   move, like Easter, are worked out, so there's nothing to update. `window.holiday` is today's, or null.
-- Each has a look in `styles.css` (`on-halloween` and so on), a drawing under the rainbow, a word search on the day, often a hunt in Hide and Seek, and its
+- Each has a look in `styles.css` (`on-halloween` and so on), a drawing under the rainbow, a word search on the day, seven trivia questions and a secret saying, often a hunt in Hide and Seek, and its
   own pieces in Matching Tiles. Some also have a jigsaw, a hidden picture, a case in Cozy Mystery, or
   something of their own to grow in Flower Beds and Untangle. `pieces.html` can put on any of the looks.
 - Days of remembrance are quieter: the page names the day under the greeting, and the petals stay.

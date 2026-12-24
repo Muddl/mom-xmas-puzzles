@@ -19,8 +19,13 @@
     return list;
   }
 
+  // On a holiday, the day's own.
+  function special() {
+    var today = !game.state.round && window.holidayOn && window.holidayOn(new Date());
+    return today && today.today && window.SAYINGS_HOLIDAYS ? window.SAYINGS_HOLIDAYS[today.name] : "";
+  }
   function draw() {
-    var random = game.random(1300), line = LIST[game.turn() % LIST.length].split("|"), saying = line[0].toUpperCase();
+    var random = game.random(1300), line = (special() || LIST[game.turn() % LIST.length]).split("|"), saying = line[0].toUpperCase();
     var code = shuffle("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""), random), seen = {};
     answer = {}; // number to letter, for the letters in this saying
     order = [];  // its numbers, as they come up
