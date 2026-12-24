@@ -7,7 +7,7 @@ var FILES = ["./", "styles.css", "app.js", "news.js", "puzzles.js", "pictures.js
   "jigsaw/village.svg", "jigsaw/fireside.svg", "jigsaw/cardinals.svg", "jigsaw/garden.svg", "jigsaw/teatime.svg", "jigsaw/sea.svg",
   "jigsaw/balloons.svg", "jigsaw/fox.svg", "jigsaw/lighthouse.svg", "jigsaw/desert.svg", "jigsaw/cottage.svg", "jigsaw/owls.svg", "jigsaw/farm.svg",
   "jigsaw/beach.svg", "jigsaw/knitting.svg", "jigsaw/train.svg", "jigsaw/pond.svg", "jigsaw/bakery.svg", "jigsaw/flowershop.svg",
-  "jigsaw/valentine.svg", "jigsaw/easter.svg", "jigsaw/fireworks.svg", "jigsaw/halloween.svg", "jigsaw/thanksgiving.svg",
+  "jigsaw/newyear.svg", "jigsaw/shamrock.svg", "jigsaw/mother.svg", "jigsaw/valentine.svg", "jigsaw/easter.svg", "jigsaw/fireworks.svg", "jigsaw/halloween.svg", "jigsaw/thanksgiving.svg",
   "move.html", "move.css", "move.js", "saves.js", "qr.js",
   "pieces.html", "pieces.css", "pieces.js", "manifest.webmanifest",
   "fonts/Caprasimo-400.woff2", "fonts/AlegreyaSans-400.woff2", "fonts/AlegreyaSans-500.woff2",
