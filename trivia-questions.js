@@ -203,7 +203,7 @@ How many years are in a score, as in “four score and seven”?|Twenty|Ten|Twel
 Who gave the Gettysburg Address?|Abraham Lincoln|George Washington|Ulysses S. Grant|Theodore Roosevelt
 Which toy bear was named after a president?|The teddy bear|Paddington|Smokey Bear|Yogi Bear
 Which president was a peanut farmer?|Jimmy Carter|Gerald Ford|Harry Truman|Lyndon Johnson
-Which four presidents are on Mount Rushmore? Washington, Jefferson, Lincoln and…|Theodore Roosevelt|Franklin Roosevelt|John Adams|Ulysses S. Grant
+Which president is on Mount Rushmore with Washington, Jefferson and Lincoln?|Theodore Roosevelt|Franklin Roosevelt|John Adams|Ulysses S. Grant
 In which state is Mount Rushmore?|South Dakota|Wyoming|Montana|Colorado
 In which state is the Grand Canyon?|Arizona|Utah|Nevada|New Mexico
 What was the first national park in the United States?|Yellowstone|Yosemite|Grand Canyon|Great Smoky Mountains
