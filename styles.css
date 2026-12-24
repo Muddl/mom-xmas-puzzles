@@ -99,6 +99,7 @@ dialog.closing::backdrop{opacity:0;transition:opacity .24s}
 .sheet-body ul{list-style:none;padding:0}
 .sheet-body li.puzzle{position:relative;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:.25rem .2rem;padding:.8rem 0;border-top:1.5px solid var(--line)}
 .sheet-body li.puzzle:first-child{border-top:0}
+.away{margin:1rem 0 0;padding-top:.9rem;border-top:1.5px solid var(--line);font-size:1.1rem;color:var(--sage-deep)}
 .name{display:block;font-weight:700;font-size:1.3rem;line-height:1.15;overflow-wrap:anywhere}
 .puzzle .meta{display:block;margin:0;font-size:1.02rem;line-height:1.25}
 .puzzle .picture{margin-right:.6rem}
@@ -354,7 +355,7 @@ html[class*="on-"] body{background:radial-gradient(34rem 30rem at 50% 15rem,var(
 .search{padding-top:calc(env(safe-area-inset-top) + .4rem)}
 .search header{margin:.2rem 0 .9rem}
 .search h1{font-size:min(1.8rem,8vw)}
-.search header p{margin-top:.3rem;text-wrap:balance;color:var(--soft)}
+.search header p{margin-top:.3rem;font-size:1.1rem;text-wrap:balance;color:var(--soft)}
 .letters{container-type:inline-size;position:relative;display:grid;grid-template-columns:repeat(8,1fr);padding:.4rem;border-radius:1.2rem;background:var(--paper);touch-action:none;user-select:none;-webkit-user-select:none}
 .letters svg{position:absolute;inset:.4rem;width:calc(100% - .8rem);height:calc(100% - .8rem);pointer-events:none}
 .letters svg line{stroke-linecap:round;stroke-width:.78;stroke:var(--ochre);opacity:.55}

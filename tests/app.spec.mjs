@@ -63,9 +63,9 @@ test("Today's puzzle", async ({ page }) => {
     await page.reload();
     await expect(today(page)).not.toHaveText(first);
   });
-  await step(page, "“Show me a different one” goes through them all", async () => {
+  await step(page, "“Show me a different one” goes through all of ours, and only ours", async () => {
     const wanted = await page.evaluate(() =>
-      window.APP.puzzles.filter((p) => p.daily !== false && p.christmas !== false).map((p) => p.name).sort());
+      window.APP.puzzles.filter((p) => p.daily !== false && p.christmas !== false && !p.url.startsWith("http")).map((p) => p.name).sort());
     const seen = [];
     for (let i = 0; i < wanted.length; i++) {
       seen.push(await today(page).textContent());
@@ -99,7 +99,7 @@ test("Menus", { tag: "@tablet" }, async ({ page }) => {
   await tile(page, "Pictures and places").click();
   await step(page, "So does pulling it down", async () => {
     await page.waitForTimeout(450); // let it finish sliding up
-    const title = await sheet(page).getByRole("heading").boundingBox();
+    const title = await sheet(page).getByRole("heading").first().boundingBox();
     await page.mouse.move(title.x + 20, title.y + 10);
     await page.mouse.down();
     await page.mouse.move(title.x + 20, title.y + 200, { steps: 10 });
@@ -118,17 +118,20 @@ test("Opening a puzzle", { tag: "@tablet" }, async ({ page }) => {
   await at(page, "2027-01-05T09:00:00-05:00");
   await page.goto("./");
   const puzzles = await page.evaluate(() => window.APP.puzzles.filter((p) => p.christmas !== false)); // January 5 is still Christmas here
-  const outside = page.locator("#today .site");
-  while (!(await outside.count())) await page.getByRole("button", { name: "Show me a different one" }).click(); // the day's may be one of ours
-  await step(page, "The Play button opens the puzzle it's under", async () => {
+  await step(page, "The day's Play button opens the puzzle it's under", async () => {
     const name = await today(page).textContent();
-    const play = page.getByRole("link", { name: "Play " + name, exact: true });
-    await expect(play).toHaveJSProperty("href", new URL(puzzles.find((p) => p.name === name).url, page.url()).href);
+    await expect(page.locator("#today .play")).toHaveJSProperty("href", new URL(puzzles.find((p) => p.name === name).url, page.url()).href);
+  });
+  await step(page, "One on another website opens in a new tab", async () => {
+    const game = puzzles.find((p) => p.url.startsWith("http"));
+    await tile(page, game.group).click();
+    const play = sheet(page).getByRole("link", { name: "Play " + game.name, exact: true });
     // Open a stand-in page: a new tab can start loading before the test can intercept it.
     await play.evaluate((a) => { a.href = "about:blank"; });
     const newTab = page.waitForEvent("popup");
     await play.click();
     await (await newTab).close();
+    await done(page);
   });
   for (const group of new Set(puzzles.map((p) => p.group))) {
     await step(page, `${group}: every puzzle has a picture and the right link`, async () => {
@@ -223,10 +226,32 @@ test("Asking for a puzzle", async ({ page }) => {
   });
 });
 
+test("Menus have our own games first, then the ones on other websites", async ({ page }) => {
+  await page.goto("./");
+  const menus = await page.evaluate(() => [...document.querySelectorAll("[data-menu]")].map((b) => b.dataset.menu).filter((name) => window.APP.puzzles.some((p) => p.group === name)));
+  for (const name of menus) await step(page, name, async () => {
+    await tile(page, name).click();
+    const away = await sheet(page).locator(".puzzle").evaluateAll((all) => all.map((row) => !!row.querySelector(".site")));
+    expect(away).toEqual([...away].sort((a, b) => a - b));
+    await expect(sheet(page).getByRole("heading", { name: "On other websites" })).toHaveCount(away.includes(true) && away.includes(false) ? 1 : 0);
+    await page.keyboard.press("Escape");
+    await expect(sheet(page)).toBeHidden();
+  });
+});
+
+test("The clues stay in sight on a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 560 });
+  await page.goto("mystery.html");
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect(page.locator("#clues button").last()).toBeInViewport({ ratio: 1 });
+  await page.locator("#board button").last().click(); // the clues never cover what's being tapped
+  await expect(page.locator("#board button").last()).toHaveAttribute("aria-label", /no|not|✕/i);
+});
+
 test("A different kind of puzzle each day", async ({ page }) => {
   await at(page, "2027-04-01T10:00:00-05:00"); // a stretch with no special days or holidays
   await page.goto("./");
-  const daily = await page.evaluate(() => window.APP.puzzles.filter((p) => p.daily !== false && !p.christmas).map((p) => [p.name, p.group]));
+  const daily = await page.evaluate(() => window.APP.puzzles.filter((p) => p.daily !== false && !p.christmas && !p.url.startsWith("http")).map((p) => [p.name, p.group]));
   const picks = [];
   await step(page, "All the way round the list, and on to the start again", async () => {
     for (let day = 1; day <= daily.length + 1; day++) {
@@ -235,7 +260,7 @@ test("A different kind of puzzle each day", async ({ page }) => {
       picks.push(await today(page).textContent());
     }
   });
-  await step(page, "Every daily puzzle gets its turn", () => expect(new Set(picks)).toEqual(new Set(daily.map(([name]) => name))));
+  await step(page, "Every daily puzzle of ours gets its turn, and no other website does", () => expect(new Set(picks)).toEqual(new Set(daily.map(([name]) => name))));
   await step(page, "It's never the same kind two days running", () => {
     const kinds = picks.map((pick) => daily.find(([name]) => name === pick)[1]);
     expect(kinds.filter((kind, i) => kind === kinds[i - 1])).toEqual([]);

@@ -1,5 +1,4 @@
 /* Word Quilt */
-.word-quilt header p{font-size:1.1rem}
 .word-quilt header .green{color:var(--sage-deep)}
 .word-quilt header .gold{color:var(--gold)}
 .quilt{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:min(100%,22rem);margin:0 auto;padding:9px;border-radius:1.2rem;background:var(--button);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}

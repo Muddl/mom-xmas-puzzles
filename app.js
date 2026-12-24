@@ -138,11 +138,12 @@
     order = rotation();
   }
 
+  // The day's pick is always one of our own games, so it opens with one tap and has no ads. The rest are in the menus.
   // Spread each group evenly through the list, starting at different points, so the kind of puzzle changes from day to day.
   function rotation() {
     var mixed = [];
     groups.forEach(function (g, n) {
-      var pile = puzzles.filter(function (p) { return p.group === g && p.daily !== false; });
+      var pile = puzzles.filter(function (p) { return p.group === g && p.daily !== false && !website(p); });
       pile.forEach(function (p, i) { mixed.push({ puzzle: p, place: (i + (n + .5) / groups.length) / pile.length }); });
     });
     mixed.sort(function (a, b) { return a.place - b.place; });
@@ -172,6 +173,7 @@
     var days = app.specialDays || {}, special = days[monthDay(d)] || days[weekdayOfMonth(d)];
     var holiday = window.holidayOn && window.holidayOn(d);
     if (!special && holiday && holiday.today) special = window.isChristmasSeason(d) ? "Christmas Word Search" : holiday.hunt ? "Hide and Seek" : "Word Search";
+    if (special) puzzles.forEach(function (p) { if (p.name === special && order.indexOf(p) < 0) order.push(p); }); // named in specialDays
     for (var i = 0; i < order.length; i++) if (order[i].name === special) return i;
     return dayNumber(d) % order.length;
   }
@@ -327,6 +329,16 @@
     items.forEach(function (p) { list.appendChild(row(p)); });
     return list;
   }
+  // Our own first, then the ones on other websites under a heading.
+  function sorted(items) {
+    var out = [], away = items.filter(website), ours = items.filter(function (p) { return !website(p); });
+    if (ours.length) out.push(rows(ours));
+    if (away.length) {
+      if (ours.length) out.push(el("h3", "away", "On other websites"));
+      out.push(rows(away));
+    }
+    return out;
+  }
   // Other websites can't open without a signal, but everything of ours can.
   function showOffline() {
     openSheet("No internet right now", [el("p", "hint", "That one is on another website, so it has to wait. These play right here:"),
@@ -343,7 +355,7 @@
     b.appendChild(window.drawPicture(picture));
     b.appendChild(words);
     b.addEventListener("click", function () {
-      openSheet(title, items.length ? [rows(items)] : [el("p", "hint", emptyNote)]);
+      openSheet(title, items.length ? sorted(items) : [el("p", "hint", emptyNote)]);
     });
     return b;
   }
