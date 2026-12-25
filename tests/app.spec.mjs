@@ -6229,6 +6229,13 @@ test("A word search hint says which word it is", async ({ page }) => {
     for (const cell of await page.locator("#letters .nudge").evaluateAll((all) => all.map((b) => b.dataset.cell))) await page.locator(`#letters [data-cell="${cell}"]`).click();
     await expect(line).toHaveText("Today’s word search, the same for everyone");
   });
+  await step(page, "A screen reader isn't told the same line again with every word", async () => {
+    await page.evaluate(() => { window.said = 0; new MutationObserver(() => window.said++).observe(document.getElementById("day"), { childList: true, characterData: true, subtree: true }); });
+    const letters = await page.locator("#letters button").allTextContents(), next = await page.locator("#words li:not(.got)").first().textContent(), cells = findWord(letters, next)[0];
+    for (const cell of [cells[0], cells.at(-1)]) await page.locator(`#letters [data-cell="${cell}"]`).click();
+    await expect(page.locator("#words .got")).toHaveCount(2);
+    expect(await page.evaluate(() => window.said)).toBe(0);
+  });
 });
 
 test("Trivia fits a tablet held sideways, whatever bars the browser shows", async ({ page }) => {
