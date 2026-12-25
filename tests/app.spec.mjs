@@ -1284,6 +1284,20 @@ test("Scorpion is never one of today's three", async ({ page }) => {
   });
 });
 
+test("A day's card game stays the same when its rules are tidied up", async ({ page }) => {
+  // The last column on four days: Solitaire, Scorpion, and Solitaire turning three. If these change, people who haven't updated yet get a different game.
+  await page.goto("cards.html?game=scorpion");
+  for (const [day, ...columns] of [
+    [20812, "34 14 43 2 17 50 6", "36 12 20 30 23 0 50", "3 47 20 14 38 51 28"],
+    [20813, "41 18 27 38 39 29 4", "28 18 10 0 13 24 27", "11 10 14 13 49 27 30"],
+    [20900, "33 48 30 25 41 35 9", "27 45 2 41 8 13 24", "39 40 44 34 42 25 26"],
+    [21177, "0 24 15 4 40 18", "42 20 32 11 33 9 7", "40 46 13 35 30 36 49"]
+  ]) expect(await page.evaluate((day) => {
+    const { klondike, scorpion } = window.CARD_RULES, from = (n) => window.daily.from(day * 1000 + n);
+    return [klondike.newDeal(from(600)), scorpion.newDeal(from(603)), klondike.newDeal(from(610), true)].map((s) => s.cols[6].join(" "));
+  }, day), `day ${day}`).toEqual(columns);
+});
+
 test("Scorpion says when there are no more moves", async ({ page }) => {
   // Hearts and spades are home. Once the last three are dealt, no card can go anywhere.
   const run = (from, to, suit) => Array.from({ length: from - to + 1 }, (_, i) => (from - i) * 4 + suit);

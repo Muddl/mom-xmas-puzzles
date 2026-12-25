@@ -6,13 +6,29 @@ window.CARD_RULES = (function () {
   function rank(card) { return card >> 2; }
   function suit(card) { return card & 3; }
   function isRed(card) { return suit(card) === 1 || suit(card) === 2; }
-  // The solvers do this thousands of times before a game appears, so it copies the lists itself instead of going by way of JSON.
-  function copy(it) {
-    if (Array.isArray(it)) return typeof it[0] === "number" ? it.slice() : it.map(copy);
-    if (!it || typeof it !== "object") return it;
-    var next = {};
-    for (var name in it) next[name] = copy(it[name]);
+  // Working out a deal copies the game thousands of times, so it has to be quick. The columns themselves are shared with the
+  // old game: put a new one in cols, and never change one in place.
+  function copy(state) {
+    var next = Object.assign({}, state);
+    for (var name in next) if (typeof next[name] === "object") next[name] = next[name].slice();
     return next;
+  }
+  // Takes the cards from a place in a column onwards off it, and returns them.
+  function take(state, from) {
+    var col = state.cols[from.col];
+    state.cols[from.col] = col.slice(0, from.at);
+    return col.slice(from.at);
+  }
+  // The columns as one short string: for each card, the one it lies on, or how many are face down if it's the first in its column.
+  // It's the same whatever order the columns are in, since that makes no difference to the game.
+  function columnsKey(s) {
+    var under = new Array(52);
+    for (var i = 0; i < 52; i++) under[i] = 99; // not in a column
+    for (var c = 0; c < s.cols.length; c++) {
+      var col = s.cols[c];
+      for (var at = 0; at < col.length; at++) under[col[at]] = at ? col[at - 1] : 60 + s.down[c];
+    }
+    return String.fromCharCode.apply(null, under);
   }
   function shuffled(random) {
     var deck = [];
@@ -62,13 +78,13 @@ window.CARD_RULES = (function () {
       return col.slice(from.at);
     },
     can: function (s, from, to) {
-      var first = from.cell !== undefined ? s.cells[from.cell] : s.cols[from.col][from.at], onto = to.col === undefined ? [] : s.cols[to.col];
-      if (onto.length && first >= 0 && !freecell.fits(first, onto[onto.length - 1])) return false; // most don't, and this is the quickest to see
       var cards = freecell.lift(s, from);
       if (!cards || !cards.length) return false;
       if (to.home) return cards.length === 1 && s.homes[suit(cards[0])] === rank(cards[0]);
       if (to.cell !== undefined) return cards.length === 1 && s.cells[to.cell] < 0;
       if (to.col === from.col) return false;
+      var target = s.cols[to.col];
+      if (target.length && !freecell.fits(cards[0], target[target.length - 1])) return false;
       var spaces = s.cells.filter(function (c) { return c < 0; }).length;
       var empty = s.cols.filter(function (c, i) { return !c.length && i !== to.col; }).length;
       return cards.length <= (spaces + 1) * Math.pow(2, empty);
@@ -76,7 +92,7 @@ window.CARD_RULES = (function () {
     move: function (s, from, to) {
       var next = copy(s), cards;
       if (from.cell !== undefined) { cards = [next.cells[from.cell]]; next.cells[from.cell] = -1; }
-      else cards = next.cols[from.col].splice(from.at);
+      else cards = take(next, from);
       if (to.home) next.homes[suit(cards[0])]++;
       else if (to.cell !== undefined) next.cells[to.cell] = cards[0];
       else next.cols[to.col] = next.cols[to.col].concat(cards);
@@ -146,11 +162,6 @@ window.CARD_RULES = (function () {
   freecell.solve = function (start, tries) { return search(freecell, start, tries); };
 
   // ---- Solitaire (Klondike), turning one card at a time or three, as many times round as she likes ----
-  function turnOver(s) {
-    if (s.stock.length) for (var i = 0; i < (s.three ? 3 : 1) && s.stock.length; i++) s.waste.push(s.stock.pop());
-    else { s.stock = s.waste.reverse(); s.waste = []; }
-    return s;
-  }
   var klondike = {
     deal: function (random, three) {
       var deck = shuffled(random), s = { homes: [0, 0, 0, 0], cols: [], down: [0, 1, 2, 3, 4, 5, 6], waste: [] };
@@ -174,17 +185,16 @@ window.CARD_RULES = (function () {
       return from.at < s.down[from.col] ? null : s.cols[from.col].slice(from.at);
     },
     can: function (s, from, to) {
-      var talon = from.talon !== undefined, col = talon ? null : s.cols[from.col];
-      if (!talon && (from.at < s.down[from.col] || from.at >= col.length)) return false;
-      var card = talon ? from.talon : col[from.at];
-      if (to.home) return (talon || from.at === col.length - 1) && s.homes[suit(card)] === rank(card);
+      var cards = klondike.lift(s, from);
+      if (!cards || !cards.length) return false;
+      if (to.home) return cards.length === 1 && s.homes[suit(cards[0])] === rank(cards[0]);
       if (to.col === from.col) return false;
       var target = s.cols[to.col];
-      return target.length ? freecell.fits(card, target[target.length - 1]) : rank(card) === 12;
+      return target.length ? freecell.fits(cards[0], target[target.length - 1]) : rank(cards[0]) === 12;
     },
     move: function (s, from, to) {
       var next = copy(s), cards;
-      for (var i = 0; i < (from.turns || 0); i++) turnOver(next);
+      for (var i = 0; i < (from.turns || 0); i++) next = klondike.draw(next);
       if (from.talon !== undefined) {
         cards = [from.talon];
         [next.waste, next.stock].forEach(function (pile) {
@@ -192,7 +202,7 @@ window.CARD_RULES = (function () {
           if (at >= 0) pile.splice(at, 1);
         });
       } else {
-        cards = next.cols[from.col].splice(from.at);
+        cards = take(next, from);
         turnUp(next, from.col);
       }
       if (to.home) next.homes[suit(cards[0])]++;
@@ -200,7 +210,12 @@ window.CARD_RULES = (function () {
       return next;
     },
     // Turn over the next card (or three), or pick the whole pile up again when there are none left.
-    draw: function (s) { return turnOver(copy(s)); },
+    draw: function (s) {
+      var next = copy(s);
+      if (next.stock.length) for (var i = 0; i < (next.three ? 3 : 1) && next.stock.length; i++) next.waste.push(next.stock.pop());
+      else { next.stock = next.waste.reverse(); next.waste = []; }
+      return next;
+    },
     // Send up a card that nothing could still need. Returns null when there isn't one.
     tidy: function (s) {
       for (var i = 0; i < 7; i++) {
@@ -213,12 +228,11 @@ window.CARD_RULES = (function () {
     // Turning one at a time, that's all of them. Turning three, the ones in between have to wait.
     reach: function (s) {
       var list = [], seen = {}, rounds = 0;
-      s = { waste: s.waste.slice(), stock: s.stock.slice(), three: s.three };
       for (var turns = 0; rounds < 3; turns++) {
         var card = s.waste[s.waste.length - 1];
         if (card !== undefined && !seen[card]) { seen[card] = true; list.push({ talon: card, turns: turns }); }
         if (!s.stock.length) rounds++;
-        turnOver(s);
+        s = klondike.draw(s);
       }
       return list;
     },
@@ -254,15 +268,17 @@ window.CARD_RULES = (function () {
     distance: function (s) {
       var score = (s.stock.length + s.waste.length) * 2;
       s.homes.forEach(function (h) { score += (13 - h) * 3; });
-      s.cols.forEach(function (col, c) {
-        score += s.down[c] * 7;
-        for (var i = 0; i < s.down[c]; i++) for (var j = i + 1; j < col.length; j++) // a low card buried by higher ones of its suit
-          if (suit(col[i]) === suit(col[j]) && col[i] < col[j]) { score += 2; break; }
-      });
+      for (var c = 0; c < 7; c++) score += klondike.score(s.cols[c], s.down[c]);
+      return score;
+    },
+    score: function (col, down) {
+      var score = down * 7;
+      for (var i = 0; i < down; i++) for (var j = i + 1; j < col.length; j++) // a low card buried by higher ones of its suit
+        if (suit(col[i]) === suit(col[j]) && col[i] < col[j]) { score += 2; break; }
       return score;
     },
     pile: function (s) { return s.three ? s.waste.join() + "/" + s.stock.join() : s.waste.concat(s.stock).sort().join(); }, // turning three, the order matters
-    key: function (s) { return klondike.pile(s) + "|" + s.cols.map(function (c, i) { return s.down[i] + ":" + c.join(); }).sort().join("/"); }
+    key: function (s) { return klondike.pile(s) + "|" + columnsKey(s); }
   };
   klondike.solve = function (start, tries) { return search(klondike, start, tries); };
 
@@ -294,9 +310,9 @@ window.CARD_RULES = (function () {
     },
     move: function (s, from, to) {
       var next = copy(s);
-      if (from.stock) next.stock.splice(0).forEach(function (card, i) { next.cols[i].push(card); });
+      if (from.stock) next.stock.splice(0).forEach(function (card, i) { next.cols[i] = next.cols[i].concat(card); });
       else {
-        var cards = next.cols[from.col].splice(from.at);
+        var cards = take(next, from);
         turnUp(next, from.col);
         next.cols[to.col] = next.cols[to.col].concat(cards);
       }
@@ -305,12 +321,11 @@ window.CARD_RULES = (function () {
     // A whole suit in order goes home. Returns null when there isn't one.
     tidy: function (s) {
       for (var c = 0; c < 7; c++) {
-        var start = s.cols[c].length - 13;
-        if (start < s.down[c]) continue;
-        var run = s.cols[c].slice(start);
-        if (!run.every(function (card, i) { return i ? scorpion.fits(card, run[i - 1]) : rank(card) === 12; })) continue;
+        if (s.cols[c].length < 13 || rank(s.cols[c][s.cols[c].length - 1])) continue;
+        var start = s.cols[c].length - 13, run = s.cols[c].slice(-13);
+        if (start < s.down[c] || !run.every(function (card, i) { return i ? scorpion.fits(card, run[i - 1]) : rank(card) === 12; })) continue;
         var next = copy(s);
-        next.cols[c].splice(start);
+        take(next, { col: c, at: start });
         turnUp(next, c);
         next.homes[suit(run[0])] = 13;
         return next;
@@ -319,20 +334,21 @@ window.CARD_RULES = (function () {
     },
     // A card only ever has one place to go: the next one up in its suit, or an empty column for a king.
     best: function (s, from) {
-      if (from.stock || from.at < s.down[from.col] || from.at >= s.cols[from.col].length) return null;
-      var card = s.cols[from.col][from.at];
-      for (var i = 0; i < 7; i++) {
-        var col = s.cols[i];
-        if (i !== from.col && (col.length ? scorpion.fits(card, col[col.length - 1]) : from.at !== 0 && rank(card) === 12)) return { col: i };
-      }
+      for (var i = 0; i < 7; i++) if ((s.cols[i].length || from.at !== 0) && scorpion.can(s, from, { col: i })) return { col: i };
       return null;
     },
     moves: function (s) {
       var list = [];
+      // The same as asking best() about every card, only quicker: each column's last card says which card it's waiting for.
+      var waiting = {}, empty = -1;
+      for (var i = 6; i >= 0; i--) {
+        if (!s.cols[i].length) empty = i;
+        else if (rank(s.cols[i][s.cols[i].length - 1])) waiting[s.cols[i][s.cols[i].length - 1] - 4] = i;
+      }
       s.cols.forEach(function (col, c) {
         for (var at = s.down[c]; at < col.length; at++) {
-          var from = { col: c, at: at }, to = scorpion.best(s, from);
-          if (to) list.push({ from: from, to: to });
+          var to = rank(col[at]) === 12 ? (at ? empty : -1) : waiting[col[at]];
+          if (to >= 0 && to !== c) list.push({ from: { col: c, at: at }, to: { col: to } });
         }
       });
       if (s.stock.length) list.push({ from: { stock: true }, to: {} });
@@ -340,24 +356,26 @@ window.CARD_RULES = (function () {
     },
     distance: function (s) {
       var score = s.stock.length * 2;
-      s.cols.forEach(function (col, c) {
-        score += s.down[c] * 5 + Math.max(0, col.length - 10) * 2; // shorter columns are easier to read, so hints lead that way
-        for (var i = 0; i < col.length; i++) if (!i ? rank(col[i]) !== 12 : !scorpion.fits(col[i], col[i - 1])) score += 3;
-      });
+      for (var c = 0; c < 7; c++) score += scorpion.score(s.cols[c], s.down[c]);
       return score;
     },
-    key: function (s) { return s.stock.length + "|" + s.cols.map(function (c, i) { return s.down[i] + ":" + c.join(); }).sort().join("/"); }
+    score: function (col, down) {
+      var score = down * 5 + Math.max(0, col.length - 10) * 2; // shorter columns are easier to read, so hints lead that way
+      for (var i = 0; i < col.length; i++) if (!i ? rank(col[i]) !== 12 : !scorpion.fits(col[i], col[i - 1])) score += 3;
+      return score;
+    },
+    key: function (s) { return s.stock.length + "|" + columnsKey(s); }
   };
   scorpion.solve = function (start, tries) { return search(scorpion, start, tries); };
 
   // Look ahead for a way to win, always trying the most promising position first.
   // Returns every move of the way there, or null if it runs out of tries.
   function search(game, start, tries) {
-    var buckets = [], seen = {}, count = 0;
+    var buckets = [], seen = new Set(), count = 0;
     function add(node) {
       var key = game.key(node.s);
-      if (seen[key]) return;
-      seen[key] = true;
+      if (seen.has(key)) return;
+      seen.add(key);
       var d = Math.max(0, game.distance(node.s) * 2 + node.depth * .2 | 0);
       (buckets[d] = buckets[d] || []).push(node);
     }
