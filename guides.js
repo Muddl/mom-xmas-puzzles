@@ -214,7 +214,7 @@
     } },
     "places": { steps: [
       "Tap the map where you think the place is. Tap again to move the pin.",
-      "Pinch or tap <b>Closer</b> to see more, and slide the map to look around. <b>Whole map</b> goes back out.",
+      "Pinch or tap <b>Closer</b> to see more, and slide the map to look around. The same button goes back out to the whole map.",
       "When it looks right, tap <b>Pin it here</b>. You’ll see where the place is, and how far off you were."
     ], draw: function () {
       return '<path d="M28 60c-4-24 18-44 48-42 22 2 34-10 62-8 36 2 70 14 76 36 4 20-22 34-52 32-24-2-34-10-60-4-34 8-70 8-74-14z" fill="#CFD9B4" stroke="#7F8F6A" stroke-width="2"/>' + line("M84 62L158 54", INK, 2.4, ' stroke-dasharray="2 6"') +
