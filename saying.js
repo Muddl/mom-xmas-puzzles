@@ -115,7 +115,7 @@
     game.save();
     game.say("");
     show(true);
-    if (!wrong().length) return game.moveAll(board.querySelectorAll("button"), "pop", 25);
+    if (!wrong().length) return game.ripple && game.ripple(board.querySelectorAll("button"), boxes(n)[0]);
     game.moveAll(boxes(n), "pop", 40);
     // On to the next empty number after this one, or say that it isn't right yet.
     var left = empties(), next = left.filter(function (m) { return order.indexOf(m) > order.indexOf(n); })[0] || left[0];

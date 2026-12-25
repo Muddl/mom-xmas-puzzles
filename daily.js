@@ -150,6 +150,16 @@
     [].forEach.call(things, function (t, i) { move(t, how, i * (apart || 30)); });
   }
 
+  // For the last move of a puzzle: everything on the board gives a little hop, spreading out from where that move was.
+  function ripple(things, from) {
+    things = [].slice.call(things);
+    if (!from || !things.length || document.documentElement.classList.contains("still")) return;
+    function middle(thing) { var b = thing.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }
+    var start = middle(from), far = things.map(function (t) { var m = middle(t); return Math.sqrt(Math.pow(m[0] - start[0], 2) + Math.pow(m[1] - start[1], 2)); });
+    var most = Math.max.apply(null, far) || 1;
+    things.forEach(function (t, i) { move(t, "pop", far[i] / most * 480); });
+  }
+
   // A little ring of petals and dots that opens out from something and is gone: a word found, a pair matched. For a moment that's
   // surely right, never for one that would give an answer away. Its look is set here, so it works beside an older stylesheet.
   function sparkle(thing, delay) {
@@ -275,5 +285,5 @@
   addEventListener("pagehide", leave);
   addEventListener("pageshow", function (e) { if (e.persisted) back(); });
 
-  window.daily = { today: today, from: from, done: done, finish: finish, plant: plant, CONFETTI: CONFETTI, MOST: MOST, celebrate: celebrate, note: note, move: move, moveAll: moveAll, sparkle: sparkle, reveal: reveal };
+  window.daily = { today: today, from: from, done: done, finish: finish, plant: plant, CONFETTI: CONFETTI, MOST: MOST, celebrate: celebrate, note: note, move: move, moveAll: moveAll, sparkle: sparkle, ripple: ripple, reveal: reveal };
 })();

@@ -419,7 +419,7 @@ html[class*="on-"] .days{--sage:#8FA07C}
 /* The letter keys, from play.js */
 .keys{display:grid;grid-template-columns:repeat(20,1fr);gap:5px;max-width:30rem;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .keys button{grid-column:span 2;min-width:0;height:44px;padding:0;border-radius:7px;background:var(--paper);color:var(--ink);box-shadow:0 1.5px 0 var(--shade);font:700 20px "Alegreya Sans",sans-serif}
-.keys button:active{background:var(--mark)}
+.keys button:active{background:var(--mark);transform:translateY(1.5px);box-shadow:none}
 .keys .a{grid-column:2/span 2}
 .keys .z{grid-column:3/span 2}
 .keys .rub{grid-column:span 4}

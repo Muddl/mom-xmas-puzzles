@@ -145,7 +145,7 @@
     show(true);
     slide(a, b);
     slide(b, a);
-    if (finished()) return game.moveAll(board.querySelectorAll("button"), "pop", 35);
+    if (finished()) return game.ripple && game.ripple(board.querySelectorAll("button"), boxes[b]);
     PATCHES.forEach(function (i) { if (isSet(i) && before.indexOf(i) < 0) game.move(boxes[i], "pop", 200); });
   }
   // The letter now on "to" glides over from where it was.

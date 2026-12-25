@@ -10,7 +10,7 @@ const launchOptions = process.env.CHROMIUM ? { executablePath: process.env.CHROM
 
 export default defineConfig({
   testDir: "tests",
-  testMatch: ["app.spec.mjs", "move.spec.mjs", "shop.spec.mjs"],
+  testMatch: ["app.spec.mjs", "move.spec.mjs", "shop.spec.mjs", "feel.spec.mjs"],
   timeout: recording ? 120000 : 60000, // FreeCell plays a whole game
   fullyParallel: true,
   reporter: recording ? [["list"], ["json", { outputFile: "test-results/results.json" }]] : "list",
