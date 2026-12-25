@@ -15,15 +15,20 @@
   function keep() { try { localStorage.setItem("letter", JSON.stringify(saved)); } catch (e) {} }
 
   // ---- The link ----
-  // It ends in "Z", so one that got cut short on the way can be told.
+  // It ends in "Z", so one that got cut short on the way can be told. An iPhone's Messages cuts a link that goes on for more than
+  // about 300 letters without a dash, so a long one starts with a dash and has another after every hundred. Short ones stay as they
+  // always were, since a page saved from before this can only read those.
   function pack(letter) {
     var bytes = unescape(encodeURIComponent(JSON.stringify([1, letter.from, letter.note, letter.words])));
-    return btoa(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") + "Z";
+    var text = btoa(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    return (text.length > 250 ? text.replace(/.{1,100}/g, "-$&") : text) + "Z";
   }
   function unpack(text) {
     try {
       if (text.length > 4000 || !/^[\w-]+Z$/.test(text)) return null; // the longest one the page makes is about 2,000
-      var all = JSON.parse(decodeURIComponent(escape(atob(text.slice(0, -1).replace(/-/g, "+").replace(/_/g, "/")))));
+      text = text.slice(0, -1);
+      if (text[0] === "-") text = text.replace(/-(.{1,100})/g, "$1"); // the puzzle itself always starts with a "W"
+      var all = JSON.parse(decodeURIComponent(escape(atob(text.replace(/-/g, "+").replace(/_/g, "/")))));
       var letter = { from: all[1], note: all[2], words: all[3] };
       var good = all[0] === 1 && typeof letter.from === "string" && typeof letter.note === "string" && Array.isArray(letter.words) && !trouble(letter.words);
       letter.from = good && letter.from.slice(0, 20);
@@ -253,6 +258,8 @@
     document.title = $("title").textContent = title;
     $("day").textContent = words;
     $("write").hidden = $("letters").hidden = $("words").hidden = $("choices").hidden = true;
+    var guide = document.querySelector(".how-to"); // from guides.js, for a puzzle that opens
+    if (guide) guide.hidden = true;
     ready();
   }
 

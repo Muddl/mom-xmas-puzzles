@@ -1,8 +1,5 @@
 /* Sudoku */
 .sudoku header{margin-bottom:.5rem}
-.levels{display:flex;flex-wrap:wrap;gap:.25rem;max-width:22rem;margin:0 auto .8rem;padding:.2rem;border-radius:1rem;background:var(--paper)}
-.levels a{flex:1 1 auto;display:grid;place-items:center;min-height:44px;padding:.3rem .4rem;border-radius:.8rem;color:inherit;font-weight:700;line-height:1.2;text-align:center;text-decoration:none}
-.levels a[aria-current]{background:var(--button);color:#fff}
 .nine{container-type:inline-size;display:grid;grid-template-columns:repeat(9,1fr);width:100%;width:min(100%,max(17rem,100vh - 25rem));width:min(100%,max(17rem,100svh - 25rem));margin:0 auto;overflow:hidden;border:2.5px solid var(--ink);border-radius:.9rem;background:var(--paper);touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .nine button{position:relative;min-width:0;aspect-ratio:1;padding:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:none;color:var(--terracotta-deep);line-height:1;transition:background .15s}
 .nine button:nth-child(9n){border-right:0}
@@ -13,7 +10,9 @@
 .nine b{position:absolute;inset:0;display:grid;place-items:center;font-size:23px;font-size:6.6cqw;font-weight:700}
 .nine .given{color:var(--ink)}
 .nine .given b{font-weight:500}
-.nine small{float:left;width:33.33%;height:33.33%;display:grid;place-items:center;font-size:9px;font-size:max(9px,2.7cqw);font-weight:500;color:var(--soft)}
+.nine small{float:left;width:33.33%;height:33.33%;display:grid;place-items:center;line-height:1;font-size:10px;font-size:max(10px,min(.66rem,3.5cqw));font-weight:500;color:var(--soft)}
+/* the grid's round corners would cut a note in half */
+.nine button:nth-child(1),.nine button:nth-child(9),.nine button:nth-child(73),.nine button:nth-child(81){padding:4px}
 .nine .near{background:var(--tile)}
 .nine .look{background:var(--mark)}
 .nine .same{background:var(--mark-strong)}
@@ -44,7 +43,7 @@
   .sudoku .numbers button{height:60px;font-size:30px}
 }
 @media (min-width:40rem) and (orientation:landscape){
-  .sudoku{max-width:none;display:grid;grid-template-columns:auto min(21rem,42vw);grid-template-rows:auto auto auto auto auto auto auto 1fr;column-gap:2rem;justify-content:center;padding-bottom:.6rem}
+  .sudoku{max-width:none;display:grid;grid-template-columns:auto min(21rem,42vw);grid-template-rows:auto auto auto auto auto auto auto 1fr;column-gap:2rem;justify-content:center}
   .sudoku>*{grid-column:2}
   .sudoku .back{justify-self:start}
   .sudoku .nine{grid-column:1;grid-row:1/-1;align-self:start;width:min(100vh - 1.6rem,52vw,46rem);width:min(100svh - 1.6rem,52vw,46rem)}

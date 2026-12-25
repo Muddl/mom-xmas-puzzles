@@ -32,16 +32,17 @@ a server.
 | `pieces.html`, `pieces.css`, `pieces.js` | A page that shows the shared colors, pieces and movements, in light and dark. Nothing links to it. Look there before making a new one, and add new shared ones to it |
 | `news.js` | The "What’s new" list in the footer. Add a line for anything people can see or play, and nothing else |
 | `look.js` | Shared by every page: the saved name, animations on or off, and the Christmas look |
-| `dark.js` | Light or dark colors. It's loaded before the styles, so a dark page never flashes light |
+| `dark.js` | Light or dark colors. It's the last thing in the head and has no `defer`, so nothing shows before the colors are right. It also says so when a script doesn't arrive |
 | `daily.js` | Shared by our own games: the day's shared puzzle, the finished note with another game to go on to, sharing a result, planting the garden, bringing a hint into sight (`reveal`) and the small movements |
+| `guides.js` | The "How to play" button and sheet in every game of ours, with the words and a small drawing for each. A new game needs its own there. When a game changes how it's played, change its guide too |
 | `garden.js` | Your garden, on the home page: a flower for each day with a puzzle finished, and the twelve drawings, one a month |
-| `cards.html`, `cards.js`, `card-rules.js` | The card games. The rules and solvers are apart from the drawing code |
+| `cards.html`, `cards.js`, `card-rules.js` | The card games. The rules and solvers are apart from the drawing code. `?turn=3` is Solitaire turning three cards at a time, with its own deal each day |
 | `jigsaw.html`, `jigsaw.js`, `jigsaw/` | The jigsaw and its pictures. A test checks that no two pieces of a picture look alike |
 | `word-search.html`, `word-search.js` | The word search: Christmas words in season, a theme a day the rest of the year, and the day's own words on a holiday |
 | `flower-beds.html`, `flower-beds.css`, `flower-beds.js` | Flower Beds, the daily logic puzzle. Every garden has one answer, and never needs a guess |
 | `hidden-pictures.html`, `hidden-pictures.css`, `hidden-pictures.js` | Hidden Pictures. The pictures are drawn in letters at the top of the script, and a test checks each can be worked out from its numbers |
 | `tiles.html`, `tiles.css`, `tiles.js` | Matching Tiles, like mahjong solitaire. Each picture is on exactly two tiles, and that is why nobody can get stuck |
-| `crossword.html`, `crossword.css`, `crossword.js`, `crossword-words.js` | Little Crossword. The words and clues are in their own file, with each holiday’s own, and a new grid is filled from them each day |
+| `crossword.html`, `crossword.css`, `crossword.js`, `crossword-words.js` | Little Crossword. The words and clues are in their own file, with Christmas’s and each holiday’s own, and a new grid is filled from them each day |
 | `trivia.html`, `trivia.css`, `trivia.js`, `trivia-questions.js` | Trivia, seven questions a day. `?set=christmas` asks the Christmas ones. The questions are in their own file. The `_MORE` lists there, in `places-map.js` and in `crossword-words.js` join in from December 26, 2026, so nothing changed on Christmas Eve. On a holiday it asks that day's own seven, from `TRIVIA_HOLIDAYS` |
 | `quilt.html`, `quilt.css`, `quilt.js` | Word Quilt. Six crossing words with their letters mixed up, made from a word list each day. On holidays the first is one of that holiday’s crossword words |
 | `wreath.html`, `wreath.css`, `wreath.js`, `wreath-words.js` | Word Wreath. Words hidden in six letters. The sets are in their own file, with one for each holiday, and the other real words that count as extras |
@@ -51,13 +52,14 @@ a server.
 | `mystery.html`, `mystery.css`, `mystery.js` | Cozy Mystery, a who-did-it with four people, places and things. Each can be worked out one clue at a time, and the same steps give the hints |
 | `seek.html`, `seek.css`, `seek.js`, `seek-things.js`, `seek-places.js` | Hide and Seek, in the jigsaw's pictures. `node tests/find-hiding-places.mjs` works out where each thing can hide, so run it after changing a picture or a drawing. On Christmas and most holidays it's a hunt for ten of one thing (`hunt` and `huntOn` in `holidays.js`) |
 | `decorate.html`, `decorate.css`, `decorate.js`, `decorate-scenes.js` | Trim the Tree and a gingerbread house (`?scene=house`) at Christmas, a snowman in January, an egg at Easter, a pumpkin at Halloween and a cake otherwise (`craftOn` in `holidays.js`). Free play with no right answer, so it's `daily: false`. It stays from day to day, and is sent as a picture. The scenes and what goes on them are in `decorate-scenes.js` |
-| `untangle.html`, `untangle.css`, `untangle.js` | Untangle. Each tangle starts as a picture with no crossings, then gets mixed up, so there's always a way |
+| `untangle.html`, `untangle.css`, `untangle.js`, `untangle-pictures.js` | Untangle. Each tangle starts as a picture with no crossings, then gets mixed up, so there's always a way. A finished one glides into a drawing. The drawings, and which holiday has which, are in their own file, eleven points each |
 | `pairs.html`, `pairs.css`, `pairs.js` | Picture Pairs, twenty cards face down. The pictures come from `seek-things.js` and `holidays.js` |
-| `letter.html`, `letter.css`, `letter.js` | Make a puzzle: a word search in someone's own words with a note inside, drawn by `word-search.js`. The whole puzzle is in the link after the `#`, which never reaches a website. A maker trying their own is known by `tried` on their device, never by anything in the link. Links already sent have to keep opening, so keep reading version 1 of them, and keep `build` in `word-search.js` giving the same grid |
+| `letter.html`, `letter.css`, `letter.js` | Make a puzzle: a word search in someone's own words with a note inside, drawn by `word-search.js`. The whole puzzle is in the link after the `#`, which never reaches a website. A maker trying their own is known by `tried` on their device, never by anything in the link. A long link has a dash every hundred letters, because an iPhone's Messages cuts one that runs on without them. Links already sent have to keep opening, with and without the dashes, so keep reading version 1 of them, and keep `build` in `word-search.js` giving the same grid |
 | `pick.js` | "Wade's pick", a made puzzle, or a game from the list by name, at the top of the home page for everyone for a few days. It's public, so no family details in its words or note, and never write one in someone's name. `letter.html?pick` writes the file. GitHub's sign-in is the only lock, on purpose: a page can't keep a password secret. A link that isn't in the file never says "pick", whoever signed it |
 | `play.js` | Shared by the games from trivia on: saving, today's and extra puzzles, and the letter keys. Start a new game with it |
 | `sw.js` | Offline use |
 | `tests/` | `app.spec.mjs` is what the app does, `accessibility.spec.mjs` is whether everyone can use it |
+| `tests/devices/` | Adding the app to the Home Screen in Apple's iPhone simulator, from Safari and the ways Chrome and Firefox do it, and from Chrome on an Android phone and tablet. `devices.yml` runs it on GitHub. The real Chrome and Firefox can't be had for Apple's simulator, so a small stand-in passes on what each of them does |
 
 ## How the daily puzzles work
 
@@ -67,7 +69,7 @@ a server.
   its own part of the three. December 24 to 29 are set, so the first days are gentle.
 - **The home page** shows every game of ours, and the name of a kind opens its menu, with the ones on other websites. The home page
   leaves today's three in `three`, so the note in a finished game can offer the next one.
-- `daily: false` marks a puzzle that isn't the same for everyone each day. It's never one of today's three.
+- `daily: false` marks a puzzle that isn't the same for everyone each day, or is a hard one to be handed, like Scorpion. It's never one of today's three.
 - **Our own games** make random numbers from the date (`daily.from`), so everyone gets the same one. Changing the numbers
   fed to it, the word list, or the dealing rules changes that day's puzzle, so people who haven't updated yet would get
   a different one until they do.
@@ -91,7 +93,7 @@ a server.
   move, like Easter, are worked out, so there's nothing to update. `window.holiday` is today's, or null.
 - Each has a look in `styles.css` (`on-halloween` and so on), a drawing under the rainbow, a word search on the day, seven trivia questions and a secret saying, often a hunt in Hide and Seek, and its
   own pieces in Matching Tiles. Its drawings come down with the confetti too, and New Year’s and the Fourth of July have fireworks (`fireworks`). Some also have a jigsaw, a hidden picture, a case in Cozy Mystery, or
-  something of their own to grow in Flower Beds and Untangle. `pieces.html` can put on any of the looks.
+  something of their own to grow in Flower Beds and Untangle, and each has a drawing a finished tangle turns into. `pieces.html` can put on any of the looks.
 - Days of remembrance are quieter: the page names the day under the greeting, and the petals stay.
 - During the Christmas look only New Year's joins in, and it keeps the tree.
 
@@ -107,17 +109,24 @@ a server.
 - **A new file has to be listed in `sw.js`,** or it won't work offline. No version number needs changing.
 - **A weak signal is waited for once.** `sw.js` asks the internet first, for up to a second and a half. A page is a dozen
   files, one after another, so once a file has been slow the rest come from the saved copies for a minute, and are fetched in the background.
+- **`dark.js` goes after the styles, and stays without `defer`.** Safari waits for the styles before a plain script, but not before a `defer` one, so
+  without it the games could lay themselves out before their styles arrive.
+- **Every other script says `defer`.** Without it, the security policy makes Chrome ask for them one after another, which
+  doubles the wait on a weak signal.
 - **Old and new files can mix.** On a slow connection right after an update, a device may use a saved copy of one file
   with a new copy of another. Scripts have to cope with an older neighbor. There are tests for it. It's also why the
   word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword each carry the same few lines for getting
   back to today's puzzle, rather than sharing them: a new game file would break beside an old `daily.js`.
-- **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-freecell`, `cards-peaks`,
-  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `mystery`, `untangle`, `pairs`, `letter`, `three`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
+- **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-solitaire-three`, `cards-freecell`, `cards-peaks`, `cards-scorpion`,
+  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `sudoku-level`, `mystery`, `untangle`, `pairs`, `letter`, `three`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
 - **Older tablets skip any CSS line with a unit they don't know,** such as `svh` or `cqw`. Put the same line with `vh`, `rem` or
   `px` before it.
 - **Text follows the size set on the phone,** up to about double. Use `rem` for text, and expect lines to wrap.
+- **`@media (min-width:40rem)` doesn't follow the text size, but `rem` in a width does.** So a phone on its side with large text still gets the two columns:
+  give the words' column a limit in `vw` too, or the board has nothing left. Look at a new game that way.
+- **A double tap's second touch lands on what came under the finger.** `daily.js` ignores it on the finished note and the buttons for a new puzzle.
 - **Phones can clear saved data to make room.** `look.js` asks them not to, on installed copies only, because some browsers would
   show the person a question.
 - **An iPhone Home Screen app doesn't share storage with Safari.** That's why the install steps come first and the
@@ -128,7 +137,7 @@ a server.
 Every feature has a test that uses the app the way a person would. Add one with each change, and run it before opening a
 pull request. The commands are in the README.
 
-- List a new game in `OURS` in `tests/helpers.mjs`. The general checks and the accessibility check then include it: offline, large text, older tablets,
+- List a new game in `OURS` in `tests/helpers.mjs`, and write its guide in `guides.js`. The general checks and the accessibility check then include it: offline, large text, older tablets,
   today's puzzle for everyone, and more.
 - Tests set their own dates, so they don't go stale.
 - Don't name a particular outside game in a test. Use `outsideGame(page)`, so that removing a puzzle breaks nothing.

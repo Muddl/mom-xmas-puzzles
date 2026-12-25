@@ -22,9 +22,9 @@
 <meta name="color-scheme" content="light">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/tab-everyday.png">
-<script src="dark.js"></script>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="sudoku.css">
+<script src="dark.js"></script>
 </head>
 <body>
 <main class="search sudoku">
@@ -35,7 +35,7 @@
     <p id="day" class="day"></p>
   </header>
   <nav id="levels" class="levels" aria-label="Level">
-    <a href="sudoku.html">Gentle</a><a href="sudoku.html?level=medium">Medium</a><a href="sudoku.html?level=hard">Harder</a>
+    <a href="sudoku.html?level=gentle">Gentle</a><a href="sudoku.html?level=medium">Medium</a><a href="sudoku.html?level=hard">Harder</a>
   </nav>
   <div id="board" class="nine" role="group" aria-label="The sudoku"></div>
   <div id="say" class="say" role="status"></div>
@@ -47,11 +47,12 @@
     <button id="next" class="quiet" type="button">New sudoku</button>
   </div>
 </main>
-<script src="puzzles.js"></script>
-<script src="holidays.js"></script>
-<script src="look.js"></script>
-<script src="daily.js"></script>
-<script src="play.js"></script>
-<script src="sudoku.js"></script>
+<script defer src="puzzles.js"></script>
+<script defer src="holidays.js"></script>
+<script defer src="look.js"></script>
+<script defer src="daily.js"></script>
+<script defer src="guides.js"></script>
+<script defer src="play.js"></script>
+<script defer src="sudoku.js"></script>
 </body>
 </html>

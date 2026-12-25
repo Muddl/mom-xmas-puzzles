@@ -44,7 +44,7 @@
   .tray{max-width:34rem;margin-inline:auto}
 }
 @media (min-width:40rem) and (orientation:landscape){
-  .decorate{max-width:none;display:grid;grid-template-columns:auto min(21rem,40vw);grid-template-rows:auto auto auto auto auto 1fr;column-gap:2.2rem;justify-content:center;padding-bottom:.6rem}
+  .decorate{max-width:none;display:grid;grid-template-columns:auto min(21rem,40vw);grid-template-rows:auto auto auto auto auto 1fr;column-gap:2.2rem;justify-content:center}
   .decorate>*{grid-column:2}
   .decorate .back{justify-self:start}
   .decorate .canvas{grid-column:1;grid-row:1/-1;align-self:start;width:min(100vh - 1.6rem,54vw,46rem);width:min(100svh - 1.6rem,54vw,46rem)}

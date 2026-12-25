@@ -14,6 +14,16 @@
 .unlit{fill:var(--paper)}
 .glass{opacity:.55;transition:opacity .25s}
 .free .glass{opacity:1}
+/* The drawing a finished tangle turns into */
+.shape{animation:appear .9s ease-out}
+.shape .ink{fill:var(--ink)}
+@keyframes appear{from{opacity:0}}
+.dark .drawn>svg{filter:brightness(1.35)}
+.drawn line{transition:stroke .9s}
+.tangle.drawn button svg{transform:scale(.62);transition:transform .6s cubic-bezier(.3,1.5,.6,1)}
+@media (max-width:43.99rem) and (orientation:portrait){ /* a little smaller, so the note fits under it */
+  .tangle.drawn{width:min(100%,max(15rem,100vh - 24rem));width:min(100%,max(15rem,100svh - 24rem));transition:width .6s ease-in-out}
+}
 .untangle .say{display:grid;place-items:center;min-height:2.4rem;margin:.3rem auto;text-align:center;text-wrap:balance;font-weight:700;line-height:1.25}
 .untangle .note-done{font-weight:400}
 @media (min-width:44rem) and (orientation:portrait){
@@ -24,7 +34,7 @@
   .tangle button{width:68px;height:68px;margin:-34px}
 }
 @media (min-width:40rem) and (orientation:landscape){
-  .untangle{max-width:none;display:grid;grid-template-columns:auto min(20rem,38vw);grid-template-rows:auto auto auto auto 1fr;column-gap:2.2rem;justify-content:center;padding-bottom:.6rem}
+  .untangle{max-width:none;display:grid;grid-template-columns:auto min(20rem,38vw);grid-template-rows:auto auto auto auto 1fr;column-gap:2.2rem;justify-content:center}
   .untangle>*{grid-column:2}
   .untangle .back{justify-self:start}
   .untangle .tangle{grid-column:1;grid-row:1/-1;align-self:start;width:min(100vh - 1.6rem,56vw,46rem);width:min(100svh - 1.6rem,56vw,46rem)}

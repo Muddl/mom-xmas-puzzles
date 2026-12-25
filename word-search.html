@@ -22,15 +22,15 @@
 <meta name="color-scheme" content="light">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/tab-everyday.png">
-<script src="dark.js"></script>
 <link rel="stylesheet" href="styles.css">
+<script src="dark.js"></script>
 </head>
 <body>
 <main class="search word-search">
   <a class="back" href="./">‹ All puzzles</a>
   <header>
     <h1>Word Search</h1>
-    <p>Words can run any way, even backwards. Slide across one, or tap its first and last letters.</p>
+    <p>Slide across each word. They can run any way.</p>
     <p id="day" class="day"></p>
   </header>
   <div id="letters" class="letters" role="group" aria-label="Letters"></div>
@@ -41,10 +41,11 @@
     <button id="next" class="quiet" type="button">New word search</button>
   </div>
 </main>
-<script src="puzzles.js"></script>
-<script src="holidays.js"></script>
-<script src="look.js"></script>
-<script src="daily.js"></script>
-<script src="word-search.js"></script>
+<script defer src="puzzles.js"></script>
+<script defer src="holidays.js"></script>
+<script defer src="look.js"></script>
+<script defer src="daily.js"></script>
+<script defer src="guides.js"></script>
+<script defer src="word-search.js"></script>
 </body>
 </html>

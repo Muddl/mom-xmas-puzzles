@@ -33,9 +33,9 @@
 /* Tablets: a bigger picture, and sideways everything else sits beside it */
 @media (min-width:44rem) and (orientation:portrait){.hidden-pictures{max-width:min(46rem,calc(100vh - 26rem));max-width:min(46rem,calc(100svh - 26rem))}}
 @media (min-width:40rem) and (orientation:landscape){
-  .hidden-pictures{max-width:none;display:grid;grid-template-columns:auto 18rem;grid-template-rows:auto auto auto auto 1fr;column-gap:2.2rem;justify-content:center;padding-bottom:.6rem}
+  .hidden-pictures{max-width:none;display:grid;grid-template-columns:auto min(18rem,42vw);grid-template-rows:auto auto auto auto 1fr;column-gap:2.2rem;justify-content:center}
   .hidden-pictures>*{grid-column:2}
   .hidden-pictures .back{justify-self:start}
-  .hidden-pictures .board{grid-column:1;grid-row:1/-1;align-self:start;width:min(96vh - 1.6rem,100vw - 24rem,46rem);width:min(96svh - 1.6rem,100vw - 24rem,46rem)}
+  .hidden-pictures .board{grid-column:1;grid-row:1/-1;align-self:start;width:min(96vh - 1.6rem,max(100vw - 24rem,46vw),46rem);width:min(96svh - 1.6rem,max(100vw - 24rem,46vw),46rem)}
   .hidden-pictures .choices{align-content:flex-start}
 }

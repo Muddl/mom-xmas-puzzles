@@ -21,7 +21,7 @@
   .cards{gap:.8rem;width:min(100%,54vh);width:min(100%,54svh)}
 }
 @media (min-width:40rem) and (orientation:landscape){
-  .twos{max-width:none;display:grid;grid-template-columns:auto min(20rem,38vw);grid-template-rows:auto auto auto auto 1fr;column-gap:2.2rem;justify-content:center;padding-bottom:.6rem}
+  .twos{max-width:none;display:grid;grid-template-columns:auto min(20rem,38vw);grid-template-rows:auto auto auto auto 1fr;column-gap:2.2rem;justify-content:center}
   .twos>*{grid-column:2}
   .twos .back{justify-self:start}
   .twos .cards{grid-column:1;grid-row:1/-1;align-self:start;width:min(80vh - 1.3rem,56vw,38rem);width:min(80svh - 1.3rem,56vw,38rem)}

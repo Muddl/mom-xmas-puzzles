@@ -1,6 +1,8 @@
 /* The card table */
 .cards{max-width:46rem}
 .cards{padding-left:max(.6rem,env(safe-area-inset-left));padding-right:max(.6rem,env(safe-area-inset-right))}
+.cards .levels{margin:.5rem auto .6rem}
+.cards .levels a{padding-left:.9rem;padding-right:.9rem}
 .table{position:relative;margin:.4rem auto 0;user-select:none;-webkit-user-select:none}
 .card,.space{position:absolute;left:0;top:0;width:var(--w);height:var(--h);border-radius:calc(var(--w)*.13)}
 .space{border:2px solid var(--line);background:#fff9ef80;display:grid;place-items:center}
@@ -31,10 +33,12 @@
 
 /* Tablets and computers on their side: everything else sits beside the cards, so nothing needs scrolling */
 @media (min-width:44rem) and (max-height:60rem) and (orientation:landscape){
-  .cards{max-width:66rem;padding-bottom:1rem;display:grid;grid-template-columns:15rem minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:2rem;align-items:start;justify-items:center}
+  .cards{max-width:66rem;display:grid;grid-template-columns:15rem minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:2rem;align-items:start;justify-items:center}
   .cards>*{grid-column:1}
   .cards .back{justify-self:start}
-  .cards .table{grid-column:2;grid-row:1/5;width:100%}
+  .cards .levels{width:100%}
+  .cards .levels a{padding:.3rem .4rem}
+  .cards .table{grid-column:2;grid-row:1/6;width:100%}
 }
 
 .dark .space{background:#ffffff14;border-color:#ffffff30}

@@ -88,7 +88,8 @@
     var saved = load("finished", {});
     return saved.day === dayNumber(new Date()) ? saved : { day: dayNumber(new Date()), urls: [] };
   }
-  function isMarked(list, p) { return (todaysRecord()[list] || []).indexOf(p.url) >= 0; }
+  // Any level of a game counts for it.
+  function isMarked(list, p) { return (todaysRecord()[list] || []).some(function (u) { return u === p.url || String(u).split("?level=")[0] === p.url; }); }
   function remember(list, p, on) {
     var all = todaysRecord();
     all[list] = (all[list] || []).filter(function (u) { return u !== p.url; }).concat(on ? p.url : []);
@@ -147,7 +148,7 @@
   // Each kind goes round its own list, so everyone gets the same three on a day, and never the same one two days running.
   var PARTS = [["warm-up", "A warm-up"], ["thinker", "A thinker"], ["wind-down", "A wind-down"]];
   function partOf(p) { // for a puzzle, or a puzzles.js, that doesn't say
-    return p.when || (p.group === "Cards and tiles" || p.group === "Just for fun" ? "wind-down" : p.level === "Gentle" ? "warm-up" : "thinker");
+    return p.when || (p.group === "Cards" || p.group === "Just for fun" ? "wind-down" : p.level === "Gentle" ? "warm-up" : "thinker");
   }
   function pile(part) { return puzzles.filter(function (p) { return partOf(p) === part && p.daily !== false && !website(p); }); }
   var skipped = 0; // how many times "Three more" was tapped
@@ -250,6 +251,19 @@
     skipped++;
     showToday();
     $("today").querySelector("a").focus({ preventScroll: true });
+  }
+
+  // Any one of our own games: one that hasn't been opened today, then one that isn't finished, then any at all.
+  function surprise() {
+    var ours = puzzles.filter(function (p) { return !website(p); });
+    var left = ours.filter(function (p) { return !isMarked("urls", p); });
+    var fresh = left.filter(function (p) { return !isMarked("opened", p); });
+    var from = fresh.length ? fresh : left.length ? left : ours, die = this.querySelector("svg");
+    var a = link(from[Math.floor(Math.random() * from.length)]);
+    if (still() || !die.animate) return a.click();
+    this.disabled = true; // one roll at a time
+    die.animate([{ transform: "none" }, { transform: "translateY(-.35rem) rotate(200deg)" }, { transform: "rotate(360deg)" }], { duration: 420, easing: "ease-out" });
+    setTimeout(function () { $("surprise").disabled = false; a.click(); }, 400);
   }
 
   // ---- The sheet that slides up ----
@@ -529,6 +543,7 @@
   var agent = navigator.userAgent;
   var isAndroid = /Android/.test(agent) ||
     (/Linux/.test(agent) && navigator.maxTouchPoints > 0 && matchMedia("(pointer: coarse)").matches);
+  var pickApp = isAndroid && navigator.share; // a tablet may have no Messages, so let them pick how to send it
 
   function showAsk() {
     var helper = app.helper || "your helper";
@@ -545,7 +560,6 @@
     nameLabel.htmlFor = "wish-name";
     naming.appendChild(nameLabel);
     naming.appendChild(name);
-    var pickApp = isAndroid && navigator.share; // a tablet may have no Messages, so let them pick how to send it
     var go = el("button", "play"), note = el("p", "note"), named = false;
     go.type = "submit";
     name.addEventListener("input", function () { named = true; });
@@ -567,14 +581,7 @@
       var url = findLink(box.value), wish = box.value.trim();
       if (!wish) return box.focus();
       if (!url) {
-        var message = "Could you add this to my puzzles? " + wish;
-        if (pickApp) return navigator.share({ text: message }).catch(function () {});
-        var text = el("a");
-        text.href = "sms:?&body=" + encodeURIComponent(message);
-        form.appendChild(text);
-        text.click();
-        text.remove();
-        return;
+        return send("Could you add this to my puzzles? " + wish, form);
       }
       var saved = addPuzzle(url, name.value.trim() || url.hostname);
       openSheet("All set", [el("p", "hint", saved + " is in your favorites now."), doneButton()]);
@@ -583,6 +590,21 @@
     refresh();
     openSheet("Ask for a puzzle", [form]);
     $("sheet-close").textContent = "Cancel"; // "Done" would sound like it sends
+  }
+  // Writes a message for the person to send. The link has to be on the open sheet to work.
+  function send(message, where) {
+    if (pickApp) return navigator.share({ text: message }).catch(function () {});
+    var text = el("a");
+    text.href = "sms:?&body=" + encodeURIComponent(message);
+    where.appendChild(text);
+    text.click();
+    text.remove();
+  }
+  // What someone helping would ask first. No version numbers, because phones now give old ones on purpose.
+  function device() {
+    var kind = isAndroid ? "Android" : isApple ? (/iPhone/.test(agent) ? "iPhone" : "iPad") : "computer";
+    var browser = /FxiOS|Firefox/.test(agent) ? "Firefox" : /EdgiOS|EdgA?\//.test(agent) ? "Edge" : /SamsungBrowser/.test(agent) ? "Samsung Internet" : /CriOS|Chrome/.test(agent) ? "Chrome" : "Safari";
+    return kind + ", " + (installed ? "Home Screen" : browser);
   }
   function doneButton() {
     var b = el("button", "play", "See my favorites");
@@ -604,6 +626,10 @@
   }
 
   $("another").addEventListener("click", showNext);
+  if ($("surprise")) {
+    $("surprise").hidden = false;
+    $("surprise").addEventListener("click", surprise);
+  }
 
   // ---- Snow at Christmas, petals the rest of the year ----
   var DRIFTERS = {
@@ -749,7 +775,10 @@
     var how = el("button", "quiet", "How it works");
     how.type = "button";
     how.addEventListener("click", function () { showHowTo("Got it"); });
-    openSheet("Options", [form, colorChoice(), toggle, how]);
+    var broken = el("button", "quiet", "Something not working?");
+    broken.type = "button";
+    broken.addEventListener("click", function () { send("Something isn’t working in my puzzles (" + device() + "). What happened: ", broken.parentNode); });
+    openSheet("Options", [form, colorChoice(), toggle, how, broken]);
   }
   if ($("options")) $("options").addEventListener("click", showOptions);
 
@@ -757,10 +786,11 @@
   // A dot shows when something was added since this person last looked. Someone brand new hasn't missed anything.
   var news = Array.isArray(window.NEWS) ? window.NEWS : [], latest = news[0] ? news[0].day + " " + news[0].changes.length : "";
   function showNews() {
-    var list = el("div", "news");
+    var list = el("div", "news"), count = 0, rest = [], more = el("button", "quiet", "Show all of it");
     news.forEach(function (day) {
-      var date = new Date(day.day + "T12:00:00"), ul = el("ul", "how");
-      list.appendChild(el("h3", "", date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })));
+      var date = new Date(day.day + "T12:00:00"), ul = el("ul", "how"), title = el("h3", "", date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }));
+      if (count >= 8) rest.push(title);
+      list.appendChild(title);
       day.changes.forEach(function (change) {
         var li = el("li"), words = el("span");
         words.appendChild(el("b", "", change.title));
@@ -768,13 +798,22 @@
         li.appendChild(window.drawPicture(change.picture));
         li.appendChild(words);
         if (change.url) li.appendChild(link({ name: change.title, url: change.url }, "pill"));
+        if (count++ >= 8) rest.push(li); // the newest few first, so it isn't a long scroll
         ul.appendChild(li);
       });
       list.appendChild(ul);
     });
+    rest.forEach(function (part) { part.hidden = true; });
+    more.type = "button";
+    more.addEventListener("click", function () {
+      rest.forEach(function (part) { part.hidden = false; });
+      more.remove();
+      rest[0].tabIndex = -1;
+      rest[0].focus({ preventScroll: true });
+    });
     save("news", latest);
     $("news").classList.remove("unseen");
-    openSheet("What’s new", [list]);
+    openSheet("What’s new", rest.length ? [list, more] : [list]);
   }
   if ($("news") && latest) {
     if (!load("news", "") && !load("welcomed", false)) save("news", latest);
@@ -813,6 +852,10 @@
       step("Tap the <b>three dots</b> at the top", "dots"),
       step("Tap <b>Add to Home screen</b>", "plus", "It may say <b>Install app</b> instead."),
       step("Tap <b>Install</b>", "check")];
+    if (/CriOS|FxiOS/.test(agent)) return [ // Chrome and Firefox on an iPhone or iPad
+      step("Tap the <b>Share</b> button", "share", "It’s at the end of the web address."),
+      step("Tap <b>Add to Home Screen</b>", "plus", "You may need to scroll down, or tap <b>More</b> first."),
+      step("Tap <b>Add</b>", "check")];
     if (iosVersion >= 27) return [
       step("Tap the <b>three lines</b> beside the web address", "lines"),
       step("Tap <b>Share</b>", "share"),
@@ -821,7 +864,7 @@
     if (iosVersion === 26) return [
       step("Tap the <b>three dots</b> beside the web address", "dots"),
       step("Tap <b>Share</b>", "share", "If you already see this button, just tap it."),
-      step("Tap <b>View More</b>, then <b>Add to Home Screen</b>", "plus"),
+      step("Tap <b>View More</b>, then <b>Add to Home Screen</b>", "plus", "It may just say <b>More</b>."),
       step("Tap <b>Add</b>", "check")];
     return [
       step("Tap the <b>Share</b> button", "share"),
@@ -907,6 +950,12 @@
   try {
     var place = JSON.parse(sessionStorage.getItem("place"));
     var ours = document.referrer.split("/").slice(0, 3).join("/") === location.origin;
-    if (place && ours && !location.hash && place[0] === new Date().toDateString()) scrollTo(0, Number(place[1]) || 0);
+    if (place && ours && !location.hash && place[0] === new Date().toDateString()) {
+      var top = Number(place[1]) || 0, moved = false;
+      scrollTo(0, top);
+      // The page changes height a little as its letters arrive, so go there once more, unless they've moved it since.
+      ["touchstart", "wheel", "keydown"].forEach(function (how) { addEventListener(how, function () { moved = true; }, { passive: true, once: true }); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!moved) scrollTo(0, top); });
+    }
   } catch (e) {}
 })();

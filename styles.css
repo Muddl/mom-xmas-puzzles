@@ -42,7 +42,7 @@ h1{font-size:min(2.1rem,8.8vw);line-height:1.1;overflow-wrap:anywhere}
 
 .play,button.play{display:block;transition:transform .15s;margin-top:1.1rem;padding:.9rem 1rem;border-radius:1rem;background:var(--button);color:#fff;font-weight:700;font-size:1.35rem;text-decoration:none}
 .play:active{background:var(--button-down)}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 /* A quieter button. The clear edge keeps two of them apart, and is part of what can be tapped. */
 .quiet{min-height:48px;padding:.4rem 1.1rem;border:2px solid transparent;border-radius:2rem;background:var(--tile) padding-box;font-weight:700;line-height:1.2;color:var(--terracotta-deep);text-align:center;text-decoration:none;transition:transform .15s}
 .choices .quiet,.map-buttons .quiet{background-color:var(--paper)}
@@ -72,6 +72,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .icon.got .picture svg:last-child{position:absolute;right:-.35rem;top:-.35rem;width:1.6rem;height:1.6rem;color:var(--good)}
 .shelf+.tiles{margin-top:1.6rem}
 .choose{font-size:1.45rem;margin:1.7rem 0 .8rem;text-align:center}
+.choose-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .75rem;margin:1.7rem 0 .8rem}
+.choose-row .choose{margin:0;text-align:left}
+.surprise{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:.4rem .95rem .4rem .75rem;border-radius:2rem;background:var(--paper);color:var(--terracotta-deep);font-size:1.1rem;font-weight:700;box-shadow:0 1px 4px var(--shade);transition:transform .15s}
+.surprise[hidden]{display:none}
+.surprise svg{width:1.4rem;height:1.4rem}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(min(9rem,100%),40%),1fr));gap:.75rem}
 .tile{color:inherit;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:1rem .6rem .9rem;border-radius:1.4rem;background:var(--paper);text-align:center;transition:transform .15s}
 .tile .picture{width:4rem;height:4rem;margin-bottom:.35rem;border-radius:1.2rem}
@@ -96,7 +101,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .sum{font-weight:700;text-align:center}
 .growing .hint{margin-top:.4rem;text-align:center}
 .count{color:var(--soft);font-size:1.05rem}
-.tile:active,.one:active,.icon:active,.play:active,.pill:active,.quiet:active,.back:active{transform:scale(.96)}
+.tile:active,.surprise:active,.one:active,.icon:active,.play:active,.pill:active,.quiet:active,.back:active{transform:scale(.96)}
 .picture{flex:none;display:grid;place-items:center;width:3.1rem;height:3.1rem;font-size:2rem;line-height:1;border-radius:.9rem;background:var(--tile)}
 .picture svg{display:block;width:78%;height:78%}
 #another{width:100%;margin:.8rem 0 .5rem}
@@ -174,6 +179,7 @@ button.finish.got{border-color:transparent}
 .news h3{margin:1.2rem 0 .1rem;font-size:1.1rem;color:var(--sage-deep)}
 .news h3:first-child{margin-top:.2rem}
 .news .how li{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.1rem 1rem;animation-delay:0s}
+.news [hidden]{display:none}
 .news .how li>span:first-child{grid-row:1/3;align-self:start}
 .news .how li>span:nth-child(2){display:contents}
 .news .how li>span:nth-child(2)>span{grid-area:2/2/auto/-1}
@@ -187,6 +193,10 @@ button.finish.got{border-color:transparent}
 .toggle[aria-checked=true] i::before{transform:translateX(1.25rem)}
 
 /* One of a few choices, side by side, or in a column when the words are very large */
+/* Two or three ways to play the same game, side by side as links. aria-current marks the one showing. */
+.levels{display:flex;flex-wrap:wrap;gap:.25rem;max-width:22rem;margin:0 auto .8rem;padding:.2rem;border-radius:1rem;background:var(--paper)}
+.levels a{flex:1 1 auto;display:grid;place-items:center;min-height:44px;padding:.3rem .4rem;border-radius:.8rem;color:inherit;font-weight:700;line-height:1.2;text-align:center;text-decoration:none}
+.levels a[aria-current]{background:var(--button);color:#fff}
 .pick-one{min-width:0;margin:1.1rem 0 0;padding:0;border:0}
 .pick-one legend{margin-bottom:.4rem;padding:0}
 .pick-one>div{display:flex;flex-wrap:wrap;gap:.25rem;padding:.25rem;border-radius:1rem;background:var(--tile)}
@@ -232,7 +242,7 @@ footer a{display:inline-block;padding:.35rem .2rem;color:inherit;text-underline-
   main:not(.search){max-width:62rem;display:grid;grid-template-columns:1fr 1fr;column-gap:min(3rem,3.5vw);align-items:start}
   main:not(.search)>header,main:not(.search)>footer{grid-column:1/-1}
   main:not(.search) h1{font-size:2.8rem}
-  .pick .choose{margin-top:.4rem}
+  .choose-row{margin-top:.4rem}
   main:not(.search)>.today{grid-column:1}
   main:not(.search)>.pick{grid-column:2;grid-row:2/span 3}
 }
@@ -256,7 +266,8 @@ footer a{display:inline-block;padding:.35rem .2rem;color:inherit;text-underline-
 }
 .christmas body{background:radial-gradient(34rem 30rem at 50% 15rem,var(--glow),transparent) no-repeat,var(--cream)}
 .christmas header{margin-bottom:2.3rem}
-.christmas .choose::before,.christmas .choose::after{content:"";display:inline-block;vertical-align:-.15em;width:1.3rem;height:1.3rem;margin:0 .6rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232C5140' d='M12 15C6 15 2 11 1 4c4 0 5 1 6 3 2-1 5 3 5 8zM12 15c6 0 10-4 11-11-4 0-5 1-6 3-2-1-5 3-5 8z'/%3E%3Cg fill='%23AE2F2A'%3E%3Ccircle cx='9' cy='17' r='3.2'/%3E%3Ccircle cx='15' cy='17' r='3.2'/%3E%3Ccircle cx='12' cy='13' r='3.2'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.christmas .choose::before{content:"";display:inline-block;vertical-align:-.15em;width:1.3rem;height:1.3rem;margin:0 .6rem 0 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232C5140' d='M12 15C6 15 2 11 1 4c4 0 5 1 6 3 2-1 5 3 5 8zM12 15c6 0 10-4 11-11-4 0-5 1-6 3-2-1-5 3-5 8z'/%3E%3Cg fill='%23AE2F2A'%3E%3Ccircle cx='9' cy='17' r='3.2'/%3E%3Ccircle cx='15' cy='17' r='3.2'/%3E%3Ccircle cx='12' cy='13' r='3.2'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+@media (max-width:26rem){.christmas .choose::before{display:none}} /* so the heading and "Surprise me" share a line */
 html{overflow-x:clip}
 .christmas main{padding-bottom:1.2rem}
 /* The bottom of the page: the cottage, and the garden on the hill in front of it */
@@ -387,18 +398,37 @@ html[class*="on-"] body{background:radial-gradient(34rem 30rem at 50% 15rem,var(
 @media (min-height:40rem) and (min-width:60rem) and (orientation:landscape){.keys button{height:54px;font-size:23px}}
 @media (max-height:30rem) and (orientation:landscape){.keys button{height:36px}}
 
+/* The top of a game, from guides.js: the way back, and how to play. With little room, the second is only a question mark. */
+.top{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem;width:100%;container-type:inline-size}
+.how-to{justify-content:center;min-width:48px;padding-inline:1.1rem;font-size:inherit}
+.how-to b{display:none}
+@container (max-width:17.5rem){
+  .how-to{padding-inline:0}
+  .how-to span{display:none}
+  .how-to b{display:block}
+}
+/* Very large text on a small phone */
+@container (max-width:11rem){
+  .top .back{padding-inline:.6rem;font-size:1rem}
+}
+.guide .sheet-bar::before{display:none}
+.guide .sheet-bar{touch-action:auto}
+.guide .quiet{font-size:1.25rem}
+.guide .steps{padding:0}
+.example{display:block;width:min(100%,19rem);margin:.2rem auto 1rem}
+
 /* ---- The word search ---- */
 .back{display:inline-flex;align-items:center;min-height:48px;padding:.3rem 1.1rem .3rem .8rem;border:2px solid transparent;border-radius:2rem;background:var(--paper) padding-box;font-weight:700;color:var(--terracotta-deep);text-decoration:none;transition:transform .15s}
 @view-transition{navigation:auto}
-.search{padding-top:calc(env(safe-area-inset-top) + .4rem)}
+main.search{padding-top:calc(env(safe-area-inset-top) + .4rem);padding-bottom:max(env(safe-area-inset-bottom),.5rem)} /* clear of the home bar, and no more than that, so a game that fits doesn’t scroll */
 .search header{margin:.2rem 0 .9rem}
 .search h1{font-size:min(1.8rem,8vw)}
 .search header p{margin-top:.3rem;font-size:1.1rem;text-wrap:balance;color:var(--soft)}
-.letters{container-type:inline-size;position:relative;display:grid;grid-template-columns:repeat(8,1fr);padding:.4rem;border-radius:1.2rem;background:var(--paper);touch-action:none;user-select:none;-webkit-user-select:none}
+.letters{container-type:inline-size;position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:.4rem;border-radius:1.2rem;background:var(--paper);touch-action:none;user-select:none;-webkit-user-select:none}
 .letters svg{position:absolute;inset:.4rem;width:calc(100% - .8rem);height:calc(100% - .8rem);pointer-events:none}
 .letters svg line{stroke-linecap:round;stroke-width:.78;stroke:var(--ochre);opacity:.55}
 .letters svg .found{stroke:var(--sage);opacity:.5}
-.letters button{position:relative;aspect-ratio:1;padding:0;font-size:min(1.5rem,7vw);font-size:max(min(1.5rem,7vw),5.6cqi);font-weight:700;line-height:1}
+.letters button{position:relative;aspect-ratio:1;min-width:0;min-height:0;padding:0;font-size:min(1.5rem,7vw);font-size:max(min(1.5rem,7vw,8.4cqi),5.6cqi);font-weight:700;line-height:1}
 .letters button.start{color:#fff;background:var(--button);border-radius:50%}
 .letters button.nudge{outline:3px solid var(--terracotta);outline-offset:-4px;border-radius:50%}
 .words{list-style:none;padding:0;margin:1rem 0 .4rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(6.6rem,1fr));gap:.3rem .4rem}
@@ -415,16 +445,20 @@ html[class*="on-"] body{background:radial-gradient(34rem 30rem at 50% 15rem,var(
 .note-done .play{width:100%}
 .note-done a.play{display:grid;place-items:center;box-sizing:border-box;line-height:1.2;text-align:center;text-decoration:none}
 .note-done .quiet{display:inline-grid;place-items:center;margin-top:.7rem}
+@media (max-width:36rem) and (orientation:portrait){ /* a short phone: a little smaller, so the hint is in sight */
+  .word-search .letters{width:min(100%,max(20rem,100vh - 20.6rem));width:min(100%,max(20rem,100svh - 20.6rem));margin-inline:auto}
+  .word-search h1{font-size:min(1.65rem,7.4vw)} /* “Christmas Word Search” on one line */
+}
 /* Tablets: a bigger grid, and sideways the words sit beside it so nothing scrolls */
 @media (min-width:44rem) and (orientation:portrait){
   .word-search{max-width:min(46rem,calc(100vh - 24rem));max-width:min(46rem,calc(100svh - 24rem))}
   .word-search .words{grid-template-columns:repeat(3,1fr)}
 }
 @media (min-width:40rem) and (orientation:landscape){
-  .word-search{max-width:none;display:grid;grid-template-columns:auto 18rem;grid-template-rows:auto auto auto auto 1fr;column-gap:2.2rem;justify-content:center;padding-bottom:.6rem}
+  .word-search{max-width:none;display:grid;grid-template-columns:auto min(18rem,42vw);grid-template-rows:auto auto auto auto 1fr;column-gap:2.2rem;justify-content:center}
   .word-search>*{grid-column:2}
   .word-search .back{justify-self:start}
-  .word-search .letters{grid-column:1;grid-row:1/-1;align-self:start;width:min(100vh - 1.6rem,100vw - 24rem,46rem);width:min(100svh - 1.6rem,100vw - 24rem,46rem)}
+  .word-search .letters{grid-column:1;grid-row:1/-1;align-self:start;width:min(100vh - 1.6rem,max(100vw - 24rem,46vw),46rem);width:min(100svh - 1.6rem,max(100vw - 24rem,46vw),46rem)}
   .word-search .words{margin-top:0}
   .word-search .choices{align-content:flex-start}
 }

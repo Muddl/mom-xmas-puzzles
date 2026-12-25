@@ -1,5 +1,6 @@
 // Untangle: slide the flowers, or the lights at Christmas, until none of their strings cross.
 // Each tangle starts as a picture with no crossings, which is then mixed up. So there's always a way, and the hints follow it.
+// Once it's finished, everything glides into a drawing from untangle-pictures.js. What's saved is still how they left it.
 (function () {
   "use strict";
   var MANY = 11, STRINGS = 17, EDGE = .07; // how many flowers and strings, and how close to the side one can go
@@ -71,7 +72,7 @@
   var crop = !christmas && window.holidayArt && window.holiday && window.holiday.flower; // a holiday's own, such as pumpkins, from holidays.js
   function drawing(i) {
     var color = COLORS[i % COLORS.length];
-    if (christmas) return '<g class="glow"><circle cx="24" cy="26" r="21" fill="' + color + '" opacity=".28"/></g><path d="M24 11c9 8 11 14 11 19a11 11 0 0 1-22 0c0-5 2-11 11-19z" class="unlit"/><path d="M24 11c9 8 11 14 11 19a11 11 0 0 1-22 0c0-5 2-11 11-19z" class="glass" fill="' + color + '" stroke="#fffaf0" stroke-width="2"/>' +
+    if (christmas) return '<g class="glow"><circle cx="24" cy="26" r="21" fill="' + color + '" opacity=".38"/></g><path d="M24 11c9 8 11 14 11 19a11 11 0 0 1-22 0c0-5 2-11 11-19z" class="unlit"/><path d="M24 11c9 8 11 14 11 19a11 11 0 0 1-22 0c0-5 2-11 11-19z" class="glass" fill="' + color + '" stroke="#fffaf0" stroke-width="2"/>' +
       '<path d="M19.5 7h9v7h-9z" fill="#3C4A2F" stroke="#fffaf0" stroke-width="1.5"/><path class="glow" d="M19 27c0-3 1.5-5 3-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>';
     return '<circle class="bud" cx="24" cy="24" r="11" fill="#6F8455" stroke="#fffaf0" stroke-width="2"/><g class="bloom">' + (crop ? window.holidayArt(crop[1]) :
       each(7, function (turn) { return '<ellipse transform="rotate(' + turn + ' 24 24)" cx="24" cy="11.5" rx="6.5" ry="9.5" fill="' + color + '" stroke="#fffaf0" stroke-width="1.3"/>'; }) +
@@ -90,6 +91,8 @@
     var saved = game.state.spots;
     if (saved.length !== MANY || !saved.every(function (p) { return Array.isArray(p) && p[0] >= 0 && p[0] <= 1 && p[1] >= 0 && p[1] <= 1; })) game.state.spots = puzzle.start.slice();
     board.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>';
+    board.classList.remove("drawn");
+    board.setAttribute("aria-label", "The tangle");
     lines = puzzle.strings.map(function () {
       var line = document.createElementNS("http://www.w3.org/2000/svg", "line");
       board.firstChild.appendChild(line);
@@ -107,20 +110,25 @@
     if (finished()) end(false); else tell();
     game.moveAll(knobs.map(function (b) { return b.firstChild; }), "drop", 25);
   }
+  function set(knob, spot) {
+    knob.style.left = spot[0] * 100 + "%";
+    knob.style.top = spot[1] * 100 + "%";
+  }
+  function stretch(line, a, b) {
+    line.setAttribute("x1", a[0] * 100);
+    line.setAttribute("y1", a[1] * 100);
+    line.setAttribute("x2", b[0] * 100);
+    line.setAttribute("y2", b[1] * 100);
+  }
   function show() {
     var spots = game.state.spots, bad = tangled(spots, puzzle.strings, .03), over = !count(bad);
     lines.forEach(function (line, n) {
-      var a = spots[puzzle.strings[n][0]], b = spots[puzzle.strings[n][1]];
-      line.setAttribute("x1", a[0] * 100);
-      line.setAttribute("y1", a[1] * 100);
-      line.setAttribute("x2", b[0] * 100);
-      line.setAttribute("y2", b[1] * 100);
+      stretch(line, spots[puzzle.strings[n][0]], spots[puzzle.strings[n][1]]);
       line.setAttribute("class", bad[n] ? "knot" : "");
     });
     knobs.forEach(function (b, i) {
       var free = !puzzle.strings.some(function (s, n) { return bad[n] && (s[0] === i || s[1] === i); });
-      b.style.left = spots[i][0] * 100 + "%";
-      b.style.top = spots[i][1] * 100 + "%";
+      set(b, spots[i]);
       b.classList.toggle("free", free);
       b.classList.toggle("chosen", i === chosen);
       b.setAttribute("aria-label", ONE.charAt(0).toUpperCase() + ONE.slice(1) + " " + (i + 1) + (free ? ", free" : ", tangled"));
@@ -148,7 +156,100 @@
     show();
     if (now) game.moveAll(knobs.map(function (b) { return b.firstChild; }), "pop", 60);
     game.finish(christmas ? "All the lights are on!" : crop ? "All untangled!" : "Everything’s in bloom!", [(christmas ? "🎄" : crop ? crop[2] : "🌸") + " Untangled in " + s.moves + (s.moves === 1 ? " move, " : " moves, ") +
-      (s.hints ? s.hints + (s.hints === 1 ? " hint" : " hints") : "no hints")], now);
+      (s.hints ? s.hints + (s.hints === 1 ? " hint" : " hints") : "no hints")], false);
+    picture(now);
+  }
+
+  // ---- The drawing a finished tangle turns into ----
+  function between(a, b, t) { return t === 1 ? b : [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+  // Which place in the drawing each one takes: as many strings as can be stay tied to the same two, and nobody goes far.
+  function places(spots, at, joined) {
+    var random = window.daily.from(1), best = null, least = Infinity;
+    function cost(take) {
+      return puzzle.strings.reduce(function (sum, s) { return sum - (joined[take[s[0]] + "-" + take[s[1]]] ? 1 : 0); }, 0) +
+        spots.reduce(function (sum, p, i) { return sum + far(p, at[take[i]]) * .25; }, 0);
+    }
+    for (var go = 0; go < 12; go++) {
+      var take = spots.map(function (_, i) { return i; }), now, better = true;
+      for (var i = MANY - 1; i > 0; i--) swap(take, i, Math.floor(random() * (i + 1)));
+      now = cost(take);
+      while (better) {
+        better = false;
+        for (var a = 0; a < MANY; a++) for (var b = 0; b < a; b++) {
+          swap(take, a, b);
+          var then = cost(take);
+          if (then < now - 1e-9) { now = then; better = true; } else swap(take, a, b);
+        }
+      }
+      if (now < least) { least = now; best = take; }
+    }
+    return best;
+  }
+  function swap(list, a, b) { var was = list[a]; list[a] = list[b]; list[b] = was; }
+
+  function picture(now) {
+    var pictures = window.TANGLE_PICTURES; // not there beside an older copy of the page
+    if (!pictures) return now && window.daily.celebrate();
+    var state = game.state, holiday = window.holiday, date = new Date(), eve = christmas && date.getMonth() === 11 && (date.getDate() === 24 || date.getDate() === 25);
+    var it = pictures.pick(christmas, holiday, game.turn(), !state.round && (eve || !!holiday && holiday.today));
+    var at = it.at.map(function (p) { return [p[0] / 100, p[1] / 100]; }), joins = [], joined = {}, shapes = "";
+    it.parts.forEach(function (part) {
+      var path = part[1].split(" ").map(Number);
+      if (path[0] === path[path.length - 1]) shapes += '<path d="M' + path.map(function (p) { return it.at[p].join(" "); }).join("L") + 'z" fill="' + part[0] + '" opacity=".38"/>';
+      path.slice(1).forEach(function (b, n) {
+        var a = path[n];
+        if (joined[a + "-" + b]) return;
+        joined[a + "-" + b] = joined[b + "-" + a] = true;
+        joins.push([a, b, part[0]]);
+      });
+    });
+    var from = state.spots.map(function (p) { return p.slice(); }), take = places(from, at, joined), who = [];
+    take.forEach(function (place, i) { who[place] = i; });
+    // Each string gets a join. The ones that fit already go first, then the ones that keep an end. Any left over double up.
+    var wanted = joins.map(function (j) { return [who[j[0]], who[j[1]], j[2]]; }), left = wanted.slice(), ends = [];
+    function same(s, w) { return Math.max((s[0] === w[0]) + (s[1] === w[1]), (s[0] === w[1]) + (s[1] === w[0])); }
+    [2, 1, 0].forEach(function (many) {
+      puzzle.strings.forEach(function (s, n) {
+        if (ends[n]) return;
+        var list = left.length ? left : wanted;
+        for (var i = 0; i < list.length; i++) if (same(s, list[i]) >= many) {
+          var w = list[i];
+          ends[n] = s[0] === w[1] || s[1] === w[0] ? [w[1], w[0], w[2]] : w;
+          if (left.length) left.splice(i, 1);
+          return;
+        }
+      });
+    });
+    var shape = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    shape.setAttribute("class", "shape");
+    shape.innerHTML = shapes + (it.more || "");
+
+    function pose(t) { // from how they left it, at 0, to the drawing, at 1
+      var spots = from.map(function (p, i) { return between(p, at[take[i]], t); });
+      knobs.forEach(function (b, i) { set(b, spots[i]); });
+      lines.forEach(function (line, n) {
+        var s = puzzle.strings[n], e = ends[n];
+        stretch(line, between(spots[s[0]], spots[e[0]], t), between(spots[s[1]], spots[e[1]], t));
+      });
+    }
+    function drawn() {
+      board.firstChild.insertBefore(shape, board.firstChild.firstChild);
+      board.classList.add("drawn");
+      lines.forEach(function (line, n) { line.style.stroke = ends[n][2]; });
+      board.setAttribute("aria-label", "The tangle, now " + it.name);
+    }
+    var mine = ++moving, start = 0;
+    if (!now || document.documentElement.classList.contains("still")) { pose(1); drawn(); return now && window.daily.celebrate(); }
+    // A moment to see everything in bloom, and then away it goes. The confetti, which brings the note into sight, waits until it's been seen.
+    requestAnimationFrame(function on(time) {
+      if (mine !== moving) return;
+      start = start || time + 900;
+      var t = Math.max(0, Math.min(1, (time - start) / 1800));
+      pose(t < .5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2);
+      if (t < 1) return requestAnimationFrame(on);
+      drawn();
+      setTimeout(function () { if (mine === moving) window.daily.celebrate(); }, 1100);
+    });
   }
 
   // Slide one, or tap it and then tap where it goes.

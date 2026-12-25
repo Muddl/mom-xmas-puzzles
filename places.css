@@ -4,9 +4,13 @@
 .stars .close{background:linear-gradient(90deg,var(--star) 50%,var(--shade) 50%);box-shadow:none}
 .place{margin:0 0 .7rem;text-align:center;text-wrap:balance;font-size:1.5rem;line-height:1.2}
 .place small{display:block;min-height:1.3em;margin-top:.1rem;font:500 1.1rem/1.3 "Alegreya Sans",sans-serif;color:var(--soft)}
-.map{position:relative;overflow:hidden;width:100%;max-width:40rem;margin:0 auto;border-radius:1.4rem;background:#CFE0DF;box-shadow:inset 0 0 0 2px var(--edge);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.map{position:relative;overflow:hidden;width:100%;max-width:40rem;margin:0 auto;border-radius:1.4rem;background:#CFE0DF;box-shadow:inset 0 0 0 2px var(--edge);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .map svg{display:block;width:100%;height:auto;pointer-events:none}
 .map g{transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-origin:0 0}
+.map.held{touch-action:none}
+.map.moving{cursor:grabbing}
+.map.moving g,.map.moving .pin{transition:none}
+.map.rolling g,.map.rolling .pin{transition-duration:.15s}
 .map path{vector-effect:non-scaling-stroke}
 .map .land{fill:#F4E3BF;stroke:#B79A6B;stroke-width:1;stroke-linejoin:round}
 .map .borders{fill:none;stroke:#C9AE80;stroke-width:1}
@@ -17,6 +21,7 @@
 .places .tell{min-height:2.7em;margin:.6rem auto .4rem;text-align:center;font-weight:700;line-height:1.35;text-wrap:balance}
 .map-buttons{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;justify-content:center;max-width:26rem;margin:0 auto}
 .map-buttons .play{flex:1;margin:0}
+.map-buttons .quiet{min-width:7.5rem}
 .map-buttons .wait{visibility:hidden}
 .map-buttons .play{min-width:9rem;max-width:100%}
 
@@ -30,12 +35,13 @@
   .map{max-width:none}
 }
 @media (min-width:40rem) and (orientation:landscape){
-  .places{max-width:none;display:grid;grid-template-columns:auto minmax(13rem,17rem);grid-template-rows:auto auto auto auto auto auto 1fr;column-gap:1.6rem;justify-content:center;padding-bottom:.6rem}
+  .places{max-width:none;display:grid;grid-template-columns:auto minmax(min(13rem,40vw),17rem);grid-template-rows:auto auto auto auto auto auto 1fr;column-gap:1.6rem;justify-content:center}
   .places>*,.places #round>*{grid-column:2}
   .places #round:not([hidden]){display:contents}
   .places .back{justify-self:start}
-  .places #round #board{grid-column:1;grid-row:1/-1;align-self:start;max-width:none;width:min(100vw - 21rem,(100vh - 1.6rem)*1.565);width:min(100vw - 21rem,(100svh - 1.6rem)*1.565)}
+  .places #round #board{grid-column:1;grid-row:1/-1;align-self:start;max-width:none;width:min(max(100vw - 21rem,46vw),(100vh - 1.6rem)*1.565);width:min(max(100vw - 21rem,46vw),(100svh - 1.6rem)*1.565)}
   .places .place{margin:.3rem 0 0;font-size:1.4rem}
+  .places .say:empty{position:absolute} /* no row of its own, or the last button would go under the map */
   .places .choices{align-content:flex-start}
   .places .map-buttons{flex-direction:column-reverse;gap:.4rem;width:100%}
   .places .map-buttons .play{width:100%;flex:none}
