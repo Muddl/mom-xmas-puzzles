@@ -120,8 +120,10 @@ final class MovingTests: XCTestCase {
     let icon = home.icons["Puzzles"].firstMatch
     for _ in 0..<4 where !(icon.waitForExistence(timeout: 4) && icon.isHittable) { home.swipeLeft() }
     if !icon.isHittable { return lost(home, "Puzzles isn't on the Home Screen") }
+    sleep(2) // a tap while the pages are still sliding does nothing
     print("STEP tapped the icon")
     icon.tap()
+    if !puzzles.wait(for: .runningForeground, timeout: 15) { icon.tap() }
   }
   func options() { // at the foot of the home page
     see(puzzles, "Options")
@@ -191,8 +193,8 @@ final class MovingTests: XCTestCase {
     (messages.descendants(matching: .any)["messageBodyField"].firstMatch.value as? String ?? "").count
   }
 
-  // From the page's Send button, through the iPhone's share list, into a message, and back out of it with a tap.
-  // The simulator's list doesn't offer Messages, so this goes by way of Copy.
+  // From the page's Send button, through the iPhone's share list, into a message. The simulator's list doesn't offer Messages, so this
+  // goes by way of Copy. It stops there, because the simulator never delivers a message that is a link. Tapping one needs a real phone.
   func test3SendingFromThePage() {
     // The simulator's Safari once drew an empty page after this tap, and then not once in six tries. So it gets a second one.
     for go in 1...2 {
@@ -223,26 +225,6 @@ final class MovingTests: XCTestCase {
     XCTAssertLessThan(left(), 10, "Messages cut what the page sent")
   }
 
-  // And back out of a message with a tap. The simulator never delivers a link to its own Mac, so this one is to the real site.
-  func test4TappingWhatArrives() {
-    openConversation()
-    UIPasteboard.general.string = setting("SHORT_NOTE_LINK")
-    tap(messages, "messageBodyField")
-    if let keyboard = find(messages, ["Continue"], wait: 3) { keyboard.tap() }
-    messages.descendants(matching: .any)["messageBodyField"].firstMatch.press(forDuration: 1.2)
-    tap(messages, "Paste")
-    sleep(5)
-    tap(messages, "sendButton")
-    sleep(12)
-    picture("sent")
-    transcript("sent")
-    let screen = messages.collectionViews["TranscriptCollectionView"], cards = screen.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'puzzles.wkaiser.com' OR label CONTAINS[c] 'puzzle to open'"))
-    if !cards.firstMatch.waitForExistence(timeout: 30) { return lost(messages, "The message never showed up") }
-    cards.element(boundBy: cards.count - 1).coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5)).tap()
-    if !safari.wait(for: .runningForeground, timeout: 20) { return lost(messages, "Tapping what was sent didn't open Safari") }
-    see(safari, "A puzzle from A friend", wait: 60) // the whole link came through, or it would say it got cut short
-    picture("opened")
-  }
   func openConversation() {
     messages.launch()
     for _ in 0..<3 { if let hello = find(messages, ["Continue", "OK", "Not Now"], wait: 5) { hello.tap() } } // what's new, on a new phone
