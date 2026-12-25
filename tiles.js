@@ -181,17 +181,19 @@
 
   // Small movements. A daily.js saved before an update may not have them yet.
   var move = window.daily.move || function () {};
-  // The two that go fade away on their own, so the next tap never has to wait.
-  function leave(i) {
-    var b = buttons[i];
+  // The two that go meet halfway and fade, on their own, so the next tap never has to wait.
+  function leave(i, other) {
+    var b = buttons[i], here = b.getBoundingClientRect(), there = buttons[other].getBoundingClientRect(), x = there.left - here.left, y = there.top - here.top;
+    var far = Math.sqrt(x * x + y * y) || 1, part = Math.max(0, .5 - here.width * .5 / far); // side by side when they meet, not on top of each other
     if (document.documentElement.classList.contains("still") || !b.animate) return;
     var ghost = b.cloneNode(true);
     ghost.removeAttribute("data-cell");
     ghost.setAttribute("aria-hidden", "true");
     ghost.tabIndex = -1;
-    ghost.className += " leaving";
+    ghost.className = ghost.className.replace(/ ?(chosen|nudge)/g, "") + " leaving";
     table.appendChild(ghost);
-    ghost.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(-1.2rem) scale(1.12)" }], { duration: 380, easing: "ease-out" }).onfinish = ghost.remove.bind(ghost);
+    ghost.animate([{ transform: "none", easing: "cubic-bezier(.5,0,.3,1)" }, { transform: "translate(" + x * part + "px," + y * part + "px) scale(1.06)", opacity: 1, offset: .62, easing: "ease-in" },
+      { transform: "translate(" + x * part + "px," + (y * part - 10) + "px) scale(.8)", opacity: 0 }], { duration: 520 }).onfinish = ghost.remove.bind(ghost);
   }
 
   function tap(i) {
@@ -206,8 +208,8 @@
       return say("");
     }
     var focused = document.activeElement === buttons[i];
-    leave(i);
-    leave(chosen);
+    leave(i, chosen);
+    leave(chosen, i);
     state.gone.push(top(i));
     chosen = null;
     save();

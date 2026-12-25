@@ -430,6 +430,7 @@
     $("say").classList.toggle("won", finished);
     $("undo").disabled = !past.length;
     $("hint").hidden = $("undo").hidden = finished;
+    suits();
     save();
   }
   // The next step towards a win, or undefined if we can't see one. Remembers the whole way there, so hints never go in circles.
@@ -483,6 +484,43 @@
     b.classList.add("shake");
   }
 
+  // A new game is dealt out from the pack, or from the middle of the top where there is none, one card after another. A touch finishes it at once.
+  var dealing = [];
+  function dealOut() {
+    dealing.forEach(function (one) { one.cancel(); }); // a deal still going when another game is asked for
+    dealing = [];
+    if (document.documentElement.classList.contains("still") || !table.animate) return;
+    var out = cards.map(function (b, c) { return c; }).filter(function (c) { return !cards[c].hidden && (state.stock || []).indexOf(c) < 0; });
+    out.sort(function (a, b) { return spots[a].y - spots[b].y || spots[a].x - spots[b].x || spots[a].z - spots[b].z; });
+    var pack = state.stock && spots[state.stock[0]], from = "translate(" + (pack ? pack.x : table.clientWidth / 2 - cards[out[0]].offsetWidth / 2) + "px," + (pack ? pack.y : 0) + "px)";
+    dealing = out.map(function (c, n) {
+      return cards[c].animate([{ transform: from, opacity: 0 }, { opacity: 1, offset: .3 }, { transform: cards[c].style.transform, opacity: 1 }],
+        { duration: 260, delay: n / out.length * 480, easing: "cubic-bezier(.2,.7,.3,1)", fill: "backwards" });
+    });
+  }
+  // The card under the finger is then the one that belongs there, not one that was flying past.
+  var under = null;
+  table.addEventListener("pointerdown", function (e) {
+    var going = dealing.some(function (one) { return one.playState !== "finished"; });
+    dealing.forEach(function (one) { one.cancel(); });
+    dealing = [];
+    // Under the deal, a card also slides from where the last game left it.
+    if (going && table.getAnimations) table.getAnimations({ subtree: true }).forEach(function (one) { if (one.transitionProperty) one.finish(); });
+    under = going ? document.elementFromPoint(e.clientX, e.clientY) : null;
+  }, true);
+  // A suit that has just reached its king, and the four of them at the end of a game.
+  var homes = null;
+  function suits() {
+    var now = state.homes;
+    if (!Array.isArray(now)) return;
+    if (homes && daily.sparkle) now.forEach(function (n, i) { if (n === 13 && homes[i] < 13) daily.sparkle(cards[48 + i], 240); });
+    if (homes && finished && !document.documentElement.classList.contains("still") && table.animate && homes.some(function (n) { return n < 13; })) [0, 1, 2, 3].forEach(function (i) {
+      var there = cards[48 + i].style.transform;
+      cards[48 + i].animate(["", " scale(1.1) rotate(" + (i % 2 ? 5 : -5) + "deg)", " scale(.98)", ""].map(function (more) { return { transform: there + more }; }), { duration: 520, delay: 300 + i * 130, easing: "ease-in-out" });
+    });
+    homes = now.slice();
+  }
+
   $("undo").addEventListener("click", function () {
     if (busy || !past.length) return;
     state = past.pop();
@@ -506,17 +544,16 @@
       deal();
       say(played ? "Here’s a new game. Undo brings the last one back." : "");
     }
-    // Dealt out one after another, rather than all at once.
-    cards.forEach(function (b) { b.style.transitionDelay = Math.random() * .25 + "s"; });
+    homes = null;
     refresh();
-    setTimeout(function () { cards.forEach(function (b) { b.style.transitionDelay = ""; }); }, 460);
+    dealOut();
   });
 
   // Tap a card, or slide it.
   var drag = null, onAgain = false;
   table.addEventListener("pointerdown", function (e) {
     onAgain = !!e.target.closest(".again");
-    var b = e.target.closest(".card");
+    var b = (under || e.target).closest(".card");
     if (!b || b.disabled || busy || drag || finished) return;
     var card = Number(b.getAttribute("data-card"));
     drag = { id: e.pointerId, card: card, x: e.clientX, y: e.clientY, moved: false, group: game.lifted ? game.lifted(card) : null };
@@ -574,6 +611,7 @@
   // Carry on with a game in progress, or show the one finished today. Otherwise it's time for a new one.
   if (!state || !(game.won() ? isTodays() : past.length || isTodays() || daily.done(address))) { deal(); past = []; }
   refresh();
+  if (!past.length && !finished) dealOut();
   if (game.tidyUp) game.tidyUp(); // in case she left mid-move
   shown = [innerWidth, innerHeight];
   addEventListener("resize", function () {
