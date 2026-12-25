@@ -3987,6 +3987,16 @@ const crossings = (page) => page.locator("#board line").evaluateAll((all) => {
   return count;
 });
 
+// Taps "Move one for me" until it's done, waiting for each to arrive.
+async function untangleIt(page) {
+  const moves = () => page.evaluate(() => JSON.parse(localStorage.untangle || '{"moves":0}').moves);
+  for (let n = 0; n < 11 && await button(page, "Move one for me").isVisible(); n++) {
+    const was = await moves();
+    await button(page, "Move one for me").click();
+    await expect.poll(moves).toBe(was + 1);
+  }
+}
+
 test("Untangle @tablet", { tag: "@android" }, async ({ page }) => {
   await at(page, "2027-04-09T10:00:00-05:00");
   await page.addInitScript(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
@@ -4026,18 +4036,83 @@ test("Untangle @tablet", { tag: "@android" }, async ({ page }) => {
     expect([await spot(0), await spot(1)]).toEqual(before);
   });
   await step(page, "Moved to their places, everything blooms", async () => {
-    for (let n = 0; n < 11 && await button(page, "Move one for me").isVisible(); n++) {
-      const was = await page.evaluate(() => JSON.parse(localStorage.untangle).moves);
-      await button(page, "Move one for me").click();
-      await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.untangle).moves)).toBe(was + 1);
-    }
-    expect(await crossings(page)).toBe(0);
+    await untangleIt(page);
     await expect(board.locator(".free")).toHaveCount(11);
     await expect(page.locator(".note-done strong")).toHaveText("Everything’s in bloom! Well done, Amy.");
     await button(page, "Share how it went").click();
     expect((await page.evaluate(() => window.shared)).text).toMatch(/^Untangle, Apr 9\n🌸 Untangled in \d+ moves, \d+ hints\nhttps?:.+untangle\.html$/u);
   });
+  await step(page, "Then it all glides into a drawing", async () => {
+    await expect(board).toHaveClass(/drawn/);
+    expect(await drawing(page)).toEqual([]);
+    expect(await crossings(page)).toBe(0);
+    await expect(board).toHaveAccessibleName(/^The tangle, now an? /);
+  });
+  await step(page, "The drawing is still there after coming back", async () => {
+    const before = await board.getAttribute("aria-label");
+    await page.reload();
+    await settled(page);
+    await expect(board).toHaveAccessibleName(before);
+    expect(await drawing(page)).toEqual([]);
+  });
+  await step(page, "A new tangle puts it away", async () => {
+    await button(page, "New tangle").click();
+    await expect(board).not.toHaveClass(/drawn/);
+    await expect(board.locator(".shape")).toHaveCount(0);
+    await expect(board).toHaveAccessibleName("The tangle");
+    expect(await crossings(page)).toBeGreaterThan(8);
+  });
 });
+
+// What's wrong with the drawing on the page, against the one it says it is: a flower or a string out of place, or a line that's missing.
+const drawing = (page) => page.evaluate(() => {
+  const board = document.getElementById("board"), wrong = [], key = (p) => p.map((n) => Math.round(n)).join();
+  const it = Object.values(window.TANGLE_PICTURES.all).find((p) => board.getAttribute("aria-label") === "The tangle, now " + p.name);
+  if (!it) return ["No drawing"];
+  const knobs = [...board.querySelectorAll("button")].map((b) => key([parseFloat(b.style.left), parseFloat(b.style.top)]));
+  if (knobs.sort().join(" ") !== it.at.map(key).sort().join(" ")) wrong.push("The flowers aren't in their places");
+  const joins = new Set(it.parts.flatMap(([, path]) => path.split(" ").slice(1).map((b, n) => [key(it.at[path.split(" ")[n]]), key(it.at[b])].sort().join(" "))));
+  const lines = new Set([...board.querySelectorAll("line")].map((l) => [key([+l.getAttribute("x1"), +l.getAttribute("y1")]), key([+l.getAttribute("x2"), +l.getAttribute("y2")])].sort().join(" ")));
+  if ([...joins].sort().join() !== [...lines].sort().join()) wrong.push("The strings don't make " + it.name);
+  if (!board.querySelector(".shape")) wrong.push("Nothing is filled in");
+  return wrong;
+});
+
+test("Every drawing in Untangle can be made from its flowers and strings", async ({ page }) => {
+  await at(page, "2027-04-09T10:00:00-05:00");
+  await page.goto("untangle.html");
+  expect(await page.evaluate(() => {
+    const { all, days } = window.TANGLE_PICTURES, wrong = [], used = Object.values(days).join(" ").split(" ");
+    Object.entries(all).forEach(([key, it]) => {
+      const joins = new Set(it.parts.flatMap(([, path]) => path.split(" ").map(Number).slice(1).map((b, n) => [+path.split(" ")[n], b].sort((x, y) => x - y).join())));
+      if (it.at.length !== 11) wrong.push(key + " needs eleven places");
+      if (joins.size > 17) wrong.push(key + " needs more strings than there are");
+      if ([...joins].some((j) => j.split(",").some((p) => !it.at[p]))) wrong.push(key + " joins a place that isn't there");
+      if (it.at.some((_, i) => ![...joins].some((j) => j.split(",").includes(String(i))))) wrong.push(key + " leaves one with no string");
+      if (it.at.some((p) => p.some((n) => n < 5 || n > 95))) wrong.push(key + " goes off the board");
+      if (it.at.some((p, i) => it.at.slice(0, i).some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 13))) wrong.push(key + " has two that touch");
+      if (!used.includes(key)) wrong.push(key + " is never used");
+    });
+    used.forEach((key) => { if (!all[key]) wrong.push("There's no " + key); });
+    window.HOLIDAYS.forEach((h) => { if (!days[h.name]) wrong.push(h.name + " has no drawing"); });
+    return wrong;
+  })).toEqual([]);
+});
+
+for (const [name, when, what] of [["Christmas morning", "2026-12-25T10:00:00-05:00", "a Christmas tree"], ["Valentine’s Day", "2027-02-14T10:00:00-05:00", "a heart"], ["Halloween", "2027-10-31T10:00:00-04:00", "a jack-o’-lantern"]]) {
+  test("Untangle ends with a drawing for " + name, async ({ page }) => {
+    await at(page, when);
+    await page.goto("untangle.html");
+    await settled(page);
+    await untangleIt(page);
+    await expect(page.locator("#board")).toBeInViewport({ ratio: .99 }); // nothing scrolls away before the drawing is done
+    await expect(page.locator("#board")).toHaveAccessibleName("The tangle, now " + what);
+    expect(await drawing(page)).toEqual([]);
+    await expect(page.locator(".confetti").first()).toBeAttached();
+    await expect(page.getByRole("link", { name: /^Next/ })).toBeInViewport({ ratio: .99 });
+    await expect(page.locator("#board")).toBeInViewport({ ratio: .95 }); // and it's still in sight above the note
+  });
+}
 
 test("Untangle joins in on a holiday", async ({ page }) => {
   await at(page, "2027-10-31T10:00:00-04:00");
@@ -4056,6 +4131,7 @@ test("Every tangle can be untangled, all year", async ({ page }) => {
     await page.evaluate(() => { for (let n = 0; n < 11 && !document.getElementById("hint").hidden; n++) document.getElementById("hint").click(); });
     expect(await crossings(page)).toBe(0);
     await expect(page.locator(".note-done")).toBeVisible();
+    expect(await drawing(page)).toEqual([]); // with animations off, it's there at once
   }
 });
 
