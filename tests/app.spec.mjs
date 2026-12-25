@@ -1922,6 +1922,29 @@ test.describe("Home Screen guide", () => {
         await page.goto("./");
         await step(page, `iOS ${version} starts with “${first}”`, () =>
           expect(sheet(page).getByRole("listitem").first()).toContainText(first));
+        if (version === 26) await step(page, "The button in the list can say More or View More", () =>
+          expect(sheet(page).getByRole("listitem").nth(2)).toContainText("It may just say More."));
+      });
+    });
+  }
+
+  // Chrome and Firefox keep Share beside the address on every iPhone, whatever Safari does. On an iPad they can ask for the computer version of a page.
+  for (const [browser, userAgent] of [
+    ["Chrome", "Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.7499.92 Mobile/15E148 Safari/604.1"],
+    ["Firefox", "Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/146.0 Mobile/15E148 Safari/604.1"],
+    ["Chrome on an iPad", "Mozilla/5.0 (iPad; CPU OS 26_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.7499.92 Version/26.2 Safari/605.1.15"],
+  ]) {
+    test.describe(() => {
+      test.use({ userAgent });
+      test(`Steps for ${browser}`, async ({ page }) => {
+        await page.goto("./");
+        const steps = sheet(page).getByRole("listitem");
+        await step(page, "Share is at the end of the web address", () => expect(steps.first()).toHaveText("Tap the Share buttonIt’s at the end of the web address."));
+        await step(page, "Then Add to Home Screen, which can be under More", async () => {
+          await expect(steps.nth(1)).toContainText("Tap Add to Home Screen");
+          await expect(steps.nth(1)).toContainText("tap More first");
+          await expect(steps.last()).toHaveText("Tap Add");
+        });
       });
     });
   }
@@ -4559,12 +4582,16 @@ test("Coming back from a game opens the home page where it was left", async ({ p
   const link = page.locator('a[href*="sudoku.html"]').last();
   await link.scrollIntoViewIfNeeded();
   await page.evaluate(() => scrollBy(0, 150));
-  const place = () => page.evaluate(() => Math.round(scrollY)), before = await place();
-  expect(before).toBeGreaterThan(100);
+  const place = () => page.evaluate(() => Math.round(scrollY));
+  // Where the game is on the screen, not how far down the page. Our letters are shorter than the ones shown until they arrive,
+  // so the page above gets shorter, and the browser changes the number to keep the same games in sight.
+  const seen = () => page.locator('a[href*="sudoku.html"]').last().evaluate((a) => Math.round(a.getBoundingClientRect().top));
+  expect(await place()).toBeGreaterThan(100);
+  const before = await seen();
   await follow(page, link);
   await step(page, "The same games are in sight", async () => {
     await follow(page, page.getByRole("link", { name: "All puzzles" }));
-    await expect.poll(place).toBeGreaterThan(before - 60);
+    await expect.poll(async () => Math.abs(await seen() - before)).toBeLessThan(110);
     await expect(page.locator('a[href*="sudoku.html"]').last()).toBeInViewport();
   });
   await step(page, "A new day starts at the top", async () => {
