@@ -424,7 +424,7 @@
         "Won" + (state.moves >= 0 ? " in " + state.moves + " moves" : "") + ", " + (helped ? helped + (helped === 1 ? " hint" : " hints") : "no hints")] });
       if (shown && !before) daily.celebrate();
     }
-    if ($("day")) $("day").textContent = isTodays() ? "Today’s game, the same for everyone" :
+    if ($("day")) $("day").textContent = isTodays() ? "Today’s game" + (document.documentElement.classList.contains("knows") ? "" : ", the same for everyone") :
       !daily.done(address) && kept && kept.state && kept.state.day === daily.today ? "An extra one. Today’s is saved" : "An extra one";
     $("new").textContent = isTodays() || daily.done(address) ? "New game" : "Today’s game";
     $("say").classList.toggle("won", finished);

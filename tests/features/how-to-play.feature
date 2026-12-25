@@ -28,3 +28,17 @@ Feature: How to play
   Scenario: How to play in a puzzle someone sent
     Then the guide says how a word search goes
     And there's no guide where there's nothing to play
+
+  @tablet
+  Scenario: Once someone knows a game, its page is quieter
+    Given it is 10 AM on February 2, 2027
+    Then a game they haven't finished before says how it goes, and that it's the same for everyone
+    And it keeps saying so as they finish it, so nothing jumps
+    And the next one leaves that out, and so does the page from then on
+    And How to play is still there for anyone who forgets
+    And a game they haven't finished still says how it goes
+
+  Scenario: Knowing one game says nothing about another
+    Given it is 10 AM on February 2, 2027
+    Then finishing one card game leaves the words in the others, and any level or way of turning the cards counts for its game
+    And every game of ours has its quieter page, with nothing but the day under its name
