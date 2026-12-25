@@ -176,7 +176,7 @@
   document.addEventListener("click", function (e) {
     var it = e.target.closest && e.target.closest("a,button"), before = last;
     last = { it: it, at: e.timeStamp, x: e.clientX, y: e.clientY };
-    if (!e.detail || !it || !before || it === before.it || e.timeStamp - before.at > 500 || Math.abs(e.clientX - before.x) > 30 || Math.abs(e.clientY - before.y) > 30) return;
+    if (!e.detail || !it || !before || it === before.it || (before.it && before.it.closest(".note-done")) || e.timeStamp - before.at > 400 || Math.abs(e.clientX - before.x) > 30 || Math.abs(e.clientY - before.y) > 30) return;
     if (!it.matches("#next,#new,.note-done a,.note-done button,#answers button")) return;
     e.preventDefault();
     e.stopImmediatePropagation();
