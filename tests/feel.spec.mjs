@@ -160,3 +160,43 @@ test("The hill is never quite still, unless animations are off @tablet", async (
     expect(await names()).toEqual(["none", "none", "none", "none", "none"]);
   });
 });
+
+test("The neighbors in Cozy Mystery have faces, and whoever did it is shown at the end @tablet", async ({ page }) => {
+  await start(page, "2027-02-03");
+  await page.goto("mystery.html");
+  await step(page, "Every neighbor, place and thing has its picture, in any mystery", async () => {
+    for (let n = 0; n < 12; n++) {
+      await expect(page.locator("#board .who svg")).toHaveCount(4);
+      await expect(page.locator("#board .item svg")).toHaveCount(8);
+      await button(page, "New mystery").or(button(page, "Today’s mystery")).click();
+    }
+    await page.evaluate(() => localStorage.removeItem("mystery"));
+    await page.reload();
+  });
+  await step(page, "The ✕s that a ✓ fills in come one after another", async () => {
+    await page.locator("#board button").nth(0).click();
+    await page.locator("#board button").nth(0).click();
+    const marks = await page.evaluate(() => document.getAnimations().filter((a) => a.effect.target.matches?.("#board .no svg")).map((a) => a.effect.getTiming().delay));
+    expect(marks.length).toBe(6);
+    expect(new Set(marks).size).toBeGreaterThan(1);
+  });
+  await step(page, "A line is drawn through a clue that's crossed off", async () => {
+    const line = page.locator("#clues button span span").first();
+    await expect(line).toHaveCSS("background-size", "0px 1.5px");
+    await page.locator("#clues button").first().click();
+    await expect(line).toHaveCSS("background-size", "100% 1.5px");
+  });
+  await step(page, "Whoever did it is on the note, the same face as in the grid", async () => {
+    while (await button(page, "Hint").isVisible()) await button(page, "Hint").click();
+    const face = (at) => page.locator(at).evaluate((n) => n.innerHTML);
+    expect(await face(".note-done svg.culprit")).toBe(await face("#board .who.did svg"));
+  });
+});
+
+test("Cozy Mystery beside files saved before it had pictures", async ({ page }) => {
+  await page.route("**/mystery-art.js", (route) => route.abort());
+  await page.goto("mystery.html");
+  while (await button(page, "Hint").isVisible()) await button(page, "Hint").click();
+  await expect(page.locator(".note-done strong")).toContainText("It was");
+  await expect(page.locator(".note-done svg")).toBeVisible();
+});

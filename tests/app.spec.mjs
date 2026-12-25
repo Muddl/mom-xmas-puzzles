@@ -977,7 +977,7 @@ test("A word search saved before they got harder", async ({ page }) => {
 // The pages arrive with a short animation, and only take touches once it has finished.
 const settled = (page) => page.evaluate(async () => {
   await document.fonts.ready;
-  await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
+  await Promise.all(document.getAnimations().filter((a) => a.effect.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {})));
 });
 const middle = async (thing) => {
   await thing.scrollIntoViewIfNeeded(); // a touch below the bottom of the screen would miss
