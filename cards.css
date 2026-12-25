@@ -33,7 +33,7 @@
 
 /* Tablets and computers on their side: everything else sits beside the cards, so nothing needs scrolling */
 @media (min-width:44rem) and (max-height:60rem) and (orientation:landscape){
-  .cards{max-width:66rem;padding-bottom:1rem;display:grid;grid-template-columns:15rem minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:2rem;align-items:start;justify-items:center}
+  .cards{max-width:66rem;display:grid;grid-template-columns:15rem minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:2rem;align-items:start;justify-items:center}
   .cards>*{grid-column:1}
   .cards .back{justify-self:start}
   .cards .levels{width:100%}

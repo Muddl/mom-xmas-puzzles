@@ -1482,6 +1482,18 @@ test("A card slid somewhere it can't go says so", async ({ page }) => {
   });
 });
 
+test("Games that fit on a phone don't slide about", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 }); // an iPhone, with Safari's bars showing
+  for (const [date, when] of [["2026-12-25T10:00:00-05:00", "Christmas"], ["2027-02-02T10:00:00-05:00", "an ordinary day"]]) {
+    await at(page, date);
+    for (const game of ["crossword", "flower-beds", "hidden-pictures", "pairs", "quilt", "saying", "sudoku", "tiles", "untangle", "wreath"]) await step(page, `${game}, ${when}`, async () => {
+      await page.goto(game + ".html");
+      await settled(page);
+      expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), "nothing to scroll").toBeLessThanOrEqual(0);
+    });
+  }
+});
+
 test("Card games on a phone", async ({ page }) => {
   await at(page, "2026-12-24T10:00:00-05:00");
   const buttons = async () => { const box = await button(page, "Hint").boundingBox(); return box.y + box.height; };
@@ -5554,8 +5566,18 @@ test("What's new", async ({ page }) => {
   const open = button(page, "What’s new");
   const dotted = () => open.evaluate((b) => b.classList.contains("unseen"));
   await step(page, "A dot shows that something was added", async () => expect(await dotted()).toBe(true));
-  await step(page, "The list says what, newest first, with a way to try it", async () => {
+  await step(page, "It starts with the newest few, and a button shows them all", async () => {
     await open.click();
+    const items = sheet(page).getByRole("listitem");
+    await expect(items).toHaveCount(8);
+    const newest = await items.allTextContents();
+    await sheet(page).getByRole("button", { name: "Show all of it" }).click();
+    await expect(sheet(page).getByRole("button", { name: "Show all of it" })).toHaveCount(0);
+    expect(await items.count()).toBe(await page.evaluate(() => window.NEWS.reduce((sum, day) => sum + day.changes.length, 0)));
+    expect((await items.allTextContents()).slice(0, 8)).toEqual(newest);
+    await expect(items.nth(8)).toBeFocused(); // so reading carries on from there
+  });
+  await step(page, "The list says what, newest first, with a way to try it", async () => {
     const days = await sheet(page).getByRole("heading", { level: 3 }).allTextContents();
     expect(days.length).toBeGreaterThan(1);
     expect(days.map(Date.parse)).toEqual(days.map(Date.parse).sort((a, b) => b - a));

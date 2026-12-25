@@ -786,10 +786,11 @@
   // A dot shows when something was added since this person last looked. Someone brand new hasn't missed anything.
   var news = Array.isArray(window.NEWS) ? window.NEWS : [], latest = news[0] ? news[0].day + " " + news[0].changes.length : "";
   function showNews() {
-    var list = el("div", "news");
+    var list = el("div", "news"), count = 0, rest = [], more = el("button", "quiet", "Show all of it");
     news.forEach(function (day) {
-      var date = new Date(day.day + "T12:00:00"), ul = el("ul", "how");
-      list.appendChild(el("h3", "", date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })));
+      var date = new Date(day.day + "T12:00:00"), ul = el("ul", "how"), title = el("h3", "", date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }));
+      if (count >= 8) rest.push(title);
+      list.appendChild(title);
       day.changes.forEach(function (change) {
         var li = el("li"), words = el("span");
         words.appendChild(el("b", "", change.title));
@@ -797,13 +798,22 @@
         li.appendChild(window.drawPicture(change.picture));
         li.appendChild(words);
         if (change.url) li.appendChild(link({ name: change.title, url: change.url }, "pill"));
+        if (count++ >= 8) rest.push(li); // the newest few first, so it isn't a long scroll
         ul.appendChild(li);
       });
       list.appendChild(ul);
     });
+    rest.forEach(function (part) { part.hidden = true; });
+    more.type = "button";
+    more.addEventListener("click", function () {
+      rest.forEach(function (part) { part.hidden = false; });
+      more.remove();
+      rest[0].tabIndex = -1;
+      rest[0].focus({ preventScroll: true });
+    });
     save("news", latest);
     $("news").classList.remove("unseen");
-    openSheet("What’s new", [list]);
+    openSheet("What’s new", rest.length ? [list, more] : [list]);
   }
   if ($("news") && latest) {
     if (!load("news", "") && !load("welcomed", false)) save("news", latest);

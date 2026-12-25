@@ -39,7 +39,7 @@
   .saying small{font-size:17px;line-height:21px}
 }
 @media (min-width:40rem) and (orientation:landscape){
-  .secret{max-width:none;display:grid;grid-template-columns:minmax(0,34rem) min(24rem,46vw);grid-template-rows:auto auto auto auto auto 1fr;column-gap:2rem;justify-content:center;padding-bottom:.6rem}
+  .secret{max-width:none;display:grid;grid-template-columns:minmax(0,34rem) min(24rem,46vw);grid-template-rows:auto auto auto auto auto 1fr;column-gap:2rem;justify-content:center}
   .secret>*{grid-column:2}
   .secret .back{justify-self:start}
   .secret .saying{grid-column:1;grid-row:1/5;align-self:center;align-content:center;margin:0}

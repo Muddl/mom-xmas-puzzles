@@ -36,7 +36,7 @@
   .wreath .middle{font-size:24px}
 }
 @media (min-width:40rem) and (orientation:landscape){
-  .word-wreath{max-width:none;display:grid;grid-template-columns:auto min(24rem,42vw);grid-template-rows:auto auto auto auto auto 1fr;column-gap:2.4rem;justify-content:center;padding-bottom:.6rem}
+  .word-wreath{max-width:none;display:grid;grid-template-columns:auto min(24rem,42vw);grid-template-rows:auto auto auto auto auto 1fr;column-gap:2.4rem;justify-content:center}
   .word-wreath>*{grid-column:2}
   .word-wreath .back{justify-self:start}
   .word-wreath .wreath{grid-column:1;grid-row:1/-1;align-self:start;margin:0;width:min(100vh - 1.6rem,48vw,40rem);width:min(100svh - 1.6rem,48vw,40rem)}
