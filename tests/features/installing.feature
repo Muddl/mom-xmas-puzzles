@@ -25,6 +25,22 @@ Feature: Putting Puzzle Nook on the Home Screen
       | Samsung's browser | an Android tablet                 | Tap the three lines           |
       | Chrome            | a tablet asking for desktop sites | Tap the three dots at the top |
 
+  # Chrome and Firefox keep Share beside the address on every iPhone, whatever Safari does. On an iPad they can ask for the computer version of a page.
+  Scenario Outline: <browser> on <device> says where Share is, and where to look after it
+    Given someone new opens Puzzle Nook in <browser> on <device>
+    Then the first step says Share is at the end of the web address
+    And the next is Add to Home Screen, which can be under More
+
+    Examples:
+      | browser | device    |
+      | Chrome  | an iPhone |
+      | Firefox | an iPhone |
+      | Chrome  | an iPad   |
+
+  Scenario: On a newer iPhone, the button in the list can say More or View More
+    Given someone new opens Puzzle Nook in Safari 26 on an iPhone
+    Then the third step says the button may just say More
+
   Scenario Outline: No steps when they aren't needed, <where>
     Given someone new opens Puzzle Nook <where>
     Then the welcome appears instead

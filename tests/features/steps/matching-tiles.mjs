@@ -64,7 +64,7 @@ Then("with a keyboard, they carry on from the nearest tile", async ({ page }) =>
 });
 
 Then("a hint shows two that match", async ({ page }) => {
-  await button(page, "Give me a hint").click();
+  await button(page, "Hint").click();
   const two = page.locator("#table .nudge");
   await expect(two).toHaveCount(2);
   const names = await two.evaluateAll((all) => all.map((b) => b.getAttribute("aria-label").split(",")[0]));

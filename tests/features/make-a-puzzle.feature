@@ -27,6 +27,10 @@ Feature: Puzzles made for someone
     And playing it to the end goes back to sending it as well
     And on someone else's phone the same link says it was sent
 
+  Scenario: A long note keeps the link in one piece
+    Then however long the note is, the link has no long stretch that Messages would cut
+    And long links sent before this still open
+
   Scenario: A link that got damaged on the way
     Then every damaged link says kindly that it got cut off
     And a note is only ever words, whatever is in it

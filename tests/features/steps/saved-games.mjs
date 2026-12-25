@@ -3,7 +3,7 @@ import { Given, When, Then, expect } from "./setup.mjs";
 
 // The tests' browser never hides a page, so this says it has been, and dispatches what a phone would.
 const hide = (tab, hidden) => tab.evaluate((h) => { Object.defineProperty(document, "hidden", { value: h, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); }, hidden);
-const filled = (tab) => tab.locator("#grid b:not(:empty)"), hint = (tab) => tab.getByRole("button", { name: "Give me a hint" }).click();
+const filled = (tab) => tab.locator("#grid b:not(:empty)"), hint = (tab) => tab.getByRole("button", { name: "Hint" }).click();
 
 Given("they have Little Crossword open twice", async ({ page, context, kept }) => {
   kept.other = await context.newPage(); // it shares the first one's clock

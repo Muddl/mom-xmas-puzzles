@@ -93,7 +93,7 @@ Then("games still open beside files from before the update", async ({ page }) =>
 });
 
 Then("they are about to check every page", async ({ page, kept }) => {
-  kept.keys = ["three", "favorites", "added", "finished", "garden", "cards-solitaire", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "mystery", "untangle", "pairs", "seek", "decorate", "decorate-house"];
+  kept.keys = ["three", "favorites", "added", "finished", "garden", "cards-solitaire", "cards-solitaire-three", "cards-freecell", "cards-peaks", "cards-scorpion", "jigsaw", "wordSearch", "flowers", "pictures", "tiles", "crossword", "trivia", "trivia-christmas", "quilt", "wreath", "saying", "places", "sudoku-gentle", "sudoku-medium", "sudoku-hard", "sudoku-level", "mystery", "untangle", "pairs", "seek", "decorate", "decorate-house"];
   kept.pages = { "": "#today a", ...OURS };
   kept.errors = [];
   page.on("pageerror", (e) => kept.errors.push(e.message));

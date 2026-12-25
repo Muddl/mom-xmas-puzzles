@@ -15,6 +15,20 @@ const HOLIDAYS = [
   ["Thanksgiving", "Happy Thanksgiving", "2027-11-25", "2028-11-23"], ["New Year’s Eve", "Happy New Year’s Eve", "2027-12-31"],
 ];
 
+Then("each day has its own wish in the finished note", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("name", '"Amy"'));
+  for (const [day, wish] of [["2026-12-30", "Merry Christmas"], ["2026-12-31", "Happy New Year’s Eve"], ["2027-01-01", "Happy New Year"], ["2027-01-04", "Happy New Year"],
+    ["2027-01-18", "Well done"], ["2027-10-20", "Well done"], ["2027-10-31", "Happy Halloween"]]) await step(page, `${day}: ${wish}`, async () => {
+    await at(page, day + "T10:00:00-05:00");
+    await page.goto("pieces.html");
+    expect(await page.evaluate(() => {
+      const box = document.createElement("div");
+      window.daily.note(box, { game: "Solitaire", url: "cards.html?game=solitaire", title: "You won!", today: true, result: ["Won"] });
+      return box.querySelector("strong").textContent;
+    })).toBe(`You won! ${wish}, Amy.`);
+  });
+});
+
 Then("each holiday has its greeting, its look and its own word search, on the right day every year", async ({ page }) => {
   expect(await page.evaluate(() => window.HOLIDAYS.length)).toBe(HOLIDAYS.length);
   for (const [name, greeting, ...days] of HOLIDAYS) for (const day of days) await step(page, `${name}, ${day}`, async () => {
@@ -69,8 +83,8 @@ Then("Matching Tiles has a pumpkin, a bat, a ghost and candy corn, two of each",
   await page.goto("tiles.html");
   await expect(page.locator("#table button:visible").first()).toBeVisible();
   const taps = [];
-  while (await button(page, "Give me a hint").isVisible()) { // two at a time, until they've all been seen
-    await button(page, "Give me a hint").click();
+  while (await button(page, "Hint").isVisible()) { // two at a time, until they've all been seen
+    await button(page, "Hint").click();
     const two = await page.locator("#table .nudge").evaluateAll((all) => all.map((b) => [b.dataset.cell, b.getAttribute("aria-label").split(", ")[0]]));
     expect(two.length).toBe(2);
     for (const [cell, name] of two) { taps.push(name); await page.locator(`#table [data-cell="${cell}"]:not(.leaving)`).click(); }
@@ -93,8 +107,8 @@ Then("the jigsaw has a Halloween picture to choose before the day, and starts wi
 Then("on the day, the hidden picture is a pumpkin", async ({ page }) => {
   await page.goto("hidden-pictures.html");
   await expect(page.locator("#board button").first()).toBeVisible();
-  while (await button(page, "Give me a hint").isVisible()) {
-    await button(page, "Give me a hint").click();
+  while (await button(page, "Hint").isVisible()) {
+    await button(page, "Hint").click();
     const squares = await page.locator("#board button").evaluateAll((all) => all.flatMap((b, i) => b.classList.contains("nudge") ? [i] : []));
     for (const i of squares) await page.locator("#board button").nth(i).click();
   }

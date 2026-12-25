@@ -20,6 +20,27 @@ Feature: Pin the Place
     When they tap "Next place"
     Then the next place is waiting for a pin
 
+  @tablet
+  Scenario: The map in Pin the Place slides and zooms, and the page stays put
+    Given it is 10 AM on February 2, 2027
+    And they open Pin the Place
+    Then sliding across the whole map doesn't drop a pin
+    And the first way in goes closer to the pin
+    And sliding moves the map with its pin, and leaves the pin on the same spot
+    And it stops at the edge of the map
+    And two fingers zoom in and out, and the wheel does too
+    And “Whole map” goes back out and keeps the pin
+    And with a keyboard, the map follows the pin
+    And the page never moved
+
+  Scenario: A finger on the map in Pin the Place never moves the page behind it
+    Given the browser lets a test use a real finger
+    And the screen is 375 by 553
+    And it is 10 AM on February 2, 2027
+    And they open Pin the Place
+    Then up close, the map moves and the page doesn't
+    And with the whole map showing, the rest of a taller page can still be reached
+
   Scenario: Every place is on its map, on land, and asked before any comes round again
     Given they open Pin the Place
     Then every place on both maps is on land, and none is asked again until they've all had a turn

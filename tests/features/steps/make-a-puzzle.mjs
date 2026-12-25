@@ -82,7 +82,7 @@ Then("opening it shows the grid, with every word in it just once", async ({ kept
 });
 
 Then("a hint helps, and the puzzle keeps its place", async ({ kept }) => {
-  await button(kept.theirs, "Give me a hint").click();
+  await button(kept.theirs, "Hint").click();
   await expect(kept.theirs.locator("#letters .nudge")).toHaveCount(1);
   const letters = await kept.theirs.locator("#letters button").allTextContents(), cells = findWord(letters, "QUILT")[0];
   for (const cell of [cells[0], cells.at(-1)]) await kept.theirs.locator(`#letters [data-cell="${cell}"]`).click();
@@ -144,6 +144,34 @@ Then("playing it to the end goes back to sending it as well", async ({ page }) =
 
 Then("on someone else's phone the same link says it was sent", async ({ page }) => {
   await page.goto(letterTo(["TEA", "CAKE", "PLATE", "SPOON"], "Hello.", "Sam"));
+  await expect(page.locator("#day")).toContainText("It came in a link someone sent.");
+});
+
+Then("however long the note is, the link has no long stretch that Messages would cut", async ({ page, kept }) => {
+  await page.addInitScript(() => { Navigator.prototype.share = (what) => { window.shared = what; return Promise.resolve(); }; });
+  kept.longest = () => page.evaluate(() => Math.max(...window.shared.url.split("#")[1].split("-").map((part) => part.length)));
+  for (const [name, note] of [["short", "Hi"], ["long", "I love you, and I’m so glad you’re here. ".repeat(8).slice(0, 300).trim()], ["plain", "Merry Christmas and see you at noon with pie. ".repeat(7).slice(0, 300).trim()]]) {
+    await page.goto("letter.html");
+    for (const [i, w] of ["tea", "cake", "plate", "spoon"].entries()) await page.getByLabel(`Word ${i + 1}`, { exact: true }).fill(w);
+    await page.locator("#note").fill(note);
+    await page.locator("#send").click();
+    await step(page, `A ${name} note has no stretch that an iPhone's Messages would cut`, async () => expect(await kept.longest()).toBeLessThan(260));
+    const link = await page.evaluate(() => window.shared.url);
+    await follow(page, page.locator(".back"));
+    await page.goto(link);
+    await step(page, "And the puzzle opens, with the whole note inside", async () => {
+      await button(page, "Open it").click();
+      await expect(page.locator("#words li")).toHaveCount(4);
+      await settled(page);
+      await findAll(page);
+      expect(await page.locator(".words-inside").textContent()).toBe(note);
+    });
+  }
+});
+
+Then("long links sent before this still open", async ({ page }) => {
+  await page.goto("./");
+  await page.goto(letterTo(["TEA", "CAKE", "PLATE", "SPOON"], "Merry Christmas and see you at noon with pie. ".repeat(6).trim(), "Sam"));
   await expect(page.locator("#day")).toContainText("It came in a link someone sent.");
 });
 

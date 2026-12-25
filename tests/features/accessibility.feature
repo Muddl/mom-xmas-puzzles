@@ -28,8 +28,24 @@ Feature: Everyone can use it
       | every game, played and finished, | everyday  | an ordinary day in March | light  |
       | every game, played and finished, | everyday  | an ordinary day in March | dark   |
 
+    Examples: How to play
+      | what                      | look      | time of year             | colors |
+      | how to play in every game | Christmas | Christmas Eve            | light  |
+      | how to play in every game | Christmas | Christmas Eve            | dark   |
+      | how to play in every game | everyday  | an ordinary day in March | light  |
+      | how to play in every game | everyday  | an ordinary day in March | dark   |
+
   Scenario: Every holiday's colors can be read
     Then the home page follows the rules on every holiday, in light and dark colors
+
+  Scenario: The shop's colors can be read, all year
+    Then the shop follows the rules on every holiday and in every season
+
+  Scenario: Everyone can use the shop
+    Then the shop follows the rules, with things to get, too dear, and in use
+
+  Scenario: Everyone can move to another device
+    Then moving to another device follows the rules at every step
 
   Scenario: Buttons are big enough for a thumb
     Given it is an ordinary day in March, with light colors

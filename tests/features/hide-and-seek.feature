@@ -16,7 +16,7 @@ Feature: Hide and Seek
   Scenario: Finding something else in Hide and Seek leaves it clear what the circle is for
     Given it is 10 AM on April 7, 2027
     And they open Hide and Seek
-    And they tap "Give me a hint"
+    And they tap "Hint"
     Then finding another thing keeps the circle, and the words say what it's for
 
   Scenario: Holidays have hunts of their own

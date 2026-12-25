@@ -4,7 +4,7 @@ import { button, at, settled, cluesIn } from "./tools.mjs";
 
 // The answers, worked out from the clues on the screen: [{ clue, word, cells }].
 const answers = async (page, christmas) => {
-  const known = [...(christmas ? cluesIn("CROSSWORD_CHRISTMAS") : []), ...cluesIn("CROSSWORD"), ...cluesIn("CROSSWORD_MORE")], found = [], count = await page.locator("#grid [data-number]").count();
+  const known = [...(christmas ? [...cluesIn("CROSSWORD_CHRISTMAS"), ...cluesIn("CROSSWORD_CHRISTMAS_MORE")] : []), ...cluesIn("CROSSWORD"), ...cluesIn("CROSSWORD_MORE")], found = [], count = await page.locator("#grid [data-number]").count();
   for (let i = 0; i < 12; i++) {
     const clue = await page.locator("#clue").textContent();
     if (found.some((f) => f.clue === clue)) break;
@@ -23,7 +23,7 @@ Then("the whole crossword game is on the screen", async ({ page, kept }) => {
   kept.all = await answers(page, true);
   kept.first = kept.all[0];
   kept.key = (letter) => page.locator("#keys").getByRole("button", { name: letter, exact: true });
-  const hint = await button(page, "Give me a hint").boundingBox();
+  const hint = await button(page, "Hint").boundingBox();
   expect(hint.y + hint.height).toBeLessThanOrEqual(page.viewportSize().height);
 });
 
@@ -45,7 +45,7 @@ Then("each letter is big, and inside its square", async ({ page, kept }) => {
 });
 
 Then("a hint finds a wrong letter first", async ({ page, kept }) => {
-  await button(page, "Give me a hint").click();
+  await button(page, "Hint").click();
   await expect(page.locator("#say")).toContainText("isn’t right");
   await expect(box(page, kept.first.cells[0])).toHaveClass(/wrong/);
   await kept.key(kept.first.words[0][0]).click();
@@ -54,7 +54,7 @@ Then("a hint finds a wrong letter first", async ({ page, kept }) => {
 
 Then("then a hint fills one in", async ({ page }) => {
   const filled = await page.locator("#grid b:not(:empty)").count();
-  await button(page, "Give me a hint").click();
+  await button(page, "Hint").click();
   await expect(page.locator("#grid b:not(:empty)")).toHaveCount(filled + 1);
 });
 
@@ -95,7 +95,7 @@ Then("there is always another crossword", async ({ page }) => {
 });
 
 Then("each is three to five capital letters, with a clue that doesn't give it away", async () => {
-  for (const name of ["CROSSWORD", "CROSSWORD_MORE", "CROSSWORD_CHRISTMAS"]) for (const [word, clue] of cluesIn(name)) {
+  for (const name of ["CROSSWORD", "CROSSWORD_MORE", "CROSSWORD_CHRISTMAS", "CROSSWORD_CHRISTMAS_MORE"]) for (const [word, clue] of cluesIn(name)) {
     expect(word).toMatch(/^[A-Z]{3,5}$/);
     expect(clue, word).toBeTruthy();
     expect(clue, word).not.toMatch(new RegExp(`\\b${word}\\b`, "i"));
@@ -111,6 +111,19 @@ Then("over twenty days, no answer comes back within two weeks", async ({ page, k
     for (const { clue } of await answers(page, false)) {
       const says = clue.replace(/^\d+ (Across|Down)/, "");
       expect(day - (kept.seen.get(says) ?? -99), `${says}, day ${day}`).toBeGreaterThan(13);
+      kept.seen.set(says, day);
+    }
+  }
+});
+
+Then("through December, a clue stays away for days once it's been used", async ({ page, kept }) => {
+  kept.seen = new Map();
+  for (let day = 1; day <= 31; day++) {
+    await at(page, new Date(Date.UTC(2027, 11, day, 15)).toISOString());
+    await page.goto("crossword.html");
+    for (const { clue } of await answers(page, true)) {
+      const says = clue.replace(/^\d+ (Across|Down)/, "");
+      expect(day - (kept.seen.get(says) ?? -99), `${says}, December ${day}`).toBeGreaterThan(3);
       kept.seen.set(says, day);
     }
   }
@@ -162,7 +175,7 @@ Then("the buttons stay where they are when a hint speaks, on a phone with the ro
   await page.setViewportSize({ width: 430, height: 932 });
   const top = () => page.locator("#hint").evaluate((b) => Math.round(b.getBoundingClientRect().top + scrollY));
   const before = await top();
-  await button(page, "Give me a hint").click();
+  await button(page, "Hint").click();
   await expect(page.locator("#say")).toContainText("isn’t right");
   expect(await top()).toBe(before);
 });
@@ -191,4 +204,14 @@ Then("six in a row can be solved, with every word crossing and none used twice",
     await expect(page.locator("#say strong")).toContainText("You solved it!");
     await button(page, "New crossword").click();
   }
+});
+
+Then("every key is in sight on two sizes of small iPhone", async ({ page }) => {
+  for (const [width, height, where] of [[375, 548, "an iPhone SE in Safari"], [320, 568, "the first iPhone SE"]]) await step(page, where, async () => {
+    await page.setViewportSize({ width, height });
+    await page.goto("crossword.html");
+    await settled(page);
+    await expect(page.locator("#keys button").last()).toBeInViewport({ ratio: 1 });
+    expect((await page.locator("#grid button").first().boundingBox()).width).toBeGreaterThanOrEqual(27);
+  });
 });

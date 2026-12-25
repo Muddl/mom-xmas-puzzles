@@ -4,7 +4,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { Given, When, Then, expect } from "./setup.mjs";
 import { step, OURS, PAGES, LETTER, nameOf } from "../../helpers.mjs";
 
-const EVERY = ["./", ...PAGES, "letter.html", LETTER, "404.html", "pieces.html"];
+const EVERY = ["./", ...PAGES, "letter.html", LETTER, "404.html", "pieces.html", "move.html", "shop.html"];
 const DAYS = { "Christmas Eve": "2026-12-24T10:00:00-05:00", "an ordinary day in March": "2027-03-03T10:00:00-05:00" };
 const HOLIDAYS = ["2026-12-25", "2027-01-01", "2027-01-18", "2027-02-14", "2027-03-17", "2027-03-28", "2027-05-09", "2027-05-31", "2027-06-19", "2027-06-20", "2027-07-04", "2027-09-06", "2027-10-31", "2027-11-11", "2027-11-25"];
 const label = (address) => address === "./" ? "home" : address === LETTER ? "a puzzle that arrived" : nameOf(address);
@@ -139,5 +139,61 @@ Then("nothing on any page moves", async ({ page, kept }) => {
   for (const address of EVERY) await step(page, label(address), async () => {
     await open(page, address, kept.time);
     expect.soft(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && a.effect.getTiming().duration > 10).map((a) => a.animationName || a.transitionProperty)), label(address)).toEqual([]);
+  });
+});
+
+Then("how to play in every game follows the rules", async ({ page, kept }) => {
+  for (const address of [...PAGES, LETTER]) await step(page, label(address), async () => {
+    await open(page, address, kept.time, kept.colors);
+    await page.getByRole("button", { name: "How to play" }).click();
+    await expect(sheet(page).getByRole("listitem").first()).toBeVisible();
+    await check(page, `how to play ${label(address)}, ${kept.day}, ${kept.colors}`);
+  });
+});
+
+Then("the shop follows the rules, with things to get, too dear, and in use", async ({ page }) => {
+  await page.addInitScript(() => { localStorage.setItem("petals", '{"20800":8,"20801":8}'); localStorage.setItem("shop", '{"own":{"gnome":3,"berries":0,"daisies":0,"leaves":0},"use":["gnome","berries","daisies"]}'); });
+  for (const [look, time] of Object.entries(DAYS)) for (const colors of ["light", "dark"]) await step(page, `${look}, ${colors}`, async () => {
+    await open(page, "shop.html", time, colors);
+    await check(page, "the shelves");
+    for (const [shelf, id] of [["Garden", "birdbath"], ["Garden", "well"], ["Cards", "nightsky"], ["Confetti", "hearts"], ["Rainbow", "seaside"]]) {
+      await page.getByRole("radio", { name: shelf }).check();
+      await check(page, shelf);
+      await page.locator(`[data-id="${id}"]`).click();
+      await check(page, id);
+      await page.locator("#sheet-close").click();
+      await expect(sheet(page)).toBeHidden();
+    }
+    await open(page, "./", time, colors);
+    await check(page, "the home page with things from the shop");
+  });
+});
+
+Then("moving to another device follows the rules at every step", async ({ page }) => {
+  const saved = { garden: { 20800: 1, 20811: 3 }, favorites: ["Solitaire"], decorate: { scene: "tree", color: 0, on: [["Gold star", 304, 58, 104, 0]], done: false } };
+  await page.addInitScript((all) => { if (!sessionStorage.seeded) for (const k in all) localStorage.setItem(k, JSON.stringify(all[k])); sessionStorage.seeded = 1; }, saved);
+  for (const [look, time] of Object.entries(DAYS)) for (const colors of ["light", "dark"]) await step(page, `${look}, ${colors}`, async () => {
+    await open(page, "./move.html", time, colors);
+    await check(page, "sending");
+    const text = await page.evaluate(() => { const c = saves.collect(); c.games.decorate.color = 1; return saves.pack(c); });
+    await page.getByRole("button", { name: "Show a code to scan" }).click();
+    await check(page, "the code");
+    await page.getByRole("button", { name: "Back" }).click();
+    await page.evaluate((t) => { location.hash = t; }, text);
+    await expect(page.getByRole("button", { name: "Copy it" })).toBeVisible();
+    await check(page, "in Safari");
+    await page.getByRole("button", { name: "Use it here in Safari" }).click();
+    await expect(page.getByRole("group", { name: /Which should stay/ })).toBeVisible();
+    await check(page, "looking it over");
+    await page.getByRole("button", { name: "Bring it in" }).click();
+    await check(page, "done");
+  });
+});
+
+Then("the shop follows the rules on every holiday and in every season", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("petals", '{"20800":8}'));
+  for (const day of [...HOLIDAYS, "2027-02-20", "2027-04-20", "2027-08-10", "2027-09-20"]) for (const colors of ["light", "dark"]) await step(page, `${day}, ${colors}`, async () => {
+    await open(page, "shop.html", day + "T10:00:00-05:00", colors);
+    await check(page, `the shop on ${day}, ${colors}`);
   });
 });

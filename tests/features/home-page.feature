@@ -83,5 +83,6 @@ Feature: The home page
   Scenario: What's new
     Given they open the home page
     Then a dot shows that something was added
+    And the list starts with the newest few, and a button shows them all
     And the list says what, newest first, with a way to try it
     And the dot goes away once it's been read, and stays away

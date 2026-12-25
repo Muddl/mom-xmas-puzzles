@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { Then, expect } from "./setup.mjs";
+import { Then, test, expect } from "./setup.mjs";
 import { step } from "../../helpers.mjs";
 import { button, settled } from "./tools.mjs";
 
@@ -85,6 +85,116 @@ Then("a double tap on the button shows the answer, and stops there", async ({ pa
 
 Then("the next place is waiting for a pin", async ({ page }) => {
   await expect(page.locator("#on")).toHaveText("Pin it here");
+});
+
+Then("sliding across the whole map doesn't drop a pin", async ({ page, kept }) => {
+  kept.board = page.locator("#board");
+  kept.pin = page.locator(".pin").first();
+  kept.out = page.locator("#out");
+  kept.wide = await kept.board.evaluate((b) => b.offsetWidth > 560);
+  kept.box = await kept.board.boundingBox();
+  kept.spot = (x, y) => ({ x: kept.box.x + kept.box.width * x, y: kept.box.y + kept.box.height * y });
+  // How the map is showing: across, down, and how many times closer. And where the pin's point is.
+  kept.now = async () => { await settled(page); return kept.board.evaluate((b) => { const m = new DOMMatrix(getComputedStyle(b.querySelector("g")).transform); return { x: m.e, y: m.f, by: m.a }; }); };
+  kept.point = () => kept.pin.evaluate((p) => [parseFloat(p.style.left), parseFloat(p.style.top)]);
+  kept.slide = async (a, b) => { await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2, { steps: 4 }); await page.mouse.move(b.x, b.y, { steps: 4 }); await page.waitForTimeout(100); await page.mouse.up(); };
+  kept.pinch = (from, to) => kept.board.evaluate((b, [from, to]) => {
+    const r = b.getBoundingClientRect(), send = (type, id, apart) => b.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: id, pointerType: "touch", clientX: r.left + r.width / 2 + (id === 91 ? -apart : apart), clientY: r.top + r.height / 2 }));
+    send("pointerdown", 91, from); send("pointerdown", 92, from);
+    for (let i = 1; i <= 5; i++) for (const id of [91, 92]) send("pointermove", id, from + (to - from) * i / 5);
+    send("pointerup", 91, to); send("pointerup", 92, to);
+  }, [from, to]);
+  await kept.slide(kept.spot(.3, .5), kept.spot(.6, .5));
+  await expect(kept.pin).toBeHidden();
+  expect((await kept.now()).by).toBe(1);
+});
+
+Then("the first way in goes closer to the pin", async ({ page, kept }) => {
+  await page.mouse.click(kept.spot(.5, .5).x, kept.spot(.5, .5).y);
+  if (kept.wide) await kept.out.click();
+  await expect(kept.out).toHaveText("Whole map");
+  expect((await kept.now()).by).toBeCloseTo(2.2, 1);
+});
+
+Then("sliding moves the map with its pin, and leaves the pin on the same spot", async ({ page, kept }) => {
+  const before = await kept.now(), was = await kept.point();
+  await kept.slide(kept.spot(.6, .5), kept.spot(.4, .4));
+  const after = await kept.now(), is = await kept.point();
+  expect(after.x - before.x).toBeLessThan(-100);
+  expect(is[0] - was[0]).toBeCloseTo((after.x - before.x) / 970 * 100, 0);
+  expect(is[1] - was[1]).toBeCloseTo((after.y - before.y) / 620 * 100, 0);
+  await expect(page.locator("#on")).toHaveText("Pin it here");
+});
+
+Then("it stops at the edge of the map", async ({ kept }) => {
+  for (let i = 0; i < 6; i++) await kept.slide(kept.spot(.1, .5), kept.spot(.9, .5));
+  expect((await kept.now()).x).toBeCloseTo(0, 1);
+});
+
+Then("two fingers zoom in and out, and the wheel does too", async ({ browserName, page, kept }) => {
+  await kept.pinch(30, 60);
+  expect((await kept.now()).by).toBeGreaterThan(4);
+  await kept.pinch(90, 10);
+  expect((await kept.now()).by).toBe(1);
+  await expect(kept.pin).toBeVisible();
+  if (browserName === "webkit") return; // Playwright has no wheel for an iPhone's WebKit
+  await page.mouse.move(kept.spot(.5, .5).x, kept.spot(.5, .5).y);
+  for (let i = 0; i < 3; i++) await page.mouse.wheel(0, -100 * (await page.evaluate(() => devicePixelRatio))); // a pretend phone shrinks it
+  await expect.poll(async () => (await kept.now()).by).toBeGreaterThan(1.5);
+});
+
+Then("“Whole map” goes back out and keeps the pin", async ({ page, kept }) => {
+  if (await kept.out.textContent() === "Closer") await kept.out.click();
+  await kept.out.click();
+  expect((await kept.now()).by).toBe(1);
+  await expect(kept.pin).toBeVisible();
+  await expect(kept.out).toHaveText("Closer");
+  await expect(button(page, "Pin it here")).toBeVisible();
+});
+
+Then("with a keyboard, the map follows the pin", async ({ page, kept }) => {
+  await kept.board.focus();
+  await page.keyboard.press("+");
+  await page.keyboard.press("+");
+  for (let i = 0; i < 45; i++) await page.keyboard.press("ArrowRight");
+  const [x, y] = await kept.point();
+  expect(Math.min(x, y)).toBeGreaterThanOrEqual(0);
+  expect(Math.max(x, y)).toBeLessThanOrEqual(100);
+});
+
+Then("the page never moved", async ({ page }) => {
+  await expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+Then("the browser lets a test use a real finger", async ({ browserName }) => {
+  test.skip(browserName === "webkit", "real touches need Chromium");
+});
+
+Then("up close, the map moves and the page doesn't", async ({ page, kept }) => {
+  kept.phone = await page.context().newCDPSession(page);
+  kept.box = await page.locator("#board").boundingBox();
+  kept.drag = async () => {
+    const x = kept.box.x + kept.box.width / 2, y = (i) => kept.box.y + kept.box.height * .9 - i * 15;
+    await kept.phone.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: y(0) }] });
+    for (let i = 1; i <= 10; i++) await kept.phone.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y(i) }] });
+    await kept.phone.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await settled(page);
+  };
+  kept.map = () => page.locator("#board g").evaluate((g) => new DOMMatrix(getComputedStyle(g).transform).f);
+  await page.touchscreen.tap(kept.box.x + kept.box.width / 2, kept.box.y + kept.box.height * .4);
+  await expect(button(page, "Whole map")).toBeVisible();
+  await settled(page);
+  kept.before = await kept.map();
+  await kept.drag();
+  expect(await kept.map()).toBeLessThan(kept.before - 50);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+Then("with the whole map showing, the rest of a taller page can still be reached", async ({ page, kept }) => {
+  await button(page, "Whole map").click();
+  await settled(page);
+  await kept.drag();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
 });
 
 Then("every place on both maps is on land, and none is asked again until they've all had a turn", async ({ page }) => {

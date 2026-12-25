@@ -5,7 +5,7 @@ Feature: Matching Tiles
     Given the phone can share
     And it is 10 AM on December 28, 2026
     And they open the home page
-    And they open Matching Tiles from the "Cards and tiles" menu
+    And they open Matching Tiles from the "Just for fun" menu
     Then the tiles are all on the screen
     And a tile with others on both sides says it's held in
     And two different tiles don't go, and the second is the one picked
@@ -21,7 +21,7 @@ Feature: Matching Tiles
     Then the note about the tiles is still there when they come back
     And there are always more tiles
     When they open the home page
-    And they open the "Cards and tiles" menu
+    And they open the "Just for fun" menu
     Then the menu remembers they finished today's set of tiles
 
   Scenario: Going back to today's tiles

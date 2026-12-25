@@ -1,6 +1,16 @@
 Feature: Menus, favorites and asking for a puzzle
 
   @tablet
+  Scenario: Surprise me
+    Given it is 10 AM on May 20, 2027
+    And they open the home page
+    Then the button opens one of our own games, never another website
+    And each time it's one that hasn't been opened today
+    And with every one opened, it picks one that isn't finished
+    And with every one finished, it still opens one
+    And the button works again after going back
+
+  @tablet
   Scenario: Menus
     Given they open the home page
     Then tapping a menu slides up its puzzles
@@ -40,6 +50,19 @@ Feature: Menus, favorites and asking for a puzzle
     When they open the page again
     Then the new puzzle is still there
     And a puzzle the app already has isn't added twice
+
+  Scenario: Something not working? writes a text that says which phone it is
+    Given it's an iPhone, in Chrome
+    And they open the home page
+    And the text message is kept instead of sent
+    And they tap "Options"
+    Then the text says it's an iPhone in Chrome, and asks what happened
+
+  Scenario: Something not working? on an Android tablet lets them pick how to send it
+    Given it's an Android tablet, in Chrome, that can share
+    And they open the home page
+    And they tap "Options"
+    Then the words say it's Android in Chrome, and go wherever they pick
 
   Scenario: Menus have our own games first, then the ones on other websites
     Given they open the home page

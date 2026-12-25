@@ -1,5 +1,8 @@
 Feature: Holidays
 
+  Scenario: A finished puzzle says what fits the day
+    Then each day has its own wish in the finished note
+
   @slow
   Scenario: Every holiday has its greeting, its look and its own word search
     Given they open the home page

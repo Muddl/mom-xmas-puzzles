@@ -269,3 +269,16 @@ Then("nothing is lost, and pieces still slide into place", async ({ page, kept }
   await slide(page, await middle(kept.pieces.nth(3)), await kept.target(3));
   await expect(kept.pieces.nth(3)).toHaveClass(/home/);
 });
+
+Then("they choose another picture", async ({ page, kept }) => {
+  kept.choose = async (picture) => { await page.locator("#next").click(); await picture.click(); };
+  await kept.choose(page.locator(".pictures button").nth(1));
+});
+
+Then("the first picture still has its bigger pieces, and the second its smaller ones", async ({ page, kept }) => {
+  await expect(page.locator(".piece")).toHaveCount(24);
+  await kept.choose(page.locator(".pictures button", { hasText: "Started" }));
+  await expect(page.locator(".piece")).toHaveCount(12);
+  await expect(button(page, "Smaller pieces")).toBeVisible();
+  expect(await page.evaluate(() => { const j = JSON.parse(localStorage.getItem("jigsaw")); return j.games[j.picture + "-" + j.count].spots.filter((x) => x !== null).length; })).toBe(1);
+});

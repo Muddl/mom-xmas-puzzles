@@ -1,6 +1,6 @@
 import { Then, expect } from "./setup.mjs";
 import { step, follow } from "../../helpers.mjs";
-import { button, at } from "./tools.mjs";
+import { done, sheet, button, at, tile } from "./tools.mjs";
 
 const SUDOKU_GROUPS = [...Array(9).keys()].flatMap((g) => [[...Array(9).keys()].map((n) => g * 9 + n), [...Array(9).keys()].map((n) => n * 9 + g),
 [...Array(9).keys()].map((n) => Math.floor(g / 3) * 27 + g % 3 * 3 + Math.floor(n / 3) * 9 + n % 3)]);
@@ -127,4 +127,48 @@ Then("a square tapped twice still takes a number", async ({ page, kept }) => {
   await kept.square.click();
   await page.locator("#keys button").first().click();
   await expect(kept.square).not.toHaveText("");
+});
+
+Then("Sudoku opens on the level played last", async ({ page }) => {
+  await expect(page.getByRole("link", { name: "Gentle" })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("link", { name: "Medium" }).click();
+  await expect(page.getByRole("link", { name: "Medium" })).toHaveAttribute("aria-current", "page");
+  await page.goto("sudoku.html");
+  await expect(page.getByRole("link", { name: "Medium" })).toHaveAttribute("aria-current", "page");
+});
+
+Then("finishing Medium marks Sudoku finished on the home page", async ({ page }) => {
+  await page.evaluate(() => window.daily.finish("sudoku.html?level=medium"));
+  await page.goto("./");
+  await tile(page, "Trivia and logic").click();
+  await expect(sheet(page).locator("li", { hasText: "Sudoku" }).first()).toContainText("Finished today");
+  await done(page);
+});
+
+Then("Gentle can be picked again", async ({ page }) => {
+  await page.goto("sudoku.html");
+  await page.getByRole("link", { name: "Gentle" }).click();
+  await expect(page.getByRole("link", { name: "Gentle" })).toHaveAttribute("aria-current", "page");
+  await page.goto("sudoku.html");
+  await expect(page.getByRole("link", { name: "Gentle" })).toHaveAttribute("aria-current", "page");
+});
+
+Then("the hint turns notes off, and the number it names fills the square", async ({ page, kept }) => {
+  await expect(button(page, "Notes")).toHaveAttribute("aria-pressed", "false");
+  kept.right = (await page.locator("#say").textContent()).match(/\d/)[0];
+  await page.locator("#keys").getByRole("button", { name: kept.right, exact: true }).click();
+  await expect(page.locator("#board .here")).toHaveText(kept.right);
+});
+
+Then("the small notes are easy to read, and bigger when the phone's text is", async ({ page, kept }) => {
+  kept.size = async () => {
+    await page.goto("sudoku.html");
+    await page.locator("#board button:not(.given)").first().click();
+    if (await page.locator("#board small").count() === 0) { await button(page, "Notes").click(); await page.locator("#keys button").first().click(); }
+    return page.locator("#board small").first().evaluate((n) => parseFloat(getComputedStyle(n).fontSize));
+  };
+  kept.usual = await kept.size();
+  expect(kept.usual).toBeGreaterThanOrEqual(10);
+  await page.route("**/styles.css", async (route) => { const answer = await route.fetch(); await route.fulfill({ response: answer, body: await answer.text() + "html{font-size:23px}" }); });
+  expect(await kept.size()).toBeGreaterThan(kept.usual);
 });

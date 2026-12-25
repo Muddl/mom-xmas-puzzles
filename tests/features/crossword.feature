@@ -26,6 +26,9 @@ Feature: Little Crossword
   Scenario: An answer in the crossword stays away for two weeks
     Then over twenty days, no answer comes back within two weeks
 
+  Scenario: A Christmas clue in the crossword stays away for days
+    Then through December, a clue stays away for days once it's been used
+
   Scenario: A holiday has its own words in the crossword
     Given it is 10 AM on February 2, 2027
     And they open Little Crossword
@@ -48,3 +51,7 @@ Feature: Little Crossword
       | season       |
       | at Christmas |
       | in spring    |
+
+  Scenario: Every letter key is in sight in the crossword on the smallest iPhones
+    Given it is 10 AM on December 25, 2026
+    Then every key is in sight on two sizes of small iPhone

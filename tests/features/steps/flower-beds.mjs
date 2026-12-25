@@ -24,7 +24,7 @@ Then("the whole garden game is on the screen", async ({ page, kept }) => {
   kept.beds = await garden(page);
   [kept.answer] = plantings(kept.beds);
   await settled(page);
-  const box = await button(page, "Give me a hint").boundingBox();
+  const box = await button(page, "Hint").boundingBox();
   expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize().height);
 });
 
@@ -54,7 +54,7 @@ Then("a flower can't go beside another", async ({ page, kept }) => {
 
 Then("a hint notices a dot where a flower belongs", async ({ page, kept }) => {
   await square(page, kept.answer[7]).click();
-  await button(page, "Give me a hint").click();
+  await button(page, "Hint").click();
   await expect(page.locator("#garden .nudge")).toHaveAttribute("data-cell", String(kept.answer[7]));
   await square(page, kept.answer[7]).click();
 });
@@ -169,8 +169,8 @@ Then("thirty gardens each have exactly one answer, and beds in one piece", async
 });
 
 Then("the hints alone lead to the end, giving a reason each time and never a guess", async ({ page }) => {
-  for (let i = 0; i < 100 && await button(page, "Give me a hint").isVisible(); i++) {
-    await button(page, "Give me a hint").click();
+  for (let i = 0; i < 100 && await button(page, "Hint").isVisible(); i++) {
+    await button(page, "Hint").click();
     const flower = /only one square left/.test(await page.locator("#say").textContent());
     if (!flower) await expect(page.locator("#say")).toContainText("no room");
     const spot = square(page, await page.locator("#garden .nudge").getAttribute("data-cell"));

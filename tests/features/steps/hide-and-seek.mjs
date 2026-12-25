@@ -27,7 +27,7 @@ Then("a tap on nothing does no harm", async ({ page }) => {
 });
 
 Then("a hint says what to look for, and circles where", async ({ page }) => {
-  await button(page, "Give me a hint").click();
+  await button(page, "Hint").click();
   const name = (await page.locator("#say").textContent()).match(/^Look for the (.+) inside the circle\.$/)[1];
   await expect(page.locator("#list li:not(.got)").filter({ hasText: new RegExp(`^${name}$`, "i") })).toHaveCount(1);
   await settled(page);
@@ -37,7 +37,7 @@ Then("a hint says what to look for, and circles where", async ({ page }) => {
   });
   expect(await inside()).toBeGreaterThan(0);
   const wide = (await page.locator(".around").boundingBox()).width;
-  await button(page, "Give me a hint").click();
+  await button(page, "Hint").click();
   await expect.poll(async () => (await page.locator(".around").boundingBox()).width).toBeLessThan(wide);
   expect(await inside()).toBeGreaterThan(0);
 });

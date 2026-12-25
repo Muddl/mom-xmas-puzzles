@@ -147,15 +147,19 @@ Then("the Escape key closes them", async ({ page }) => {
 });
 
 Then("the same games are in sight after playing one", async ({ page, kept }) => {
+  await page.evaluate(() => document.fonts.ready.then(() => {})); // the page gets shorter as its own letters arrive, which moves everything below
   kept.link = page.locator('a[href*="sudoku.html"]').last();
   await kept.link.scrollIntoViewIfNeeded();
   await page.evaluate(() => scrollBy(0, 150));
   kept.place = () => page.evaluate(() => Math.round(scrollY));
-  kept.before = await kept.place();
-  expect(kept.before).toBeGreaterThan(100);
+  // Where the game is on the screen, not how far down the page. Our letters are shorter than the ones shown until they arrive,
+  // so the page above gets shorter, and the browser changes the number to keep the same games in sight.
+  kept.seen = () => page.locator('a[href*="sudoku.html"]').last().evaluate((a) => Math.round(a.getBoundingClientRect().top));
+  expect(await kept.place()).toBeGreaterThan(100);
+  kept.before = await kept.seen();
   await follow(page, kept.link);
   await follow(page, page.getByRole("link", { name: "All puzzles" }));
-  await expect.poll(kept.place).toBeGreaterThan(kept.before - 60);
+  await expect.poll(async () => Math.abs(await kept.seen() - kept.before)).toBeLessThan(110);
   await expect(page.locator('a[href*="sudoku.html"]').last()).toBeInViewport();
 });
 
@@ -205,8 +209,19 @@ Then("a dot shows that something was added", async ({ page, kept }) => {
   await expect(await kept.dotted()).toBe(true);
 });
 
-Then("the list says what, newest first, with a way to try it", async ({ page, kept }) => {
+Then("the list starts with the newest few, and a button shows them all", async ({ page, kept }) => {
   await kept.open.click();
+  const items = sheet(page).getByRole("listitem");
+  await expect(items).toHaveCount(8);
+  const newest = await items.allTextContents();
+  await sheet(page).getByRole("button", { name: "Show all of it" }).click();
+  await expect(sheet(page).getByRole("button", { name: "Show all of it" })).toHaveCount(0);
+  expect(await items.count()).toBe(await page.evaluate(() => window.NEWS.reduce((sum, day) => sum + day.changes.length, 0)));
+  expect((await items.allTextContents()).slice(0, 8)).toEqual(newest);
+  await expect(items.nth(8)).toBeFocused(); // so reading carries on from there
+});
+
+Then("the list says what, newest first, with a way to try it", async ({ page }) => {
   const days = await sheet(page).getByRole("heading", { level: 3 }).allTextContents();
   expect(days.length).toBeGreaterThan(1);
   expect(days.map(Date.parse)).toEqual(days.map(Date.parse).sort((a, b) => b - a));

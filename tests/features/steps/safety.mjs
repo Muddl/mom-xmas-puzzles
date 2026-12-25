@@ -4,7 +4,7 @@ import { step, PAGES } from "../../helpers.mjs";
 Then("on every page, everything of ours loads and a stranger's script doesn't", async ({ page, kept }) => {
   kept.blocked = [];
   page.on("console", (m) => { if (/Content.Security.Policy/i.test(m.text())) kept.blocked.push(m.text()); });
-  for (const address of ["./", ...PAGES, "404.html"]) {
+  for (const address of ["./", ...PAGES, "404.html", "shop.html"]) {
     await step(page, `${address}: everything of ours loads, and a stranger's script doesn't`, async () => {
       await page.goto(address);
       await page.waitForTimeout(500);

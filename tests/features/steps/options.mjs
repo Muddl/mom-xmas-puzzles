@@ -112,7 +112,7 @@ Then("every game makes the same small movements, and none when animations are of
     }],
     "hidden-pictures.html": [kept.again("New picture"), async () => {
       while (!(await page.locator("#board .got").count())) {
-        await button(page, "Give me a hint").click();
+        await button(page, "Hint").click();
         for (const cell of await page.locator("#board .nudge:not(.dot)").evaluateAll((all) => all.map((b) => b.dataset.cell))) await page.locator(`[data-cell="${cell}"]`).click();
       }
     }],

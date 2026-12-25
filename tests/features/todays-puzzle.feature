@@ -7,7 +7,7 @@ Feature: Today's puzzle for everyone
     Then each of our other games is offered once, and then there are no more
     And the ones offered are of different kinds, as long as there are any
 
-  @tablet
+  @tablet @slow
   Scenario: Two people get the same puzzles
     Given a brother has a computer in Los Angeles
     And it is 9 PM on December 26, 2026
@@ -49,7 +49,7 @@ Feature: Today's puzzle for everyone
     Given it is 10 AM on December 24, 2026
     And they open the home page
     And they open Christmas Word Search from today's three
-    And they tap "Give me a hint"
+    And they tap "Hint"
     Then the button offers to carry on, and only on that one
     And the next time that puzzle comes, it's a new one
 
@@ -88,3 +88,8 @@ Feature: Today's puzzle for everyone
       | Cozy Mystery     |
       | Trivia           |
       | Hidden Pictures  |
+
+  Scenario: A double tap on the last move doesn't skip the note
+    Given it is 10 AM on February 2, 2027
+    Then in Trivia, the second touch doesn't start new questions or answer one
+    And the second touch doesn't press the note's button either, wherever it lands

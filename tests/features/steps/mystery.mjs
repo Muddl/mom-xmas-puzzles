@@ -32,7 +32,7 @@ Then("forty mysteries through the year each have one answer, and the hints get t
     expect(clues).toBeGreaterThanOrEqual(4);
     expect(clues).toBeLessThanOrEqual(6);
     if (n % 8) continue;
-    while (await button(page, "Give me a hint").isVisible()) await button(page, "Give me a hint").click();
+    while (await button(page, "Hint").isVisible()) await button(page, "Hint").click();
     expect((await page.locator(".note-done strong").textContent()).toLowerCase()).toContain(`it was ${who[0]}!`);
   }
 });
@@ -87,7 +87,7 @@ Then("when it's filled in but not quite right, it says which clue doesn't fit", 
 });
 
 Then("a hint finds the mark that's wrong", async ({ page }) => {
-  await button(page, "Give me a hint").click();
+  await button(page, "Hint").click();
   await expect(page.locator("#say")).toHaveText("This mark isn’t right. Tap it to change it.");
   await expect(page.locator("#board .look")).toHaveCount(1);
 });
@@ -112,12 +112,12 @@ Then("on three sizes of phone, the hints and the ending are in sight", async ({ 
     await page.goto("mystery.html");
     await kept.seen(page.locator("#say")); // how to mark a square
     for (let n = 0; n < 3; n++) {
-      await button(page, "Give me a hint").click();
+      await button(page, "Hint").click();
       await expect(page.locator("#say")).toContainText(/tells us|From the marks/);
       await kept.seen(page.locator("#say"));
       await kept.seen(page.locator("#board .look"));
     }
-    while (await button(page, "Give me a hint").isVisible()) await button(page, "Give me a hint").click();
+    while (await button(page, "Hint").isVisible()) await button(page, "Hint").click();
     await kept.seen(page.locator(".note-done strong"));
   });
 });

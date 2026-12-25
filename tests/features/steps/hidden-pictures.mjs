@@ -34,7 +34,7 @@ Then("the whole picture game is on the screen", async ({ page, kept }) => {
   kept.goes = kept.answer.flatMap((a, i) => a === "1" ? [i] : []);
   kept.empty = kept.answer.indexOf("0");
   await settled(page);
-  const box = await button(page, "Give me a hint").boundingBox();
+  const box = await button(page, "Hint").boundingBox();
   expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize().height);
 });
 
@@ -56,14 +56,14 @@ Then("sliding fills squares, and back again empties them", async ({ page }) => {
 
 Then("a hint points out a square that shouldn't be filled", async ({ page, kept }) => {
   await pixel(page, kept.empty).click();
-  await button(page, "Give me a hint").click();
+  await button(page, "Hint").click();
   await expect(page.locator("#board .nudge")).toHaveAttribute("data-cell", String(kept.empty));
   await pixel(page, kept.empty).click();
   await pixel(page, kept.empty).click();
 });
 
 Then("otherwise a hint finds squares that have to be filled", async ({ page, kept }) => {
-  await button(page, "Give me a hint").click();
+  await button(page, "Hint").click();
   await expect(page.locator("#say")).toContainText("Look at");
   const shown = await page.locator("#board .nudge").evaluateAll((all) => all.map((b) => Number(b.dataset.cell)));
   expect(shown.length).toBeGreaterThan(0);
@@ -130,7 +130,7 @@ Then("they haven't finished today's picture", async ({ page }) => {
 
 Then("hints alone can finish a picture", async ({ page }) => {
   await expect(async () => {
-    await button(page, "Give me a hint").click();
+    await button(page, "Hint").click();
     for (const i of await page.locator("#board .nudge:not(.dot)").evaluateAll((all) => all.map((b) => b.dataset.cell))) await pixel(page, i).click();
     await expect(page.locator("#say strong")).toBeVisible({ timeout: 50 });
   }).toPass();

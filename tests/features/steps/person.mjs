@@ -13,9 +13,10 @@ const DEVICES = {
   "an iPhone": { ...phone, browsers: {
     "Safari 18": `${IPHONE} Version/18.6 Mobile/15E148 Safari/604.1`, "Safari 26": `${IPHONE} Version/26.4 Mobile/15E148 Safari/604.1`,
     "Safari 27": `${IPHONE} Version/27.0 Mobile/15E148 Safari/604.1`,
-    Firefox: `${IPHONE} FxiOS/152.0 Mobile/15E148 Safari/604.1`, Chrome: `${IPHONE} CriOS/143.0.0.0 Mobile/15E148 Safari/604.1`,
+    Firefox: `${IPHONE.replace("18_7", "26_2")} FxiOS/152.0 Mobile/15E148 Safari/604.1`, Chrome: `${IPHONE.replace("18_7", "26_2")} CriOS/143.0.7499.92 Mobile/15E148 Safari/604.1`,
     Edge: `${IPHONE} Version/18.0 EdgiOS/143.0.0.0 Mobile/15E148 Safari/604.1` } },
-  "an iPad": { ...tablet, is: { platform: "MacIntel", maxTouchPoints: 5 }, browsers: { "Safari 18": MAC } }, // an iPad calls itself a Mac
+  "an iPad": { ...tablet, is: { platform: "MacIntel", maxTouchPoints: 5 }, browsers: { "Safari 18": MAC,
+    Chrome: `Mozilla/5.0 (iPad; CPU OS 26_2 like Mac OS X) ${APPLE} CriOS/143.0.7499.92 Version/26.2 Safari/605.1.15` } }, // an iPad calls itself a Mac
   "a Mac": { viewport: { width: 1280, height: 800 }, is: { platform: "MacIntel", maxTouchPoints: 0 }, browsers: { "Safari 18": MAC } },
   "an Android phone": { ...phone, browsers: {
     Chrome: `${ANDROID} Chrome/143.0.0.0 Mobile Safari/537.36`, "Samsung's browser": `${ANDROID} SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36`,
@@ -38,8 +39,16 @@ Given(/^someone new opens Puzzle Nook from the Home Screen of (.+)$/, ({ person 
   arrive(person, device, Object.keys(DEVICES[device].browsers)[0], { standalone: true }));
 Then("the steps for the Home Screen appear, starting with {string}", async ({ person }, first) => {
   await expect(heading(person, "Add to your Home Screen")).toBeVisible();
-  await expect(person.page.getByRole("dialog").getByRole("listitem").first()).toHaveText(first);
+  await expect(person.page.getByRole("dialog").getByRole("listitem").first()).toContainText(first);
 });
+const steps = (person) => person.page.getByRole("dialog").getByRole("listitem");
+Then("the first step says Share is at the end of the web address", ({ person }) => expect(steps(person).first()).toHaveText("Tap the Share buttonIt’s at the end of the web address."));
+Then("the next is Add to Home Screen, which can be under More", async ({ person }) => {
+  await expect(steps(person).nth(1)).toContainText("Tap Add to Home Screen");
+  await expect(steps(person).nth(1)).toContainText("tap More first");
+  await expect(steps(person).last()).toHaveText("Tap Add");
+});
+Then("the third step says the button may just say More", ({ person }) => expect(steps(person).nth(2)).toContainText("It may just say More."));
 Then("the welcome appears instead", ({ person }) => expect(heading(person, "Welcome")).toBeVisible());
 
 When("an iPhone looks for the icon by itself", async ({ person, request }) => {
@@ -61,7 +70,7 @@ const settledIn = () => { for (const [key, value] of [["installShown", "true"], 
 const GAMES = {
   crossword: {
     address: "crossword.html",
-    play: (page) => page.getByRole("button", { name: "Give me a hint" }).click(), // fills in a letter
+    play: (page) => page.getByRole("button", { name: "Hint" }).click(), // fills in a letter
     looks: (page) => page.locator("#grid button").allTextContents(),
   },
   jigsaw: {

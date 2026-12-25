@@ -42,3 +42,7 @@ Feature: Trivia
     When they open Trivia
     Then each asks its own seven questions on the day, and has its own saying
     And an extra round, and the day before, are from the usual list
+
+  Scenario: Trivia fits a tablet held sideways, whatever bars the browser shows
+    Given it is 10 AM on December 25, 2026
+    Then trivia fits at six heights, from the whole screen down to one with every bar showing

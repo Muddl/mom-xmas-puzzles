@@ -9,7 +9,7 @@ const sewnQuilt = async (browser, info, time) => {
   const page = await context.newPage();
   await at(page, time);
   await page.goto("quilt.html");
-  while (await button(page, "Give me a hint").isVisible()) await button(page, "Give me a hint").evaluate((b) => b.click());
+  while (await button(page, "Hint").isVisible()) await button(page, "Hint").evaluate((b) => b.click());
   const letters = await page.locator("#board > *").allTextContents();
   await context.close();
   return letters;
@@ -184,7 +184,7 @@ Then("the wreath is as they left it after coming back", async ({ page, kept }) =
 });
 
 Then("a hint gives the next letter, and the last word finishes it", async ({ page, kept }) => {
-  await button(page, "Give me a hint").click();
+  await button(page, "Hint").click();
   await expect(page.locator("#words li:not(.found) b:not(:empty)")).toHaveCount(1);
   const have = await kept.found.allTextContents();
   for (const word of kept.words.filter((w) => !have.includes(w))) { await kept.tapOut(word); await button(page, "Done").click(); }

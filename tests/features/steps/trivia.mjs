@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { Then, expect } from "./setup.mjs";
 import { step, follow } from "../../helpers.mjs";
-import { sheet, button, today, at, tile } from "./tools.mjs";
+import { sheet, button, today, at, tile, settled } from "./tools.mjs";
 
 // The right answer comes first on each line of trivia-questions.js.
 const TRIVIA = readFileSync(new URL("../../../trivia-questions.js", import.meta.url), "utf8");
@@ -166,4 +166,13 @@ Then("an extra round, and the day before, are from the usual list", async ({ pag
   await at(page, kept.days.find(([name]) => name === "Halloween")[2] - 864e5);
   await page.goto("trivia.html");
   await expect(page.locator("h1")).toHaveText("Trivia");
+});
+
+Then("trivia fits at six heights, from the whole screen down to one with every bar showing", async ({ page }) => {
+  for (const height of [800, 767, 752, 740, 730, 680]) await step(page, `${height} tall`, async () => {
+    await page.setViewportSize({ width: 1280, height });
+    await page.goto("trivia.html");
+    await settled(page);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+  });
 });

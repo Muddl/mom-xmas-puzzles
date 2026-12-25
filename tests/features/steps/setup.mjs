@@ -7,12 +7,14 @@ import { test as ours, expect, caption } from "../../helpers.mjs";
 export const GAMES = {
   "the home page": "./", "the word search": "word-search.html", "the jigsaw": "jigsaw.html",
   Solitaire: "cards.html?game=solitaire", FreeCell: "cards.html?game=freecell", "Tri Peaks": "cards.html?game=peaks",
+  Scorpion: "cards.html?game=scorpion", "Solitaire turning three": "cards.html?game=solitaire&turn=3",
   "Hidden Pictures": "hidden-pictures.html", "Flower Beds": "flower-beds.html", "Matching Tiles": "tiles.html", "Little Crossword": "crossword.html",
   "Word Quilt": "quilt.html", "Word Wreath": "wreath.html", "Secret Saying": "saying.html", "Cozy Mystery": "mystery.html",
   Sudoku: "sudoku.html", "Sudoku on Medium": "sudoku.html?level=medium", "Sudoku on Harder": "sudoku.html?level=hard",
   "Hide and Seek": "seek.html", "Picture Pairs": "pairs.html", Untangle: "untangle.html", "Pin the Place": "places.html",
   Trivia: "trivia.html", "Christmas Trivia": "trivia.html?set=christmas", "Trim the Tree": "decorate.html", "Build a Snowman": "decorate.html", "the gingerbread house": "decorate.html?scene=house",
   "Make a puzzle": "letter.html", "the page of pieces": "pieces.html",
+  "the Petal Shop": "shop.html", "Moving to another device": "move.html",
 };
 
 // Tags that say what kind of device a scenario is on. @tablet and @android say which of the projects in the Playwright config run it.

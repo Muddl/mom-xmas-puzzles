@@ -9,7 +9,7 @@ const dealt = async (page, address) => {
   return page.evaluate(() => {
     const saved = (key) => JSON.parse(localStorage.getItem(key));
     const which = new URLSearchParams(location.search).get("game");
-    if (which) { const { state } = saved("cards-" + which); return JSON.stringify([state.cols, state.stock, state.peaks]); }
+    if (which) { const { state } = saved("cards-" + which + (location.search.includes("turn=3") ? "-three" : "")); return JSON.stringify([state.cols, state.stock, state.peaks]); }
     if (document.querySelector(".piece")) { const j = saved("jigsaw"), g = j.games[j.picture + "-" + j.count]; return JSON.stringify([j.picture, g.tray, g.bumps]); }
     if (document.getElementById("garden")) return [...document.querySelectorAll("#garden button")].map((b) => b.className).join();
     if (document.getElementById("grid")) return [...document.querySelectorAll("#grid *")].map((b) => b.tagName).join() + document.getElementById("clue").textContent;
@@ -273,12 +273,12 @@ Then("they are playing the {}", async ({ page, kept }, value) => {
         for (const cell of [cells[0], cells.at(-1)]) await page.locator(`#letters [data-cell="${cell}"]`).click();
       }, "#words .got"],
       ["flower-beds.html", "New garden", "Today’s garden", (page) => page.locator("#garden button").first().click(), "#garden .dot"],
-      ["crossword.html", "New crossword", "Today’s crossword", (page) => button(page, "Give me a hint").click(), "#grid b:not(:empty)"],
+      ["crossword.html", "New crossword", "Today’s crossword", (page) => button(page, "Hint").click(), "#grid b:not(:empty)"],
       ["quilt.html", "New quilt", "Today’s quilt", async (page) => {
         for (const i of [0, 1]) await page.locator("#board button:not(.set)").nth(i).click();
       }, "#count:not(:empty)"],
-      ["wreath.html", "New wreath", "Today’s wreath", (page) => button(page, "Give me a hint").click(), "#words b:not(:empty)"],
-      ["saying.html", "New saying", "Today’s saying", (page) => button(page, "Give me a hint").click(), "#board :not(.given) > b:not(:empty)"],
+      ["wreath.html", "New wreath", "Today’s wreath", (page) => button(page, "Hint").click(), "#words b:not(:empty)"],
+      ["saying.html", "New saying", "Today’s saying", (page) => button(page, "Hint").click(), "#board :not(.given) > b:not(:empty)"],
       ["places.html", "New places", "Today’s places", async (page) => {
         await page.locator("#board").click();
         await button(page, "Pin it here").click();
@@ -322,4 +322,41 @@ Then("today's puzzle is as they left it", async ({ page, kept }) => {
 Then("the next extra one is a different one", async ({ page, kept }) => {
   await button(page, kept.again).click();
   expect(await dealt(page, kept.address)).not.toBe(kept.second);
+});
+
+Then("in Trivia, the second touch doesn't start new questions or answer one", async ({ page, kept }) => {
+  // Two quick touches on one spot. The second lands on whatever has come under the finger.
+  kept.twice = (box) => page.evaluate(([x, y]) => {
+      const touch = () => { const it = document.elementFromPoint(x, y); (it.closest("a, button") || it).dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1, clientX: x, clientY: y })); };
+      touch();
+      return new Promise((done) => setTimeout(() => { touch(); done(); }, 250));
+    }, [box.x + box.width / 2, box.y + box.height / 2]);
+  await page.goto("trivia.html");
+  for (let n = 0; n < 7; n++) {
+    await page.locator(".answers button").first().click();
+    await page.waitForTimeout(550);
+    await page.locator("#on").scrollIntoViewIfNeeded();
+    await kept.twice(await page.locator("#on").boundingBox());
+    const saved = await page.evaluate(() => JSON.parse(localStorage.trivia));
+    expect([saved.round || 0, saved.answers.length]).toEqual([0, n + 1]);
+    await page.waitForTimeout(550);
+  }
+  await expect(page.locator(".note-done")).toBeVisible();
+});
+
+Then("the second touch doesn't press the note's button either, wherever it lands", async ({ page, kept }) => {
+  const button = page.locator(".note-done .play").first(), address = page.url();
+  await button.scrollIntoViewIfNeeded();
+  const box = await button.boundingBox();
+  await page.evaluate(([x, y]) => {
+    const cover = document.createElement("button"); // the last key of a game, which goes away as the note comes in
+    cover.style.cssText = `position:fixed;z-index:999;left:${x - 20}px;top:${y - 20}px;width:40px;height:40px`;
+    cover.addEventListener("click", () => cover.remove());
+    document.body.append(cover);
+  }, [box.x + box.width / 2, box.y + box.height / 2]);
+  await kept.twice(box);
+  await page.waitForTimeout(400);
+  expect(page.url()).toBe(address);
+  await follow(page, button);
+  expect(page.url()).not.toBe(address);
 });

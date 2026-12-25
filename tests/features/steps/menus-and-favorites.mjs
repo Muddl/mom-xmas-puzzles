@@ -1,8 +1,56 @@
 import { Then, expect } from "./setup.mjs";
 import { step } from "../../helpers.mjs";
-import { done, sheet, one, names, tile, outsideGame } from "./tools.mjs";
+import { done, sheet, button, one, names, tile, outsideGame } from "./tools.mjs";
 
 const heart = (area, name) => area.getByRole("button", { name: "Favorite " + name, exact: true });
+
+Then("the button opens one of our own games, never another website", async ({ page, kept }) => {
+  kept.surprise = button(page, "Surprise me");
+  kept.here = () => page.evaluate(() => location.pathname.split("/").pop() + location.search);
+  kept.ours = await page.evaluate(() => window.APP.puzzles.filter((p) => !p.christmas && !/^http/.test(p.url)).map((p) => p.url));
+  kept.seen = [];
+  await kept.surprise.click();
+  await page.waitForURL((url) => !url.pathname.endsWith("/"));
+  kept.seen.push(await kept.here());
+  expect(kept.ours).toContain(kept.seen[0]);
+});
+
+Then("each time it's one that hasn't been opened today", async ({ page, kept }) => {
+  for (let i = 0; i < 4; i++) {
+    await page.goto("./");
+    await kept.surprise.click();
+    await page.waitForURL((url) => !url.pathname.endsWith("/"));
+    kept.seen.push(await kept.here());
+  }
+  expect(new Set(kept.seen).size).toBe(5);
+  for (const url of kept.seen) expect(kept.ours).toContain(url);
+});
+
+Then("with every one opened, it picks one that isn't finished", async ({ page, kept }) => {
+  kept.mark = (urls, opened) => page.evaluate(([urls, opened]) => {
+    const all = JSON.parse(localStorage.getItem("finished"));
+    localStorage.setItem("finished", JSON.stringify({ ...all, urls, opened }));
+  }, [urls, opened]);
+  await page.goto("./");
+  await kept.mark(kept.ours.filter((url) => url !== "trivia.html"), kept.ours);
+  await page.goto("./");
+  await kept.surprise.click();
+  await page.waitForURL(/trivia\.html$/);
+});
+
+Then("with every one finished, it still opens one", async ({ page, kept }) => {
+  await page.goto("./");
+  await kept.mark(kept.ours, kept.ours);
+  await page.goto("./");
+  await kept.surprise.click();
+  await page.waitForURL((url) => !url.pathname.endsWith("/"));
+  expect(kept.ours).toContain(await kept.here());
+});
+
+Then("the button works again after going back", async ({ page, kept }) => {
+  await page.goBack();
+  await expect(kept.surprise).toBeEnabled();
+});
 
 Then("tapping a menu slides up its puzzles", async ({ page }) => {
   await tile(page, "Words").scrollIntoViewIfNeeded();
@@ -138,6 +186,35 @@ Then("a puzzle the app already has isn't added twice", async ({ page, kept }) =>
   await page.getByRole("button", { name: "Add it to my favorites" }).click();
   await expect(sheet(page).getByText(`${game.name} is in your favorites now.`)).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("added")).length)).toBe(1);
+});
+
+Then("it's an iPhone, in Chrome", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.7499.92 Mobile/15E148 Safari/604.1" }));
+});
+
+Then("the text message is kept instead of sent", async ({ page }) => {
+  await page.evaluate(() => document.addEventListener("click", (e) => {
+    const link = e.target.closest('a[href^="sms:"]');
+    if (link) { e.preventDefault(); window.textMessage = decodeURIComponent(link.href); }
+  }, true));
+});
+
+Then("the text says it's an iPhone in Chrome, and asks what happened", async ({ page, kept }) => {
+  await sheet(page).getByRole("button", { name: "Something not working?" }).click();
+  kept.words = await page.evaluate(() => window.textMessage);
+  expect(kept.words).toMatch(/^sms:\?&body=Something isn’t working in my puzzles \(iPhone, Chrome\)\. What happened: $/);
+});
+
+Then("it's an Android tablet, in Chrome, that can share", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36" });
+    navigator.share = async (what) => { window.sent = what.text; };
+  });
+});
+
+Then("the words say it's Android in Chrome, and go wherever they pick", async ({ page }) => {
+  await sheet(page).getByRole("button", { name: "Something not working?" }).click();
+  expect(await page.evaluate(() => window.sent)).toBe("Something isn’t working in my puzzles (Android, Chrome). What happened: ");
 });
 
 Then("every menu lists our own games first, with a heading before the others", async ({ page, kept }) => {

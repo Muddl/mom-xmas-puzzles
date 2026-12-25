@@ -47,8 +47,8 @@ Then("the saying is as they left it after coming back", async ({ page, kept }) =
 });
 
 Then("two hints put them right, and it says what the saying is from", async ({ page, kept }) => {
-  await button(page, "Give me a hint").click();
-  await button(page, "Give me a hint").click();
+  await button(page, "Hint").click();
+  await button(page, "Hint").click();
   await expect(page.locator(".note-done strong")).toHaveText("You cracked it! Merry Christmas, Amy.");
   await expect(page.locator("#meaning")).toHaveText(kept.meaning);
   await button(page, "Share how it went").click();

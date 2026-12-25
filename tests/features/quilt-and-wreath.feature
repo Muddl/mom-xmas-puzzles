@@ -57,13 +57,13 @@ Feature: Word Quilt and Word Wreath
     And it is 10 AM on February 2, 2027
     And they open Word Wreath
     Then Word Wreath says how to start
-    When they tap "Give me a hint"
+    When they tap "Hint"
     Then the words about starting are gone
     When they open the page again
     Then they are still gone
     When they open Secret Saying
     Then Secret Saying says how to start
-    When they tap "Give me a hint"
+    When they tap "Hint"
     Then those words go too
     When the screen is 390 by 797
     Then a taller phone has room to say how it works all the time

@@ -28,3 +28,19 @@ Feature: Sudoku
     Given it is 10 AM on December 24, 2026
     And they open Sudoku
     Then a square tapped twice still takes a number
+
+  Scenario: Any level of Sudoku counts for today, and the level is remembered
+    Given it is 10 AM on February 2, 2027
+    And they open Sudoku
+    Then Sudoku opens on the level played last
+    And finishing Medium marks Sudoku finished on the home page
+    And Gentle can be picked again
+
+  Scenario: A sudoku hint is for a number, not a small note
+    Given they open Sudoku
+    And they tap "Notes"
+    And they tap "Hint"
+    Then the hint turns notes off, and the number it names fills the square
+
+  Scenario: Sudoku's small notes grow with the text
+    Then the small notes are easy to read, and bigger when the phone's text is

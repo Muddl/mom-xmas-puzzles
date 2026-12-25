@@ -36,7 +36,7 @@ Then("the words they found are still marked", async ({ page }) => {
 });
 
 Then("the hint circles a first letter", async ({ page }) => {
-  await page.getByRole("button", { name: "Give me a hint" }).click();
+  await page.getByRole("button", { name: "Hint" }).click();
   await expect(page.locator("#letters .nudge")).toHaveCount(1);
 });
 
@@ -111,6 +111,18 @@ Then("none hides inside a word on the list, which could then never be used", asy
   expect(listed.filter((word) => never.some((n) => word.includes(n)))).toEqual([]);
 });
 
+Then("through December, a word stays away for days once it's been used", async ({ page, kept }) => {
+  kept.seen = new Map();
+  for (let day = 1; day < 31; day++) { // New Year's Eve has its own words
+    await at(page, new Date(Date.UTC(2027, 11, day, 15)).toISOString());
+    await page.goto("word-search.html");
+    for (const word of await page.locator("#words li").allTextContents()) {
+      expect(day - (kept.seen.get(word) ?? -99), `${word}, December ${day}`).toBeGreaterThan(3);
+      kept.seen.set(word, day);
+    }
+  }
+});
+
 Then("at Christmas there's only the Christmas one", async ({ page }) => {
   await tile(page, "Words").click();
   await expect(sheet(page).getByRole("link", { name: "Play Word Search", exact: true })).toHaveCount(0);
@@ -156,17 +168,43 @@ Then("it starts the new puzzle fresh, with no stray marks", async ({ page }) => 
 });
 
 Then("the first hint circles where a word starts, and marks it in the list", async ({ page }) => {
-  await button(page, "Give me a hint").click();
+  await button(page, "Hint").click();
   await expect(page.locator("#letters .nudge")).toHaveCount(1);
   await expect(page.locator("#words .asked")).toHaveCount(1);
 });
 
 Then("the second hint circles its last letter too, and tapping both finds it", async ({ page, kept }) => {
   kept.word = await page.locator("#words .asked").textContent();
-  await button(page, "Give me a hint").click();
+  await button(page, "Hint").click();
   await expect(page.locator("#letters .nudge")).toHaveCount(2);
   const ends = await page.locator("#letters .nudge").evaluateAll((all) => all.map((b) => b.dataset.cell));
   for (const cell of ends) await page.locator(`#letters [data-cell="${cell}"]`).click();
   await expect(page.locator("#words .got")).toHaveText(kept.word);
   await expect(page.locator("#words .asked")).toHaveCount(0);
+});
+
+Then("the line at the top says the puzzle is the same for everyone", async ({ page, kept }) => {
+  kept.line = page.locator("#day");
+  await expect(kept.line).toHaveText("Today’s word search, the same for everyone");
+  kept.before = await button(page, "Hint").boundingBox();
+});
+
+Then("the line says which word starts there", async ({ page, kept }) => {
+  kept.word = await page.locator("#words .asked").textContent();
+  await expect(kept.line).toHaveText(`${kept.word} starts here`);
+});
+
+Then("the line goes back once the word is found", async ({ page, kept }) => {
+  await expect(kept.line).toHaveText(`${kept.word} starts and ends here`);
+  expect((await button(page, "Hint").boundingBox()).y, "nothing moves").toBe(kept.before.y);
+  for (const cell of await page.locator("#letters .nudge").evaluateAll((all) => all.map((b) => b.dataset.cell))) await page.locator(`#letters [data-cell="${cell}"]`).click();
+  await expect(kept.line).toHaveText("Today’s word search, the same for everyone");
+});
+
+Then("a screen reader isn't told the same line again with every word", async ({ page }) => {
+  await page.evaluate(() => { window.said = 0; new MutationObserver(() => window.said++).observe(document.getElementById("day"), { childList: true, characterData: true, subtree: true }); });
+  const letters = await page.locator("#letters button").allTextContents(), next = await page.locator("#words li:not(.got)").first().textContent(), cells = findWord(letters, next)[0];
+  for (const cell of [cells[0], cells.at(-1)]) await page.locator(`#letters [data-cell="${cell}"]`).click();
+  await expect(page.locator("#words .got")).toHaveCount(2);
+  expect(await page.evaluate(() => window.said)).toBe(0);
 });

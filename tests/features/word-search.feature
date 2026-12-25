@@ -30,6 +30,9 @@ Feature: The word search
     Then no rude word shows on the days that once had one
     And none hides inside a word on the list, which could then never be used
 
+  Scenario: Christmas words in the word search take turns
+    Then through December, a word stays away for days once it's been used
+
   @tablet
   Scenario: The word search after Christmas
     Given it is 10 AM on December 24, 2026
@@ -52,3 +55,13 @@ Feature: The word search
     And they open the word search
     Then the first hint circles where a word starts, and marks it in the list
     And the second hint circles its last letter too, and tapping both finds it
+
+  Scenario: A word search hint says which word it is
+    Given it is 10 AM on December 26, 2026
+    And they open the word search
+    Then the line at the top says the puzzle is the same for everyone
+    When they tap "Hint"
+    Then the line says which word starts there
+    When they tap "Hint"
+    Then the line goes back once the word is found
+    And a screen reader isn't told the same line again with every word

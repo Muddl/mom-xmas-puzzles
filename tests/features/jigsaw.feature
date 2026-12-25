@@ -64,3 +64,12 @@ Feature: The jigsaw
     And the screen is 1280 by 800
     Then sideways, the loose pieces sit beside the picture
     And nothing is lost, and pieces still slide into place
+
+  Scenario: A jigsaw picture opens in the size it was started in
+    Given the phone asks for less motion
+    And they open the jigsaw
+    And they tap "Bigger pieces"
+    And they tap "Place one for me"
+    And they choose another picture
+    And they tap "Smaller pieces"
+    Then the first picture still has its bigger pieces, and the second its smaller ones
