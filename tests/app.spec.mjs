@@ -4296,7 +4296,7 @@ for (const [name, when, what] of [["Christmas morning", "2026-12-25T10:00:00-05:
     expect(await drawing(page)).toEqual([]);
     await expect(page.locator(".confetti").first()).toBeAttached();
     await expect(page.getByRole("link", { name: /^Next/ })).toBeInViewport({ ratio: .99 });
-    await expect(page.locator("#board")).toBeInViewport({ ratio: .95 }); // and it's still in sight above the note
+    await expect(page.locator("#board")).toBeInViewport({ ratio: .985 }); // and it’s still in sight above the note, with its line about petals
   });
 }
 
@@ -5464,7 +5464,7 @@ test("Ready to install", async ({ page, request }) => {
 test("Only this site's own files can run", async ({ page }) => {
   const blocked = [];
   page.on("console", (m) => { if (/Content.Security.Policy/i.test(m.text())) blocked.push(m.text()); });
-  for (const address of ["./", ...PAGES, "404.html"]) {
+  for (const address of ["./", ...PAGES, "404.html", "shop.html"]) {
     await step(page, `${address}: everything of ours loads, and a stranger's script doesn't`, async () => {
       await page.goto(address);
       await page.waitForTimeout(500);

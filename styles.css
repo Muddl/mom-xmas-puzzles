@@ -332,6 +332,13 @@ html[class*="on-"] body{background:radial-gradient(34rem 30rem at 50% 15rem,var(
 .on-thanksgiving,.dark.on-thanksgiving .arch,.dark.on-thanksgiving .picture{--terracotta:#B5562A;--terracotta-deep:#96401A;--berry:#703012;--ochre:#DFA03F;--sage:#8C7A3F;--glow:#F8D28A}
 .dark.on-thanksgiving{--terracotta:#B5562A;--terracotta-deep:#F2AE80;--berry:#F6C8A7;--button:#A04A22;--button-down:#803815;--glow:#48301A}
 
+/* ---- From the Petal Shop. look.js adds "with-" and what's in use to <html>. The rest of it is in shop-things.js, shop.css and card-backs.css. ---- */
+.meadow .ornament{bottom:25%;width:11%}
+.ornament svg{display:block;width:100%;height:auto}
+.note-done .earned{display:block;margin-top:.15rem;font-weight:700;color:var(--sage-deep)}
+.note-done.earning{padding-top:.9rem}
+.note-done.earning svg{width:38px;height:38px;margin-bottom:.25rem}
+
 /* ---- Little animations. Options, or the phone's Reduce Motion, turns them all off with "still" on <html>. ---- */
 .drift{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .drift i{position:absolute;top:-2rem;opacity:.5;animation:fall 20s linear infinite}

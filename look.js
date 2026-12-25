@@ -15,6 +15,10 @@
   page.classList.toggle("still", choice === null ? matchMedia("(prefers-reduced-motion: reduce)").matches : !choice);
   addEventListener("pageswap", function (e) { if (e.viewTransition && page.classList.contains("still")) e.viewTransition.skipTransition(); });
 
+  // What's in use from the shop, such as "with-daisies" for the backs of the cards. The patterns are in styles.css.
+  var shop = saved("shop");
+  (shop && Array.isArray(shop.use) ? shop.use : []).forEach(function (id) { if (/^[a-z]+$/.test(id)) page.classList.add("with-" + id); });
+
   // An installed copy asks the phone to keep the garden and saved games when it's clearing space.
   // Only there, since some browsers would put the question to the person.
   if (navigator.standalone === true || matchMedia("(display-mode: standalone)").matches) {

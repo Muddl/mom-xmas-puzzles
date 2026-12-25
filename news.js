@@ -1,6 +1,9 @@
 // What's new, newest day first, as the footer's "What's new" shows it. Only things people can see or play, in plain words.
 //   picture  a drawing named in pictures.js        url  (optional) one of our own games, for a Play button
 window.NEWS = [
+  { day: "2026-12-25", changes: [
+    { picture: "petal", title: "The Petal Shop", words: "Finish puzzles to earn petals. Spend them on a gnome for your garden, new colors for the rainbow, card backs and more, with something new each season." }
+  ] },
   { day: "2026-12-24", changes: [
     { picture: "die", title: "Surprise me", words: "Can’t decide? A button beside “All the puzzles” opens one you haven’t tried yet today." },
     { picture: "scorpion", title: "Scorpion", words: "A trickier solitaire, asked for by one of you. Move whole piles at once to put each suit in order.", url: "cards.html?game=scorpion" },

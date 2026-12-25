@@ -25,6 +25,8 @@ opened it from a QR code in her card. I liked it too much to stop there.
   holidays bring their own colors, drawings, words and game pieces, and days of remembrance are quieter.
 - **A garden that grows.** Every day with a puzzle finished adds a flower to the hillside at the bottom of the home page, with a different kind each month.
   There are no streaks to lose.
+- **A shop that takes no money.** Finished puzzles earn petals, for a gnome in the garden, new colors for the rainbow, card backs and
+  confetti, with something different for each holiday and season. Petals never run out, and nothing in it changes how a game plays.
 - **Light or dark**, or the same as the phone.
 - **Made for people who aren't technical.** It has big buttons and short sentences, and follows the iPhone's text
   size and the device's Reduce Motion setting.

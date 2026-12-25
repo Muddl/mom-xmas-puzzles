@@ -1,0 +1,55 @@
+/* The Petal Shop */
+.view .stem,.look .stem{fill:#5E7A50;stroke:#5E7A50} /* green, whatever the holiday's colors are */
+.view{position:relative;overflow:hidden;border-radius:1.6rem;background:var(--tile)}
+.view .arch,.look .arch{margin:0;overflow:hidden}
+.purse{display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.6rem 1rem;background:var(--paper);font-weight:700;font-size:1.25rem}
+.petal-icon{flex:none;width:1.3rem;height:1.3rem}
+.shop-say{min-height:1.4em;margin:.4rem 0 0;text-align:center;font-weight:700;color:var(--sage-deep)}
+.shop .pick-one{margin:.3rem 0 .9rem}
+.shop .pick-one>div{background:var(--paper)}
+.shop .pick-one>div{gap:.1rem}
+.shop .pick-one span{padding:.35rem .3rem;font-size:1.05rem}
+.shop .pick-one input:checked+span{background:var(--button);color:#fff;box-shadow:none}
+.unseen-words{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#shelves h2{margin:0 0 .6rem;font-size:1.45rem}
+#shelves section+section{margin-top:1.4rem}
+.until{margin:-.4rem 0 .7rem;color:var(--soft);line-height:1.3;text-wrap:pretty}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(6rem,29%),1fr));gap:.7rem;padding:0;list-style:none}
+.item{display:flex;flex-direction:column;align-items:center;gap:.15rem;width:100%;height:100%;padding:.8rem .4rem .7rem;border-radius:1.2rem;background:var(--paper);text-align:center;line-height:1.15;transition:transform .15s}
+.item:active{transform:scale(.96)}
+.item.on{box-shadow:inset 0 0 0 2.5px var(--good)}
+.item .picture{position:relative;width:4.4rem;height:4.4rem;margin-bottom:.35rem;border-radius:1.2rem}
+.item .check{position:absolute;right:-.35rem;top:-.35rem;width:1.6rem;height:1.6rem;color:var(--good)}
+.item b{overflow-wrap:anywhere}
+.price{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.25rem;color:var(--soft);font-size:1.05rem}
+.price .petal-icon{width:1.05rem;height:1.05rem}
+.card-back{display:block;width:2.5rem;height:3.4rem;border:2px solid #FFFDF8;border-radius:.4rem;box-shadow:0 1px 3px var(--shade)}
+.look{margin:.2rem 0 .9rem;border-radius:1.2rem;background:var(--tile);overflow:hidden}
+.close-up{display:flex;align-items:center;justify-content:center;gap:1rem;padding:1.4rem 1rem}
+.close-up svg{width:4.2rem;height:4.2rem}
+.close-up .card-back{width:4.2rem;height:5.8rem;border-width:3px;border-radius:.6rem}
+.shop-how{margin-top:1.4rem;text-align:center;color:var(--soft);font-size:1.1rem;text-wrap:pretty}
+.dark .item .picture{--tile:#F1DFC4}
+.item b{line-height:1.15}
+
+/* A phone on its side: what it looks like beside the words, so the button is in sight */
+@media (max-height:32rem) and (orientation:landscape){
+  .shop~dialog .sheet-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.1rem;align-items:center}
+  .shop~dialog{max-width:44rem}
+  .look{margin:0}
+}
+/* On its side, and on a computer, the rainbow stays on the left while the shelves go by */
+@media (min-width:40rem) and (orientation:landscape){
+  .shop{max-width:66rem;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:2rem;align-items:start}
+  .shop>.back{justify-self:start}
+  .shop>.back,.shop>header{grid-column:1/-1}
+  .shop>header{margin-top:-2.6rem}
+  .window{position:sticky;top:1rem}
+  .counter .pick-one{margin-top:0}
+}
+/* A tablet held upright */
+@media (min-width:44rem) and (orientation:portrait){
+  .shop{max-width:46rem}
+  .window{max-width:34rem;margin:0 auto}
+  .items{grid-template-columns:repeat(auto-fill,minmax(8rem,1fr))}
+}

@@ -114,6 +114,7 @@ window.HOLIDAYS = [
     if (!last) day.setDate(day.getDate() + 7 * (parts[2] - 1));
     return day;
   }
+  window.holidayDate = dateOf; // for the shop: "05 Sunday 2", "02-14" or "easter" in a year
   // The holiday a day belongs to, or null. today: true on the day itself. The nearest one wins.
   window.holidayOn = function (d) {
     var noon = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12), best = null, wait = 99;

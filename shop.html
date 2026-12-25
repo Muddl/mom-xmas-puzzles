@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" class="waiting">
+<head>
+<meta charset="utf-8">
+<!-- Only files from this site may load or run here. GitHub Pages can't send this as a header. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Petal Shop</title>
+<meta name="description" content="Little things for your garden and your games, for the petals you earn by playing.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6EAD7">
+<meta name="color-scheme" content="light">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/tab-everyday.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="shop.css">
+<link rel="stylesheet" href="card-backs.css">
+<script src="dark.js"></script>
+</head>
+<body>
+<main class="search shop">
+  <a class="back" href="./">‹ All puzzles</a>
+  <header>
+    <h1>Petal Shop</h1>
+  </header>
+  <div class="window">
+    <div class="view">
+      <div id="scene"></div>
+      <p id="purse" class="purse"></p>
+    </div>
+    <p id="say" class="shop-say" role="status"></p>
+  </div>
+  <div class="counter">
+    <fieldset class="pick-one"><legend class="unseen-words">What to look at</legend><div id="kinds"></div></fieldset>
+    <div id="shelves"></div>
+    <p id="how" class="shop-how"></p>
+  </div>
+</main>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-bar">
+    <h2 id="sheet-title" tabindex="-1" autofocus></h2>
+    <button id="sheet-close" class="quiet" type="button">Not now</button>
+  </div>
+  <div id="sheet-body" class="sheet-body"></div>
+</dialog>
+<script defer src="puzzles.js"></script>
+<script defer src="holidays.js"></script>
+<script defer src="look.js"></script>
+<script defer src="daily.js"></script>
+<script defer src="shop-things.js"></script>
+<script defer src="garden.js"></script>
+<script defer src="shop.js"></script>
+</body>
+</html>

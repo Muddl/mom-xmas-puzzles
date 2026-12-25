@@ -82,6 +82,13 @@
     sign.appendChild(document.createTextNode(" "));
     sign.appendChild(el("span", "count", days.length ? flowers(days.length) : "Finish a puzzle, and a flower grows"));
     button.appendChild(sign);
+    // What's out from the shop stands behind the flowers.
+    (window.SHOP ? window.SHOP.places(window.SHOP.out("garden")) : []).forEach(function (one) {
+      var place = el("i", "ornament");
+      place.innerHTML = window.SHOP.pictureOf(one.thing);
+      place.style.left = one.x - 5.5 + "%";
+      button.appendChild(place);
+    });
     days.slice(-SPOTS).forEach(function (day, n) {
       var spot = day * 7 % SPOTS; // days in a row land far apart
       while (taken[spot]) spot = (spot + 1) % SPOTS;
@@ -140,5 +147,11 @@
     return box;
   }
 
-  window.garden = { fillTile: fillTile, fillMeadow: fillMeadow, months: months };
+  // The drawings of the last few flowers, for the shop.
+  function last(n) {
+    var all = planted();
+    return Object.keys(all).map(Number).sort(function (a, b) { return a - b; }).slice(-n).map(function (day) { return flower(day, all[day]); });
+  }
+
+  window.garden = { last: last, fillTile: fillTile, fillMeadow: fillMeadow, months: months };
 })();
