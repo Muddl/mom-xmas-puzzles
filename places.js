@@ -77,11 +77,47 @@
       (look ? '<path d="M15 6.5l2.3 5 5.4.6-4 3.7 1.1 5.4L15 18.5l-4.8 2.7 1.1-5.4-4-3.7 5.4-.6z" fill="#fff"/>' : '<circle cx="15" cy="14" r="4.5" fill="#fff"/>') + "</svg>";
     return board.appendChild(thing);
   }
+  // What's out at sea, only for looks and never near a place to find: [what, across, down], from 0 to 1.
+  var AFLOAT = { us: [["compass", .085, .86], ["boat", .925, .72], ["whale", .7, .93], ["waves", .2, .9], ["waves", .93, .93], ["waves", .57, .95]],
+    world: [["compass", .07, .84], ["whale", .16, .66], ["boat", .345, .36], ["boat", .735, .74], ["waves", .55, .9], ["waves", .4, .78], ["waves", .9, .4], ["waves", .1, .45]] };
+  var DRAWN = {
+    compass: '<circle cx="24" cy="24" r="17" fill="none" stroke="#7FA5A8" stroke-width="1.5"/><path d="M24 2l4 18 18 4-18 4-4 18-4-18-18-4 18-4z" fill="#F4E3BF" stroke="#7FA5A8" stroke-width="1.5" stroke-linejoin="round"/><path d="M24 2l4 18-4 4-4-4z" fill="#C8553D"/>',
+    boat: '<path d="M7 33h34l-6 9H13z" fill="#8E5A2E"/><path d="M24 5v26" stroke="#6B3F25" stroke-width="2"/><path d="M26 6c10 7 13 15 13 23H26z" fill="#FFFDF8"/><path d="M22 11c-7 5-11 12-12 18h12z" fill="#C8553D"/>',
+    whale: '<path d="M4 30c0-9 8-14 17-14 10 0 14 9 20 9 2 0 3-2 3-5-3 0-5-2-5-5 3 0 5 1 6 3 1-2 2-3 3-3 0 4-1 7-2 9 0 9-9 15-21 15S4 37 4 30z" fill="#5E8FA3"/><path d="M5 33c6 3 14 3 20 0-2 5-6 6-10 6s-9-2-10-6z" fill="#CFE0DF"/><circle cx="12" cy="27" r="1.6" fill="#23404C"/><path d="M19 13c0-5-4-6-6-4M19 13c0-5 4-6 6-4" fill="none" stroke="#7FA5A8" stroke-width="2" stroke-linecap="round"/>',
+    waves: '<path d="M4 20c5-5 9 5 14 0s9 5 14 0 9 5 12 0M12 31c4-4 8 4 12 0s8 4 12 0" fill="none" stroke="#9DBEBF" stroke-width="2.4" stroke-linecap="round"/>'
+  };
+  function sea(name) {
+    var wide = map.size[0] / 48 * (name === "world" ? .058 : .072);
+    return '<g class="sea">' + AFLOAT[name].map(function (a) {
+      return '<g transform="translate(' + (a[1] * map.size[0] - 24 * wide) + " " + (a[2] * map.size[1] - 24 * wide) + ") scale(" + wide + ')"><g class="' + a[0] + '">' + DRAWN[a[0]] + "</g></g>";
+    }).join("") + "</g>";
+  }
+  // Rings on the map where a pin goes in.
+  function ring(thing) {
+    if (!thing.animate || document.documentElement.classList.contains("still")) return;
+    var r = document.createElement("i");
+    r.className = "ring";
+    thing.insertBefore(r, thing.firstChild);
+    r.animate([{ transform: "scale(.2)", opacity: .9 }, { transform: "scale(1.5)", opacity: 0 }], { duration: 600, easing: "ease-out", fill: "both" }).onfinish = r.remove.bind(r);
+  }
+  // The thread runs from the pin to the place, a stretch at a time.
+  function run(a, b) {
+    var began = null, mine = told, d = function (part) { return "M" + a.join(" ") + "L" + (a[0] + (b[0] - a[0]) * part) + " " + (a[1] + (b[1] - a[1]) * part); };
+    if (!window.requestAnimationFrame || document.documentElement.classList.contains("still")) return thread.setAttribute("d", d(1));
+    thread.setAttribute("d", d(0));
+    requestAnimationFrame(function next(now) {
+      if (told !== mine) return; // on to the next place already
+      began = began || now;
+      var part = Math.min(1, (now - began) / 450);
+      thread.setAttribute("d", d(1 - Math.pow(1 - part, 2)));
+      if (part < 1) requestAnimationFrame(next);
+    });
+  }
   function unfold(name) {
     map = window.MAPS[name];
-    board.innerHTML = '<svg viewBox="0 0 ' + map.size.join(" ") + '" aria-hidden="true"><g><path class="land" d="' + map.land + '"/><path class="borders" d="' + map.borders + '"/><path class="thread"/></g></svg>';
+    board.innerHTML = '<svg viewBox="0 0 ' + map.size.join(" ") + '" aria-hidden="true"><g>' + sea(name) + '<path class="land" d="' + map.land + '"/><path class="borders" d="' + map.borders + '"/><path class="thread"/></g></svg>';
     board.classList.toggle("wide", name === "world");
-    land = board.querySelector("g");
+    land = board.querySelector("svg > g");
     thread = board.querySelector(".thread");
     pin = marker("", "#A8452F");
     truth = marker("truth", "#55643F");
@@ -130,7 +166,8 @@
     pin.hidden = false;
     pin.style.transition = first ? "none" : "";
     stand(pin, spot);
-    game.move(pin.firstChild, first ? "drop" : "pop");
+    game.move(pin.lastChild, first ? "drop" : "pop");
+    ring(pin);
     // On a phone a tap on the whole map brings that part closer, so the pin can be put just so.
     setTimeout(function () { pin.style.transition = ""; if (soon && !told && spot && view[2] === 1 && !hands.length) closer(); }, 180);
     $("on").className = "play";
@@ -229,8 +266,8 @@
     truth.style.transition = "none";
     truth.hidden = false;
     look([0, 0, 1]);
-    thread.setAttribute("d", "M" + spot.join(" ") + "L" + told.join(" "));
-    game.move(truth.firstChild, "drop", 350);
+    run(spot, told);
+    game.move(truth.lastChild, "drop", 350);
     if (how === "hit" && game.sparkle) game.sparkle(truth, 650); // once the map has settled
     setTimeout(function () { truth.style.transition = ""; }, 0);
     $("tell").textContent = how === "hit" ? ["Spot on!", "Right there!", "You found it!"][at % 3] + " Only " + tell(off) + " away." :

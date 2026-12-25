@@ -162,6 +162,8 @@
     line.setAttribute("x2", to % SIZE + .5 + .001); line.setAttribute("y2", Math.floor(to / SIZE) + .5);
   }
 
+  // Each word has a color of its own, the same on the letters as in the list.
+  function ribbon(word) { return "ribbon-" + Object.keys(puzzle.places).indexOf(word) % 8; }
   function isFound(word) { return state.found.some(function (f) { return f[0] === word; }); }
 
   function draw() {
@@ -192,7 +194,8 @@
       grid.appendChild(b);
       return b;
     });
-    state.found.forEach(function (f) { mark(f[1], f[2], "found"); });
+    grid.classList.remove("solved");
+    state.found.forEach(function (f) { mark(f[1], f[2], "found " + ribbon(f[0])); });
     start = current = live = null;
     showWords();
   }
@@ -205,7 +208,7 @@
     all.forEach(function (word) {
       var li = document.createElement("li");
       li.textContent = word;
-      if (isFound(word)) { li.className = "got"; li.setAttribute("aria-label", word + ", found"); }
+      if (isFound(word)) { li.className = "got " + ribbon(word); li.setAttribute("aria-label", word + ", found"); }
       list.appendChild(li);
       if (word === just) move(li, "pop");
     });
@@ -220,6 +223,11 @@
         "All " + all.length + " words, " + (hinted.length ? hinted.length + (hinted.length === 1 ? " hint" : " hints") : "no hints")] });
     }
     $("hint").hidden = finished;
+    if (finished) {
+      var used = [].concat.apply([], all.map(function (w) { return puzzle.places[w]; }));
+      buttons.forEach(function (b, i) { b.classList.toggle("spare", used.indexOf(i) < 0); }); // the words stay, and the rest steps back
+      grid.classList.add("solved");
+    }
     today();
     if ($("next")) $("next").textContent = toTodays() ? "Today’s word search" : "New word search";
   }
@@ -239,9 +247,10 @@
       if ((word !== text && word !== backwards) || isFound(word)) return;
       state.found.push([word, from, to]);
       save();
-      mark(from, to, "found");
+      mark(from, to, "found new " + ribbon(word)).setAttribute("pathLength", 1); // drawn along the word
       showWords(word);
-      moveAll(cells.map(function (c) { return buttons[c]; }), "pop", 40);
+      if (Object.keys(puzzle.places).every(isFound) && window.daily.ripple) window.daily.ripple(buttons, buttons[to]);
+      else moveAll(cells.map(function (c) { return buttons[c]; }), "pop", 40);
       sparkle(buttons[cells[cells.length - 1]], cells.length * 40);
       if (!Object.keys(puzzle.places).every(isFound)) return;
       if (letter) daily.finish("letter.html"); // a flower for the garden
@@ -267,7 +276,20 @@
     var r = Math.floor((event.clientY - box.top) / box.height * SIZE);
     return c < 0 || r < 0 || c >= SIZE || r >= SIZE ? null : r * SIZE + c;
   }
-  function drop() { if (live) live.remove(); live = current = null; }
+  function drop() {
+    var line = live;
+    live = current = null;
+    light();
+    if (!line) return;
+    if (!line.animate || document.documentElement.classList.contains("still")) return line.remove();
+    line.setAttribute("class", "going"); // it fades, rather than being snatched away
+    line.animate([{ opacity: .55 }, { opacity: 0 }], { duration: 220, fill: "forwards" }).onfinish = line.remove.bind(line);
+  }
+  // The letters under the line being drawn stand up a little.
+  function light(from, to) {
+    var under = from === undefined ? [] : lineBetween(from, to) || [];
+    buttons.forEach(function (b, i) { b.classList.toggle("lit", under.indexOf(i) >= 0); });
+  }
 
   grid.addEventListener("pointerdown", function (e) {
     var cell = cellAt(e);
@@ -281,6 +303,7 @@
     setStart(null);
     current.to = cell;
     if (!live) live = mark(current.from, cell, "live"); else stretch(live, current.from, cell);
+    light(current.from, cell);
   });
   grid.addEventListener("pointerup", function () {
     var c = current, dragged = live;

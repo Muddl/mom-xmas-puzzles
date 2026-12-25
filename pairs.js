@@ -105,6 +105,7 @@
     game.save();
     show();
     game.say(deck[pair[0]].name + " and " + deck[pair[1]].name.toLowerCase() + ". Not a pair.");
+    setTimeout(function () { if (s.up === pair) game.moveAll(pair.map(function (n) { return cards[n]; }), "shake", 1); }, 380); // once both can be seen
     timer = setTimeout(putBack, LOOK);
   });
   $("peek").addEventListener("click", function () {
@@ -121,10 +122,20 @@
       tell();
     }, PEEK);
   });
+  // All twenty turn right round, one after another from the last.
+  function spin(last) {
+    if (!last.animate || document.documentElement.classList.contains("still")) return;
+    var from = last.getBoundingClientRect();
+    cards.forEach(function (b) {
+      var to = b.getBoundingClientRect(), far = Math.sqrt(Math.pow(to.left - from.left, 2) + Math.pow(to.top - from.top, 2)) / from.width;
+      b.firstChild.animate([{ transform: "rotateY(180deg)" }, { transform: "rotateY(540deg)" }], { duration: 620, delay: 330 + far * 110, easing: "ease-in-out" });
+    });
+  }
   function end(now, last) {
     var s = game.state;
     show();
     if (now && game.ripple) game.ripple(cards, last);
+    if (now) spin(last);
     game.finish("You found them all!", [(game.christmas ? "🎄" : "🔎") + " " + PAIRS + " pairs in " + s.turns + " turns, " + (s.peeks ? s.peeks + (s.peeks === 1 ? " peek" : " peeks") : "no peeks")], now);
   }
 

@@ -233,6 +233,12 @@
     if (finished()) won(at);
   }
   function won(at) {
+    // The colors come up from the last square outward.
+    buttons.forEach(function (b, i) {
+      var x = i % SIZE - at % SIZE, y = Math.floor(i / SIZE) - Math.floor(at / SIZE);
+      b.style.transitionDelay = Math.round(Math.sqrt(x * x + y * y) * 70) + "ms";
+    });
+    board.classList.add("hung"); // in its frame, which swings a little as it's hung up
     if (daily.ripple) daily.ripple(buttons, buttons[at] || buttons[40]);
     daily.celebrate();
   }

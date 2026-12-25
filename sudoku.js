@@ -126,11 +126,12 @@
   function draw() {
     puzzle = make(game.random(1400 + 100 * (LEVELS[level].how - 1)));
     board.textContent = "";
+    board.classList.remove("solved");
     squares = ALL.map(function (i) {
       var b = document.createElement("button");
       b.type = "button";
       b.setAttribute("data-cell", i);
-      b.className = (columnOf(i) % 3 === 2 && columnOf(i) < 8 ? "right " : "") + (rowOf(i) % 3 === 2 && rowOf(i) < 8 ? "low" : "");
+      b.className = ((Math.floor(rowOf(i) / 3) + Math.floor(columnOf(i) / 3)) % 2 ? "" : "patch ") + (columnOf(i) % 3 === 2 && columnOf(i) < 8 ? "right " : "") + (rowOf(i) % 3 === 2 && rowOf(i) < 8 ? "low" : "");
       b.edges = b.className;
       b.addEventListener("click", function () { choose(i); });
       board.appendChild(b);
@@ -157,6 +158,7 @@
     });
     keys.forEach(function (key, n) {
       var used = ALL.filter(function (i) { return value(i) === n + 1; }).length;
+      if (used >= 9 && !key.classList.contains("used") && marked === undefined && chosen >= 0) game.move(key, "pop");
       key.classList.toggle("used", used >= 9);
       key.setAttribute("aria-label", n + 1 + (used >= 9 ? ", all nine are in" : ""));
     });
@@ -192,7 +194,16 @@
     // A row, column or box that's just been filled ripples.
     if (!bad) GROUPS.forEach(function (g) {
       if (g.cells.indexOf(i) >= 0 && g.cells.every(function (c) { return value(c) && !clashes(c); }))
-        game.moveAll(g.cells.map(function (c) { return squares[c].firstChild; }), "pop", 35);
+        fill(g.cells);
+    });
+  }
+  // It ripples, and color washes over it.
+  function fill(cells) {
+    game.moveAll(cells.map(function (c) { return squares[c].firstChild; }), "pop", 35);
+    if (!board.animate || document.documentElement.classList.contains("still")) return;
+    cells.forEach(function (c, n) {
+      squares[c].animate([{ backgroundColor: getComputedStyle(board).getPropertyValue("--wash").trim() || "#EDBC55" }, { backgroundColor: getComputedStyle(squares[c]).backgroundColor }],
+        { duration: 700, delay: n * 35, easing: "ease-out" });
     });
   }
   function erase() {
@@ -205,6 +216,7 @@
   function end(now, last) {
     chosen = -1;
     show();
+    board.classList.add("solved");
     if (now && game.ripple) game.ripple(squares.map(function (b) { return b.firstChild; }), last);
     var hints = game.state.hints;
     game.finish("Every number’s in place!", ["🔢 " + (hints ? "Solved with " + hints + (hints === 1 ? " hint" : " hints") : "Solved with no hints")], now);

@@ -23,7 +23,8 @@ export const findWord = (letters, word) => letters.flatMap((_, cell) => [[0, 1],
 // The pages arrive with a short animation, and only take touches once it has finished.
 export const settled = (page) => page.evaluate(async () => {
   await document.fonts.ready;
-  await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
+  // Some things never stop moving, such as the blinking faces in Cozy Mystery, so those aren't waited for.
+  await Promise.all(document.getAnimations().filter((a) => a.effect.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {})));
 });
 export const middle = async (thing) => {
   await thing.scrollIntoViewIfNeeded(); // a touch below the bottom of the screen would miss

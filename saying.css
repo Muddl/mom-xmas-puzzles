@@ -1,5 +1,13 @@
 /* Secret Saying */
-.saying{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 15px;max-width:36rem;margin:.2rem auto .6rem;user-select:none;-webkit-user-select:none}
+.saying{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 15px;position:relative;box-sizing:border-box;max-width:36rem;margin:.2rem auto 1.7rem;padding:.8rem .4rem 1.5rem;border-radius:1.1rem;background:var(--paper);box-shadow:0 2px 8px -3px var(--shade);user-select:none;-webkit-user-select:none}
+/* A wax seal, in two halves. It breaks when the saying is solved, and what it means is inside. */
+.saying::before,.saying::after{content:"";position:absolute;top:100%;left:50%;width:1.4rem;height:2.8rem;margin:-1.4rem 0 0 -1.4rem;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Cpath d=%22M24 2c6 0 7 3 12 5s8 6 9 11-1 8 0 13-4 9-9 11-7 4-13 3-9 1-14-3-6-8-6-13-2-9 0-14S11 2 24 2z%22 fill=%22%23AE2F2A%22/%3E%3Ccircle cx=%2224%22 cy=%2224%22 r=%2214.5%22 fill=%22%23C2413A%22 stroke=%22%238E2420%22 stroke-width=%222%22/%3E%3Cg fill=%22none%22 stroke=%22%23F3D9A6%22 stroke-width=%222.6%22 stroke-linecap=%22round%22%3E%3Ccircle cx=%2224%22 cy=%2218.5%22 r=%224.2%22/%3E%3Cpath d=%22M24 23v10M24 28h4M24 32.5h4%22/%3E%3C/g%3E%3C/svg%3E") 0 0/2.8rem 2.8rem no-repeat;filter:drop-shadow(0 1px 2px #43291D55);pointer-events:none}
+.saying::after{margin-left:0;background-position:100% 0}
+.saying.solved::before,.saying.solved::after{opacity:0}
+.saying.opening::before{animation:break-left .8s .35s ease-in backwards}
+.saying.opening::after{animation:break-right .8s .35s ease-in backwards}
+@keyframes break-left{from{opacity:1}30%{opacity:1;transform:translate(-5px,-3px) rotate(-10deg)}to{opacity:0;transform:translate(-26px,46px) rotate(-50deg)}}
+@keyframes break-right{from{opacity:1}30%{opacity:1;transform:translate(5px,-3px) rotate(10deg)}to{opacity:0;transform:translate(26px,46px) rotate(50deg)}}
 .saying .word{display:flex;gap:3px}
 .saying i{align-self:flex-start;font:700 22px/30px "Alegreya Sans",sans-serif;color:var(--soft)}
 .saying button{display:block;width:25px;padding:0;background:none;text-align:center;touch-action:manipulation}
@@ -18,13 +26,25 @@
   .saying.long b,.saying.long i{height:26px;font-size:18px;line-height:26px}
   .saying.long small{font-size:12px;line-height:13px}
 }
-.meaning{max-width:30rem;margin:0 auto .8rem;text-align:center;text-wrap:balance}
+.meaning{position:relative;box-sizing:border-box;width:88%;max-width:30rem;margin:-1.7rem auto 1rem;padding:.9rem 1rem .7rem;border-radius:0 0 1rem 1rem;background:var(--soft-green);text-align:center;text-wrap:balance}
+.opening+.meaning{transform-origin:top;animation:unfold .5s .85s cubic-bezier(.2,.8,.3,1.1) backwards}
+@keyframes unfold{from{opacity:0;transform:scaleY(.1)}}
 .secret .say{min-height:1.5rem;text-align:center;font-weight:700}
 .secret .note-done{font-weight:400}
 .secret .keys .used{opacity:.42}
 
 /* In Safari on a phone the keyboard needs the room more than the how-to does. */
-@media (max-height:37rem) and (max-width:43.99rem) and (orientation:portrait){.secret .how{display:none}}
+@media (max-height:37rem) and (max-width:43.99rem) and (orientation:portrait){
+  .secret .how{display:none}
+  .saying{margin-bottom:1rem;padding:.45rem .3rem 1rem}
+  .saying::before,.saying::after{width:1rem;height:2rem;margin:-1rem 0 0 -1rem;background-size:2rem 2rem}
+  .saying::after{margin-left:0}
+  .meaning{margin-top:-1rem}
+  /* A long one needs all the room there is, so it does without the paper and the seal. */
+  .saying.long{margin-bottom:.6rem;padding:0;background:none;box-shadow:none}
+  .saying.long::before,.saying.long::after{content:none}
+  .long+.meaning{margin-top:0;border-radius:1rem}
+}
 /* A phone with room to spare, as most have once the app is on the Home Screen */
 @media (min-height:48rem) and (max-width:43.99rem) and (orientation:portrait){
   .saying button,.saying.long button{width:26px;width:min(26px,6.5vw)}
@@ -33,7 +53,8 @@
 }
 @media (min-width:44rem) and (orientation:portrait){
   .secret{max-width:42rem}
-  .saying{max-width:none;gap:14px 24px;margin:1rem auto}
+  .saying{max-width:none;gap:14px 24px;margin:1rem auto 2.2rem;padding:1.6rem 1.2rem 2.2rem}
+  .meaning{margin-top:-2.2rem}
   .saying button{width:38px}
   .saying b,.saying i{height:46px;font-size:32px;line-height:46px}
   .saying small{font-size:17px;line-height:21px}
@@ -42,8 +63,7 @@
   .secret{max-width:none;display:grid;grid-template-columns:minmax(0,34rem) min(24rem,46vw);grid-template-rows:auto auto auto auto auto 1fr;column-gap:2rem;justify-content:center}
   .secret>*{grid-column:2}
   .secret .back{justify-self:start}
-  .secret .saying{grid-column:1;grid-row:1/5;align-self:center;align-content:center;margin:0}
-  .secret .meaning{grid-column:1;grid-row:5;margin-top:.8rem}
+  .secret .sealed{grid-column:1;grid-row:1/-1;align-self:center}
   .secret .keys{width:100%;max-width:none}
   .secret .choices{align-content:flex-start}
 }
