@@ -146,6 +146,11 @@ window.CARD_RULES = (function () {
   freecell.solve = function (start, tries) { return search(freecell, start, tries); };
 
   // ---- Solitaire (Klondike), turning one card at a time or three, as many times round as she likes ----
+  function turnOver(s) {
+    if (s.stock.length) for (var i = 0; i < (s.three ? 3 : 1) && s.stock.length; i++) s.waste.push(s.stock.pop());
+    else { s.stock = s.waste.reverse(); s.waste = []; }
+    return s;
+  }
   var klondike = {
     deal: function (random, three) {
       var deck = shuffled(random), s = { homes: [0, 0, 0, 0], cols: [], down: [0, 1, 2, 3, 4, 5, 6], waste: [] };
@@ -169,16 +174,17 @@ window.CARD_RULES = (function () {
       return from.at < s.down[from.col] ? null : s.cols[from.col].slice(from.at);
     },
     can: function (s, from, to) {
-      var cards = klondike.lift(s, from);
-      if (!cards || !cards.length) return false;
-      if (to.home) return cards.length === 1 && s.homes[suit(cards[0])] === rank(cards[0]);
+      var talon = from.talon !== undefined, col = talon ? null : s.cols[from.col];
+      if (!talon && (from.at < s.down[from.col] || from.at >= col.length)) return false;
+      var card = talon ? from.talon : col[from.at];
+      if (to.home) return (talon || from.at === col.length - 1) && s.homes[suit(card)] === rank(card);
       if (to.col === from.col) return false;
       var target = s.cols[to.col];
-      return target.length ? freecell.fits(cards[0], target[target.length - 1]) : rank(cards[0]) === 12;
+      return target.length ? freecell.fits(card, target[target.length - 1]) : rank(card) === 12;
     },
     move: function (s, from, to) {
       var next = copy(s), cards;
-      for (var i = 0; i < (from.turns || 0); i++) next = klondike.draw(next);
+      for (var i = 0; i < (from.turns || 0); i++) turnOver(next);
       if (from.talon !== undefined) {
         cards = [from.talon];
         [next.waste, next.stock].forEach(function (pile) {
@@ -194,12 +200,7 @@ window.CARD_RULES = (function () {
       return next;
     },
     // Turn over the next card (or three), or pick the whole pile up again when there are none left.
-    draw: function (s) {
-      var next = copy(s);
-      if (next.stock.length) for (var i = 0; i < (next.three ? 3 : 1) && next.stock.length; i++) next.waste.push(next.stock.pop());
-      else { next.stock = next.waste.reverse(); next.waste = []; }
-      return next;
-    },
+    draw: function (s) { return turnOver(copy(s)); },
     // Send up a card that nothing could still need. Returns null when there isn't one.
     tidy: function (s) {
       for (var i = 0; i < 7; i++) {
@@ -212,11 +213,12 @@ window.CARD_RULES = (function () {
     // Turning one at a time, that's all of them. Turning three, the ones in between have to wait.
     reach: function (s) {
       var list = [], seen = {}, rounds = 0;
+      s = { waste: s.waste.slice(), stock: s.stock.slice(), three: s.three };
       for (var turns = 0; rounds < 3; turns++) {
         var card = s.waste[s.waste.length - 1];
         if (card !== undefined && !seen[card]) { seen[card] = true; list.push({ talon: card, turns: turns }); }
         if (!s.stock.length) rounds++;
-        s = klondike.draw(s);
+        turnOver(s);
       }
       return list;
     },

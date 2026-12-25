@@ -123,6 +123,9 @@ a server.
 - **Older tablets skip any CSS line with a unit they don't know,** such as `svh` or `cqw`. Put the same line with `vh`, `rem` or
   `px` before it.
 - **Text follows the size set on the phone,** up to about double. Use `rem` for text, and expect lines to wrap.
+- **`@media (min-width:40rem)` doesn't follow the text size, but `rem` in a width does.** So a phone on its side with large text still gets the two columns:
+  give the words' column a limit in `vw` too, or the board has nothing left. Look at a new game that way.
+- **A double tap's second touch lands on what came under the finger.** `daily.js` ignores it on the finished note and the buttons for a new puzzle.
 - **Phones can clear saved data to make room.** `look.js` asks them not to, on installed copies only, because some browsers would
   show the person a question.
 - **An iPhone Home Screen app doesn't share storage with Safari.** That's why the install steps come first and the
