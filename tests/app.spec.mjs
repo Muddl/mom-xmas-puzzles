@@ -6230,3 +6230,23 @@ test("A word search hint says which word it is", async ({ page }) => {
     await expect(line).toHaveText("Today’s word search, the same for everyone");
   });
 });
+
+test("Trivia fits a tablet held sideways, whatever bars the browser shows", async ({ page }) => {
+  await at(page, "2026-12-25T10:00:00-05:00");
+  for (const height of [800, 767, 752, 740, 730, 680]) await step(page, `${height} tall`, async () => {
+    await page.setViewportSize({ width: 1280, height });
+    await page.goto("trivia.html");
+    await settled(page);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+  });
+});
+
+test("With a phone on its side, a card game's buttons are in sight", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await at(page, "2026-12-25T10:00:00-05:00");
+  for (const game of ["solitaire", "freecell", "peaks", "scorpion"]) await step(page, game, async () => {
+    await page.goto(`cards.html?game=${game}`);
+    await settled(page);
+    await expect(button(page, "New game")).toBeInViewport({ ratio: 1 });
+  });
+});

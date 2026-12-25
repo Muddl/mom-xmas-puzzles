@@ -32,13 +32,21 @@
 .again.nudge{outline:4px solid var(--ochre)}
 
 /* Tablets and computers on their side: everything else sits beside the cards, so nothing needs scrolling */
-@media (min-width:44rem) and (max-height:60rem) and (orientation:landscape){
-  .cards{max-width:66rem;display:grid;grid-template-columns:minmax(0,1fr) 15rem;grid-template-rows:auto auto auto auto 1fr;column-gap:2rem;align-items:start;justify-items:center}
+@media (min-width:40rem) and (max-height:60rem) and (orientation:landscape){
+  .cards{max-width:66rem;display:grid;grid-template-columns:minmax(0,1fr) min(15rem,36vw);grid-template-rows:auto auto auto auto 1fr;column-gap:2rem;align-items:start;justify-items:center}
   .cards>*{grid-column:2}
   .cards .back{justify-self:start}
   .cards .levels{width:100%}
   .cards .levels a{padding:.3rem .4rem}
   .cards .table{grid-column:1;grid-row:1/6;width:100%}
+}
+/* A phone on its side is short, so the line about how to play steps aside. How to play still has it. */
+@media (min-width:40rem) and (max-height:30rem) and (orientation:landscape){
+  .cards header{margin:0}
+  .cards header p:not(.day){display:none}
+  .cards .levels{margin:.5rem 0 0}
+  .cards .say{min-height:2.7rem;margin-top:.5rem}
+  .cards .choices{margin-top:.5rem}
 }
 
 .dark .space{background:#ffffff14;border-color:#ffffff30}

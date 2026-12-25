@@ -22,12 +22,12 @@
   .tell{margin:.6rem 0 .4rem}
 }
 @media (min-width:44rem){.question{padding:1.8rem}.question h2{font-size:1.8rem}}
-@media (min-width:44rem) and (max-height:46rem){
+@media (min-width:44rem) and (max-height:48rem){
   .trivia header p:not(.day){display:none}
   .question{padding:.8rem 1.6rem;max-width:42rem}
   .question h2{margin-bottom:.8rem;font-size:1.6rem}
 }
-@media (min-width:44rem) and (max-height:46rem),(min-width:40rem) and (max-height:30rem){.answers{grid-template-columns:1fr 1fr}}
+@media (min-width:44rem) and (max-height:48rem),(min-width:40rem) and (max-height:30rem){.answers{grid-template-columns:1fr 1fr}}
 @media (max-height:30rem) and (orientation:landscape){
   .trivia header{margin:0}
   .trivia header p{display:none}
