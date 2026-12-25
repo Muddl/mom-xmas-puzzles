@@ -335,7 +335,9 @@ html[class*="on-"] body{background:radial-gradient(34rem 30rem at 50% 15rem,var(
 /* ---- From the Petal Shop. look.js adds "with-" and what's in use to <html>. The rest of it is in shop-things.js, shop.css and card-backs.css. ---- */
 .meadow .ornament{bottom:25%;width:11%}
 .ornament svg{display:block;width:100%;height:auto}
-.note-done .earned{display:block;margin-top:.5rem;font-weight:700;color:var(--sage-deep)}
+.note-done .earned{display:block;margin-top:.15rem;font-weight:700;color:var(--sage-deep)}
+.note-done.earning{padding-top:.9rem}
+.note-done.earning svg{width:38px;height:38px;margin-bottom:.25rem}
 
 /* ---- Little animations. Options, or the phone's Reduce Motion, turns them all off with "still" on <html>. ---- */
 .drift{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}

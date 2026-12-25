@@ -193,6 +193,7 @@
       got.className = "earned";
       got.textContent = "You earned " + (gained === 1 ? "1 petal" : gained + " petals") + " for the shop.";
       words.appendChild(got);
+      words.classList.add("earning"); // a smaller badge, so the note is no taller than without this line
     }
     var button = document.createElement("button");
     button.type = "button";

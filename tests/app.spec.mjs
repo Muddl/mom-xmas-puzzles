@@ -4296,7 +4296,7 @@ for (const [name, when, what] of [["Christmas morning", "2026-12-25T10:00:00-05:
     expect(await drawing(page)).toEqual([]);
     await expect(page.locator(".confetti").first()).toBeAttached();
     await expect(page.getByRole("link", { name: /^Next/ })).toBeInViewport({ ratio: .99 });
-    await expect(page.locator("#board")).toBeInViewport({ ratio: .95 }); // and it's still in sight above the note
+    await expect(page.locator("#board")).toBeInViewport({ ratio: .985 }); // and it’s still in sight above the note, with its line about petals
   });
 }
 
