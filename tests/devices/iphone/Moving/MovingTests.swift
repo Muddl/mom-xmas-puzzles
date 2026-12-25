@@ -81,7 +81,9 @@ final class MovingTests: XCTestCase {
     sleep(2) // each list slides in, and a tap on the way misses
     tapSafari("Share")
     sleep(3)
-    for _ in 0..<3 where !(safari.cells["Add to Home Screen"].exists && safari.cells["Add to Home Screen"].isHittable) { safari.swipeUp(); sleep(1) }
+    let more = safari.cells.matching(NSPredicate(format: "identifier == 'actionGroupCell' AND label IN {'More', 'View More'}")).firstMatch, add = safari.cells["Add to Home Screen"].firstMatch
+    if !(add.exists && add.isHittable), more.waitForExistence(timeout: 10) { more.tap(); sleep(2) }
+    for _ in 0..<3 where !(add.exists && add.isHittable) { safari.swipeUp(); sleep(1) }
     picture("share")
     tapSafari("Add to Home Screen")
     sleep(4) // it needs a moment to fetch the icon

@@ -33,6 +33,9 @@ jobs:
           xcrun simctl bootstatus "$PHONE" >/dev/null
           python3 tests/server.py 4173 >/dev/null 2>&1 &
           mkdir -p phone
+          # The very first page can take a new phone minutes, so it's asked for here, where nothing is waiting on it.
+          for go in 1 2 3; do xcrun simctl openurl "$PHONE" http://localhost:4173/404.html && break; done
+          sleep 30
           xcrun simctl io "$PHONE" recordVideo --codec h264 phone/iphone.mp4 >/dev/null 2>&1 & echo $! > recording
       - name: Move from Safari to the app, and send a link in Messages
         run: |
