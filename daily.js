@@ -138,11 +138,12 @@
   // Fills box with the note for a finished game.
   // what: { game: "Solitaire", url, title: "You won!", today: true for the day's own puzzle, result: ["one line", "another"], shareFirst: true to keep that button the big one }
   function note(box, what) {
-    var who = window.APP && window.APP.name, christmas = document.documentElement.classList.contains("christmas");
+    var who = window.APP && window.APP.name, christmas = document.documentElement.classList.contains("christmas"), holiday = window.holiday;
+    var wish = holiday && holiday.today && holiday.greeting || (!christmas ? "Well done" : now.getMonth() ? "Merry Christmas" : "Happy New Year");
     var words = document.createElement("div");
     words.className = "note-done";
     words.innerHTML = '<svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><path d="M24 2.5l5.2 5 7-1.6 2 6.9 6.9 2-1.6 7 5 5.2-5 5.2 1.6 7-6.9 2-2 6.9-7-1.6-5.2 5-5.2-5-7 1.6-2-6.9-6.9-2 1.6-7-5-5.2 5-5.2-1.6-7 6.9-2 2-6.9 7 1.6z" transform="translate(1.2 -1) scale(.95)" fill="#D9A441"/><path d="M15.5 25l6 6L33 18.5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><strong></strong><span></span>';
-    words.querySelector("strong").textContent = what.title + " " + (christmas ? "Merry Christmas" : "Well done") + (who ? ", " + who : "") + ".";
+    words.querySelector("strong").textContent = what.title + " " + wish + (who ? ", " + who : "") + ".";
     words.querySelector("span").textContent = what.today ? "That was today’s, the same one everyone gets. A new one comes tomorrow." : "That was an extra one.";
     var button = document.createElement("button");
     button.type = "button";

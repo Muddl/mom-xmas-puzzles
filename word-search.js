@@ -13,6 +13,11 @@
   var CHRISTMAS = "SANTA SLEIGH HOLLY CANDLE ANGEL STAR TINSEL COCOA CAROLS MITTENS REINDEER STOCKING WREATH GARLAND SNOWMAN " +
     "COOKIES PRESENT RIBBON BELLS CANDY ELVES JOLLY MERRY NUTMEG EGGNOG PINECONE ICICLE CHIMNEY SPRUCE SCARF NOEL GIFTS COZY " +
     "FAMILY DRUMMER TURTLE YULETIDE PUDDING";
+  // From December 26, 2026 these join in, and each word is used one day in four, so the same few don't keep coming back.
+  var CHRISTMAS_MORE = " ORNAMENT SNOWFALL FROSTY BLITZEN DASHER PRANCER VIXEN COMET CUPID RUDOLPH WRAPPING GUMDROP LANTERN FIREWOOD HEARTH CHESTNUT WORKSHOP " +
+    "NORTH POLAR BLANKET SWEATER PAJAMAS SLIPPERS TEDDY TRAIN BAUBLE MANGER SHEPHERD GLORIA TRUMPET CHOIR HYMN CHORUS KINGS CAMEL CINNAMON GINGER CLOVES " +
+    "PECAN TURKEY FEAST CIDER TRUFFLE FUDGE TOFFEE MARZIPAN ALMOND ORANGE HOLIDAY WINTER SNOWBALL SLEDDING SKATES SKIING IGLOO PENGUIN FLURRY BALLET " +
+    "TREETOP LIGHTS BOUGHS PEAR SWANS GEESE LORDS PIPERS MAIDS DOVES RINGS SILVER GOLD PEACE WONDER MAGIC JOYFUL BRIGHT GRANDMA COUSINS FRIENDS TOGETHER POSTCARD";
   var THEMES = {
     Garden: "DAISY TULIP ROSE TROWEL SEEDS BLOOM PETAL LILAC PANSY ZINNIA SPROUT BASKET LADYBUG WATERING MARIGOLD LAVENDER SUNSHINE HEDGE PEONY IRIS",
     Breakfast: "WAFFLES PANCAKE BAGEL TOAST OMELET CEREAL GRANOLA BACON SYRUP YOGURT MUFFIN COFFEE JUICE OATMEAL HONEY JELLY CREPES",
@@ -162,7 +167,11 @@
   function draw() {
     var themes = Object.keys(THEMES), theme = themes[(state.day + state.round) % themes.length], list = THEMES[theme];
     var special = !state.round && window.holiday && window.holiday.today && window.holiday; // the day's own puzzle, from holidays.js
-    if (christmas) { theme = "Christmas"; list = CHRISTMAS; }
+    if (christmas) {
+      theme = "Christmas";
+      list = CHRISTMAS;
+      if (state.day >= 20813) list = (CHRISTMAS + CHRISTMAS_MORE).split(" ").filter(function (w, i) { return (i + state.day + state.round) % 4 === 0; }).join(" ");
+    }
     if (special) { theme = special.title || special.name; list = special.words; }
     name = theme + " Word Search";
     document.title = document.querySelector("h1").textContent = name;

@@ -826,6 +826,32 @@ test("No rude words by accident", async ({ page }) => {
   });
 });
 
+test("A finished puzzle says what fits the day", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("name", '"Amy"'));
+  for (const [day, wish] of [["2026-12-30", "Merry Christmas"], ["2026-12-31", "Happy New Year’s Eve"], ["2027-01-01", "Happy New Year"], ["2027-01-04", "Happy New Year"],
+    ["2027-01-18", "Well done"], ["2027-10-20", "Well done"], ["2027-10-31", "Happy Halloween"]]) await step(page, `${day}: ${wish}`, async () => {
+    await at(page, day + "T10:00:00-05:00");
+    await page.goto("pieces.html");
+    expect(await page.evaluate(() => {
+      const box = document.createElement("div");
+      window.daily.note(box, { game: "Solitaire", url: "cards.html?game=solitaire", title: "You won!", today: true, result: ["Won"] });
+      return box.querySelector("strong").textContent;
+    })).toBe(`You won! ${wish}, Amy.`);
+  });
+});
+
+test("Christmas words in the word search take turns", async ({ page }) => {
+  const seen = new Map();
+  for (let day = 1; day < 31; day++) { // New Year's Eve has its own words
+    await at(page, new Date(Date.UTC(2027, 11, day, 15)).toISOString());
+    await page.goto("word-search.html");
+    for (const word of await page.locator("#words li").allTextContents()) {
+      expect(day - (seen.get(word) ?? -99), `${word}, December ${day}`).toBeGreaterThan(3);
+      seen.set(word, day);
+    }
+  }
+});
+
 test("The word search after Christmas", { tag: "@tablet" }, async ({ page }) => {
   await at(page, "2026-12-24T10:00:00-05:00");
   await page.goto("./");
@@ -4136,9 +4162,14 @@ for (const [name, when, what] of [["Christmas morning", "2026-12-25T10:00:00-05:
     await at(page, when);
     await page.goto("untangle.html");
     await settled(page);
+    // Nothing scrolls away before the drawing is done, so look at the moment it is.
+    await page.evaluate(() => { const board = document.querySelector("#board"); new MutationObserver(() => {
+      const box = board.getBoundingClientRect();
+      if (board.classList.contains("drawn")) window.inSight ??= box.top >= -5 && box.bottom <= innerHeight + 5;
+    }).observe(board, { attributes: true }); });
     await untangleIt(page);
-    await expect(page.locator("#board")).toBeInViewport({ ratio: .99 }); // nothing scrolls away before the drawing is done
     await expect(page.locator("#board")).toHaveAccessibleName("The tangle, now " + what);
+    expect(await page.evaluate(() => window.inSight)).toBe(true);
     expect(await drawing(page)).toEqual([]);
     await expect(page.locator(".confetti").first()).toBeAttached();
     await expect(page.getByRole("link", { name: /^Next/ })).toBeInViewport({ ratio: .99 });
