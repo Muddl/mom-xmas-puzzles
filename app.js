@@ -148,7 +148,7 @@
   // Each kind goes round its own list, so everyone gets the same three on a day, and never the same one two days running.
   var PARTS = [["warm-up", "A warm-up"], ["thinker", "A thinker"], ["wind-down", "A wind-down"]];
   function partOf(p) { // for a puzzle, or a puzzles.js, that doesn't say
-    return p.when || (p.group === "Cards and tiles" || p.group === "Just for fun" ? "wind-down" : p.level === "Gentle" ? "warm-up" : "thinker");
+    return p.when || (p.group === "Cards" || p.group === "Just for fun" ? "wind-down" : p.level === "Gentle" ? "warm-up" : "thinker");
   }
   function pile(part) { return puzzles.filter(function (p) { return partOf(p) === part && p.daily !== false && !website(p); }); }
   var skipped = 0; // how many times "Three more" was tapped

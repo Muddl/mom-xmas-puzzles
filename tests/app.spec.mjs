@@ -945,7 +945,7 @@ test("FreeCell", { tag: "@tablet" }, async ({ page }) => {
   await at(page, "2026-12-24T10:00:00-05:00");
   await page.goto("./");
   await step(page, "Opens in the app with all 52 cards", async () => {
-    await tile(page, "Cards and tiles").click();
+    await tile(page, "Cards").click();
     await follow(page, sheet(page).getByRole("link", { name: "Play FreeCell" }));
     await expect(page.getByRole("heading", { name: "FreeCell" })).toBeVisible();
     await expect(page.locator(".card:visible")).toHaveCount(52);
@@ -1031,7 +1031,7 @@ test("Solitaire", { tag: "@tablet" }, async ({ page }) => {
   await at(page, "2026-12-24T10:00:00-05:00");
   await page.goto("./");
   await step(page, "Opens in the app with all 52 cards", async () => {
-    await tile(page, "Cards and tiles").click();
+    await tile(page, "Cards").click();
     await follow(page, sheet(page).getByRole("link", { name: "Play Solitaire" }));
     await expect(page.getByRole("heading", { name: "Solitaire" })).toBeVisible();
     await expect(page.locator(".card:visible")).toHaveCount(52);
@@ -1200,7 +1200,7 @@ test("Scorpion", { tag: "@tablet" }, async ({ page }) => {
   await at(page, "2026-12-24T10:00:00-05:00");
   await page.goto("./");
   await step(page, "Opens in the app with all 52 cards", async () => {
-    await tile(page, "Cards and tiles").click();
+    await tile(page, "Cards").click();
     await follow(page, sheet(page).getByRole("link", { name: "Play Scorpion" }));
     await expect(page.getByRole("heading", { name: "Scorpion" })).toBeVisible();
     await expect(page.locator(".card:visible")).toHaveCount(52);
@@ -2715,7 +2715,7 @@ test("Matching Tiles", { tag: "@tablet" }, async ({ page }) => {
   await page.addInitScript(() => { navigator.share = (what) => { window.shared = what; return Promise.resolve(); }; });
   await at(page, "2026-12-28T10:00:00-05:00");
   await page.goto("./");
-  await tile(page, "Cards and tiles").click();
+  await tile(page, "Just for fun").click();
   await follow(page, sheet(page).getByRole("link", { name: "Play Matching Tiles" }));
   await settled(page);
   const pairs = Number(/^(\d+) pairs to go\.$/.exec(await page.locator("#say").textContent())[1]);
@@ -2786,7 +2786,7 @@ test("Matching Tiles", { tag: "@tablet" }, async ({ page }) => {
     await expect(page.locator("#table button:visible").first()).toBeVisible();
   });
   await page.goto("./");
-  await tile(page, "Cards and tiles").click();
+  await tile(page, "Just for fun").click();
   await step(page, "The menu remembers she finished today's", () => expect(sheet(page).locator(".puzzle").filter({ hasText: "Matching Tiles" })).toContainText("Finished today"));
 });
 
