@@ -4568,12 +4568,16 @@ test("Coming back from a game opens the home page where it was left", async ({ p
   const link = page.locator('a[href*="sudoku.html"]').last();
   await link.scrollIntoViewIfNeeded();
   await page.evaluate(() => scrollBy(0, 150));
-  const place = () => page.evaluate(() => Math.round(scrollY)), before = await place();
-  expect(before).toBeGreaterThan(100);
+  const place = () => page.evaluate(() => Math.round(scrollY));
+  // Where the game is on the screen, not how far down the page. Our letters are shorter than the ones shown until they arrive,
+  // so the page above gets shorter, and the browser changes the number to keep the same games in sight.
+  const seen = () => page.locator('a[href*="sudoku.html"]').last().evaluate((a) => Math.round(a.getBoundingClientRect().top));
+  expect(await place()).toBeGreaterThan(100);
+  const before = await seen();
   await follow(page, link);
   await step(page, "The same games are in sight", async () => {
     await follow(page, page.getByRole("link", { name: "All puzzles" }));
-    await expect.poll(place).toBeGreaterThan(before - 60);
+    await expect.poll(async () => Math.abs(await seen() - before)).toBeLessThan(110);
     await expect(page.locator('a[href*="sudoku.html"]').last()).toBeInViewport();
   });
   await step(page, "A new day starts at the top", async () => {
