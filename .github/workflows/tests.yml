@@ -31,7 +31,11 @@ jobs:
           node-version: lts/*
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright install ${{ matrix.browser }}
+      - name: Install what the browser needs from Ubuntu
+        run: | # its download server sometimes stalls, so it gets a second try
+          deps() { sudo env "PATH=$PATH" timeout "$1" npx playwright install-deps ${{ matrix.browser }}; }
+          deps 300 || deps 900
       - if: matrix.video
         run: sudo timeout 120 apt-get install -y ffmpeg || sudo timeout 300 apt-get install -y ffmpeg # sometimes stalls, so it gets a second try
       - run: ${{ matrix.run }}

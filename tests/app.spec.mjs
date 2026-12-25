@@ -6257,3 +6257,14 @@ test("With a phone on its side, a card game's buttons are in sight", async ({ pa
     await expect(button(page, "New game")).toBeInViewport({ ratio: 1 });
   });
 });
+
+test("Every letter key is in sight in the crossword on the smallest iPhones", async ({ page }) => {
+  await at(page, "2026-12-25T10:00:00-05:00");
+  for (const [width, height, where] of [[375, 548, "an iPhone SE in Safari"], [320, 568, "the first iPhone SE"]]) await step(page, where, async () => {
+    await page.setViewportSize({ width, height });
+    await page.goto("crossword.html");
+    await settled(page);
+    await expect(page.locator("#keys button").last()).toBeInViewport({ ratio: 1 });
+    expect((await page.locator("#grid button").first().boundingBox()).width).toBeGreaterThanOrEqual(27);
+  });
+});
