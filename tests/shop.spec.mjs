@@ -480,6 +480,13 @@ test("Everything in the garden and the shop looks right together @tablet", async
       }).map((n) => n.textContent))).toEqual([]);
     }
   });
+  await step(page, "Beside an older list of things, they still stand apart in the shop", async () => {
+    await older(page, "shop-things.js", (code) => code.replace(", spot: SPOTS.indexOf(near)", ""));
+    await page.goto("shop.html");
+    const lefts = (await boxes(page, "#scene [data-thing] svg")).map((b) => Math.round(b.left));
+    expect(new Set(lefts).size).toBe(7);
+    await page.unroute("**/shop-things.js");
+  });
   await step(page, "A patterned back is left plain in Picture Pairs, and the usual one keeps its picture", async () => {
     await put(page, own("strawberries"));
     await page.goto("pairs.html");

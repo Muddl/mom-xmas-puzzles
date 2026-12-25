@@ -34,7 +34,7 @@
       band(172, "terracotta") + band(152, "tile") + band(143, "ochre") + band(123, "tile") + band(114, "sage") + band(94, "tile") +
       middle() +
       '<path d="M0 148c70-26 130-12 190-10s110-14 170 0v68H0z" fill="#A9B68C"/><path d="M0 170c80-16 150-6 210-4s100-8 150 0v40H0z" fill="#8FA07C"/>' +
-      SHOP.places(out).map(function (one) { var at = [24, 66, 108, 150, 252, 294, 336][one.spot]; return '<g data-thing="' + one.thing.id + '"><ellipse cx="' + at + '" cy="175" rx="15" ry="2.600" fill="#43291D" opacity=".16"/>' + put(SHOP.pictureOf(one.thing), at, 176, 42, 49) + "</g>"; }).join("") +
+      SHOP.places(out).map(function (one) { var at = one.spot >= 0 ? [24, 66, 108, 150, 252, 294, 336][one.spot] : one.x * 3.4 + 10; /* shop-things.js can be an older copy, with no spot */ return '<g data-thing="' + one.thing.id + '"><ellipse cx="' + at + '" cy="175" rx="15" ry="2.600" fill="#43291D" opacity=".16"/>' + put(SHOP.pictureOf(one.thing), at, 176, 42, 49) + "</g>"; }).join("") +
       flowers.map(function (f, i) { return put(f, 40 + i * 47, i % 2 ? 204 : 198, 25, 35); }).join("") + "</svg>";
     var svg = box.firstChild;
     SHOP.paint(svg, rainbow);
