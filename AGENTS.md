@@ -32,7 +32,7 @@ a server.
 | `pieces.html`, `pieces.css`, `pieces.js` | A page that shows the shared colors, pieces and movements, in light and dark. Nothing links to it. Look there before making a new one, and add new shared ones to it |
 | `news.js` | The "What’s new" list in the footer. Add a line for anything people can see or play, and nothing else |
 | `look.js` | Shared by every page: the saved name, animations on or off, and the Christmas look |
-| `dark.js` | Light or dark colors. It's loaded before the styles, so a dark page never flashes light |
+| `dark.js` | Light or dark colors. It's the last thing in the head and has no `defer`, so nothing shows before the colors are right. It also says so when a script doesn't arrive |
 | `daily.js` | Shared by our own games: the day's shared puzzle, the finished note with another game to go on to, sharing a result, planting the garden, bringing a hint into sight (`reveal`) and the small movements |
 | `guides.js` | The "How to play" button and sheet in every game of ours, with the words and a small drawing for each. A new game needs its own there. When a game changes how it's played, change its guide too |
 | `garden.js` | Your garden, on the home page: a flower for each day with a puzzle finished, and the twelve drawings, one a month |
@@ -42,7 +42,7 @@ a server.
 | `flower-beds.html`, `flower-beds.css`, `flower-beds.js` | Flower Beds, the daily logic puzzle. Every garden has one answer, and never needs a guess |
 | `hidden-pictures.html`, `hidden-pictures.css`, `hidden-pictures.js` | Hidden Pictures. The pictures are drawn in letters at the top of the script, and a test checks each can be worked out from its numbers |
 | `tiles.html`, `tiles.css`, `tiles.js` | Matching Tiles, like mahjong solitaire. Each picture is on exactly two tiles, and that is why nobody can get stuck |
-| `crossword.html`, `crossword.css`, `crossword.js`, `crossword-words.js` | Little Crossword. The words and clues are in their own file, with each holiday’s own, and a new grid is filled from them each day |
+| `crossword.html`, `crossword.css`, `crossword.js`, `crossword-words.js` | Little Crossword. The words and clues are in their own file, with Christmas’s and each holiday’s own, and a new grid is filled from them each day |
 | `trivia.html`, `trivia.css`, `trivia.js`, `trivia-questions.js` | Trivia, seven questions a day. `?set=christmas` asks the Christmas ones. The questions are in their own file. The `_MORE` lists there, in `places-map.js` and in `crossword-words.js` join in from December 26, 2026, so nothing changed on Christmas Eve. On a holiday it asks that day's own seven, from `TRIVIA_HOLIDAYS` |
 | `quilt.html`, `quilt.css`, `quilt.js` | Word Quilt. Six crossing words with their letters mixed up, made from a word list each day. On holidays the first is one of that holiday’s crossword words |
 | `wreath.html`, `wreath.css`, `wreath.js`, `wreath-words.js` | Word Wreath. Words hidden in six letters. The sets are in their own file, with one for each holiday, and the other real words that count as extras |
@@ -108,17 +108,24 @@ a server.
 - **A new file has to be listed in `sw.js`,** or it won't work offline. No version number needs changing.
 - **A weak signal is waited for once.** `sw.js` asks the internet first, for up to a second and a half. A page is a dozen
   files, one after another, so once a file has been slow the rest come from the saved copies for a minute, and are fetched in the background.
+- **`dark.js` goes after the styles, and stays without `defer`.** Safari waits for the styles before a plain script, but not before a `defer` one, so
+  without it the games could lay themselves out before their styles arrive.
+- **Every other script says `defer`.** Without it, the security policy makes Chrome ask for them one after another, which
+  doubles the wait on a weak signal.
 - **Old and new files can mix.** On a slow connection right after an update, a device may use a saved copy of one file
   with a new copy of another. Scripts have to cope with an older neighbor. There are tests for it. It's also why the
   word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword each carry the same few lines for getting
   back to today's puzzle, rather than sharing them: a new game file would break beside an old `daily.js`.
 - **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-solitaire-three`, `cards-freecell`, `cards-peaks`, `cards-scorpion`,
-  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `mystery`, `untangle`, `pairs`, `letter`, `three`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
+  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `sudoku-level`, `mystery`, `untangle`, `pairs`, `letter`, `three`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
 - **Older tablets skip any CSS line with a unit they don't know,** such as `svh` or `cqw`. Put the same line with `vh`, `rem` or
   `px` before it.
 - **Text follows the size set on the phone,** up to about double. Use `rem` for text, and expect lines to wrap.
+- **`@media (min-width:40rem)` doesn't follow the text size, but `rem` in a width does.** So a phone on its side with large text still gets the two columns:
+  give the words' column a limit in `vw` too, or the board has nothing left. Look at a new game that way.
+- **A double tap's second touch lands on what came under the finger.** `daily.js` ignores it on the finished note and the buttons for a new puzzle.
 - **Phones can clear saved data to make room.** `look.js` asks them not to, on installed copies only, because some browsers would
   show the person a question.
 - **An iPhone Home Screen app doesn't share storage with Safari.** That's why the install steps come first and the

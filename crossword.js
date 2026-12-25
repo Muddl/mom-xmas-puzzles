@@ -31,7 +31,7 @@
   }
   var many = daily.today >= 20813 && window.CROSSWORD_MORE; // the day the newer words join in
   var CLUES = read(window.CROSSWORD + (many || "")), OWN = window.holiday && (window.CROSSWORD_HOLIDAYS || {})[window.holiday.name];
-  var FESTIVE = OWN ? read(OWN) : christmas ? read(window.CROSSWORD_CHRISTMAS) : {};
+  var FESTIVE = OWN ? read(OWN) : christmas ? read(window.CROSSWORD_CHRISTMAS + (many && window.CROSSWORD_CHRISTMAS_MORE || "")) : {};
   function clueFor(word) { return FESTIVE[word] || CLUES[word]; }
   function shuffle(list, random) {
     for (var i = list.length - 1; i > 0; i--) {
@@ -67,10 +67,10 @@
   function alike(a, b) { return a.indexOf(b) === 0 || b.indexOf(a) === 0; }
 
   // Each word is in one day of every fifteen, so none comes back too soon. There are fewer for Christmas, so those are in one
-  // day of three, and a holiday's own always are.
+  // day of eight, and a holiday's own always are.
   function isIn(word, turn) {
     if (OWN && word in FESTIVE) return true;
-    var days = many && !(word in FESTIVE) ? 15 : 3;
+    var days = !many ? 3 : !(word in FESTIVE) ? 15 : window.CROSSWORD_CHRISTMAS_MORE ? 8 : 3;
     var sum = turn;
     for (var i = 0; i < word.length; i++) sum += word.charCodeAt(i) * (i + 1);
     return sum % days === 0;
@@ -79,7 +79,7 @@
   function build(random, turn) {
     var festive = Object.keys(FESTIVE);
     for (var tried = 0; ; tried++) {
-      if (tried > 60) turn++, tried = 0; // the day's words don't fit together, so try another day's
+      if (tried > 60) turn += many ? 4 : 1, tried = 0; // the day's words don't fit together, so try those of a day that isn't close
       var open = SHAPES[Math.floor(random() * SHAPES.length)].replace(/ /g, "").split("").map(function (c) { return c === "o"; });
       var all = places(open), letters = [], used = [], tries = 0;
       var words = shuffle(Object.keys(CLUES).filter(function (w) { return !(w in FESTIVE); }).concat(festive).filter(function (w) { return isIn(w, turn); }), random);

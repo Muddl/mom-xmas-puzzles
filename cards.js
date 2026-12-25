@@ -194,7 +194,8 @@
         again.className = "space again";
         again.setAttribute("aria-label", "Go through the cards again");
         again.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4M17.5 2.5v4.5H13"/></svg>';
-        again.addEventListener("click", function () { if (!busy && !finished) self.turn(); });
+        // The touch that turns the last card ends on this circle, which wasn't there when it began.
+        again.addEventListener("click", function (e) { if ((!e.detail || onAgain) && !busy && !finished) self.turn(); });
         table.insertBefore(again, table.firstChild);
       }
       state.stock.forEach(function (card, n) {
@@ -431,7 +432,7 @@
   // The next step towards a win, or undefined if we can't see one. Remembers the whole way there, so hints never go in circles.
   var known = {};
   function nextMove(rules) {
-    function key(s) { return JSON.stringify([s.cols, s.cells, s.waste && (rules.pile ? rules.pile(s) : s.waste.concat(s.stock).sort())]); }
+    function key(s) { return JSON.stringify([s.cols, s.down, s.cells, s.waste && (rules.pile ? rules.pile(s) : s.waste.concat(s.stock).sort())]); }
     var s = state, up;
     if (!known[key(s)]) (rules.solve(s, 12000) || []).forEach(function (m) {
       // Each turn of the pile on the way to a card is remembered too, so the hint still knows the way after some of them.
@@ -509,8 +510,9 @@
   });
 
   // Tap a card, or slide it.
-  var drag = null;
+  var drag = null, onAgain = false;
   table.addEventListener("pointerdown", function (e) {
+    onAgain = !!e.target.closest(".again");
     var b = e.target.closest(".card");
     if (!b || b.disabled || busy || drag || finished) return;
     var card = Number(b.getAttribute("data-card"));

@@ -293,16 +293,24 @@
     if (next.clue) game.move(clueButtons[puzzle.clues.indexOf(next.clue)], "pop");
     after(sure.kind, sure.person, item);
   });
+  // With large text the clues can fill a small phone, so then they slide away with the rest, and the squares have room.
+  function room() {
+    document.querySelector(".mystery").classList.toggle("long", innerHeight - document.querySelector(".case").offsetHeight - $("say").offsetHeight < 190);
+  }
+  addEventListener("resize", room);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(room);
+  var touched = false;
+  ["touchmove", "wheel"].forEach(function (how) { addEventListener(how, function () { touched = true; }, { passive: true }); });
   // Scrolls until something is in sight, between the clues and the words when those stay put.
   function reach(thing, again) {
-    var box = thing.getBoundingClientRect(), stuck = getComputedStyle(document.querySelector(".case")).position === "sticky";
-    var top = (stuck ? document.querySelector(".case").getBoundingClientRect().bottom : 0) + 8, low = (stuck ? $("say").getBoundingClientRect().top : innerHeight) - 8;
+    var box = thing.getBoundingClientRect(), stays = function (n) { return getComputedStyle(n).position === "sticky"; }, clues = document.querySelector(".case");
+    var top = (stays(clues) ? clues.getBoundingClientRect().bottom : 0) + 8, low = (stays($("say")) ? $("say").getBoundingClientRect().top : innerHeight) - 8;
     var by = box.top < top ? box.top - top : box.bottom > low ? Math.min(box.bottom - low, box.top - top) : 0;
     // Even when there's nowhere to go, so a quick second hint stops the slide from the first.
     scrollTo({ top: pageYOffset + by, behavior: document.documentElement.classList.contains("still") ? "auto" : "smooth" });
-    // A browser can drop a slide that starts just as another ends. If the page never moved, ask once more.
-    var from = pageYOffset;
-    if (by && !again) setTimeout(function () { if (pageYOffset === from) reach(thing, true); }, 250);
+    // A browser can drop a slide that starts just as another ends, so look once more, unless a finger has moved the page since.
+    touched = false;
+    if (by && !again) setTimeout(function () { if (!touched) reach(thing, true); }, 700);
   }
   function point(which, words) {
     show(which);

@@ -4,6 +4,11 @@
   "use strict";
   var LEVELS = { gentle: { name: "Gentle", leave: 38, how: 1 }, medium: { name: "Medium", leave: 30, how: 2 }, hard: { name: "Harder", leave: 24, how: 3 } };
   var level = (/level=(\w+)/.exec(location.search) || [])[1];
+  // The level picked last is where it opens from then on.
+  try {
+    if (LEVELS[level]) localStorage.setItem("sudoku-level", JSON.stringify(level));
+    else level = JSON.parse(localStorage.getItem("sudoku-level"));
+  } catch (e) {}
   if (!LEVELS[level]) level = "gentle";
   var URL_HERE = "sudoku.html" + (level === "gentle" ? "" : "?level=" + level);
   var $ = function (id) { return document.getElementById(id); }, board = $("board");
@@ -219,6 +224,7 @@
   });
   function a(n) { return (n === 8 ? "an " : "a ") + n; }
   function point(i, words, group) {
+    if (noting) note(); // the hint is for a number, not a small note
     chosen = i;
     show(group);
     game.say(words);
@@ -248,7 +254,7 @@
     e.preventDefault();
   });
   [].forEach.call(document.querySelectorAll("#levels a"), function (a) {
-    if (a.getAttribute("href") === URL_HERE) a.setAttribute("aria-current", "page");
+    if (a.textContent === LEVELS[level].name) a.setAttribute("aria-current", "page");
   });
 
   game.start();

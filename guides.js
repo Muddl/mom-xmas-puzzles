@@ -46,6 +46,8 @@
   function guide() {
     var page = location.pathname.split("/").pop().replace(/\.html$/, ""), all = GUIDES[page];
     if (page === "letter") return location.hash.length > 1 ? GUIDES["word-search"] : null; // a puzzle someone sent is a word search
+    var hunt = page === "seek" && window.huntOn && window.huntOn(new Date());
+    if (hunt) return { steps: ["Ten " + hunt[2] + " are hiding in the picture. When you spot one, tap it."].concat(all.steps.slice(1)), draw: all.draw };
     if (page !== "cards") return all;
     var game = (/[?&]game=(\w+)/.exec(location.search) || [])[1];
     if (game === "solitaire" && /[?&]turn=3/.test(location.search)) return GUIDES["cards solitaire three"];

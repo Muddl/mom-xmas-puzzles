@@ -88,7 +88,8 @@
     var saved = load("finished", {});
     return saved.day === dayNumber(new Date()) ? saved : { day: dayNumber(new Date()), urls: [] };
   }
-  function isMarked(list, p) { return (todaysRecord()[list] || []).indexOf(p.url) >= 0; }
+  // Any level of a game counts for it.
+  function isMarked(list, p) { return (todaysRecord()[list] || []).some(function (u) { return u === p.url || String(u).split("?level=")[0] === p.url; }); }
   function remember(list, p, on) {
     var all = todaysRecord();
     all[list] = (all[list] || []).filter(function (u) { return u !== p.url; }).concat(on ? p.url : []);
@@ -147,7 +148,7 @@
   // Each kind goes round its own list, so everyone gets the same three on a day, and never the same one two days running.
   var PARTS = [["warm-up", "A warm-up"], ["thinker", "A thinker"], ["wind-down", "A wind-down"]];
   function partOf(p) { // for a puzzle, or a puzzles.js, that doesn't say
-    return p.when || (p.group === "Cards and tiles" || p.group === "Just for fun" ? "wind-down" : p.level === "Gentle" ? "warm-up" : "thinker");
+    return p.when || (p.group === "Cards" || p.group === "Just for fun" ? "wind-down" : p.level === "Gentle" ? "warm-up" : "thinker");
   }
   function pile(part) { return puzzles.filter(function (p) { return partOf(p) === part && p.daily !== false && !website(p); }); }
   var skipped = 0; // how many times "Three more" was tapped
@@ -529,6 +530,7 @@
   var agent = navigator.userAgent;
   var isAndroid = /Android/.test(agent) ||
     (/Linux/.test(agent) && navigator.maxTouchPoints > 0 && matchMedia("(pointer: coarse)").matches);
+  var pickApp = isAndroid && navigator.share; // a tablet may have no Messages, so let them pick how to send it
 
   function showAsk() {
     var helper = app.helper || "your helper";
@@ -545,7 +547,6 @@
     nameLabel.htmlFor = "wish-name";
     naming.appendChild(nameLabel);
     naming.appendChild(name);
-    var pickApp = isAndroid && navigator.share; // a tablet may have no Messages, so let them pick how to send it
     var go = el("button", "play"), note = el("p", "note"), named = false;
     go.type = "submit";
     name.addEventListener("input", function () { named = true; });
@@ -567,14 +568,7 @@
       var url = findLink(box.value), wish = box.value.trim();
       if (!wish) return box.focus();
       if (!url) {
-        var message = "Could you add this to my puzzles? " + wish;
-        if (pickApp) return navigator.share({ text: message }).catch(function () {});
-        var text = el("a");
-        text.href = "sms:?&body=" + encodeURIComponent(message);
-        form.appendChild(text);
-        text.click();
-        text.remove();
-        return;
+        return send("Could you add this to my puzzles? " + wish, form);
       }
       var saved = addPuzzle(url, name.value.trim() || url.hostname);
       openSheet("All set", [el("p", "hint", saved + " is in your favorites now."), doneButton()]);
@@ -583,6 +577,21 @@
     refresh();
     openSheet("Ask for a puzzle", [form]);
     $("sheet-close").textContent = "Cancel"; // "Done" would sound like it sends
+  }
+  // Writes a message for the person to send. The link has to be on the open sheet to work.
+  function send(message, where) {
+    if (pickApp) return navigator.share({ text: message }).catch(function () {});
+    var text = el("a");
+    text.href = "sms:?&body=" + encodeURIComponent(message);
+    where.appendChild(text);
+    text.click();
+    text.remove();
+  }
+  // What someone helping would ask first. No version numbers, because phones now give old ones on purpose.
+  function device() {
+    var kind = isAndroid ? "Android" : isApple ? (/iPhone/.test(agent) ? "iPhone" : "iPad") : "computer";
+    var browser = /FxiOS|Firefox/.test(agent) ? "Firefox" : /EdgiOS|EdgA?\//.test(agent) ? "Edge" : /SamsungBrowser/.test(agent) ? "Samsung Internet" : /CriOS|Chrome/.test(agent) ? "Chrome" : "Safari";
+    return kind + ", " + (installed ? "Home Screen" : browser);
   }
   function doneButton() {
     var b = el("button", "play", "See my favorites");
@@ -749,7 +758,10 @@
     var how = el("button", "quiet", "How it works");
     how.type = "button";
     how.addEventListener("click", function () { showHowTo("Got it"); });
-    openSheet("Options", [form, colorChoice(), toggle, how]);
+    var broken = el("button", "quiet", "Something not working?");
+    broken.type = "button";
+    broken.addEventListener("click", function () { send("Something isn’t working in my puzzles (" + device() + "). What happened: ", broken.parentNode); });
+    openSheet("Options", [form, colorChoice(), toggle, how, broken]);
   }
   if ($("options")) $("options").addEventListener("click", showOptions);
 
@@ -911,6 +923,12 @@
   try {
     var place = JSON.parse(sessionStorage.getItem("place"));
     var ours = document.referrer.split("/").slice(0, 3).join("/") === location.origin;
-    if (place && ours && !location.hash && place[0] === new Date().toDateString()) scrollTo(0, Number(place[1]) || 0);
+    if (place && ours && !location.hash && place[0] === new Date().toDateString()) {
+      var top = Number(place[1]) || 0, moved = false;
+      scrollTo(0, top);
+      // The page changes height a little as its letters arrive, so go there once more, unless they've moved it since.
+      ["touchstart", "wheel", "keydown"].forEach(function (how) { addEventListener(how, function () { moved = true; }, { passive: true, once: true }); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!moved) scrollTo(0, top); });
+    }
   } catch (e) {}
 })();
