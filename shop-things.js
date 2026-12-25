@@ -10,19 +10,22 @@ window.SHOP = (function () {
   function dot(x, y, r, fill) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill + '"/>'; }
   function oval(x, y, rx, ry, fill) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '"/>'; }
 
+  // Light around a lamp, soft at the edges. A few of the drawings move a little on the hill, by these class names (styles.css).
+  function glow(rings, color) { return '<g class="glows">' + rings.map(function (r) { return dot(r[0], r[1], r[2], color).replace("/>", ' opacity=".3"/>'); }).join("") + "</g>"; }
+
   // ---- For the garden. Each drawing is 48 by 56 and stands on its bottom edge. x is where it stands on the hill, from 0 to 100. ----
   var GARDEN = [
     { id: "pinwheel", name: "Pinwheel", price: 6, x: 28, words: "It catches every breeze.",
-      art: line("M24 22V54", "#8A5A33", 3) + ["#C65A4A", "#E3B24A", "#5E8262", "#6A93B8"].map(function (c, i) {
+      art: line("M24 22V54", "#8A5A33", 3) + '<g class="spins">' + ["#C65A4A", "#E3B24A", "#5E8262", "#6A93B8"].map(function (c, i) {
         return '<g transform="rotate(' + i * 90 + ' 24 21)">' + path("M24 21V3c9 1 14 7 13 14z", c) + path("M24 21L37 17c0 2-1 3-2 4z", "#43291D", 'opacity=".18"') + "</g>";
-      }).join("") + dot(24, 21, 3, "#FFF9EF") },
+      }).join("") + "</g>" + dot(24, 21, 3, "#FFF9EF") },
     { id: "birdbath", name: "Birdbath", price: 8, x: 67, words: "With a bluebird who visits.",
       art: path("M20 30h8l2 18h-12z", "#CDBFA8") + path("M12 54c0-5 5-7 12-7s12 2 12 7z", "#B9A98F") + path("M5 22h38c0 7-8 11-19 11S5 29 5 22z", "#DDD0BA") + oval(24, 22, 19, 4.6, "#B9A98F") + oval(24, 22.4, 16, 3.3, "#8FBBCB") +
         path("M27 17c0-6 4-9 8-8 3 0 4 2 4 4l3 1-3 1c0 4-3 6-7 6l-9 2z", "#4C86B8") + path("M30 20c1-3 4-4 7-3 0 2-2 4-5 4z", "#D98A5B") + dot(36, 12, 1.1, "#2B1A12") },
     { id: "beehive", name: "Beehive", price: 10, x: 13, words: "Three small bees, always busy.",
       art: line("M13 47v7M35 47v7", "#6B4226", 4) + path("M8 44h32v5H8z", "#8A5A33") + path("M24 10c9 0 11 7 11 10 4 3 5 7 4 10 2 4 2 10-1 14H10c-3-4-3-10-1-14-1-3 0-7 4-10 0-3 2-10 11-10z", "#E3B24A") +
         line("M14 20h20M10 30h28M10 38h28", "#B9812B", 2.2) + path("M19 44v-3a5 5 0 0 1 10 0v3z", "#5A3620") +
-        [[8, 12], [41, 16], [36, 6]].map(function (at) { return oval(at[0] - 1.5, at[1] - 2.6, 2, 2.6, "#FFFFFF") + oval(at[0] + 1.5, at[1] - 2.6, 2, 2.6, "#EAF1F4") + oval(at[0], at[1], 3.4, 2.3, "#F2C14E") + line("M" + at[0] + " " + (at[1] - 1.9) + "v3.8", "#43291D", 1.4); }).join("") },
+        [[8, 12], [41, 16], [36, 6]].map(function (at) { return '<g class="hovers">' + oval(at[0] - 1.5, at[1] - 2.6, 2, 2.6, "#FFFFFF") + oval(at[0] + 1.5, at[1] - 2.6, 2, 2.6, "#EAF1F4") + oval(at[0], at[1], 3.4, 2.3, "#F2C14E") + line("M" + at[0] + " " + (at[1] - 1.9) + "v3.8", "#43291D", 1.4) + "</g>"; }).join("") },
     { id: "gnome", name: "Garden gnome", price: 12, x: 42, words: "He keeps an eye on the flowers.",
       art: path("M12 50h11v4H9c0-2 1-4 3-4zM36 50H25v4h14c0-2-1-4-3-4z", "#43291D") + path("M13 50c-1-10 2-18 11-18s12 8 11 18z", "#5B7FA6") + path("M13.500 43h21v4h-21z", "#6B4226") + path("M22 42h5v6h-5z", "#E3B24A") +
         path("M12 26c-1 11 5 18 12 18s13-7 12-18z", "#FFFDF8") + path("M14 24h20c0 6-4 9-10 9s-10-3-10-9z", "#F0C6A2") + path("M24 2c7 7 11 15 12 24-8-3-16-3-24 0C13 17 17 9 24 2z", "#B8433A") + dot(24, 29, 3, "#E09A7A") + dot(19, 27, 1.2, "#2B1A12") + dot(29, 27, 1.2, "#2B1A12") + path("M24 32c-2 0-5 1-7 3 3 1 5 0 7-1 2 1 4 2 7 1-2-2-5-3-7-3z", "#EDE4D6") },
@@ -39,15 +42,15 @@ window.SHOP = (function () {
       art: [[13, 20, "#D9566B"], [21, 14, "#F2C14E"], [29, 19, "#9A7BC2"], [36, 22, "#FFFDF8"]].map(function (f) { return line("M" + f[0] + " " + f[1] + "V32", "#5E7A50", 2) + [0, 72, 144, 216, 288].map(function (n) { return '<ellipse cx="' + f[0] + '" cy="' + (f[1] - 4) + '" rx="2.6" ry="3.6" fill="' + f[2] + '" transform="rotate(' + n + " " + f[0] + " " + f[1] + ')"/>'; }).join("") + dot(f[0], f[1], 2.2, "#D98A3D"); }).join("") +
         line("M36 34l9-4M33 42v11", "#6B4226", 3) + path("M4 28h36l-6 15H12z", "#4F86A0") + path("M4 28h36l-1.500 4h-33z", "#6FA3BA") + dot(12, 48, 6, "#43291D") + dot(12, 48, 2.6, "#CDBFA8") },
     { id: "lamppost", name: "Lamp post", price: 15, x: 80, words: "It glows all evening.",
-      art: dot(24, 13, 13, "#FBD997").replace("/>", ' opacity=".6"/>') + line("M24 22v30", "#3A4A44", 3.6) + path("M16 54c0-4 3-6 8-6s8 2 8 6z", "#3A4A44") + path("M17 8h14l-3 14h-8z", "#FFE9B0") + line("M17 8l3 14h8l3-14M24 8v14", "#3A4A44", 1.8) + path("M14 8l10-7 10 7z", "#3A4A44") + line("M18 27h12", "#3A4A44", 2.6) },
+      art: glow([[24, 13, 16], [24, 13, 11.5], [24, 13, 7.5]], "#FBD997") + line("M24 22v30", "#3A4A44", 3.6) + path("M16 54c0-4 3-6 8-6s8 2 8 6z", "#3A4A44") + path("M17 8h14l-3 14h-8z", "#FFE9B0") + line("M17 8l3 14h8l3-14M24 8v14", "#3A4A44", 1.8) + path("M14 8l10-7 10 7z", "#3A4A44") + line("M18 27h12", "#3A4A44", 2.6) },
     { id: "snowman", name: "Snowman", price: 8, x: 44, season: "Christmas", words: "He never seems to melt.",
-      art: dot(24, 42, 12.5, "#FFFDF8") + dot(24, 23, 9, "#FFFDF8") + '<g fill="none" stroke="#A9BFC9" stroke-width="1.4"><circle cx="24" cy="42" r="12.500"/><circle cx="24" cy="23" r="9"/></g>' + line("M12 38L4 30M36 38l8-8M5 34l-3-1M43 34l3-1", "#6B4226", 2.2) + path("M15 13h18v3H15zM18 3h12v11H18z", "#33403B") + path("M18 10h12v3H18z", "#AE2F2A") +
-        path("M15 29c6 4 12 4 18 0l1 4c-3 2-5 2-6 2l2 8h-5l-1-7c-4 0-7-1-10-3z", "#AE2F2A") + dot(21, 21, 1.3, "#2B1A12") + dot(27, 21, 1.3, "#2B1A12") + path("M24 23.500l8 2-8 1.500z", "#DD7F35") + dot(24, 43, 1.4, "#2B1A12") + dot(24, 48, 1.4, "#2B1A12") },
+      art: '<g fill="#FFFDF8" stroke="#A9BFC9" stroke-width="1.4"><circle cx="24" cy="42" r="12.500"/><circle cx="24" cy="23" r="9"/></g>' + line("M12 38L4 30M36 38l8-8M5 34l-3-1M43 34l3-1", "#6B4226", 2.2) + path("M15 13h18v3H15zM18 3h12v11H18z", "#33403B") + path("M18 10h12v3H18z", "#AE2F2A") +
+        path("M15 29c6 4 12 4 18 0l1 4c-3 2-5 2-6 2l2 8h-5l-1-7c-4 0-7-1-10-3z", "#AE2F2A") + dot(21, 21, 1.3, "#2B1A12") + dot(27, 21, 1.3, "#2B1A12") + path("M24 22.500l8 2-8 1.500z", "#DD7F35") + line("M20.500 27c2 1.800 5 1.800 7 0", "#2B1A12", 1.2) + dot(24, 43, 1.4, "#2B1A12") + dot(24, 48, 1.4, "#2B1A12") },
     { id: "reindeer", name: "Reindeer", price: 12, x: 20, season: "Christmas", words: "Resting between deliveries.",
       art: line("M16 40v13M21 40v13M34 40v13M39 40v13", "#7A5236", 3.4) + path("M12 32c0-6 6-8 14-8 10 0 16 3 16 10 0 6-3 9-8 9H18c-4 0-6-4-6-11z", "#A06B42") + path("M41 27c4-2 5 1 3 4z", "#EBCBA4") + path("M10 14c4-3 10-2 12 2 1 5 2 10 3 14l-10 6c-1-6-2-10-5-12-4 0-7-1-7-4 0-3 4-5 7-6z", "#A06B42") + line("M14 12C10 9 10 5 11 2M11 7L6 4M19 12c2-4 5-5 8-8M22 8l5 1", "#6B4226", 2.2) +
         dot(4.5, 20, 2.8, "#C2352F") + dot(12, 17.500, 1.4, "#2B1A12") + path("M14 27l11-3 1 5-11 4z", "#AE2F2A") + dot(20, 32, 2, "#E3B24A") },
     { id: "littletree", name: "Little lit tree", price: 15, x: 80, season: "Christmas", words: "Its lights are always on.",
-      art: path("M20 46h8v8h-8z", "#6B4226") + path("M24 5l11 14h-5l9 13h-5l8 14H6l8-14H9l9-13h-5z", "#2F6B4C") + line("M16 21c5 3 11 3 16-1M12 34c8 4 17 3 23-2", "#EDC06A", 1.8) + [[18, 26, "#EDC06A"], [28, 25, "#D8735E"], [16, 40, "#D8735E"], [25, 38, "#8FC1D4"], [33, 41, "#EDC06A"], [24, 15, "#8FC1D4"]].map(function (l) { return dot(l[0], l[1], 3.8, l[2]).replace("/>", ' opacity=".35"/>') + dot(l[0], l[1], 2, l[2]); }).join("") + path("M24 0l1.800 4 4.200.500-3.200 2.800 1 4.200L24 9.300l-3.800 2.200 1-4.200L18 4.500l4.200-.500z", "#E8B23F") },
+      art: path("M20 46h8v8h-8z", "#6B4226") + path("M24 5l11 14h-5l9 13h-5l8 14H6l8-14H9l9-13h-5z", "#2F6B4C") + line("M16 21c5 3 11 3 16-1M12 34c8 4 17 3 23-2", "#EDC06A", 1.8) + [[18, 26, "#EDC06A"], [28, 25, "#D8735E"], [16, 40, "#D8735E"], [25, 38, "#8FC1D4"], [33, 41, "#EDC06A"], [24, 15, "#8FC1D4"]].map(function (l) { return glow([[l[0], l[1], 4.2]], l[2]) + dot(l[0], l[1], 2, l[2]); }).join("") + path("M24 0l1.800 4 4.200.500-3.200 2.800 1 4.200L24 9.300l-3.800 2.200 1-4.200L18 4.500l4.200-.500z", "#E8B23F") },
     { id: "partyclock", name: "Party clock", price: 10, x: 32, season: "New Year’s", words: "Always one minute to midnight.",
       art: path("M14 52l2-26h16l2 26z", "#7A4B33") + path("M11 54v-4h26v4z", "#5A3620") + dot(24, 20, 15, "#7A4B33") + dot(24, 20, 11.500, "#FFFDF8") + line("M24 20V11.500M24 20l-1.500-6.500", "#43291D", 2) + dot(24, 20, 1.6, "#C2352F") + line("M24 33v10", "#E3B24A", 1.6) + dot(24, 44, 3.4, "#E3B24A") + path("M17 7l7-9 7 9z", "#7E6BB0").replace("-9", "-7") + dot(24, 0.500, 1.8, "#E3B24A") + line("M8 10l-4-4M40 10l4-4M6 18H1M42 18h5", "#E3B24A", 2) },
     { id: "lovebirds", name: "Lovebirds", price: 10, x: 68, season: "Valentine’s", words: "They do everything together.",
@@ -64,13 +67,13 @@ window.SHOP = (function () {
     { id: "rocket", name: "Star rocket", price: 10, x: 44, season: "Fourth of July", words: "Ready for the big night.",
       art: line("M24 30v24", "#8A5A33", 2.6) + path("M17 16h14v22H17z", "#F6EBDA") + path("M17 20h14v4.500H17zM17 29h14v4.500H17z", "#B8333A") + path("M14 17L24 1l10 16z", "#3F5E90") + path("M17 32l-6 9h6zM31 32l6 9h-6z", "#3F5E90") + path("M24 7l1.500 3.200 3.500.400-2.600 2.300.800 3.400-3.200-1.800-3.200 1.800.800-3.400-2.600-2.300 3.500-.400z", "#FFF9EF") + [[7, 14], [41, 12], [9, 28], [40, 27]].map(function (at) { return line("M" + at[0] + " " + (at[1] - 3) + "v6M" + (at[0] - 3) + " " + at[1] + "h6", "#E3B24A", 1.8); }).join("") },
     { id: "jackolantern", name: "Jack-o’-lantern", price: 8, x: 68, season: "Halloween", words: "More friendly than scary.",
-      art: path("M22 24c-1-6 1-9 6-10l1 4c-2 1-3 3-2 6z", "#5E7A50") + oval(12, 39, 9, 14, "#D26A20") + oval(36, 39, 9, 14, "#D26A20") + oval(24, 39, 12, 15.5, "#E58430") + path("M14 36l4-6 4 6zM26 36l4-6 4 6z", "#FFE08A") + path("M11 41c8 4 18 4 26 0-2 7-7 10-13 10s-11-3-13-10z", "#FFE08A") + path("M19 43.500h4v4h-4zM27 47h3.500v4H27z", "#E58430") },
+      art: path("M22 24c-1-6 1-9 6-10l1 4c-2 1-3 3-2 6z", "#5E7A50") + oval(12, 39, 9, 14, "#D26A20") + oval(36, 39, 9, 14, "#D26A20") + oval(24, 39, 12, 15.5, "#E58430") + '<g class="glows">' + path("M14 36l4-6 4 6zM26 36l4-6 4 6z", "#FFE08A") + path("M11 41c8 4 18 4 26 0-2 7-7 10-13 10s-11-3-13-10z", "#FFE08A") + "</g>" + path("M19 43.500h4v4h-4zM27 47h3.500v4H27z", "#E58430") },
     { id: "ghost", name: "Shy ghost", price: 12, x: 32, season: "Halloween", words: "Boo. Sorry.",
-      art: oval(24, 54, 13, 2, "#43291D").replace("/>", ' opacity=".18"/>') + path("M9 50V24C9 12 15 5 24 5s15 7 15 19v26l-5-4-5 5-5-5-5 5-5-5z", "#FBF6EE") + line("M9 50V24C9 12 15 5 24 5s15 7 15 19v26l-5-4-5 5-5-5-5 5-5-5z", "#B9AFC4", 1.5) + oval(19, 22, 2, 2.8, "#3A2B45") + oval(29, 22, 2, 2.8, "#3A2B45") + oval(24, 29, 2.2, 2.6, "#3A2B45") + oval(14.5, 27, 2.6, 1.6, "#F0B8AE") + oval(33.5, 27, 2.6, 1.6, "#F0B8AE") + path("M36 34h9l-1 9h-7z", "#D26A20") + line("M36.500 34c1-5 7-5 8 0", "#43291D", 1.6) },
+      art: '<g class="floats">' + path("M9 50V24C9 12 15 5 24 5s15 7 15 19v26l-5-4-5 5-5-5-5 5-5-5z", "#FBF6EE") + line("M9 50V24C9 12 15 5 24 5s15 7 15 19v26l-5-4-5 5-5-5-5 5-5-5z", "#B9AFC4", 1.5) + oval(19, 22, 2, 2.8, "#3A2B45") + oval(29, 22, 2, 2.8, "#3A2B45") + oval(24, 29, 2.2, 2.6, "#3A2B45") + oval(14.5, 27, 2.6, 1.6, "#F0B8AE") + oval(33.5, 27, 2.6, 1.6, "#F0B8AE") + path("M36 34h9l-1 9h-7z", "#D26A20") + line("M36.500 34c1-5 7-5 8 0", "#43291D", 1.6) + "</g>" },
     { id: "turkey", name: "Tom the turkey", price: 10, x: 20, season: "Thanksgiving", words: "Glad to be a guest, not dinner.",
       art: '<g transform="translate(4.800 11) scale(.8)">' + [-70, -46, -23, 0, 23, 46, 70].map(function (n, i) { return '<g transform="rotate(' + n + ' 24 38)">' + oval(24, 15, 5.6, 13, ["#B5562A", "#DFA03F", "#8E3318"][i % 3]) + oval(24, 8, 2.6, 4, "#F3D9A6") + "</g>"; }).join("") + "</g>" + line("M20 50v4M28 50v4", "#DD7F35", 2.6) + oval(24, 40, 11, 12, "#7A4B33") + oval(24, 44, 6.5, 7, "#A5714C") + dot(24, 26, 7, "#7A4B33") + dot(21.5, 25, 1.3, "#2B1A12") + dot(26.5, 25, 1.3, "#2B1A12") + path("M21.500 27.500h5l-2.500 4z", "#E3A23A") + line("M26 30c1.500 1 1.500 3 .5 4", "#C2352F", 2.2) },
     { id: "snowyowl", name: "Snowy owl", price: 12, x: 92, season: "Winter", words: "Awake, whatever the hour.",
-      art: line("M4 49h40", "#7A5236", 4) + path("M10 48C6 30 10 10 24 10s18 20 14 38z", "#FBF8F2") + line("M10 48C6 30 10 10 24 10s18 20 14 38", "#B9C3C9", 1.4) + path("M10 47c-3-9-2-18 2-23 4 7 5 16 2 24zM38 47c3-9 2-18-2-23-4 7-5 16-2 24z", "#DCE3E6") + dot(18.500, 21, 5.500, "#EDC34F") + dot(29.500, 21, 5.500, "#EDC34F") + dot(18.500, 21, 2.700, "#2B1A12") + dot(29.500, 21, 2.700, "#2B1A12") + path("M22 25h4l-2 5z", "#5B5148") + line("M20 34l1.500 2 1.500-2M26 34l1.500 2 1.500-2M23 40l1.500 2 1.500-2", "#9FB0B8", 1.500) + line("M19 49v-1.500M22 49v-1.500M27 49v-1.500M30 49v-1.500", "#E3A23A", 2.200) },
+      art: path("M11 48h26l2 8H9z", "#7A5236") + oval(24, 48, 13, 2.8, "#B98B5E") + line("M16 51v4M31 52v3", "#5A3620", 1.6) + path("M10 48C6 30 10 10 24 10s18 20 14 38z", "#FBF8F2") + line("M10 48C6 30 10 10 24 10s18 20 14 38", "#B9C3C9", 1.4) + path("M10 47c-3-9-2-18 2-23 4 7 5 16 2 24zM38 47c3-9 2-18-2-23-4 7-5 16-2 24z", "#DCE3E6") + dot(18.500, 21, 5.500, "#EDC34F") + dot(29.500, 21, 5.500, "#EDC34F") + dot(18.500, 21, 2.700, "#2B1A12") + dot(29.500, 21, 2.700, "#2B1A12") + path("M22 25h4l-2 5z", "#5B5148") + line("M20 34l1.500 2 1.500-2M26 34l1.500 2 1.500-2M23 40l1.500 2 1.500-2", "#9FB0B8", 1.500) + line("M19 49v-1.500M22 49v-1.500M27 49v-1.500M30 49v-1.500", "#E3A23A", 2.200) },
     { id: "ducks", name: "Duck family", price: 12, x: 44, season: "Spring", words: "All in a row, most of the time.",
       art: path("M2 40c0 8 6 12 15 12s14-5 13-12c-3 1-5 0-7-3-6 4-15 6-21 3z", "#FFFDF8") + path("M20 40c-1-5-3-8-3-13a7.500 7.500 0 0 1 15 0c0 5-1 9-3 14z", "#FFFDF8") + path("M7 43c5 1 9 0 13-3 0 6-8 9-13 3z", "#E6DFD2") + path("M31 25l7 2-7 3z", "#E58A2B") + dot(27, 25, 1.400, "#2B1A12") + line("M14 52v2M19 52v2", "#E58A2B", 2) + path("M33 47c0 5 3 6 6 6s6-2 5-6c-2 0-3-1-4-2z", "#F4CF52") + dot(41, 43, 3.600, "#F4CF52") + path("M44 42l3.500 1-3.500 1.500z", "#E58A2B") + dot(42, 42, .9, "#2B1A12") },
     { id: "flamingo", name: "Flamingo", price: 12, x: 68, season: "Summer", words: "Standing on one leg, as usual.",
@@ -89,7 +92,7 @@ window.SHOP = (function () {
     { id: "forest", name: "Forest walk", price: 10, words: "Pine, moss and bark.", colors: ["#3F6650", "#A3B377", "#9A6B45"] },
     { id: "candycane", name: "Candy cane", price: 10, season: "Christmas", words: "Peppermint, with a green ribbon.", colors: ["#B8302C", "#F0C9BE", "#3D7A58"] },
     { id: "midnight", name: "Midnight and gold", price: 10, season: "New Year’s", words: "The sky just before twelve.", colors: ["#39447C", "#E3B24A", "#8C7AB0"] },
-    { id: "redwhiteblue", name: "Red, white and blue", price: 10, season: "Fourth of July", words: "Hung out for the parade.", colors: ["#B8333A", "#E8D8C0", "#3F5E90"] },
+    { id: "redwhiteblue", name: "Red, white and blue", price: 10, season: "Fourth of July", words: "Hung out for the parade.", colors: ["#B8333A", "#E4D0AD", "#3F5E90"] },
     { id: "candycorn", name: "Candy corn", price: 10, season: "Halloween", words: "Orange, yellow and a purple night.", colors: ["#DD7424", "#F2C14E", "#6B4A86"] }
   ];
   function rainbow(colors) {
@@ -241,13 +244,13 @@ window.SHOP = (function () {
     return all.slice(all.length ? -all[0].kind.many : 0);
   }
   // Where things stand on the hill: each at the free spot nearest its own, so none hides another or the cottage door. Middles, from 0 to 100.
-  var SPOTS = [7, 20, 32, 44, 68, 80, 93];
+  var SPOTS = [6, 18, 30, 42, 72.5, 83.5, 94.5];
   function places(things) {
     var free = SPOTS.slice();
     return things.slice(-SPOTS.length).map(function (thing) {
       var near = free.slice().sort(function (a, b) { return Math.abs(a - thing.x) - Math.abs(b - thing.x); })[0];
       free.splice(free.indexOf(near), 1);
-      return { thing: thing, x: near };
+      return { thing: thing, x: near, spot: SPOTS.indexOf(near) };
     });
   }
 

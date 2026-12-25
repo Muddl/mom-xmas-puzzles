@@ -91,6 +91,9 @@ a server.
 - **Some things are only there for a holiday or a season** (`SEASONS` in `shop-things.js`). They come back every year at the same price, the page says so, and
   whoever has one keeps it all year. The days of remembrance have nothing for sale, on purpose. There's always at least one season on, and a test goes through four years to check.
 - Seven things fit in the garden at once (`SPOTS`). An eighth puts away the one that's been out longest, and says so.
+- On the hill, everything stands by the width of the page (`margin-bottom` in `styles.css`), clear of the cottage and behind the flowers. In the shop’s window the middle stays free for
+  the season’s drawing. A drawing moves if part of it has the class `spins`, `hovers`, `floats` or `glows`. Keep it to a few, since the phone redraws them all the time.
+- A card back that has a pattern leaves out the picture in the middle of Picture Pairs (`--own` in `card-backs.css`).
 - An id in `shop-things.js` is how a thing is saved, so it can't change. A new price only counts for people who don't have it yet.
 
 ## How the Christmas look works
@@ -111,6 +114,7 @@ a server.
   own pieces in Matching Tiles. Its drawings come down with the confetti too, and New Year’s and the Fourth of July have fireworks (`fireworks`). Some also have a jigsaw, a hidden picture, a case in Cozy Mystery, or
   something of their own to grow in Flower Beds and Untangle, and each has a drawing a finished tangle turns into. `pieces.html` can put on any of the looks.
 - Days of remembrance are quieter: the page names the day under the greeting, and the petals stay.
+- A holiday’s colors are for the rainbow, the buttons and the cottage. The grass, trees and stems stay green, in `.village` and `.days`.
 - During the Christmas look only New Year's joins in, and it keeps the tree.
 
 ## How the dark look works

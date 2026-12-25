@@ -48,6 +48,7 @@
     b.hidden = false;
     b.style.transform = "translate(" + x + "px," + y + "px)";
     b.style.zIndex = z;
+    b.classList.toggle("turned", !!shown && faceUp && b.classList.contains("down"));
     b.classList.toggle("down", !faceUp);
     b.disabled = !usable;
     b.setAttribute("aria-label", label || (faceUp ? name(card) : "Face-down card"));

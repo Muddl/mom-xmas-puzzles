@@ -95,7 +95,7 @@
       taken[spot] = true;
       var row = spot % 3, place = el("i", "row-" + row);
       place.innerHTML = flower(day, all[day]);
-      place.style.left = 3 + (Math.floor(spot / 3) + row / 3) * 11.4 + spot % 5 * .5 + "%";
+      place.style.left = 1 + (Math.floor(spot / 3) + row / 3) * 11.2 + spot % 5 * .5 + "%";
       place.firstChild.style.animationDelay = Math.min(n * 40, 600) + "ms";
       button.appendChild(place);
     });
