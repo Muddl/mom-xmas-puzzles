@@ -881,7 +881,7 @@ Which suit is black and looks like a clover?|Clubs|Spades|Hearts|Diamonds
 In the game of Clue, which of these is a weapon?|The candlestick|The umbrella|The frying pan|The broom
 What do you shout when you fill a line on your card at the hall?|Bingo!|Yahtzee!|Uno!|Checkmate!
 Which toy is a spring that walks down stairs?|The Slinky|The yo-yo|The Hula-Hoop|The Etch A Sketch
-Which toy has red-and-white knobs for drawing gray lines?|The Etch A Sketch|The Spirograph|The Lite-Brite|The Slinky
+Which red toy has two white knobs for drawing gray lines?|The Etch A Sketch|The Spirograph|The Lite-Brite|The Slinky
 Which doll came out in 1959 in a striped swimsuit?|Barbie|Raggedy Ann|Chatty Cathy|Betsy Wetsy
 What do you call the thread that runs lengthwise on a loom?|The warp|The weft|The hem|The bobbin
 Which tool do you crochet with?|A hook|Two needles|A shuttle|A thimble
