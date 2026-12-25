@@ -145,6 +145,53 @@ test("A new home page beside files saved before it", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("Surprise me", { tag: "@tablet" }, async ({ page }) => {
+  await at(page, "2027-05-20T10:00:00-04:00");
+  await page.goto("./");
+  const surprise = button(page, "Surprise me"), here = () => page.evaluate(() => location.pathname.split("/").pop() + location.search);
+  const ours = await page.evaluate(() => window.APP.puzzles.filter((p) => !p.christmas && !/^http/.test(p.url)).map((p) => p.url));
+  const seen = [];
+  await step(page, "The button opens one of our own games, never another website", async () => {
+    await surprise.click();
+    await page.waitForURL((url) => !url.pathname.endsWith("/"));
+    seen.push(await here());
+    expect(ours).toContain(seen[0]);
+  });
+  await step(page, "Each time it's one that hasn't been opened today", async () => {
+    for (let i = 0; i < 4; i++) {
+      await page.goto("./");
+      await surprise.click();
+      await page.waitForURL((url) => !url.pathname.endsWith("/"));
+      seen.push(await here());
+    }
+    expect(new Set(seen).size).toBe(5);
+    for (const url of seen) expect(ours).toContain(url);
+  });
+  const mark = (urls, opened) => page.evaluate(([urls, opened]) => {
+    const all = JSON.parse(localStorage.getItem("finished"));
+    localStorage.setItem("finished", JSON.stringify({ ...all, urls, opened }));
+  }, [urls, opened]);
+  await step(page, "With every one opened, it picks one that isn't finished", async () => {
+    await page.goto("./");
+    await mark(ours.filter((url) => url !== "trivia.html"), ours);
+    await page.goto("./");
+    await surprise.click();
+    await page.waitForURL(/trivia\.html$/);
+  });
+  await step(page, "And with every one finished, it still opens one", async () => {
+    await page.goto("./");
+    await mark(ours, ours);
+    await page.goto("./");
+    await surprise.click();
+    await page.waitForURL((url) => !url.pathname.endsWith("/"));
+    expect(ours).toContain(await here());
+  });
+  await step(page, "It works again after going back", async () => {
+    await page.goBack();
+    await expect(surprise).toBeEnabled();
+  });
+});
+
 test("Menus", { tag: "@tablet" }, async ({ page }) => {
   await page.goto("./");
   await tile(page, "Words").scrollIntoViewIfNeeded();
