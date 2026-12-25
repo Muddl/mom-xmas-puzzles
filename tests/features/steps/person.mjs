@@ -92,6 +92,7 @@ Given("someone is halfway through the {word}", async ({ person }, game) => {
   person.server = await serveFolder(); // one of their own, so its signal can go
   await person.open({ serviceWorkers: "allow", baseURL: person.server.address }, settledIn);
   await person.page.goto("./"); // the home page saves a copy of everything, for when there's no signal
+  await person.page.evaluate(() => navigator.serviceWorker.ready); // WebKit can give up on it if they leave in the same instant
   await sit(person, game);
   const before = await GAMES[game].looks(person.page);
   await play(person.page, game, 5);
@@ -105,7 +106,6 @@ When("they close it and open it again", async ({ person }) => {
   await sit(person, person.game);
 });
 When("the signal goes", async ({ person }) => {
-  await person.page.evaluate(() => navigator.serviceWorker.ready);
   await person.server.stop();
   person.server = null;
   await sit(person, person.game);
