@@ -75,7 +75,19 @@ I set the direction and priorities, and built it with [Claude Code](https://clau
 
 ## How it's tested
 
-More than 150 [Playwright](https://playwright.dev) tests use the app the way a person would. They slide cards and jigsaw
+More than 300 tests use the app the way a person would. Each is a short story in plain language, in
+[`tests/features`](tests/features), so anyone can read what the app promises to do:
+
+```gherkin
+Scenario: The same game open twice keeps what was done in both
+  Given it is 10 AM on February 2, 2027
+  And they have Little Crossword open twice
+  And they get further in the second copy, with the first out of sight
+  When they go back to the first copy
+  Then it shows what was done in the second, and they can carry on
+```
+
+[Playwright](https://playwright.dev) acts each one out in a real browser. They slide cards and jigsaw
 pieces, play card games through to a win, turn a tablet halfway through a puzzle, and cut the connection. They
 cover light and dark, Christmas and everyday, phones, three sizes of tablet, computers and very large text.
 
