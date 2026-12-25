@@ -20,7 +20,9 @@ class Phone: XCTestCase {
           let found = kind.matching(named)
           for i in 0..<min(found.count, 4) {
             let one = found.element(boundBy: i)
-            if one.exists, one.frame.width > 0, one.frame.width < 2000, one.isHittable { return one } // asking about one with no place on the screen is an error
+            // One look, which can come back empty. Asking if it's there and then where it is fails the test when Apple's sheet closes in between.
+            guard let place = try? one.snapshot().frame, place.width > 0, place.width < 2000 else { continue }
+            if one.isHittable { return one } // asking this about one with no place on the screen is an error
           }
         }
       }
