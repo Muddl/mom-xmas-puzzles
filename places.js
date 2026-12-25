@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var MORE = 20813; // the day the newer places join in
-  var MANY = 6, NEAR = { us: [75, 220], world: [400, 1100] }; // miles that count as spot on, and as close
+  var MANY = 6, MOST = 6, NEAR = { us: [75, 220], world: [400, 1100] }; // miles that count as spot on, and as close. MOST: how many times closer the map goes
   var $ = function (id) { return document.getElementById(id); };
   // miles: how far off each pin was, so far.
   var game = window.play({ key: "places", url: "places.html", game: "Pin the Place", thing: "places",
@@ -57,11 +57,8 @@
     }
     $("place").textContent = "Where is " + round.name + "?";
     $("place").appendChild(document.createElement("small")).textContent = round.area;
-    $("tell").textContent = at ? "" : "Tap the map where you think it is.";
     $("on").textContent = "Pin it here";
     $("on").className = "play wait"; // keeps its room, so nothing jumps
-    $("out").className = "quiet wait";
-    $("out").hidden = board.offsetWidth > 560; // a big map never moves closer, so there's no way back to offer
     told = false;
     spot = null;
     if (!board.firstChild || map !== window.MAPS[round.map]) unfold(round.map);
@@ -92,57 +89,132 @@
 
   // view: the spot on the map in the top left corner, and how many times bigger than whole it's shown.
   function look(at) {
-    view = at;
-    land.style.transform = "scale(" + view[2] + ") translate(" + -view[0] + "px," + -view[1] + "px)";
+    var by = keep(1, at[2], MOST), above = 44 / (board.offsetHeight || 300) * map.size[1] / by * Math.min(1, by - 1); // a little sea above, so a pin in the far north shows whole
+    view = [keep(0, at[0], map.size[0] * (1 - 1 / by)), keep(-above, at[1], map.size[1] * (1 - 1 / by)), by];
+    // In this order, the map and its pins keep together all the way there.
+    land.style.transform = "translate(" + -view[0] * by + "px," + -view[1] * by + "px) scale(" + by + ")";
     if (spot) stand(pin, spot);
     if (told) stand(truth, told);
+    hold();
+    offer();
   }
   function stand(thing, where) {
     thing.style.left = (where[0] - view[0]) * view[2] / map.size[0] * 100 + "%";
     thing.style.top = (where[1] - view[1]) * view[2] / map.size[1] * 100 + "%";
   }
   function keep(low, value, high) { return Math.max(low, Math.min(high, value)); }
-  // On a phone the first tap brings that part of the map closer, so the pin can be put just so.
-  function closer() {
-    if (view[2] > 1 || board.offsetWidth > 560) return;
-    var by = map === window.MAPS.world ? 3 : 2.2, wide = map.size[0] / by, high = map.size[1] / by;
-    look([keep(0, spot[0] - wide / 2, map.size[0] - wide), keep(0, spot[1] - high / 2, map.size[1] - high), by]);
-    $("out").className = "quiet";
-    $("out").hidden = false;
+  // A finger on the map moves the map and never the page, unless the whole map is showing and the page has farther to go.
+  function hold() { board.classList.toggle("held", view[2] > 1 || document.documentElement.scrollHeight <= innerHeight + 1); }
+  // One button, for closer or back out. It keeps its room, so nothing jumps.
+  function offer() {
+    $("out").textContent = view[2] > 1 ? "Whole map" : "Closer";
+    $("out").className = view[2] > 1 || spot ? "quiet" : "quiet wait";
+    if (!told) $("tell").textContent = !spot ? at || view[2] > 1 ? "" : "Tap the map where you think it is." : "Tap again to move the pin" + (view[2] > 1 ? ", or slide the map." : ".");
   }
+  // Where a point on the page is: across and down the board, from 0 to 1, and then the spot on the map there.
+  function across(e) {
+    var r = board.getBoundingClientRect();
+    return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+  }
+  function under(p) { return [view[0] + p[0] * map.size[0] / view[2], view[1] + p[1] * map.size[1] / view[2]]; }
+  // Shows the map by times bigger than whole, with this spot of it at p on the board.
+  function bring(where, p, by) {
+    by = keep(1, by, MOST);
+    look([where[0] - p[0] * map.size[0] / by, where[1] - p[1] * map.size[1] / by, by]);
+  }
+  function closer() { bring(told || spot, [.5, .5], map === window.MAPS.world ? 3 : 2.2); }
   function put(where) {
     if (told || at >= MANY) return;
-    var first = pin.hidden;
+    var first = pin.hidden, soon = view[2] === 1 && board.offsetWidth <= 560;
     spot = [keep(0, where[0], map.size[0]), keep(0, where[1], map.size[1])];
     pin.hidden = false;
     pin.style.transition = first ? "none" : "";
     stand(pin, spot);
     game.move(pin.firstChild, first ? "drop" : "pop");
-    if (first && view[2] === 1) setTimeout(function () { pin.style.transition = ""; if (!told && spot) closer(); }, 180);
+    // On a phone a tap on the whole map brings that part closer, so the pin can be put just so.
+    setTimeout(function () { pin.style.transition = ""; if (soon && !told && spot && view[2] === 1 && !hands.length) closer(); }, 180);
     $("on").className = "play";
-    $("tell").textContent = "Tap again to move the pin.";
+    if (!soon) offer();
   }
+  // Sliding, pinching and the wheel. hands: the fingers on the map. slid: they've moved it, so letting go isn't a tap.
+  var hands = [], slid = false, from, speed, when, rolling;
+  function middle() {
+    var a = hands[0].at, b = (hands[1] || hands[0]).at, r = board.getBoundingClientRect();
+    return { at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], apart: Math.max(20, Math.hypot((a[0] - b[0]) * r.width, (a[1] - b[1]) * r.height)) };
+  }
+  board.addEventListener("pointerdown", function (e) {
+    if (e.button || hands.length > 1) return;
+    if (!hands.length) { slid = false; from = [e.clientX, e.clientY]; }
+    hands.push({ id: e.pointerId, at: across(e) });
+    speed = [0, 0];
+    when = e.timeStamp;
+    try { board.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  board.addEventListener("pointermove", function (e) {
+    var hand = hands.filter(function (h) { return h.id === e.pointerId; })[0];
+    if (!hand) return;
+    var before = middle(), where = under(before.at), was = hand.at;
+    hand.at = across(e);
+    if (hands.length < 2 && !slid && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 10) return; // a tap that wobbled
+    slid = true;
+    board.classList.add("moving");
+    var after = middle(), time = Math.max(1, e.timeStamp - when);
+    speed = hands.length > 1 ? [0, 0] : [0, 1].map(function (i) { return speed[i] * .6 + (hand.at[i] - was[i]) / time * .4; });
+    when = e.timeStamp;
+    bring(where, after.at, view[2] * after.apart / before.apart);
+  });
+  function lift(e) {
+    var many = hands.length;
+    hands = hands.filter(function (h) { return h.id !== e.pointerId; });
+    if (hands.length || !many) return;
+    board.classList.remove("moving");
+    if (!slid) return;
+    if (view[2] < 1.08) look([0, 0, 1]);
+    // Let go while it's moving, and it glides on a little.
+    else if (e.type === "pointerup" && e.timeStamp - when < 60 && !document.documentElement.classList.contains("still")) bring(under([0, 0]), [speed[0] * 160, speed[1] * 160], view[2]);
+  }
+  board.addEventListener("pointerup", lift);
+  board.addEventListener("pointercancel", lift);
+  function roll(e, by) {
+    e.preventDefault();
+    board.classList.add("rolling");
+    clearTimeout(rolling);
+    rolling = setTimeout(function () { board.classList.remove("rolling"); }, 250);
+    by *= view[2];
+    if (by < 1.02) look([0, 0, 1]); else bring(under(across(e)), across(e), by);
+  }
+  // The wheel, or two fingers on a trackpad. A pinch there comes as a wheel with Ctrl.
+  board.addEventListener("wheel", function (e) {
+    if (!e.ctrlKey && !board.classList.contains("held")) return;
+    roll(e, Math.exp(-keep(-100, e.deltaY * (e.deltaMode ? 30 : 1), 100) * (e.ctrlKey ? .01 : .003)));
+  }, { passive: false });
+  // Safari on a Mac has its own name for a trackpad pinch. An iPhone sends it as well as its fingers, which are enough.
+  var pinch = 1;
+  board.addEventListener("gesturestart", function (e) { e.preventDefault(); pinch = 1; });
+  board.addEventListener("gesturechange", function (e) {
+    if (hands.length) return e.preventDefault();
+    roll(e, e.scale / pinch);
+    pinch = e.scale;
+  });
+  window.addEventListener("resize", function () { if (view) hold(); });
+
   board.addEventListener("click", function (e) {
-    if (!e.detail && !e.clientX) return;
-    var r = board.getBoundingClientRect();
-    put([view[0] + (e.clientX - r.left) / r.width * map.size[0] / view[2], view[1] + (e.clientY - r.top) / r.height * map.size[1] / view[2]]);
+    if (slid || !e.detail && !e.clientX) return;
+    put(under(across(e)));
   });
   board.addEventListener("keydown", function (e) {
-    var by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    var by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], size = { "+": 1.5, "=": 1.5, "-": 1 / 1.5 }[e.key];
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "Enter" && spot && !told) pinned();
+    if (size) bring(told || spot || under([.5, .5]), [.5, .5], view[2] * size);
     if (!by) return;
     e.preventDefault();
-    var from = spot || [map.size[0] / 2, map.size[1] / 2];
-    put([from[0] + by[0] * 10, from[1] + by[1] * 10]);
+    var start = spot || under([.5, .5]), step = 10 / Math.sqrt(view[2]);
+    put([start[0] + by[0] * step, start[1] + by[1] * step]);
+    // The map follows a pin that's leaving it.
+    if (!told && view[2] > 1) look([0, 1].map(function (i) { var wide = map.size[i] / view[2]; return keep(spot[i] - wide * .8, view[i], spot[i] - wide * .2); }).concat(view[2]));
   });
-  $("out").addEventListener("click", function () {
-    look([0, 0, 1]);
-    pin.hidden = true; // so the next tap brings the map closer again
-    spot = null;
-    $("on").className = "play wait";
-    $("out").className = "quiet wait";
-    $("tell").textContent = "Tap the map where you think it is.";
-  });
+  $("out").addEventListener("click", function () { if (view[2] > 1) look([0, 0, 1]); else if (spot) closer(); });
 
   function miles(a, b) {
     var rad = Math.PI / 180, up = Math.sin((b[0] - a[0]) * rad / 2), over = Math.sin((b[1] - a[1]) * rad / 2);
@@ -154,7 +226,6 @@
     game.save();
     told = map.to(round.lat, round.lon);
     var how = mark(off, at);
-    $("out").hidden = true;
     truth.style.transition = "none";
     truth.hidden = false;
     look([0, 0, 1]);
