@@ -251,6 +251,77 @@ test("Filling a row, a box or all of a number in Sudoku shows it @tablet", async
   });
 });
 
+test("Trivia's owl, its stars, and its pile of cards @tablet", async ({ page }) => {
+  await start(page, "2027-02-03");
+  await page.goto("trivia.html");
+  const lines = await page.evaluate(() => (window.TRIVIA + window.TRIVIA_MORE).trim().split("\n").map((l) => l.split("|")));
+  const answer = async (isRight) => {
+    const question = await page.locator("#question").textContent(), right = lines.find(([q]) => q === question)[1];
+    const all = await page.locator("#answers button").allTextContents();
+    await page.locator("#answers button").nth(all.findIndex((o) => (o === right) === isRight)).click();
+  };
+  await step(page, "For a right answer a star flies up to the row, and the owl hops", async () => {
+    await answer(true);
+    await expect(page.locator(".owl")).toHaveClass(/yes/);
+    expect((await moved(page, "flying-star")).length).toBe(1);
+    await expect(page.locator(".flying-star")).toHaveCount(0);
+    await expect(page.locator("#stars .hit")).toHaveCount(1);
+  });
+  await step(page, "The answered card slides off, and nothing of it is left behind", async () => {
+    await button(page, "Next question").click();
+    await expect(page.locator(".owl").first()).not.toHaveClass(/yes/);
+    await expect(page.locator(".leaving")).toHaveCount(0);
+    await expect(page.locator("#answers button")).toHaveCount(4);
+  });
+  await step(page, "At a wrong one it only tilts its head", async () => {
+    await forget(page);
+    await answer(false);
+    await expect(page.locator(".owl")).toHaveClass(/hmm/);
+    expect((await moved(page, "flying-star")).length).toBe(0);
+  });
+  await step(page, "The pile is gone by the last question", async () => {
+    for (let n = 2; n < 7; n++) { await page.locator("#on").click(); await answer(true); }
+    await expect(page.locator("#board")).toHaveAttribute("data-left", "0");
+    await page.locator("#on").click();
+    await expect(page.locator(".note-done")).toBeVisible();
+  });
+  await step(page, "With animations off, nothing flies", async () => {
+    await put(page, { animations: false });
+    await page.reload();
+    await button(page, "New questions").click();
+    await answer(true);
+    await expect(page.locator(".flying-star")).toHaveCount(0);
+    await page.locator("#on").click();
+    await expect(page.locator(".leaving")).toHaveCount(0);
+  });
+});
+
+test("The empty squares of a solved Little Crossword come into flower @tablet", async ({ page }) => {
+  await start(page, "2027-02-03");
+  await page.goto("crossword.html");
+  const buds = () => page.locator("#grid i svg").evaluateAll((all) => all.map((s) => [getComputedStyle(s).opacity, getComputedStyle(s).animationName, s.style.animationDelay]));
+  await step(page, "Only faint buds until then, even with every word full but one letter wrong", async () => {
+    expect((await buds()).length).toBeGreaterThan(3);
+    expect((await buds()).every(([opacity]) => opacity === "0.3")).toBe(true);
+    await expect(page.locator("#grid")).not.toHaveClass(/solved/);
+  });
+  await step(page, "A new clue drops in", async () => {
+    await forget(page);
+    await page.locator("#on").click();
+    expect((await page.evaluate(() => window.moved.length))).toBe(1);
+  });
+  await step(page, "Solved, they open one after another, from the last letter", async () => {
+    while (await button(page, "Hint").isVisible()) await button(page, "Hint").click();
+    const open = await buds();
+    expect(open.every(([, name]) => name === "bloom")).toBe(true);
+    expect(new Set(open.map(([, , delay]) => delay)).size).toBeGreaterThan(1);
+  });
+  await step(page, "Coming back, they're simply in flower", async () => {
+    await page.reload();
+    expect((await buds()).every(([opacity, name]) => opacity === "1" && name === "none")).toBe(true);
+  });
+});
+
 test("Cozy Mystery beside files saved before it had pictures", async ({ page }) => {
   await page.route("**/mystery-art.js", (route) => route.abort());
   await page.goto("mystery.html");

@@ -119,7 +119,7 @@
   // ---- Playing ----
   // state.letters: what's been typed, by square. Everyone gets the same one each day, and round counts the extra ones.
   function fresh(round) { return { day: daily.today, round: round, letters: {}, hints: 0 }; }
-  var state = null, puzzle, cells = {}, here = 0, word = null, wrong = -1;
+  var state = null, puzzle, cells = {}, here = 0, word = null, asked = null, wrong = -1;
   try { state = JSON.parse(localStorage.getItem("crossword")); } catch (e) {}
   if (!state || state.day !== daily.today || !state.letters) state = fresh(daily.done(URL_HERE) ? 1 : 0);
   function save() { try { localStorage.setItem("crossword", JSON.stringify(state)); } catch (e) {} }
@@ -158,15 +158,31 @@
     begin(all[(all.indexOf(word) + by + all.length) % all.length]);
   }
 
+  // What grows in the squares with no letter: a flower, a leaf or a berry twig, in some of them.
+  var PETALS = ["#D9776F", "#E0AE3C", "#7B4B6E", "#4F86A0"];
+  function sprig(i) {
+    var kind = (i * 5 + Math.floor(i / SIZE) * 4 + state.day + state.round) % 7, c = PETALS[(i * 3 + state.day) % 4];
+    if (kind > 3) return "";
+    return '<svg viewBox="0 0 48 48">' + (kind < 2 ? '<g fill="' + c + '">' + [0, 72, 144, 216, 288].map(function (n) { return '<circle cx="24" cy="14" r="7.5" transform="rotate(' + n + ' 24 24)"/>'; }).join("") + '</g><circle cx="24" cy="24" r="5.5" fill="' + (c === PETALS[1] ? "#8E5A2E" : "#E0AE3C") + '"/>' :
+      kind === 2 ? '<path d="M24 42C10 34 12 16 24 7c12 9 14 27 0 35z" fill="#7FA083"/><path d="M24 41V16M24 32l6-6M24 27l-6-6" fill="none" stroke="#55704F" stroke-width="2.4" stroke-linecap="round"/>' :
+      '<path d="M14 42C18 30 24 20 36 10M21 29l-8-5M27 21l-5-9M24 25l11 3" fill="none" stroke="#7FA083" stroke-width="3" stroke-linecap="round"/><g fill="' + c + '"><circle cx="37" cy="9" r="5"/><circle cx="12" cy="23" r="5"/><circle cx="21" cy="10" r="5"/><circle cx="36" cy="29" r="5"/></g>') + "</svg>";
+  }
+
   function draw() {
     puzzle = build(daily.from(state.day * 1000 + 900 + state.round), state.day + state.round);
     $("day").textContent = state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s crossword, the same for everyone";
     grid.textContent = "";
+    grid.classList.remove("solved", "blooming");
+    asked = null;
     cells = {};
     for (var i = 0; i < SIZE * SIZE; i++) {
       var open = !!puzzle.letters[i], box = document.createElement(open ? "button" : "i");
       grid.appendChild(box);
-      if (!open) continue;
+      if (!open) {
+        box.setAttribute("aria-hidden", "true");
+        box.innerHTML = sprig(i); // a bud between the words, in flower once it's solved
+        continue;
+      }
       box.type = "button";
       box.setAttribute("data-cell", i);
       box.innerHTML = "<b></b>";
@@ -194,6 +210,8 @@
     label.textContent = named(word).replace("a", "A").replace("d", "D");
     $("clue").appendChild(label);
     $("clue").appendChild(document.createTextNode(clueFor(word.word)));
+    if (asked && asked !== word) move($("clue"), "drop"); // a new clue arrives
+    asked = word;
 
     var won = finished();
     $("clues").hidden = $("keys").hidden = $("hint").hidden = won;
@@ -201,6 +219,7 @@
     $("next").textContent = toTodays() ? "Today’s crossword" : "New crossword";
     if (!won) return;
     squares().forEach(function (i) { cells[i].className = ""; });
+    grid.classList.add("solved");
     daily.note($("say"), { game: "Little Crossword", url: URL_HERE, title: "You solved it!", today: !state.round, result: [
       puzzle.places.map(function () { return christmas ? "🎄" : "✏️"; }).join(""),
       "All " + puzzle.places.length + " words, " + (state.hints ? state.hints + (state.hints === 1 ? " hint" : " hints") : "no hints")] });
@@ -225,6 +244,12 @@
     cells[here].lastChild.textContent = letter;
     land(here);
     if (finished()) {
+      var last = here;
+      [].forEach.call(grid.querySelectorAll("i svg"), function (s) { // the nearest flower opens first
+        var n = [].indexOf.call(grid.children, s.parentNode), x = n % SIZE - last % SIZE, y = Math.floor(n / SIZE) - Math.floor(last / SIZE);
+        s.style.animationDelay = Math.round(Math.sqrt(x * x + y * y) * 90 + 150) + "ms";
+      });
+      grid.classList.add("blooming");
       show();
       if (daily.ripple) daily.ripple(squares().map(function (i) { return cells[i]; }), cells[here]);
       return daily.celebrate();
