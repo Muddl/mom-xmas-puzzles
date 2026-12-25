@@ -412,6 +412,7 @@ Then("opening the link saves nothing by itself", async ({ page, kept }) => {
       jigsaw: { picture: "../../x", count: 1e9, games: { "sea-24": { tray: Array(24).fill(0), bumps: Array(48).fill(1), spots: Array(24).fill([1, 1]) }, [kept.X]: {}, "sea-1000000": {} } },
       crossword: { day: DAY, round: 0, letters: { 0: kept.X } }, flowers: { day: DAY, round: 1e99, marks: { 0: "flower" } }, mystery: { day: DAY, round: 0, marks: kept.X, read: {} },
       quilt: { day: DAY, round: 0, tiles: [kept.X], swaps: 1 }, saying: { day: DAY, round: 0, guesses: [kept.X], hints: 0 }, untangle: { day: DAY, round: 0, spots: [[kept.X, kept.X]], moves: 1 },
+      calendar: { day: DAY, round: 0, at: [kept.X], turns: [9], moves: 1 },
       decorate: { scene: "constructor", color: "__proto__", on: [[kept.X, 0, 0, 0, 0]] }, evil: { a: 1 }, colors: "dark"
     }
   };

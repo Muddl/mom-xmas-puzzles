@@ -54,6 +54,7 @@ window.APP = {
        short  the same in six words or so, for the menus
        tip    (optional) what to tap or know when it opens
        daily  (optional) false for one that isn't the same for everyone each day, or is hard. It stays out of "Today's three"
+       since  (optional) the first day it can be one of "Today's three", such as "2027-03-01". It keeps a new puzzle from changing the days before then
        christmas  (optional) true shows it only while the Christmas look is on, false only while it's off
      To add one, copy a whole { ... }, block. To remove one, delete its block. */
   puzzles: [
@@ -178,6 +179,11 @@ window.APP = {
       when: "thinker", time: "15 minutes", level: "Gentle",
       short: "The numbers one to nine, in three levels",
       about: "Made just for you. The numbers one to nine, in three levels, and never a need to guess." },
+
+    { name: "Calendar Blocks", group: "Trivia and logic", picture: "blocks", url: "calendar.html",
+      when: "thinker", since: "2026-12-30", time: "10 minutes", level: "Medium",
+      short: "Fit the blocks around today’s date",
+      about: "Made just for you. Fit nine wooden blocks on a calendar, so only today’s date still shows." },
 
     { name: "Pips", group: "Trivia and logic", picture: "domino",
       url: "https://www.nytimes.com/games/pips",

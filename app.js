@@ -151,12 +151,15 @@
   function partOf(p) { // for a puzzle, or a puzzles.js, that doesn't say
     return p.when || (p.group === "Cards" || p.group === "Just for fun" ? "wind-down" : p.level === "Gentle" ? "warm-up" : "thinker");
   }
-  function pile(part) { return puzzles.filter(function (p) { return partOf(p) === part && p.daily !== false && !website(p); }); }
+  function pile(part, d) {
+    var date = d.getFullYear() + "-" + window.monthDay(d);
+    return puzzles.filter(function (p) { return partOf(p) === part && p.daily !== false && !website(p) && (!p.since || date >= p.since); });
+  }
   var skipped = 0; // how many times "Three more" was tapped
   function threeFor(d) {
     var day = dayNumber(d), special = specialFor(d), holiday = window.holidayOn && window.holidayOn(d), three = [];
     PARTS.forEach(function (part, n) {
-      var list = pile(part[0]), p;
+      var list = pile(part[0], d), p;
       if (!list.length) return;
       // A step farther each time round, so the same three don't keep meeting.
       var at = day + n * Math.floor(day / list.length);

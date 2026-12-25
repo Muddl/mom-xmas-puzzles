@@ -16,7 +16,7 @@ opened it from a QR code in her card. I liked it too much to stop there.
 
 - **Three for today.** A warm-up, a thinker and a wind-down wait at the top each day, the same for everyone. Every other game
   is in sight below them.
-- **Twenty games of its own.** They have no ads and work offline.
+- **More than twenty games of its own.** They have no ads and work offline.
 - **How to play, in every one.** A button at the top opens a few plain steps with a small drawing.
 - **A daily game to compare.** Nearly all of them start with one that's the same for everyone that day, and the result can be
   shared without giving anything away.
@@ -36,7 +36,7 @@ opened it from a QR code in her card. I liked it too much to stop there.
 | | Its own games |
 | --- | --- |
 | Words | Word Search, Little Crossword, Word Quilt (swap letters until six words read right), Word Wreath (find the words in six letters), Secret Saying (an old saying in a number code) |
-| Trivia and logic | Trivia, Sudoku in three levels, Cozy Mystery (follow the clues to who did it), Flower Beds (one flower in every row, column and bed), Hidden Pictures (numbers say which squares to fill) |
+| Trivia and logic | Trivia, Sudoku in three levels, Cozy Mystery (follow the clues to who did it), Flower Beds (one flower in every row, column and bed), Hidden Pictures (numbers say which squares to fill), Calendar Blocks (fit nine wooden blocks so only today’s date still shows) |
 | Cards, tiles and fun | Solitaire (Klondike, turning one card or three), FreeCell, Tri Peaks, Scorpion, Matching Tiles (mahjong solitaire that nobody can get stuck in), Untangle (slide the flowers until no strings cross), Picture Pairs (turn over two that match), and something to decorate and send as a picture: a tree and a gingerbread house at Christmas, a snowman in January, an egg at Easter, a pumpkin at Halloween and a cake in between |
 | Pictures and places | Hide and Seek (small things hidden in a picture, and a candy cane, egg or ghost hunt and more on holidays), Jigsaw, Pin the Place (tap the map where you think it is) |
 

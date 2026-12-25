@@ -197,6 +197,9 @@ window.saves = (function () {
     pairs: dayGame("Picture Pairs", {
       up: function (v) { return list(v, upTo(19), 2); }, found: function (v) { return list(v, upTo(19), 20); }, turns: upTo(9999), peeks: upTo(9999)
     }, function (s) { return !s.turns && !s.up.length && !s.peeks; }),
+    calendar: dayGame("Calendar Blocks", {
+      at: function (v) { return list(v, function (n) { return whole(n, -1, 48); }, 9); }, turns: function (v) { return list(v, upTo(3), 9); }, moves: upTo(9999)
+    }, function (s) { return !s.moves; }),
     seek: dayGame("Hide and Seek", { found: function (v) { return list(v, upTo(40), 40); } }, function (s) { return !s.found.length; }),
     decorate: decoration("Trim the Tree", ["tree", "cake", "egg", "pumpkin"]),
     "decorate-house": decoration("Gingerbread House", ["house"])

@@ -244,6 +244,17 @@
       "If they don’t, they turn back over. Try to remember where they were.",
       "<b>Peek at them all</b> shows every card for a moment."
     ], draw: function () { return [STAR, "", STAR, ""].map(function (art, i) { var x = 30 + i * 47; return box(x, 18, 42, "", art ? PAPER : RED) + (art ? at(x + 6, 24, 30, art) + tick(x + 21, 76) : '<rect x="' + (x + 6) + '" y="24" width="30" height="30" rx="4" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>'); }).join(""); } },
+    "calendar": { steps: [
+      "Fit all nine blocks on the board, so that only the month and the day in gold still show.",
+      "Slide a block onto the board. Tap it first to turn it. You can also tap where it goes.",
+      "Tap a block on the board to take it back, or slide it somewhere else.",
+      "There’s always more than one way. <b>Hint</b> fits a block, or takes back one that’s in the way."
+    ], draw: function () {
+      function cells(x, y, fill, list) { return list.map(function (c) { return '<rect x="' + (x + c[0] * 20) + '" y="' + (y + c[1] * 20) + '" width="20.500" height="20.500" fill="' + fill + '"/>'; }).join(""); }
+      var out = cells(28, 24, "#B9603F", [[0, 0], [1, 0], [1, 1]]) + arrow(80, 44, 108) + '<rect x="122" y="4" width="88" height="80" rx="8" fill="#C79A66"/>';
+      for (var i = 0; i < 12; i++) out += box(127 + i % 4 * 20, 14 + Math.floor(i / 4) * 20, 18, String(i + 1), i === 6 ? GOLD : PAPER);
+      return out + cells(126, 13, "#7F8F6A", [[0, 0], [0, 1], [0, 2], [1, 2]]) + cells(166, 13, "#B9603F", [[0, 0], [1, 0], [1, 1]]);
+    } },
     "untangle": { steps: [
       "Slide one, and its strings come along. Move them around until no strings cross.",
       "Or tap one, then tap where it goes.",

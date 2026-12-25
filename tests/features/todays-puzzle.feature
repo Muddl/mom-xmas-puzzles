@@ -85,6 +85,7 @@ Feature: Today's puzzle for everyone
       | Hide and Seek    |
       | Picture Pairs    |
       | Untangle         |
+      | Calendar Blocks  |
       | Cozy Mystery     |
       | Trivia           |
       | Hidden Pictures  |

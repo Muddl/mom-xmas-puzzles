@@ -7,7 +7,7 @@ const recording = !!process.env.EVIDENCE;
 // A game made with play.js keeps its puzzle in #board.
 export const OURS = {
   "decorate.html": "#tray button", "decorate.html?scene=house": "#tray button", "word-search.html": "#letters button", "jigsaw.html": ".piece", "flower-beds.html": "#garden button", "hidden-pictures.html": "#board button",
-  "tiles.html": "#table button:visible", "crossword.html": "#grid button", "quilt.html": "#board button", "wreath.html": "#board .letter", "saying.html": "#board button", "sudoku.html": "#board button", "mystery.html": "#board button", "pairs.html": "#board button", "untangle.html": "#board button", "sudoku.html?level=hard": "#board button", "seek.html": "#board button", "places.html": "#board .land", "trivia.html": "#board button", "trivia.html?set=christmas": "#board button",
+  "tiles.html": "#table button:visible", "crossword.html": "#grid button", "quilt.html": "#board button", "wreath.html": "#board .letter", "saying.html": "#board button", "sudoku.html": "#board button", "mystery.html": "#board button", "pairs.html": "#board button", "untangle.html": "#board button", "calendar.html": "#board button", "sudoku.html?level=hard": "#board button", "seek.html": "#board button", "places.html": "#board .land", "trivia.html": "#board button", "trivia.html?set=christmas": "#board button",
   "cards.html?game=solitaire": ".card:visible", "cards.html?game=freecell": ".card:visible", "cards.html?game=peaks": ".card:visible", "cards.html?game=scorpion": ".card:visible", "cards.html?game=solitaire&turn=3": ".card:visible",
 };
 // DAILY: the ones that are the same for everyone each day.

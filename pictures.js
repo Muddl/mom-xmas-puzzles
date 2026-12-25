@@ -32,6 +32,7 @@
     egg: shape("M24 3c9 0 16 14 16 24S33 45 24 45 8 37 8 27 15 3 24 3z", gold) + line("M10 21l5 5 4.700-5 4.300 5 4.300-5 4.700 5 5-5", red, 3.4) + line("M10 33h28", green, 3.4),
     snowman: box(4, 4, 40, 40, mid, 8) + dot(24, 34, 10, pale) + dot(24, 20, 7.5, pale) + shape("M16.500 14h15v-2.500h-3V5h-9v6.500h-3z", green) + shape("M17 24c4 3 10 3 14 0l1 3.500c-2 1.500-4 2-5 2l.500 6h-3.500l-.500-6c-2 0-4.500-.500-7-2z", red) + dot(21.5, 18.5, 1.2, green) + dot(26.5, 18.5, 1.2, green) + shape("M24 20.500l7 1.500-7 1z", gold) + line("M14 32L8 26M34 32l6-6", green, 2.2),
     pumpkin: line("M24 13c-1-4 1-7 4-8", green, 4) + shape("M24 13c22-9 27 31 5 31H19C-3 44 2 4 24 13z", red) + shape("M12 27l5-8 5 8zM26 27l5-8 5 8zM11 31c8 5 18 5 26 0-2 12-24 12-26 0z", gold),
+    blocks: box(4, 4, 40, 40, gold, 7) + shape("M8 10a2 2 0 0 1 2-2h17v9H17v10H8z", red) + shape("M8 29h9v2h10v9H10a2 2 0 0 1-2-2z", green) + shape("M29 8h9a2 2 0 0 1 2 2v17H29z", mid) + shape("M29 29h11v9a2 2 0 0 1-2 2h-9z", red) + box(18.5, 18.5, 9, 10.5, pale, 2),
     calendar: box(6, 9, 36, 34, pale, 6) + box(6, 9, 36, 11, red, 5) + line("M15 5v8M33 5v8", green, 3.5) + heartAt(24, 32, 1.1),
     seek: box(4, 4, 40, 40, gold, 9) + dot(17, 21, 7.5, pale) + dot(31, 21, 7.5, pale) + dot(18.5, 22.5, 3.4, green) + dot(32.5, 22.5, 3.4, green) + shape("M4 35c0-6 4-9 8-7 2-5 9-5 11-1 3-4 9-3 11 1 5-2 10 1 10 7a9 9 0 0 1-9 9H13a9 9 0 0 1-9-9z", mid),
     moon: shape("M30 6a18 18 0 1 0 13 26A16 16 0 0 1 30 6z", gold) + dot(37, 13, 2.6, red) + dot(43, 21, 1.8, green) + dot(33, 21, 1.8, green),

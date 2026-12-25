@@ -54,6 +54,7 @@ a server.
 | `seek.html`, `seek.css`, `seek.js`, `seek-things.js`, `seek-places.js` | Hide and Seek, in the jigsaw's pictures. `node tests/find-hiding-places.mjs` works out where each thing can hide, so run it after changing a picture or a drawing. On Christmas and most holidays it's a hunt for ten of one thing (`hunt` and `huntOn` in `holidays.js`) |
 | `decorate.html`, `decorate.css`, `decorate.js`, `decorate-scenes.js` | Trim the Tree and a gingerbread house (`?scene=house`) at Christmas, a snowman in January, an egg at Easter, a pumpkin at Halloween and a cake otherwise (`craftOn` in `holidays.js`). Free play with no right answer, so it's `daily: false`. It stays from day to day, and is sent as a picture. The scenes and what goes on them are in `decorate-scenes.js` |
 | `untangle.html`, `untangle.css`, `untangle.js`, `untangle-pictures.js` | Untangle. Each tangle starts as a picture with no crossings, then gets mixed up, so there's always a way. A finished one glides into a drawing. The drawings, and which holiday has which, are in their own file, eleven points each |
+| `calendar.html`, `calendar.css`, `calendar.js` | Calendar Blocks. Nine wooden blocks cover a calendar, all but the date. The set of blocks is our own, picked by trying every set that never needs flipping: each of the 366 dates has at least thirteen ways with it. So changing a block means checking them all again, and a test does |
 | `pairs.html`, `pairs.css`, `pairs.js` | Picture Pairs, twenty cards face down. The pictures come from `seek-things.js` and `holidays.js` |
 | `letter.html`, `letter.css`, `letter.js` | Make a puzzle: a word search in someone's own words with a note inside, drawn by `word-search.js`. The whole puzzle is in the link after the `#`, which never reaches a website. A maker trying their own is known by `tried` on their device, never by anything in the link. A long link has a dash every hundred letters, because an iPhone's Messages cuts one that runs on without them. Links already sent have to keep opening, with and without the dashes, so keep reading version 1 of them, and keep `build` in `word-search.js` giving the same grid |
 | `pick.js` | "Wade's pick", a made puzzle, or a game from the list by name, at the top of the home page for everyone for a few days. It's public, so no family details in its words or note, and never write one in someone's name. `letter.html?pick` writes the file. GitHub's sign-in is the only lock, on purpose: a page can't keep a password secret. A link that isn't in the file never says "pick", whoever signed it |
@@ -69,7 +70,7 @@ a server.
 
 - Everything comes from the calendar date on the device, so there's no list of dates to run out.
 - **Today's three** are a warm-up, a thinker and a wind-down (`when` in `puzzles.js`), and always our own games. Each kind goes round
-  its own list by the day's number, so adding or removing a puzzle changes the days from then on. `specialDays`, or a holiday, puts its puzzle in
+  its own list by the day's number, so adding or removing a puzzle changes every day, today too. Give a new one a `since` a few days ahead, and nobody’s three change partway through a day. `specialDays`, or a holiday, puts its puzzle in
   its own part of the three. December 24 to 29 are set, so the first days are gentle.
 - **The home page** shows every game of ours, and the name of a kind opens its menu, with the ones on other websites. The home page
   leaves today's three in `three`, so the note in a finished game can offer the next one.
@@ -139,7 +140,7 @@ a server.
   word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword each carry the same few lines for getting
   back to today's puzzle, rather than sharing them: a new game file would break beside an old `daily.js`.
 - **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-solitaire-three`, `cards-freecell`, `cards-peaks`, `cards-scorpion`,
-  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `sudoku-level`, `mystery`, `untangle`, `pairs`, `letter`, `three`, `petals`, `shop`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
+  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `sudoku-level`, `mystery`, `untangle`, `calendar`, `pairs`, `letter`, `three`, `petals`, `shop`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
 - **A copy from another device is untrusted.** Anyone can make a link. `saves.js` rebuilds each part from checked values, so a new game

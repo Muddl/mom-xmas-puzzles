@@ -66,6 +66,7 @@ Feature: Small phones, tablets and large text
       | Cozy Mystery     |
       | Picture Pairs    |
       | Untangle         |
+      | Calendar Blocks  |
       | Sudoku on Harder |
       | Hide and Seek    |
       | Pin the Place    |

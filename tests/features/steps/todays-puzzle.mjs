@@ -20,6 +20,8 @@ const dealt = async (page, address) => {
     if (hiding) return hiding.src + [...document.querySelectorAll("#board button")].map((b) => b.style.cssText).join();
     const strings = document.querySelectorAll("#board line"); // Untangle
     if (strings.length) return [...strings].map((l) => l.outerHTML).join();
+    const goal = document.querySelectorAll("#board .goal"); // Calendar Blocks
+    if (goal.length) return [...goal].map((b) => b.textContent).join();
     const faces = document.querySelectorAll("#board .face"); // Picture Pairs
     if (faces.length) return [...faces].map((f) => f.innerHTML).join();
     if (document.getElementById("board")) return document.getElementById("board").textContent;
@@ -293,6 +295,7 @@ Then("they are playing the {}", async ({ page, kept }, value) => {
         await page.locator("#board button").first().focus();
         for (let n = 0; n < 20; n++) await page.keyboard.press("ArrowLeft"); // all the way to the side, where none of them start
       }, "#board button[style*='left: 7%']"],
+      ["calendar.html", "New date", "Today’s date", (page) => button(page, "Hint").click(), "#board .squares svg"],
       ["mystery.html", "New mystery", "Today’s mystery", (page) => page.locator("#board button").first().click(), "#board .no"],
       ["trivia.html", "New questions", "Today’s questions", (page) => page.locator("#answers button").first().click(), "#stars .hit, #stars .miss"],
       ["hidden-pictures.html", "New picture", "Today’s picture", (page) => page.locator("#board button").first().click(), "#board .fill"],
