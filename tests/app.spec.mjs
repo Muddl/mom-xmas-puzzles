@@ -6229,4 +6229,31 @@ test("A word search hint says which word it is", async ({ page }) => {
     for (const cell of await page.locator("#letters .nudge").evaluateAll((all) => all.map((b) => b.dataset.cell))) await page.locator(`#letters [data-cell="${cell}"]`).click();
     await expect(line).toHaveText("Today’s word search, the same for everyone");
   });
+  await step(page, "A screen reader isn't told the same line again with every word", async () => {
+    await page.evaluate(() => { window.said = 0; new MutationObserver(() => window.said++).observe(document.getElementById("day"), { childList: true, characterData: true, subtree: true }); });
+    const letters = await page.locator("#letters button").allTextContents(), next = await page.locator("#words li:not(.got)").first().textContent(), cells = findWord(letters, next)[0];
+    for (const cell of [cells[0], cells.at(-1)]) await page.locator(`#letters [data-cell="${cell}"]`).click();
+    await expect(page.locator("#words .got")).toHaveCount(2);
+    expect(await page.evaluate(() => window.said)).toBe(0);
+  });
+});
+
+test("Trivia fits a tablet held sideways, whatever bars the browser shows", async ({ page }) => {
+  await at(page, "2026-12-25T10:00:00-05:00");
+  for (const height of [800, 767, 752, 740, 730, 680]) await step(page, `${height} tall`, async () => {
+    await page.setViewportSize({ width: 1280, height });
+    await page.goto("trivia.html");
+    await settled(page);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+  });
+});
+
+test("With a phone on its side, a card game's buttons are in sight", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await at(page, "2026-12-25T10:00:00-05:00");
+  for (const game of ["solitaire", "freecell", "peaks", "scorpion"]) await step(page, game, async () => {
+    await page.goto(`cards.html?game=${game}`);
+    await settled(page);
+    await expect(button(page, "New game")).toBeInViewport({ ratio: 1 });
+  });
 });
