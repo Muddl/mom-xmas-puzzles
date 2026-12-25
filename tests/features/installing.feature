@@ -41,6 +41,54 @@ Feature: Putting Puzzle Nook on the Home Screen
     Given someone new opens Puzzle Nook in Safari 26 on an iPhone
     Then the third step says the button may just say More
 
+  # Someone's first try on Christmas morning took some help. These are the places a person could get stuck.
+  # The first button is the browser's, outside the page, so an arrow points to it when it's sure where that is.
+  Scenario Outline: <browser> on <device> <arrow>
+    Given someone new opens Puzzle Nook in <browser> on <device>
+    Then <pointing>
+
+    Examples:
+      | browser   | device    | arrow                          | pointing                                                          |
+      | Chrome    | an iPhone | has an arrow up to Share       | an arrow at the top says "The Share button is up here"            |
+      | Safari 26 | an iPhone | has an arrow down to the dots  | an arrow at the bottom says "The three dots are down here"        |
+      | Safari 27 | an iPhone | has an arrow down to the lines | an arrow at the bottom says "The three lines are down here"       |
+      | Safari 18 | an iPhone | has an arrow down to Share     | an arrow at the bottom says "The Share button is down here"       |
+      | Firefox   | an iPhone | has no arrow to follow         | nothing points anywhere, since the button could be in either place |
+      | Chrome    | an iPad   | has no arrow to follow         | nothing points anywhere, since the button could be in either place |
+
+  Scenario: An arrow goes away when the phone is on its side, where the buttons move
+    Given someone new opens Puzzle Nook in Safari 26 on an iPhone
+    When they turn the phone sideways
+    Then nothing points anywhere, since the button could be in either place
+
+  Scenario Outline: Tapping the little picture of a button in <browser>
+    Given someone new opens Puzzle Nook in <browser> on an iPhone
+    When they tap the picture beside the first step
+    Then it says these are just pictures, and the real button is <where>
+
+    Examples:
+      | browser   | where                         |
+      | Chrome    | at the end of the web address |
+      | Safari 26 | at the bottom of your screen  |
+
+  # The iPhone's own list slides over the bottom half of the screen.
+  Scenario Outline: The next steps stay in sight above the phone's own list, in <browser>
+    Given someone new opens Puzzle Nook in <browser> on an iPhone
+    Then the first two steps are in the top half of the screen
+    And every step and button fits without scrolling
+
+    Examples:
+      | browser   |
+      | Chrome    |
+      | Safari 26 |
+
+  Scenario: After adding it, the page says where it went
+    Given someone new opens Puzzle Nook in Chrome on an iPhone
+    When they say they've added it
+    Then it shows the icon to look for on the Home Screen
+    And the steps can be seen again
+    And nobody is asked for a name in the browser, only in the app
+
   Scenario Outline: No steps when they aren't needed, <where>
     Given someone new opens Puzzle Nook <where>
     Then the welcome appears instead

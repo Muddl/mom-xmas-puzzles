@@ -290,8 +290,10 @@
   var sheet = $("sheet"), bar = $("sheet-bar"), whenClosed = null;
 
   // Steps that end with their own button pass onlyWay, so there aren't two buttons for the same thing.
-  function openSheet(title, content, onClose, onlyWay) {
-    var before = sheet.open && !still() && sheet.animate && sheet.offsetHeight;
+  function openSheet(title, content, onClose, onlyWay, tall) {
+    var before = sheet.open && !still() && sheet.animate && sheet.offsetHeight, pointer = sheet.querySelector(".pointer");
+    sheet.classList.toggle("tall", !!tall);
+    if (pointer) pointer.remove();
     $("sheet-title").textContent = title;
     $("sheet-close").textContent = "Done";
     $("sheet-close").hidden = !!onlyWay;
@@ -889,49 +891,85 @@
       '" fill="none" stroke="currentColor" stroke-width="' + (glyph === "dots" ? 3.4 : 1.8) + '" stroke-linecap="round" stroke-linejoin="round"/></svg>');
     return li;
   }
+  // The first button is part of the browser, not of this page, so its step says where on the screen it is. Where that's
+  // sure enough, side has an arrow point there: Chrome keeps Share at the top right, and Safari on an iPhone has its buttons at the bottom.
   function installSteps() {
-    if (isAndroid) return /SamsungBrowser/.test(agent) ? [
+    var pad = isApple && !/iPhone|iPod/.test(agent), last = step("Tap <b>Add</b>", "check", "It’s at the top right, in blue.");
+    if (isAndroid) return /SamsungBrowser/.test(agent) ? { steps: [
       step("Tap the <b>three lines</b>", "lines"),
       step("Tap <b>Add to</b> or <b>Add page to</b>", "plus"),
-      step("Tap <b>Home screen</b>, then <b>Add</b>", "check")] : [
-      step("Tap the <b>three dots</b> at the top", "dots"),
+      step("Tap <b>Home screen</b>, then <b>Add</b>", "check")] } : { where: "at the top right of your screen", steps: [
+      step("Tap the <b>three dots</b> at the top right", "dots"),
       step("Tap <b>Add to Home screen</b>", "plus", "It may say <b>Install app</b> instead."),
-      step("Tap <b>Install</b>", "check")];
-    if (/CriOS|FxiOS/.test(agent)) return [ // Chrome and Firefox on an iPhone or iPad
+      step("Tap <b>Install</b>", "check")] };
+    if (/CriOS|FxiOS/.test(agent)) return { // Chrome and Firefox on an iPhone or iPad
+      where: "at the end of the web address", side: /CriOS/.test(agent) && !pad && "top", name: "The Share button is", steps: [
       step("Tap the <b>Share</b> button", "share", "It’s at the end of the web address."),
-      step("Tap <b>Add to Home Screen</b>", "plus", "You may need to scroll down, or tap <b>More</b> first."),
-      step("Tap <b>Add</b>", "check")];
-    if (iosVersion >= 27) return [
-      step("Tap the <b>three lines</b> beside the web address", "lines"),
-      step("Tap <b>Share</b>", "share"),
-      step("Tap <b>View More</b>, then <b>Add to Home Screen</b>", "plus"),
-      step("Tap <b>Add</b>", "check")];
-    if (iosVersion === 26) return [
-      step("Tap the <b>three dots</b> beside the web address", "dots"),
-      step("Tap <b>Share</b>", "share", "If you already see this button, just tap it."),
-      step("Tap <b>View More</b>, then <b>Add to Home Screen</b>", "plus", "It may just say <b>More</b>."),
-      step("Tap <b>Add</b>", "check")];
-    return [
-      step("Tap the <b>Share</b> button", "share"),
-      step("Scroll down and tap <b>Add to Home Screen</b>", "plus"),
-      step("Tap <b>Add</b>", "check")];
+      step("Tap <b>Add to Home Screen</b>", "plus", "Not there? Scroll down, or tap <b>More</b> at the end of the bottom row."),
+      last] };
+    if (iosVersion >= 26 && !pad) return { where: "at the bottom of your screen", side: iosVersion === 26 ? "bottom right" : "bottom",
+      name: iosVersion === 26 ? "The three dots are" : "The three lines are", steps: [
+      iosVersion === 26 ? step("Tap the <b>three dots</b> beside the web address", "dots") : step("Tap the <b>three lines</b> beside the web address", "lines"),
+      step("Tap <b>Share</b>", "share", "If you see this already, tap it."),
+      step("Tap <b>View More</b>", "dots", "It’s at the end of the bottom row, and may just say <b>More</b>."),
+      step("Tap <b>Add to Home Screen</b>", "plus", "You may need to scroll down."),
+      last] };
+    return { where: pad ? "at the top right of your screen" : "at the bottom of your screen", side: !pad && !/EdgiOS/.test(agent) && "bottom", name: "The Share button is", steps: [
+      step("Tap the <b>Share</b> button", "share", pad ? "It’s at the top right of your screen." : ""),
+      step("Scroll down and tap <b>Add to Home Screen</b>", "plus", pad ? "You may need to tap <b>View More</b> first." : ""),
+      last] };
   }
-  function showInstall() {
-    var top = el("div", "install-top"), icon = el("img");
+  function appIcon() {
+    var icon = el("img");
     icon.src = "icons/apple-touch-icon.png";
     icon.alt = "";
-    top.appendChild(icon);
-    top.appendChild(el("p", "", (load("welcomed", false) ? "" : "Welcome! Do this once. ") +
-      "Then Puzzles opens with one tap, just like your other apps."));
-    var how = offer ? el("button", "play", "Add it now") : el("ol", "steps");
+    return icon;
+  }
+  function showInstall() {
+    var top = el("div", "install-top"), words = el("p", "", (load("welcomed", false) ? "" : "Welcome! ") + "Do this once, then Puzzles opens with one tap.");
+    words.setAttribute("role", "status");
+    top.appendChild(appIcon());
+    top.appendChild(words);
+    var later = quiet("Not now", notNow);
     if (offer) {
-      how.type = "button";
-      how.addEventListener("click", askToInstall);
-    } else installSteps().forEach(function (s) { how.appendChild(s); });
-    var later = el("button", "quiet", "Not now");
-    later.type = "button";
-    later.addEventListener("click", notNow);
-    openSheet("Add to your Home Screen", [top, how, later], function () { save("installShown", true); }, true);
+      var ask = el("button", "play", "Add it now");
+      ask.type = "button";
+      ask.addEventListener("click", askToInstall);
+      return openSheet("Add to your Home Screen", [top, ask, later], function () { save("installShown", true); }, true);
+    }
+    var how = installSteps(), list = el("ol", "steps"), ways = el("div", "ways"), pointer = how.side && el("p", "pointer " + how.side);
+    how.steps.forEach(function (s) { list.appendChild(s); });
+    // The little pictures look like buttons, so a tap on one says where the real one is.
+    list.addEventListener("click", function () {
+      words.textContent = "These are just pictures. Start with the real button" + (how.where ? ", " + how.where : "") + ".";
+      $("sheet-body").scrollTop = 0;
+      if (!pointer) return;
+      pointer.classList.remove("look");
+      void pointer.offsetWidth; // so it can hop again
+      pointer.classList.add("look");
+    });
+    ways.appendChild(quiet("I’ve added it", showAdded));
+    ways.appendChild(later);
+    // Tall, because the phone's own list covers the bottom half of the screen. The steps stay in sight above it.
+    openSheet("Add to your Home Screen", [top, list, ways], function () { save("installShown", true); }, true, true);
+    if (!pointer) return;
+    pointer.appendChild(el("span", "", how.name + (how.side === "top" ? " up here" : " down here")));
+    pointer.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    if (how.side === "top") sheet.insertBefore(pointer, sheet.firstChild); else sheet.appendChild(pointer);
+  }
+  function quiet(words, then) {
+    var b = el("button", "quiet", words);
+    b.type = "button";
+    b.addEventListener("click", then);
+    return b;
+  }
+  // The browser stays open after adding it, and nothing there says that the app is somewhere else now.
+  function showAdded() {
+    var look = el("div", "added");
+    look.appendChild(appIcon());
+    look.appendChild(el("span", "", "Puzzles"));
+    openSheet("All set", [look, el("p", "hint", "Look for Puzzles on your Home Screen, and open it from there each time. It may be on the last page, after your other apps.")].concat(
+      isApple ? quiet("Show the steps again", showInstall) : []), function () { save("installShown", true); });
   }
   function notNow() {
     save("installShown", true);
@@ -945,8 +983,7 @@
     asking.prompt();
     asking.userChoice.then(function (answer) {
       if (answer.outcome !== "accepted") return notNow();
-      openSheet("All set", [el("p", "hint", "Look for Puzzles on your Home Screen in a moment, and open it from there.")],
-        function () { save("installShown", true); });
+      showAdded();
     });
   }
   if (isAndroid) addEventListener("beforeinstallprompt", function (e) {

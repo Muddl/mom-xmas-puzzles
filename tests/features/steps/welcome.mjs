@@ -124,8 +124,8 @@ Then("in Safari, the Home Screen steps come first", async ({ page }) => {
   await expect(heading(page, "Add to your Home Screen")).toBeVisible();
 });
 
-Then("“Not now” is the one way on, and leads to the welcome", async ({ page }) => {
-  await expect(sheet(page).getByRole("button")).toHaveCount(1);
+Then("“Not now” leads to the welcome", async ({ page }) => {
+  await expect(sheet(page).getByRole("button")).toHaveCount(2); // that, and “I’ve added it”
   await press(page, "Not now");
   await expect(heading(page, "Welcome")).toBeVisible();
 });

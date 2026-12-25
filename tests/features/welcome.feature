@@ -48,7 +48,7 @@ Feature: The first visit
   Scenario: Welcome in Safari
     Given they open the home page
     Then in Safari, the Home Screen steps come first
-    And “Not now” is the one way on, and leads to the welcome
+    And “Not now” leads to the welcome
 
   @first-visit
   Scenario: Leaving Safari after installing

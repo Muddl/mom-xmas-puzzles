@@ -45,10 +45,49 @@ const steps = (person) => person.page.getByRole("dialog").getByRole("listitem");
 Then("the first step says Share is at the end of the web address", ({ person }) => expect(steps(person).first()).toHaveText("Tap the Share buttonIt’s at the end of the web address."));
 Then("the next is Add to Home Screen, which can be under More", async ({ person }) => {
   await expect(steps(person).nth(1)).toContainText("Tap Add to Home Screen");
-  await expect(steps(person).nth(1)).toContainText("tap More first");
-  await expect(steps(person).last()).toHaveText("Tap Add");
+  await expect(steps(person).nth(1)).toContainText("tap More at the end of the bottom row");
+  await expect(steps(person).last()).toContainText("Tap Add");
 });
-Then("the third step says the button may just say More", ({ person }) => expect(steps(person).nth(2)).toContainText("It may just say More."));
+Then("the third step says the button may just say More", ({ person }) => expect(steps(person).nth(2)).toContainText("may just say More."));
+const pointer = (person) => person.page.locator("#sheet .pointer");
+Then(/^an arrow at the (top|bottom) says "(.+)"$/, async ({ person }, side, words) => {
+  await expect(pointer(person)).toBeVisible();
+  await expect(pointer(person)).toHaveText(words);
+  await expect.poll(async () => { // once the sheet has slid up
+    const it = await pointer(person).boundingBox(), sheet = await person.page.getByRole("dialog").boundingBox(), { height } = person.page.viewportSize();
+    return side === "top" ? it.y === sheet.y && it.y < height * 0.1 : Math.round(it.y + it.height) === height;
+  }).toBe(true);
+});
+Then("nothing points anywhere, since the button could be in either place", async ({ person }) => {
+  await expect(heading(person, "Add to your Home Screen")).toBeVisible();
+  await expect(pointer(person).filter({ visible: true })).toHaveCount(0);
+});
+When("they tap the picture beside the first step", ({ person }) => steps(person).first().locator("svg").click());
+Then(/^it says these are just pictures, and the real button is (.+)$/, ({ person }, where) =>
+  expect(person.page.getByRole("dialog").getByRole("status")).toHaveText(`These are just pictures. Start with the real button, ${where}.`));
+Then("the first two steps are in the top half of the screen", async ({ person }) => {
+  await expect.poll(async () => { const box = await steps(person).nth(1).boundingBox(); return (box.y + box.height) / person.page.viewportSize().height; }).toBeLessThan(0.5);
+});
+Then("every step and button fits without scrolling", ({ person }) =>
+  expect.poll(() => person.page.locator("#sheet-body").evaluate((body) => body.scrollHeight - body.clientHeight)).toBeLessThanOrEqual(0));
+When("they say they've added it", ({ person }) => person.page.getByRole("button", { name: "I’ve added it" }).click());
+Then("it shows the icon to look for on the Home Screen", async ({ person }) => {
+  await expect(heading(person, "All set")).toBeVisible();
+  await expect(person.page.getByRole("dialog")).toContainText("Look for Puzzles on your Home Screen");
+  await expect.poll(() => person.page.locator(".added img").evaluate((icon) => icon.naturalWidth)).toBe(180);
+});
+Then("the steps can be seen again", async ({ person }) => {
+  await person.page.getByRole("button", { name: "Show the steps again" }).click();
+  await expect(heading(person, "Add to your Home Screen")).toBeVisible();
+  await expect(steps(person).last()).toContainText("Tap Add");
+  await person.page.getByRole("button", { name: "I’ve added it" }).click();
+});
+Then("nobody is asked for a name in the browser, only in the app", async ({ person }) => {
+  await person.page.getByRole("button", { name: "Done" }).click();
+  await expect(person.page.getByRole("dialog")).toBeHidden();
+  await person.page.waitForTimeout(1000);
+  await expect(person.page.getByRole("dialog")).toBeHidden();
+});
 Then("the welcome appears instead", ({ person }) => expect(heading(person, "Welcome")).toBeVisible());
 
 When("an iPhone looks for the icon by itself", async ({ person, request }) => {
