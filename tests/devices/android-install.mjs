@@ -2,14 +2,14 @@
 // then looking at the icon that comes out and opening the app from it. Run by .github/workflows/devices.yml.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { _android } from "@playwright/test";
+import { _android, chromium } from "@playwright/test";
 
 const site = "http://localhost:4173/", pictures = "phone";
 mkdirSync(pictures, { recursive: true });
-const adb = (...args) => execFileSync("adb", args, { encoding: "utf8" });
+const adb = (...args) => execFileSync("adb", args, { encoding: "utf8", timeout: 40000 }); // the emulator can stop answering
 const wait = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
 const step = (text) => console.log("STEP " + text);
-const screen = () => execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 5e7 });
+const screen = () => execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 5e7, timeout: 40000 });
 const picture = (name) => writeFileSync(`${pictures}/${name}.png`, screen());
 function nodes() { // everything on the screen with words on it. It can't always be had while something moves.
   let layout = "";
@@ -41,7 +41,7 @@ async function tap(pattern, seconds) {
   step("Tapped " + it.words[0]);
 }
 // How far the nearest thing in this part of the screen is from our icon: 0 is the same, 1 is as different as can be.
-const difference = (page, shot, part) => page.evaluate(async ([shot, ours, part]) => {
+const difference = (table, shot, part) => table.evaluate(async ([shot, ours, part]) => {
   const load = async (png) => { const image = new Image(); image.src = "data:image/png;base64," + png; await image.decode(); return image; };
   const dots = 12, canvas = document.createElement("canvas"), pen = canvas.getContext("2d", { willReadFrequently: true });
   canvas.width = canvas.height = dots;
@@ -64,6 +64,13 @@ const difference = (page, shot, part) => page.evaluate(async ([shot, ours, part]
     }
   return nearest;
 }, [shot.toString("base64"), readFileSync("icons/icon-512.png").toString("base64"), part]);
+
+function lost(why) {
+  console.log("LOST " + why);
+  try { picture("lost"); console.log("SCREEN " + JSON.stringify(nodes().map((node) => node.words[0]))); } catch {}
+  process.exit(1);
+}
+setTimeout(() => lost("It took more than 12 minutes"), 12 * 60000);
 
 adb("reverse", "tcp:4173", "tcp:4173"); // the phone's own port 4173 is this computer's
 const [phone] = await _android.devices();
@@ -100,11 +107,12 @@ try {
   picture("home");
   if (!icon) throw new Error("Puzzles isn't on the Home Screen");
   const shot = screen(), other = nodes().find((node) => node.words.some((words) => /^(Chrome|Messages|Phone|Photos|Gmail|Camera)$/.test(words)));
-  const apart = await difference(page, shot, icon);
+  const computer = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : { channel: "chrome" }); // the phone's Chrome is in the background, where it may not draw
+  const table = await computer.newPage(), apart = await difference(table, shot, icon);
   step(`Puzzles is ${apart.toFixed(3)} away from our icon`);
   if (apart > 0.12) throw new Error("That isn't our icon");
   if (!other) throw new Error("No other app to compare with");
-  const control = await difference(page, shot, other);
+  const control = await difference(table, shot, other);
   step(`${other.words[0]} is ${control.toFixed(3)} away from our icon`);
   if (control < 0.15) throw new Error("This can't tell another icon from ours");
 
@@ -114,10 +122,7 @@ try {
   if (!await find(/today|welcome/i)) throw new Error("The app didn't open");
   if (nodes().some((node) => node.words.some((words) => /localhost:4173/.test(words)))) throw new Error("It opened as a web page, with an address bar");
   step("Opened from the icon, as an app");
-  await context.close();
 } catch (e) {
-  try { picture("lost"); console.log("SCREEN " + JSON.stringify(nodes().map((node) => node.words[0]))); } catch {}
-  console.log("LOST " + e.message);
-  process.exitCode = 1;
+  lost(e.message);
 }
-await phone.close();
+process.exit(0); // closing Chrome from here can hang, and the emulator is thrown away anyway
