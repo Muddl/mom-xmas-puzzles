@@ -253,7 +253,8 @@ footer a{display:inline-block;padding:.35rem .2rem;color:inherit;text-underline-
 }
 /* With room beside it, today's three stays in view while the list goes by. */
 @media (min-width:46rem) and (min-height:48rem){
-  main:not(.search)>.today{grid-row:2/span 3;position:sticky;top:1rem;align-self:start}
+  main:not(.search)>.today{grid-row:2/span 3;align-self:stretch}
+  .stay{position:sticky;top:1rem} /* inside the section, so it stops above the footer */
 }
 
 /* ---- The Christmas look. app.js adds "christmas" to <html> on the dates in puzzles.js. ---- */
@@ -276,9 +277,10 @@ html{overflow-x:clip}
 .village{display:block;width:100%;height:auto;overflow:visible}
 .meadow{position:absolute;inset:0;width:100%;-webkit-tap-highlight-color:transparent}
 .sign{position:absolute;top:0;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;padding:.45rem 1.1rem;border-radius:2rem;background:var(--paper);line-height:1.2}
-.meadow i{position:absolute;bottom:17%;width:7.2%;pointer-events:none}
-.meadow .row-1{bottom:9%;width:8%}
-.meadow .row-2{bottom:1%;width:8.8%}
+/* How far up the hill things stand goes by the width, as the hill does, whatever the size of the text above it. */
+.meadow i{position:absolute;bottom:0;margin-bottom:10.6%;width:7.2%;pointer-events:none}
+.meadow .row-1{margin-bottom:5.6%;width:8%}
+.meadow .row-2{margin-bottom:.6%;width:8.8%}
 .meadow .flower{height:auto}
 .meadow .stem{fill:#C5CBAA;stroke:#C5CBAA}
 .lights{animation:twinkle 4.5s ease-in-out infinite alternate}
@@ -332,9 +334,26 @@ html[class*="on-"] body{background:radial-gradient(34rem 30rem at 50% 15rem,var(
 .on-thanksgiving,.dark.on-thanksgiving .arch,.dark.on-thanksgiving .picture{--terracotta:#B5562A;--terracotta-deep:#96401A;--berry:#703012;--ochre:#DFA03F;--sage:#8C7A3F;--glow:#F8D28A}
 .dark.on-thanksgiving{--terracotta:#B5562A;--terracotta-deep:#F2AE80;--berry:#F6C8A7;--button:#A04A22;--button-down:#803815;--glow:#48301A}
 
+/* A holiday colors the rainbow and the cottage. Grass, trees and stems stay green. */
+.village{--sage:#7F8F6A}
+.christmas .village{--sage:#5E8262}
+html[class*="on-"] .days{--sage:#8FA07C}
+/* At night the hills are dimmer, with a moon over them. */
+.dark .village{--far:#93A080;--night:#FBE3AE}
+.dark.christmas .village{--far:#7C9C86}
+
 /* ---- From the Petal Shop. look.js adds "with-" and what's in use to <html>. The rest of it is in shop-things.js, shop.css and card-backs.css. ---- */
-.meadow .ornament{bottom:25%;width:11%}
-.ornament svg{display:block;width:100%;height:auto}
+.meadow .ornament{margin-bottom:19%;width:11%}
+.ornament svg{position:relative;display:block;width:100%;height:auto;overflow:visible}
+.ornament::before{content:"";position:absolute;left:12%;right:12%;bottom:-3%;height:9%;border-radius:50%;background:#43291D29}
+/* The few that move, on the hill and in the shop's window. They're drawn in a box 48 by 56. */
+.ornament .spins,.view .spins{transform-origin:24px 21px;animation:spin 9s linear infinite}
+.ornament .hovers,.view .hovers{animation:hover 3.4s ease-in-out infinite alternate}
+.ornament .hovers:nth-of-type(2n),.view .hovers:nth-of-type(2n){animation-duration:4.3s;animation-direction:alternate-reverse}
+.ornament .floats,.view .floats{animation:hover 3.8s ease-in-out infinite alternate}
+.ornament .glows,.view .glows{animation:twinkle 4.5s ease-in-out infinite alternate}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes hover{to{transform:translate(1px,-3px)}}
 .note-done .earned{display:block;margin-top:.15rem;font-weight:700;color:var(--sage-deep)}
 .note-done.earning{padding-top:.9rem}
 .note-done.earning svg{width:38px;height:38px;margin-bottom:.25rem}

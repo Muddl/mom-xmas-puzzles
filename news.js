@@ -2,7 +2,8 @@
 //   picture  a drawing named in pictures.js        url  (optional) one of our own games, for a Play button
 window.NEWS = [
   { day: "2026-12-25", changes: [
-    { picture: "petal", title: "The Petal Shop", words: "Finish puzzles to earn petals. Spend them on a gnome for your garden, new colors for the rainbow, card backs and more, with something new each season." }
+    { picture: "petal", title: "The Petal Shop", words: "Finish puzzles to earn petals. Spend them on a gnome for your garden, new colors for the rainbow, card backs and more, with something new each season." },
+    { picture: "moon", title: "A livelier garden", words: "Pinwheels turn, bees hover and lamps glow. In dark colors, a moon comes up over the hill." }
   ] },
   { day: "2026-12-24", changes: [
     { picture: "die", title: "Surprise me", words: "Can’t decide? A button beside “All the puzzles” opens one you haven’t tried yet today." },

@@ -21,6 +21,7 @@
 .hunt{grid-template-columns:repeat(10,minmax(0,1fr));gap:.2rem;padding:.4rem .5rem;border-radius:1rem;background:var(--paper)}
 .hunt li{padding:.1rem 0;background:none}
 .hunt svg{width:100%;height:auto;max-width:2.4rem;opacity:.22;filter:grayscale(1)}
+.dark .hunt li:not(.got) svg{opacity:.4;filter:grayscale(1) brightness(2)}
 .hunt .got{opacity:1;background:none}
 .hunt .got svg{opacity:1;filter:none}
 .seek .say{display:grid;place-items:center;min-height:1.6rem;margin:.4rem auto .1rem;text-align:center;text-wrap:balance;font-weight:700;line-height:1.25}

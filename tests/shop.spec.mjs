@@ -417,3 +417,110 @@ test("Everything in the garden can be seen, seven at a time", async ({ page }) =
     expect((await saved(page, "shop")).use).toEqual([...use.slice(1), next]);
   });
 });
+
+test("Everything in the garden and the shop looks right together @tablet", async ({ page }) => {
+  const own = (...ids) => ({ shop: { own: Object.fromEntries(ids.map((id) => [id, 1])), use: ids } });
+  const flowers = Object.fromEntries(Array.from({ length: 24 }, (_, i) => [DAY - i, 3]));
+  const boxes = (page, what) => page.locator(what).evaluateAll((all) => all.map((e) => { const b = e.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom }; }));
+  await start(page, { garden: flowers, petals: { [DAY]: 8 }, ...own("beehive", "hedgehog", "pinwheel", "gnome", "birdbath", "cat", "well") });
+  await step(page, "Seven things stand clear of the cottage, and the flowers hide no more than their feet", async () => {
+    await expect(page.locator("#garden .ornament")).toHaveCount(7);
+    const [hill] = await boxes(page, ".village"), wide = hill.right - hill.left;
+    const things = await boxes(page, "#garden .ornament svg"), heads = await boxes(page, "#garden .row-0 svg");
+    for (const t of things) {
+      expect(t.right < hill.left + wide * .49 || t.left > hill.left + wide * .66, "beside the cottage").toBe(true);
+      for (const f of heads) expect(f.top).toBeGreaterThan(t.top + (t.bottom - t.top) * .7);
+    }
+    for (const f of await boxes(page, "#garden i:not(.ornament) svg")) expect(f.right).toBeLessThanOrEqual(hill.right);
+  });
+  await step(page, "They stay there with very large text", async () => {
+    const feet = async () => { // as a part of the width, which grows with the text on a wide screen
+      const [hill] = await boxes(page, ".village"), [thing] = await boxes(page, "#garden .ornament svg");
+      return (hill.bottom - thing.bottom) / (hill.right - hill.left);
+    };
+    const before = await feet();
+    await page.evaluate(() => { document.documentElement.style.fontSize = "30px"; });
+    expect(Math.abs(await feet() - before)).toBeLessThan(.01);
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  });
+  await step(page, "The pinwheel turns, and stops with animations off", async () => {
+    const moving = () => page.locator(".ornament .spins").evaluate((g) => getComputedStyle(g).animationName);
+    expect(await moving()).toBe("spin");
+    await put(page, { animations: false });
+    await page.reload();
+    expect(await moving()).toBe("none");
+    await put(page, { animations: true });
+  });
+  await step(page, "The grass is green on every holiday, in light and dark", async () => {
+    for (const day of ["2027-02-14", "2027-07-04", "2027-10-31", "2027-12-31"]) for (const colors of ["light", "dark"]) {
+      await page.clock.setFixedTime(new Date(day + "T12:00:00-05:00"));
+      await put(page, { colors });
+      await page.reload();
+      await expect(page.locator("#today .one")).toHaveCount(3);
+      const [r, g, b] = await page.locator(".village > path[fill='var(--sage)']").last().evaluate((p) => getComputedStyle(p).fill.match(/\d+/g).map(Number));
+      expect(g > r && g > b, `${day} ${colors}: ${r} ${g} ${b}`).toBe(true);
+    }
+  });
+  await step(page, "The moon is only out in dark colors", async () => {
+    const moon = () => page.locator(".village > g").first().evaluate((g) => getComputedStyle(g).fill);
+    expect(await moon()).not.toBe("none");
+    await put(page, { colors: "light" });
+    await page.reload();
+    expect(await moon()).toBe("none");
+  });
+  await step(page, "No name in the shop breaks in the middle of a word", async () => {
+    await page.clock.setFixedTime(new Date(NOON));
+    await page.goto("shop.html");
+    for (const kind of ["Garden", "Rainbow", "Cards", "Confetti"]) {
+      await page.getByRole("radio", { name: kind }).check();
+      expect(await page.locator(".item b").evaluateAll((names) => names.filter((n) => {
+        const range = document.createRange(), text = n.firstChild;
+        let at = 0;
+        return text.data.split(" ").some((word) => { range.setStart(text, at); range.setEnd(text, at + word.length); at += word.length + 1; return range.getClientRects().length > 1; });
+      }).map((n) => n.textContent))).toEqual([]);
+    }
+  });
+  await step(page, "Beside an older list of things, they still stand apart in the shop", async () => {
+    await older(page, "shop-things.js", (code) => code.replace(", spot: SPOTS.indexOf(near)", ""));
+    await page.goto("shop.html");
+    const lefts = (await boxes(page, "#scene [data-thing] svg")).map((b) => Math.round(b.left));
+    expect(new Set(lefts).size).toBe(7);
+    await page.unroute("**/shop-things.js");
+  });
+  await step(page, "A patterned back is left plain in Picture Pairs, and the usual one keeps its picture", async () => {
+    await put(page, own("strawberries"));
+    await page.goto("pairs.html");
+    await expect(page.locator(".reverse svg").first()).toBeHidden();
+    await put(page, own());
+    await page.reload();
+    await expect(page.locator(".reverse svg").first()).toBeVisible();
+  });
+});
+
+test("On a wide screen, today's three stops above the list at the bottom", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await start(page);
+  await step(page, "It stays in view on the way down", async () => {
+    await page.evaluate(() => scrollTo(0, 400));
+    await expect(page.locator("#today .one").first()).toBeInViewport();
+  });
+  await step(page, "At the bottom, nothing covers Options", async () => {
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    const card = await page.locator(".today-card").boundingBox(), foot = await page.locator("footer").boundingBox();
+    expect(card.y + card.height).toBeLessThanOrEqual(foot.y);
+    await button(page, "Options").click();
+    await expect(sheet(page)).toBeVisible();
+  });
+});
+
+test("A card turns over, and is plain to see afterward", async ({ page }) => {
+  await start(page, { shop: { own: { tulips: 8 }, use: ["tulips"] } });
+  await page.goto("cards.html?game=solitaire");
+  await page.locator(".card.down:not(:disabled)").last().click();
+  const turned = page.locator(".card.turned");
+  await step(page, "Its own back narrows away", async () => {
+    await expect(turned).toHaveCount(1);
+    expect(await turned.evaluate((c) => getComputedStyle(c, "::after").backgroundImage)).toContain("svg");
+  });
+  await step(page, "Then only its face is left", () => expect.poll(() => turned.evaluate((c) => getComputedStyle(c, "::after").transform)).toBe("matrix(0, 0, 0, 1, 0, 0)"));
+});
