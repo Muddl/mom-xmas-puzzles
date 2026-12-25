@@ -44,6 +44,7 @@ jobs:
           echo "PHONE=$PHONE" >> "$GITHUB_ENV"
           xcrun simctl boot "$PHONE"
           xcrun simctl bootstatus "$PHONE" >/dev/null
+          xcrun simctl spawn "$PHONE" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true # the keyboard's tip for a new phone
       - name: Add it to the Home Screen
         run: |
           cd tests/devices/iphone && xcodegen --quiet

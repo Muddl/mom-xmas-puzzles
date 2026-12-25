@@ -39,8 +39,24 @@ class Phone: XCTestCase {
       return (!enabled || look.isEnabled) && one.isHittable
     }
   }
+  // A new phone explains Safari's buttons and the keyboard, on top of them, and in its own time.
+  func putTipsAway(_ app: XCUIApplication) {
+    for tip in ["xmark.circle.fill", "Continue"] {
+      if let it = find(app, [tip], wait: 0) {
+        print("STEP put a tip away")
+        it.tap()
+        sleep(1)
+      }
+    }
+  }
   func tap(_ app: XCUIApplication, _ names: String..., wait: Double = 20) {
-    guard let it = find(app, names, wait: wait) else { return lost(app, "Couldn't find \(names)") }
+    let until = Date().addingTimeInterval(wait)
+    var found = find(app, names, wait: 2)
+    while found == nil && Date() < until {
+      putTipsAway(app)
+      found = find(app, names, wait: 2)
+    }
+    guard let it = found else { return lost(app, "Couldn't find \(names)") }
     print("STEP tapped \(names[0])")
     it.tap()
   }

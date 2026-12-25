@@ -10,7 +10,8 @@ final class InstallTests: Phone {
     XCTAssert(safari.wait(for: .runningForeground, timeout: 60), "Safari didn't open")
     if find(safari, ["Not now"], wait: 90) == nil { XCUIDevice.shared.system.open(URL(string: site)!) } // a new phone's first page can take very long
     if find(safari, ["Not now"], wait: 90) == nil { return lost(safari, "The page didn't load") }
-    if let tip = find(safari, ["Close"], wait: 6) { tip.tap() } // a new phone explains Safari's buttons, on top of them
+    sleep(6)
+    putTipsAway(safari)
     if find(safari, ["Share", "ShareButton"], wait: 3) == nil { tap(safari, "MoreMenuButton", "More", "Page Menu") }
     tap(safari, "Share", "ShareButton")
     if !add(from: safari, name: "Puzzles", picture: "safari") { return lost(safari, "No Add button") }
@@ -67,10 +68,15 @@ final class InstallTests: Phone {
     }
     sleep(6) // it needs a moment to fetch the icon
     picture(called + "-add")
-    guard let button = find(app, ["Add"], wait: 2, enabled: true) else { return false }
-    button.tap()
-    print("STEP tapped Add")
-    XCTAssert(app.buttons["Add"].firstMatch.waitForNonExistence(timeout: 20), "Add didn't add it")
+    guard find(app, ["Add"], wait: 2, enabled: true) != nil else { return false }
+    for _ in 1...3 { // a tap can go to a tip that is just coming up
+      putTipsAway(app)
+      guard let button = find(app, ["Add"], wait: 2, enabled: true) else { break }
+      button.tap()
+      print("STEP tapped Add")
+      if app.buttons["Add"].firstMatch.waitForNonExistence(timeout: 20) { break }
+    }
+    XCTAssert(!app.buttons["Add"].firstMatch.exists, "Add didn't add it")
     sleep(3)
     XCUIDevice.shared.press(.home)
     let icon = home.icons[name].firstMatch
