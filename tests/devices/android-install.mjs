@@ -22,6 +22,7 @@ function nodes() { // everything on the screen with words on it. It can't always
     return { words: [/ text="([^"]*)"/, /content-desc="([^"]*)"/].map((part) => part.exec(node)?.[1]).filter(Boolean), left, top, right, bottom };
   }).filter((node) => node.words.length && node.right > node.left && node.bottom > node.top);
 }
+let tips = 0;
 async function find(pattern, seconds = 60) {
   const until = Date.now() + seconds * 1000;
   do {
@@ -30,6 +31,12 @@ async function find(pattern, seconds = 60) {
     // Chrome asks about notifications the first time, and Android asks whether to wait, because GitHub's computers are slow.
     const inTheWay = there.find((node) => node.words.some((words) => /^(No thanks|Wait)$/.test(words)));
     if (inTheWay) press(inTheWay);
+    // A new tablet explains its taskbar on top of the first app opened. A tap beside the tip puts it away, or else doing what it says.
+    if (there.some((node) => node.words.some((words) => /show the Taskbar/.test(words)))) {
+      const [wide, tall] = adb("shell", "wm size").match(/\d+/g).map(Number).sort((a, b) => b - a); // a tablet starts on its side
+      if (tips++ % 2) adb("shell", "input", "swipe", String(wide / 2), String(tall - 5), String(wide / 2), String(tall - 250), "1500");
+      else adb("shell", "input", "tap", String(wide * 0.1 | 0), String(tall * 0.12 | 0));
+    }
     await wait(2);
   } while (Date.now() < until);
 }
