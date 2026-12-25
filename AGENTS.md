@@ -31,7 +31,7 @@ a server.
 | `styles.css` | Every color, by name and for each look, and the pieces pages share: buttons, sheets, switches, letter keys, the finished note |
 | `pieces.html`, `pieces.css`, `pieces.js` | A page that shows the shared colors, pieces and movements, in light and dark. Nothing links to it. Look there before making a new one, and add new shared ones to it |
 | `news.js` | The "What’s new" list in the footer. Add a line for anything people can see or play, and nothing else |
-| `look.js` | Shared by every page: the saved name, animations on or off, and the Christmas look |
+| `look.js` | Shared by every page: the saved name, animations on or off, and the Christmas look. It also rests movements that never end, out of sight or after twenty seconds without a touch, to save the battery |
 | `dark.js` | Light or dark colors. It's the last thing in the head and has no `defer`, so nothing shows before the colors are right. It also says so when a script doesn't arrive |
 | `daily.js` | Shared by our own games: the day's shared puzzle, the finished note with another game to go on to, sharing a result, planting the garden, bringing a hint into sight (`reveal`), the small movements, `ripple`, which spreads over the board from the last move, and `sparkle`, the ring of petals for something that is surely right. Never use that where it would give an answer away, as in the crossword |
 | `guides.js` | The "How to play" button and sheet in every game of ours, with the words and a small drawing for each. A new game needs its own there. When a game changes how it's played, change its guide too |

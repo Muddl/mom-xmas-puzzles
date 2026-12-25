@@ -154,6 +154,23 @@ Then("one switch stops it all", async ({ page }) => {
   expect(await animations(page)).toEqual(["none", "none", "none", "none", "none"]);
 });
 
+// The home page rests when nobody is touching it
+const busy = (page) => page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").map((a) => a.animationName));
+Then("nothing out of sight is moving", async ({ page }) => {
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect.poll(() => busy(page)).toContain("beam");
+  await expect.poll(() => busy(page)).not.toContain("puff");
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect.poll(() => busy(page)).toContain("puff");
+  await expect.poll(() => busy(page)).not.toContain("beam");
+});
+When("twenty seconds go by without a touch", ({ page }) => page.clock.runFor(21000));
+Then("everything finishes what it was doing and rests", ({ page }) => expect.poll(async () => (await busy(page)).filter((name) => name !== "fall"), { timeout: 30000 }).toEqual([]));
+Then("it all starts again when they touch the page", async ({ page }) => {
+  await page.locator(".village").dispatchEvent("pointerdown");
+  await expect.poll(() => busy(page)).toEqual(expect.arrayContaining(["puff", "breeze"]));
+});
+
 // The neighbors in Cozy Mystery have faces
 Then("every neighbor, place and thing has its picture, in any mystery", async ({ page }) => {
   for (let n = 0; n < 12; n++) {

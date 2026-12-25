@@ -43,6 +43,13 @@ Feature: Small movements
     And nothing leans off the side of the page
     And one switch stops it all
 
+  Scenario: The home page rests when nobody is touching it, to save the battery
+    Given they have a full garden, in the dark look
+    Then nothing out of sight is moving
+    When twenty seconds go by without a touch
+    Then everything finishes what it was doing and rests
+    And it all starts again when they touch the page
+
   @tablet
   Scenario: The neighbors in Cozy Mystery have faces
     Given it is 12 PM on February 3, 2027
