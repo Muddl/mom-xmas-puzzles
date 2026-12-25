@@ -129,7 +129,8 @@
         }
         grid.appendChild(spot);
       }
-      sum.textContent = count ? (count === 1 ? "1 day" : count + " days") + " with a puzzle finished. " + month + " grows " + FLOWERS[m][0] + "." : "Nothing grew this month.";
+      var grows = month + " grows " + FLOWERS[m][0] + ".";
+      sum.textContent = count ? (count === 1 ? "1 day" : count + " days") + " with a puzzle finished. " + grows : grows;
     }
     show();
     box.appendChild(top);

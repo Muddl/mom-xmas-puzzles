@@ -23,7 +23,7 @@
 
 /* On a phone the grid can go below the screen, so the clues stay in sight while it slides by. */
 @media (min-height:34rem) and (max-width:43.99rem) and (orientation:portrait){
-  .mystery:not(.solved) .case{position:sticky;top:env(safe-area-inset-top);z-index:1;box-shadow:0 .5rem 1rem -.6rem var(--shade)}
+  .mystery:not(.solved):not(.long) .case{position:sticky;top:env(safe-area-inset-top);z-index:1;box-shadow:0 .5rem 1rem -.6rem var(--shade)}
   /* What a tap or a hint has to say stays in sight too, along the bottom. */
   .mystery:not(.solved) .say{position:sticky;bottom:env(safe-area-inset-bottom);z-index:1;box-sizing:border-box;max-width:27rem;padding:.3rem .8rem;border-radius:1rem;background:var(--paper);box-shadow:0 0 1rem -.3rem var(--shade)}
 }

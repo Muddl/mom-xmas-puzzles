@@ -30,11 +30,11 @@
   .map{max-width:none}
 }
 @media (min-width:40rem) and (orientation:landscape){
-  .places{max-width:none;display:grid;grid-template-columns:auto minmax(13rem,17rem);grid-template-rows:auto auto auto auto auto auto 1fr;column-gap:1.6rem;justify-content:center;padding-bottom:.6rem}
+  .places{max-width:none;display:grid;grid-template-columns:auto minmax(min(13rem,40vw),17rem);grid-template-rows:auto auto auto auto auto auto 1fr;column-gap:1.6rem;justify-content:center;padding-bottom:.6rem}
   .places>*,.places #round>*{grid-column:2}
   .places #round:not([hidden]){display:contents}
   .places .back{justify-self:start}
-  .places #round #board{grid-column:1;grid-row:1/-1;align-self:start;max-width:none;width:min(100vw - 21rem,(100vh - 1.6rem)*1.565);width:min(100vw - 21rem,(100svh - 1.6rem)*1.565)}
+  .places #round #board{grid-column:1;grid-row:1/-1;align-self:start;max-width:none;width:min(max(100vw - 21rem,46vw),(100vh - 1.6rem)*1.565);width:min(max(100vw - 21rem,46vw),(100svh - 1.6rem)*1.565)}
   .places .place{margin:.3rem 0 0;font-size:1.4rem}
   .places .choices{align-content:flex-start}
   .places .map-buttons{flex-direction:column-reverse;gap:.4rem;width:100%}

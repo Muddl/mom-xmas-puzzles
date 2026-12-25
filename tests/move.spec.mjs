@@ -81,7 +81,7 @@ test("Everything moves to another device @tablet", async ({ page, browser, conte
   });
   await step(other, "Every game carries on where it was", async () => {
     const after = await saved(other), games = await page.evaluate(() => Object.keys(window.saves.GAMES));
-    const others = ["added", "animations", "colors", "favorites", "finished", "garden", "installShown", "name", "news", "three", "welcomed"];
+    const others = ["added", "animations", "colors", "favorites", "finished", "garden", "installShown", "name", "news", "sudoku-level", "three", "welcomed"];
     // A new game has to be listed in saves.js, or its progress would stay behind.
     expect(Object.keys(before).filter((k) => !games.includes(k) && !others.includes(k))).toEqual([]);
     for (const key of games.filter((k) => k in before)) {
