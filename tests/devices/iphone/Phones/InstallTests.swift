@@ -12,6 +12,7 @@ final class InstallTests: Phone {
     if find(safari, ["Not now"], wait: 90) == nil { return lost(safari, "The page didn't load") }
     sleep(6)
     putTipsAway(safari)
+    picture("safari-steps") // our arrow should point at Safari's button
     if find(safari, ["Share", "ShareButton"], wait: 3) == nil { tap(safari, "MoreMenuButton", "More", "Page Menu") }
     tap(safari, "Share", "ShareButton")
     if !add(from: safari, name: "Puzzles", picture: "safari") { return lost(safari, "No Add button") }

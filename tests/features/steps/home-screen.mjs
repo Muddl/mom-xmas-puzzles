@@ -11,7 +11,7 @@ const offer = (page, answer) => page.evaluate((outcome) => { // what Chrome does
 
 Then("the steps slide up on a first visit", async ({ page }) => {
   await expect(guide(page)).toBeVisible();
-  await expect(sheet(page).getByRole("listitem").last()).toHaveText("Tap Add");
+  await expect(sheet(page).getByRole("listitem").last()).toContainText("Tap Add");
 });
 
 Then("once they're put away, they don't come back by themselves", async ({ page }) => {

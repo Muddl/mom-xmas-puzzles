@@ -156,6 +156,8 @@ a server.
 - **A double tap's second touch lands on what came under the finger.** `daily.js` ignores it on the finished note and the buttons for a new puzzle.
 - **Phones can clear saved data to make room.** `look.js` asks them not to, on installed copies only, because some browsers would
   show the person a question.
+- **The iPhone's share list covers the bottom half of the screen.** So the install steps are in a tall sheet, with the first ones near the top, where they stay in sight.
+  The arrow that points at the browser's own button (`installSteps` in `app.js`) is only for browsers that keep it in one place. Leave it out when that isn't sure.
 - **An iPhone Home Screen app doesn't share storage with Safari.** That's why the install steps come first and the
   welcome waits for the installed app. It's also why a moved copy that opens in Safari has to be copied and pasted into the app.
 
