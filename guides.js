@@ -102,7 +102,7 @@
     "word-search": { steps: [
       "Find each word on the list. It can run any way, even corner to corner or backwards.",
       "Slide your finger from its first letter to its last. Or tap the first letter, then the last.",
-      "<b>Give me a hint</b> circles where a word starts. Tap it again to see where it ends."
+      "<b>Hint</b> circles where a word starts. Tap it again to see where it ends."
     ], draw: function () {
       return '<path d="M65 44H185" stroke="#D99A4A" stroke-width="26" stroke-linecap="round" opacity=".6"/>' +
         ["KOLEAB", "SHAPPY", "RIDUNE"].map(function (letters, r) { return letters.split("").map(function (l, c) { return text(35 + c * 30, 24 + r * 28, 22, l, "var(--ink)"); }).join(""); }).join("");
@@ -151,7 +151,7 @@
       "Plant eight, so that every row, every column and every colored bed has just one.",
       "No two can touch, even at the corners. You can slide one to another square.",
       "Tap a square once for a dot, to remember that nothing can go there. Slide to dot a few. Tap a dot to plant there.",
-      "<b>Give me a hint</b> shows the next square you can be sure of, and why."
+      "<b>Hint</b> shows the next square you can be sure of, and why."
     ], draw: function () {
       var beds = ["#E9C9A8", "#CFD9B4", "#E9C9A8", "#CFD9B4", "#CFD9B4", "#C3D6DE", "#E9C9A8", "#C3D6DE", "#C3D6DE"], out = "";
       beds.forEach(function (fill, i) {
@@ -181,7 +181,7 @@
       "Tap a square and its clue shows under the grid. Then type the word.",
       "Tap the same square again to switch between across and down.",
       "The arrows beside the clue take you to the next word, or the one before.",
-      "<b>Give me a hint</b> fills in a letter, or shows you one that isn’t right."
+      "<b>Hint</b> fills in a letter, or shows you one that isn’t right."
     ], draw: function () { return row(66, 30, 26, "CAK ", [PAPER, PAPER, PAPER, GOLD]) + box(95, 1, 26, "T") + box(95, 59, 26, "P"); } },
     "trivia": { steps: [
       "Tap the answer you think is right. There’s no clock, so take your time.",
@@ -258,7 +258,7 @@
     "seek": { steps: [
       "Look for each thing on the list in the picture. When you spot one, tap it.",
       "They can be tilted, and tucked in among other things, so take your time.",
-      "<b>Give me a hint</b> draws a circle around where to look. Tap it again for a smaller circle."
+      "<b>Hint</b> draws a circle around where to look. Tap it again for a smaller circle."
     ], draw: function () {
       return '<rect x="20" y="8" width="136" height="72" rx="8" fill="#C3D6DE"/><path d="M20 58q34-26 70-8t66-10v32a8 8 0 0 1-8 8H28a8 8 0 0 1-8-8z" fill="#8FA078"/><path d="M52 62V44M52 46l-13 10h26zM52 34l-11 13h22z" fill="#55643F" stroke="#55643F" stroke-width="3" stroke-linejoin="round"/>' +
         '<g transform="rotate(20 116 54)">' + at(106, 44, 20, STAR) + "</g>" + ring(116, 54, 18) + box(176, 23, 42, "", PAPER) + at(182, 29, 30, STAR);

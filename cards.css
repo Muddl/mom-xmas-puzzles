@@ -24,8 +24,8 @@
 .card.nudge{outline:4px solid var(--ochre);outline-offset:-1px}
 .card.shake{animation:shake .3s}
 @keyframes shake{25%{margin-left:-5px}75%{margin-left:5px}}
-.say{min-height:3.4rem;margin-top:.7rem;text-align:center;text-wrap:balance;line-height:1.3}
-.say.won{font-family:Caprasimo,Georgia,serif;font-size:1.5rem;line-height:1.2;color:var(--terracotta-deep)}
+.say{min-height:3.4rem;margin-top:.7rem;text-align:center;text-wrap:balance;line-height:1.3;font-weight:700}
+.say.won{font-weight:400;font-family:Caprasimo,Georgia,serif;font-size:1.5rem;line-height:1.2;color:var(--terracotta-deep)}
 .choices .quiet:disabled{opacity:.45;cursor:default}
 .again{padding:0}
 .again svg{fill:none;stroke:var(--sage-deep);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -33,12 +33,12 @@
 
 /* Tablets and computers on their side: everything else sits beside the cards, so nothing needs scrolling */
 @media (min-width:44rem) and (max-height:60rem) and (orientation:landscape){
-  .cards{max-width:66rem;display:grid;grid-template-columns:15rem minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:2rem;align-items:start;justify-items:center}
-  .cards>*{grid-column:1}
+  .cards{max-width:66rem;display:grid;grid-template-columns:minmax(0,1fr) 15rem;grid-template-rows:auto auto auto auto 1fr;column-gap:2rem;align-items:start;justify-items:center}
+  .cards>*{grid-column:2}
   .cards .back{justify-self:start}
   .cards .levels{width:100%}
   .cards .levels a{padding:.3rem .4rem}
-  .cards .table{grid-column:2;grid-row:1/6;width:100%}
+  .cards .table{grid-column:1;grid-row:1/6;width:100%}
 }
 
 .dark .space{background:#ffffff14;border-color:#ffffff30}
