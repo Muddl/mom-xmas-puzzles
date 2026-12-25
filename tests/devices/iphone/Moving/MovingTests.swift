@@ -97,7 +97,7 @@ final class MovingTests: XCTestCase {
     see(safari, "Copied.")
 
     XCUIDevice.shared.press(.home)
-    tap(home, "Puzzles")
+    openFromHome()
     XCTAssert(puzzles.wait(for: .runningForeground, timeout: 30), "The Home Screen app didn't open")
     paste()
     see(puzzles, "2 favorites")
@@ -106,13 +106,22 @@ final class MovingTests: XCTestCase {
 
     puzzles.terminate() // and it's still there the next time
     XCUIDevice.shared.press(.home)
-    tap(home, "Puzzles")
+    openFromHome()
     tap(puzzles, "Options")
     tap(puzzles, "Move to another device")
     see(puzzles, "2 favorites")
     tap(puzzles, "Show a code to scan")
     see(puzzles, "Scan this")
     sleep(3) // the workflow takes a picture of the code here
+  }
+  func openFromHome() { // it lands on the second page of a new phone
+    XCUIDevice.shared.press(.home)
+    sleep(2)
+    let icon = home.icons["Puzzles"].firstMatch
+    for _ in 0..<4 where !(icon.waitForExistence(timeout: 4) && icon.isHittable) { home.swipeLeft() }
+    if !icon.isHittable { return lost(home, "Puzzles isn't on the Home Screen") }
+    print("STEP tapped the icon")
+    icon.tap()
   }
   func paste() {
     tap(puzzles, "Continue") // the welcome
@@ -142,8 +151,7 @@ final class MovingTests: XCTestCase {
       }
       return text
     }
-    var links = [150, 200, 250, 300, 400, 600].map { ("unbroken-\($0)", real + "/letter.html#" + filler($0)) }
-    links += [50, 100, 150, 200, 250, 300].map { ("every-\($0)", real + "/letter.html#" + filler(700, every: $0)) }
+    var links = [("unbroken-300", real + "/letter.html#" + filler(300)), ("unbroken-400", real + "/letter.html#" + filler(400)), ("every-100", real + "/letter.html#" + filler(1700, every: 100))]
     links += [("copy", setting("REAL_LINK")), ("note", "I made a puzzle. Find the words, and there’s a note inside.\n" + setting("NOTE_LINK"))]
     for (name, link) in links {
       UIPasteboard.general.string = link
@@ -153,22 +161,10 @@ final class MovingTests: XCTestCase {
       tap(messages, "Paste")
       sleep(2)
       print("STEP \(name): pasted \(link.count) letters, \(left()) left as words")
-      if name == "note" || name == "unbroken-600" { picture(name) }
+      if name == "every-100" || name == "copy" { XCTAssertLessThan(left(), 10, "Messages cut the link") }
+      if name == "copy" { picture(name) }
       tap(messages, "sendButton")
       sleep(3)
-    }
-    // Text that another app hands to Messages, which is nearer to what the share list does
-    for (name, link) in links where ["unbroken-300", "unbroken-600", "every-100", "copy", "note"].contains(name) {
-      let body = link.addingPercentEncoding(withAllowedCharacters: .alphanumerics)!
-      XCUIDevice.shared.system.open(URL(string: "sms:8885551212&body=" + body)!)
-      XCTAssert(messages.wait(for: .runningForeground, timeout: 30), "Messages didn't open")
-      sleep(4)
-      print("STEP \(name): handed over \(link.count) letters, \(left()) left as words")
-      picture("handed-" + name)
-      if let send = find(messages, ["sendButton"], wait: 5) { send.tap() }
-      sleep(4)
-      picture("handed-sent-" + name)
-      transcript("handed-" + name)
     }
   }
   func left() -> Int { // how much is still words in the box, not part of a link's card

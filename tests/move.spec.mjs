@@ -58,6 +58,8 @@ test("Everything moves to another device @tablet", async ({ page, browser, conte
   });
   await button(page, "Send a copy").click();
   const link = await page.evaluate(() => window.shared.url);
+  // An iPhone's Messages cuts a link with more than about 300 letters in a row. See tests/devices.
+  await step(page, "Messages can keep it whole", () => expect(Math.max(...link.split(/[-_]/).map((part) => part.length))).toBeLessThan(150));
   await step(page, `The link is short enough to text (${link.length} characters)`, () => expect(link.length).toBeLessThan(4000));
 
   const other = await device(browser, options, { android: true, fresh: false });
@@ -324,8 +326,8 @@ async function paste2(page, text) { // by hand, into the box
   await page.locator("#pasted").fill(text);
 }
 const FIRST = [
-  "1p0046gqYR9nsiZGF5IjoyMDg3OCwibmFtZSI6IkFteSIsImZhdm9yaXRlcyI6WyJTdWRva3UiLCJXb3JkIFF1aWx0Il0sImdhcmRlbiI6WzIwODAwLCIxMDAyIl0sImFkZGVkIjpbXSwiZ2FtZXMiOnt9fQ",
-  "1z003v5Ha1iR3MMQqEMBBG4assfz3FmGbDdB5BLLYIFgMTRTQGskYQ8e6L2z4-3gXTE-LYvz1h0xQhaNMJwqhHLvMev5CAvlpeKgifXOzV1XndMRAmLRY3SHDsmQkNs3u6mkWDhD9Jz-K67x8"];
+  "1p0047gqYR9nsiZGF5IjoyMDg3OCwibmFtZSI6IkFteSIsImZhdm9yaXRlcyI6WyJTdWRva3UiLCJXb3JkIFF1aWx0Il0sImdhcmRlbiI6-WzIwODAwLCIxMDAyIl0sImFkZGVkIjpbXSwiZ2FtZXMiOnt9fQ",
+  "1z003w5Ha1iR3MMQqEMBBG4assfz3FmGbDdB5BLLYIFgMTRTQGskYQ8e6L2z4-3gXTE-LYvz1h0xQhaNMJwqhHLvMev5CAvlpeKgifXOzV-1XndMRAmLRY3SHDsmQkNs3u6mkWDhD9Jz-K67x8"];
 
 test("An older device can send and take in a copy", async ({ page }) => {
   await page.clock.setFixedTime(new Date(NOON));

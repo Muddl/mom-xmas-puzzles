@@ -363,6 +363,8 @@ window.saves = (function () {
     var all = checksum(bytes).concat([].slice.call(bytes)), raw = "";
     all.forEach(function (b) { raw += String.fromCharCode(b); });
     var text = btoa(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    // An iPhone's Messages cuts a link that goes on for more than about 300 letters without a dash, so there's one after every hundred.
+    text = text.replace(/.{100}/g, "$&-");
     return VERSION + kind + ("000" + text.length.toString(36)).slice(-4) + text;
   }
   function pack(copy) {
@@ -462,6 +464,7 @@ window.saves = (function () {
     var long = parseInt(found[3], 36), body = found[4].replace(/[\s>]+/g, "").slice(0, long);
     if (long > LONGEST || !/^[zp]$/.test(found[2])) throw new Error("none");
     if (body.length < long || !/^[\w-]*$/.test(body)) throw new Error("part");
+    body = body.replace(/(.{100})-/g, "$1");
     try {
       var raw = atob(body.replace(/-/g, "+").replace(/_/g, "/")), bytes = new Uint8Array(raw.length);
       for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
