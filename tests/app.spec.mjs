@@ -1483,8 +1483,8 @@ test("A card slid somewhere it can't go says so", async ({ page }) => {
 });
 
 test("Games that fit on a phone don't slide about", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 664 }); // an iPhone, with Safari's bars showing
-  for (const [date, when] of [["2026-12-25T10:00:00-05:00", "Christmas"], ["2027-02-02T10:00:00-05:00", "an ordinary day"]]) {
+  for (const [date, when, width, height] of [["2026-12-25T10:00:00-05:00", "Christmas", 390, 664], ["2027-02-02T10:00:00-05:00", "an ordinary day", 390, 664], ["2026-12-25T10:00:00-05:00", "a bigger iPhone", 402, 714]]) {
+    await page.setViewportSize({ width, height }); // with Safari's bars showing
     await at(page, date);
     for (const game of ["jigsaw", "word-search", "crossword", "flower-beds", "hidden-pictures", "pairs", "quilt", "saying", "sudoku", "tiles", "untangle", "wreath"]) await step(page, `${game}, ${when}`, async () => {
       await page.goto(game + ".html");
