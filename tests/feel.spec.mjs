@@ -526,6 +526,53 @@ test("Each word found opens a flower on the wreath, and its letters fly to the l
   });
 });
 
+test("An ornament swings when it's hung, and everything found in Hide and Seek waves at the end @tablet", async ({ page }) => {
+  await start(page, "2026-12-24");
+  const turns = () => page.evaluate(() => document.querySelector("#board > button g").getAnimations().map((a) => a.effect.getKeyframes().some((k) => /rotate/.test(k.transform))));
+  await step(page, "On the tree it swings from its top", async () => {
+    await page.goto("decorate.html");
+    await page.locator("#tray button").nth(1).click();
+    expect(await turns()).toEqual([true]);
+  });
+  await step(page, "On a snowman it only lands", async () => {
+    await page.clock.setFixedTime(new Date("2027-01-12T12:00:00-05:00"));
+    await page.goto("decorate.html");
+    await page.locator("#tray button").nth(1).click();
+    expect(await turns()).toEqual([false]);
+  });
+  await step(page, "Hide and Seek waves from the last one found", async () => {
+    await page.goto("seek.html");
+    const hiding = page.locator("#board button"), many = await hiding.count();
+    for (let i = 0; i < many; i++) {
+      if (i === many - 1) await forget(page);
+      await hiding.nth(i).dispatchEvent("click");
+    }
+    await expect(page.locator(".note-done")).toBeVisible();
+    const waits = await page.evaluate(() => window.moved.map((m) => m.delay || 0));
+    expect(waits.filter((w) => Math.round(w) === 480).length).toBeGreaterThan(0);
+  });
+});
+
+test("A string that comes free in Untangle hums @tablet", async ({ page }) => {
+  await start(page, "2027-02-03");
+  await page.goto("untangle.html");
+  const freed = async () => page.evaluate(() => [...document.querySelectorAll("#board line")].map((l) => [l.getAttribute("class") === "knot", l.getAnimations().some((a) => a.effect.getKeyframes().some((k) => k.strokeWidth === "8px"))]));
+  let heard = 0;
+  // Each knob is tried in the four corners until one lets a string go.
+  for (let n = 0; n < 24 && !heard; n++) {
+    const before = await freed(), board = await page.locator("#board").boundingBox(), knob = await page.locator(`[data-knob="${n % 11}"]`).boundingBox();
+    await page.mouse.move(knob.x + knob.width / 2, knob.y + knob.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(board.x + board.width * (n % 2 ? .1 : .9), board.y + board.height * (n % 4 < 2 ? .1 : .9), { steps: 4 });
+    await page.mouse.up();
+    const after = await freed();
+    after.forEach(([knot, hums], i) => expect(hums, `string ${i}`).toBe(before[i][0] && !knot));
+    heard = after.filter(([, hums]) => hums).length;
+    await page.waitForTimeout(450);
+  }
+  expect(heard).toBeGreaterThan(0);
+});
+
 test("Cozy Mystery beside files saved before it had pictures", async ({ page }) => {
   await page.route("**/mystery-art.js", (route) => route.abort());
   await page.goto("mystery.html");

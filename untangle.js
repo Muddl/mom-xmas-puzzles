@@ -150,6 +150,14 @@
     tell();
     if (finished()) end(true);
   }
+  function crossed() { return lines.map(function (line) { return line.getAttribute("class") === "knot"; }); }
+  // A string that has just come free hums for a moment, like one that's been plucked.
+  function hum(was) {
+    if (finished() || document.documentElement.classList.contains("still")) return;
+    crossed().forEach(function (knot, n) {
+      if (!knot && was[n] && lines[n].animate) lines[n].animate([3.5, 8, 2.5, 6, 3, 3.5].map(function (w) { return { strokeWidth: w + "px" }; }), { duration: 420, easing: "ease-out" });
+    });
+  }
   function end(now) {
     var s = game.state;
     chosen = -1;
@@ -269,7 +277,7 @@
     }
     var i = Number(b.getAttribute("data-knob")), spot = game.state.spots[i];
     moving++;
-    drag = { id: e.pointerId, i: i, x: e.clientX, y: e.clientY, by: [spot[0] - at[0], spot[1] - at[1]], moved: false };
+    drag = { id: e.pointerId, i: i, was: crossed(), x: e.clientX, y: e.clientY, by: [spot[0] - at[0], spot[1] - at[1]], moved: false };
     b.setPointerCapture(e.pointerId);
     b.classList.add("held");
   });
@@ -287,7 +295,7 @@
     var d = drag;
     drag = null;
     knobs[d.i].classList.remove("held");
-    if (d.moved) return moved();
+    if (d.moved) { moved(); return hum(d.was); }
     if (e.type === "pointercancel") return;
     chosen = chosen === d.i ? -1 : d.i;
     tell();

@@ -33,7 +33,7 @@
     for (var i = 0; i < things.length; i++) if (things[i].name === name) return things[i].art;
     return typeof name === "string" && window.DECORATE.art(name) || "";
   }
-  function svg(name) { return '<svg viewBox="0 0 48 48" aria-hidden="true">' + art(name) + "</svg>"; }
+  function svg(name) { return '<svg viewBox="0 0 48 48" aria-hidden="true"><g>' + art(name) + "</g></svg>"; } // in one group, so all of it moves together
 
   function place(i) {
     var t = state.on[i], b = buttons[i];
@@ -70,6 +70,13 @@
   }
   function changed() { before = null; save(); }
 
+  // Something put on the tree swings to a stop, as if it hung from its top. Anywhere else, it lands with a small bounce.
+  function settle(i) {
+    var thing = buttons[i].firstChild.firstChild;
+    if (still() || !thing.animate || !scene.hangs) return daily.move(thing, "pop");
+    thing.animate([14, -10, 6, -3, 0].map(function (turn) { return { transform: "rotate(" + turn + "deg)", transformOrigin: "24px 2px", easing: "ease-in-out" }; }), { duration: 900 });
+  }
+
   // From the tray, a tap puts one on, and sliding carries it to where it goes.
   function add(name, x, y) {
     if (state.on.length >= MOST) { say("That’s as many as it can hold!"); return -1; }
@@ -100,7 +107,7 @@
     if (!b || slid) return;
     var i = add(b.getAttribute("data-name"));
     if (i < 0) return;
-    daily.move(buttons[i].firstChild.firstChild, "pop");
+    settle(i);
   });
   scene.colors.forEach(function (c, i) {
     var b = $("colors").appendChild(document.createElement("button"));
@@ -157,7 +164,7 @@
     buttons[i].classList.remove("held");
     if (off(state.on[i])) return takeOff(i);
     changed();
-    daily.move(buttons[i].firstChild.firstChild, "pop");
+    settle(i);
   }
   addEventListener("pointerup", letGo);
   addEventListener("pointercancel", letGo);
