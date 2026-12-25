@@ -38,7 +38,7 @@
   .wanted:not(.hunt){grid-template-columns:repeat(8,minmax(0,1fr))}
 }
 @media (min-width:40rem) and (orientation:landscape){
-  .seek{max-width:none;display:grid;grid-template-columns:auto min(20rem,38vw);grid-template-rows:auto auto auto auto auto 1fr;column-gap:2.2rem;justify-content:center;padding-bottom:.6rem}
+  .seek{max-width:none;display:grid;grid-template-columns:auto min(20rem,38vw);grid-template-rows:auto auto auto auto auto 1fr;column-gap:2.2rem;justify-content:center}
   .seek>*{grid-column:2}
   .seek .back{justify-self:start}
   .seek .scene{grid-column:1;grid-row:1/-1;align-self:start;width:min(100vh - 1.6rem,56vw,46rem);width:min(100svh - 1.6rem,56vw,46rem)}

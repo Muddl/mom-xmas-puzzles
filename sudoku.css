@@ -43,7 +43,7 @@
   .sudoku .numbers button{height:60px;font-size:30px}
 }
 @media (min-width:40rem) and (orientation:landscape){
-  .sudoku{max-width:none;display:grid;grid-template-columns:auto min(21rem,42vw);grid-template-rows:auto auto auto auto auto auto auto 1fr;column-gap:2rem;justify-content:center;padding-bottom:.6rem}
+  .sudoku{max-width:none;display:grid;grid-template-columns:auto min(21rem,42vw);grid-template-rows:auto auto auto auto auto auto auto 1fr;column-gap:2rem;justify-content:center}
   .sudoku>*{grid-column:2}
   .sudoku .back{justify-self:start}
   .sudoku .nine{grid-column:1;grid-row:1/-1;align-self:start;width:min(100vh - 1.6rem,52vw,46rem);width:min(100svh - 1.6rem,52vw,46rem)}
