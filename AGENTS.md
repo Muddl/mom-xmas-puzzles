@@ -93,7 +93,7 @@ a server.
   whoever has one keeps it all year. The days of remembrance have nothing for sale, on purpose. There's always at least one season on, and a test goes through four years to check.
 - Seven things fit in the garden at once (`SPOTS`). An eighth puts away the one that's been out longest, and says so.
 - On the hill, everything stands by the width of the page (`margin-bottom` in `styles.css`), clear of the cottage and behind the flowers. In the shop’s window the middle stays free for
-  the season’s drawing. A drawing moves if part of it has the class `spins`, `hovers`, `floats` or `glows`. Keep it to a few, since the phone redraws them all the time.
+  the season’s drawing. A drawing moves if part of it has the class `spins`, `hovers`, `floats`, `glows`, `breathes` or `blinks`. Keep it to a few, since the phone redraws them all the time.
 - A card back that has a pattern leaves out the picture in the middle of Picture Pairs (`--own` in `card-backs.css`).
 - An id in `shop-things.js` is how a thing is saved, so it can't change. A new price only counts for people who don't have it yet.
 

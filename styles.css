@@ -370,6 +370,10 @@ html[class*="on-"] .days{--sage:#8FA07C}
 .ornament .hovers:nth-of-type(2n),.view .hovers:nth-of-type(2n){animation-duration:4.3s;animation-direction:alternate-reverse}
 .ornament .floats,.view .floats{animation:hover 3.8s ease-in-out infinite alternate}
 .ornament .glows,.view .glows{animation:twinkle 4.5s ease-in-out infinite alternate}
+.ornament .breathes,.view .breathes{transform-origin:24px 54px;animation:breathe 2.4s ease-in-out infinite alternate}
+.ornament .blinks,.view .blinks{transform-origin:24px 21px;animation:blinking 4.8s infinite}
+@keyframes breathe{to{transform:scaleY(1.05)}}
+@keyframes blinking{0%,94%,to{transform:none}97%{transform:scaleY(.1)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes hover{to{transform:translate(1px,-3px)}}
 .note-done .earned{display:block;margin-top:.15rem;font-weight:700;color:var(--sage-deep)}

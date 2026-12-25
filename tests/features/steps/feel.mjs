@@ -154,6 +154,14 @@ Then("one switch stops it all", async ({ page }) => {
   expect(await animations(page)).toEqual(["none", "none", "none", "none", "none"]);
 });
 
+// The things from the shop
+Given("the cat, the snowy owl, the barbecue and the rocket are out in the garden", async ({ page }) => {
+  await page.goto("./");
+  await put(page, { shop: { own: { cat: 15, snowyowl: 12, barbecue: 10, rocket: 10 }, use: ["cat", "snowyowl", "barbecue", "rocket"] } });
+  await page.reload();
+});
+Then("each of them has something that moves", async ({ page }) => expect(await page.locator(".meadow .ornament").evaluateAll((all) => all.map((one) => [...one.querySelectorAll("g[class]")].map((g) => getComputedStyle(g).animationName).join()).sort())).toEqual(["blinking", "breathe", "hover", "twinkle"]));
+
 // The home page rests when nobody is touching it
 const busy = (page) => page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").map((a) => a.animationName));
 Then("nothing out of sight is moving", async ({ page }) => {

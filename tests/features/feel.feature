@@ -43,6 +43,10 @@ Feature: Small movements
     And nothing leans off the side of the page
     And one switch stops it all
 
+  Scenario: The cat on the hill breathes, and the snowy owl blinks
+    Given the cat, the snowy owl, the barbecue and the rocket are out in the garden
+    Then each of them has something that moves
+
   Scenario: The home page rests when nobody is touching it, to save the battery
     Given they have a full garden, in the dark look
     Then nothing out of sight is moving
