@@ -215,6 +215,7 @@ button.finish.got{border-color:transparent}
 .glyph{flex:none;width:2.1rem;height:2.1rem;padding:.25rem;border-radius:.6rem;background:var(--paper)}
 .steps small{display:block;font-size:1rem;line-height:1.3;color:var(--soft)}
 .sheet-body>.quiet{display:block;margin:.6rem auto 0}
+.sheet-body>a.quiet{display:grid;place-items:center;width:fit-content}
 
 footer{margin-top:2.4rem;padding-top:1.2rem;border-top:1.5px solid var(--line);text-align:center;color:var(--soft);font-size:1.05rem}
 footer .love{margin-top:.6rem;font-weight:700}
@@ -464,6 +465,6 @@ main.search{padding-top:calc(env(safe-area-inset-top) + .4rem);padding-bottom:ma
 }
 @media (min-width:40rem) and (max-height:26rem){.word-search header p{display:none}}
 .choices{display:flex;flex-wrap:wrap;justify-content:space-evenly} /* a new puzzle well away from a hint */
-@media (min-height:44rem){.choices{margin-top:.55rem}}
+@media (min-height:46rem){.choices{margin-top:.55rem}}
 
 @media (prefers-reduced-motion:reduce){.waiting body>*{visibility:visible}@view-transition{navigation:none}}

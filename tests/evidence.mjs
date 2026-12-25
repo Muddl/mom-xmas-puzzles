@@ -5,8 +5,8 @@ import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:f
 
 rmSync("evidence", { recursive: true, force: true });
 mkdirSync("evidence");
-// Recorded tests mostly wait for their captions to be read, so four can run at once.
-const run = spawnSync("npx", ["playwright", "test", "--project=phone", "--workers=4", ...process.argv.slice(2)], { stdio: "inherit", env: { ...process.env, EVIDENCE: "1" } });
+// Recorded tests mostly wait for their captions to be read, so six can run at once.
+const run = spawnSync("npx", ["playwright", "test", "--project=phone", "--workers=6", ...process.argv.slice(2)], { stdio: "inherit", env: { ...process.env, EVIDENCE: "1" } });
 
 const report = JSON.parse(readFileSync("test-results/results.json"));
 const specs = [];
@@ -30,6 +30,6 @@ const same = "scale=390:844:force_original_aspect_ratio=decrease,pad=390:844:(ow
 const joined = clips.map((_, i) => `[${i}:v]${same}[v${i}]`).join(";") +
   ";" + clips.map((_, i) => `[v${i}]`).join("") + `concat=n=${clips.length}[out]`;
 const made = spawnSync("ffmpeg", ["-y", "-loglevel", "error", ...clips.flatMap((c) => ["-i", c]),
-  "-filter_complex", joined, "-map", "[out]", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "evidence/run.mp4"],
+  "-filter_complex", joined, "-map", "[out]", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "evidence/run.mp4"],
   { stdio: "inherit" });
 process.exit(run.status || made.status);

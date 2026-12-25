@@ -25,6 +25,11 @@
 @media (max-width:36rem) and (orientation:portrait){
   .table{max-width:max(330px,calc((100vh - 16.4rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))/1.5));max-width:max(330px,calc((100svh - 16.4rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))/1.5))}
 }
+/* A short phone, such as an iPhone in Safari: the whole puzzle and its buttons in sight. "How to play" says the same as the line that goes. */
+@media (max-width:36rem) and (max-height:45rem) and (orientation:portrait){
+  .jigsaw header p:not(.day){display:none}
+  .table{max-width:max(300px,min(330px,calc((100vh - 12.6rem)/1.5)));max-width:max(300px,min(330px,calc((100svh - 12.6rem)/1.5)))}
+}
 /* Tablets: as big as fits. Sideways, jigsaw.js puts the loose pieces beside the picture. */
 @media (min-width:36rem) and (orientation:portrait){
   .jigsaw{max-width:60rem}

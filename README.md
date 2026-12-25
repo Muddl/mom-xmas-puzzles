@@ -28,7 +28,8 @@ opened it from a QR code in her card. I liked it too much to stop there.
 - **Light or dark**, or the same as the phone.
 - **Made for people who aren't technical.** It has big buttons and short sentences, and follows the iPhone's text
   size and the device's Reduce Motion setting.
-- **For the whole family.** Each person's name, favorites and saved games stay on their own device.
+- **For the whole family.** Each person's name, favorites and saved games stay on their own device, and can be moved to
+  another with a link or a code to scan. There's no account, because the link itself holds everything.
 
 | | Its own games |
 | --- | --- |
@@ -82,6 +83,13 @@ whole run, under "Artifacts" on the run's page. An accessibility check opens eve
 WCAG 2.2 AA with [axe](https://github.com/dequelabs/axe-core), then tries a keyboard, a narrow screen, tap sizes and reduced motion. It also runs Lighthouse, and fails below 95 for accessibility or
 best practices, or below 90 for performance. A [security scan](.github/workflows/security.yml) checks the code and the
 test packages with CodeQL and `npm audit`.
+
+Moving to another device leaves the browser, so [another check](.github/workflows/devices.yml) tries it on real phone
+software when that part changes, or when it's started by hand under Actions. Apple's iPhone simulator adds the app to
+the Home Screen, carries a copy there from Safari, and checks that Messages keeps the links whole. An Android emulator
+taps a link in a text and opens it in Chrome, and Apple's barcode reader looks at pretend photos of the code. None of
+them has a real camera, a real phone number or the iMessage service, and the simulator can't tap a link in Messages,
+so try those by hand after a big change. A new iPhone version can move the buttons it taps.
 
 On December 23, 2026, the four live pages checked scored 99 or 100 for performance, and 100 for accessibility and best
 practices. The SEO score is low on purpose: it's made for family, so it asks search

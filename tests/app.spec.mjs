@@ -1483,10 +1483,10 @@ test("A card slid somewhere it can't go says so", async ({ page }) => {
 });
 
 test("Games that fit on a phone don't slide about", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 664 }); // an iPhone, with Safari's bars showing
-  for (const [date, when] of [["2026-12-25T10:00:00-05:00", "Christmas"], ["2027-02-02T10:00:00-05:00", "an ordinary day"]]) {
+  for (const [date, when, width, height] of [["2026-12-25T10:00:00-05:00", "Christmas", 390, 664], ["2027-02-02T10:00:00-05:00", "an ordinary day", 390, 664], ["2026-12-25T10:00:00-05:00", "a bigger iPhone", 402, 714]]) {
+    await page.setViewportSize({ width, height }); // with Safari's bars showing
     await at(page, date);
-    for (const game of ["word-search", "crossword", "flower-beds", "hidden-pictures", "pairs", "quilt", "saying", "sudoku", "tiles", "untangle", "wreath"]) await step(page, `${game}, ${when}`, async () => {
+    for (const game of ["jigsaw", "word-search", "crossword", "flower-beds", "hidden-pictures", "pairs", "quilt", "saying", "sudoku", "tiles", "untangle", "wreath"]) await step(page, `${game}, ${when}`, async () => {
       await page.goto(game + ".html");
       await settled(page);
       expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), "nothing to scroll").toBeLessThanOrEqual(0);
@@ -5897,7 +5897,7 @@ test("Solitaire's hints work on Christmas Day, three cards at a time", async ({ 
     if (!await button(page, "Hint").click({ timeout: 5000 }).then(() => true, () => false)) break;
     const now = await page.locator("#say").textContent();
     same = now === words ? same + 1 : 0;
-    if (!now) break; // it's playing the ending itself
+    if (!now || now.startsWith("You won!")) break; // it's playing the ending itself, or has just finished it
     words = now;
     expect(same, words).toBeLessThan(12); // turning the pile over can take a few of the same
     if (/^Turn over|^Tap the circle/.test(words)) {

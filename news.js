@@ -9,6 +9,7 @@ window.NEWS = [
     { picture: "sleigh", title: "Krillion Christmas", words: "Name a carol, a cookie, a toy and more, and the rarer your answer, the better. It’s in the Christmas menu until January 6." },
     { picture: "calendar", title: "Today’s three", words: "A warm-up, a thinker and a wind-down each day, with every puzzle in sight below, and your garden on the hill." },
     { picture: "envelope", title: "Make a puzzle", words: "Hide your own words in a word search, put a note inside, and send it to someone.", url: "letter.html" },
+    { picture: "door", title: "Move to another device", words: "Take your garden, favorites and games to another phone or tablet. It’s in Options." },
     { picture: "twins", title: "Picture Pairs", words: "Turn over two cards at a time and find the ones that match.", url: "pairs.html" },
     { picture: "gingerbread", title: "Gingerbread House", words: "Cover it in candy and icing, light the windows, and send the picture.", url: "decorate.html?scene=house" },
     { picture: "tree", title: "Trim the Tree", words: "Hang what you like, light it up, and send the picture. In January it’s a snowman, then a cake, with an egg at Easter and a pumpkin at Halloween.", url: "decorate.html" },

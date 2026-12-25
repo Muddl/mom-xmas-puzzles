@@ -1,0 +1,21 @@
+# Made into an Xcode project by XcodeGen, in .github/workflows/devices.yml. There is no iPhone app here, only a test that taps.
+name: Moving
+options:
+  bundleIdPrefix: com.example.puzzles
+  deploymentTarget: { iOS: "18.0" }
+targets:
+  Empty: # Xcode wants an app to hold the test
+    type: application
+    platform: iOS
+    sources: Empty
+    settings: { GENERATE_INFOPLIST_FILE: YES }
+  Moving:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: Moving
+    settings: { GENERATE_INFOPLIST_FILE: YES }
+    dependencies: [{ target: Empty }]
+schemes:
+  Moving:
+    build: { targets: { Empty: all, Moving: [test] } }
+    test: { targets: [Moving] }
