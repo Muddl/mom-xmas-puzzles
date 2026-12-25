@@ -59,6 +59,7 @@ a server.
 | `play.js` | Shared by the games from trivia on: saving, today's and extra puzzles, and the letter keys. Start a new game with it |
 | `sw.js` | Offline use |
 | `tests/` | `app.spec.mjs` is what the app does, `accessibility.spec.mjs` is whether everyone can use it |
+| `tests/devices/` | Adding the app to the Home Screen in Apple's iPhone simulator, from Safari and the ways Chrome and Firefox do it, and from Chrome on an Android phone and tablet. `devices.yml` runs it on GitHub. The real Chrome and Firefox can't be had for Apple's simulator, so a small stand-in passes on what each of them does |
 
 ## How the daily puzzles work
 
