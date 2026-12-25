@@ -587,6 +587,33 @@ test("Sending a puzzle from a computer that can't share, and trying it first", a
   });
 });
 
+test("A long note keeps the link in one piece", async ({ page }) => {
+  await page.addInitScript(() => { Navigator.prototype.share = (what) => { window.shared = what; return Promise.resolve(); }; });
+  const longest = () => page.evaluate(() => Math.max(...window.shared.url.split("#")[1].split("-").map((part) => part.length)));
+  for (const [name, note] of [["short", "Hi"], ["long", "I love you, and I’m so glad you’re here. ".repeat(8).slice(0, 300).trim()], ["plain", "Merry Christmas and see you at noon with pie. ".repeat(7).slice(0, 300).trim()]]) {
+    await page.goto("letter.html");
+    for (const [i, w] of ["tea", "cake", "plate", "spoon"].entries()) await page.getByLabel(`Word ${i + 1}`, { exact: true }).fill(w);
+    await page.locator("#note").fill(note);
+    await page.locator("#send").click();
+    await step(page, `A ${name} note has no stretch that an iPhone's Messages would cut`, async () => expect(await longest()).toBeLessThan(260));
+    const link = await page.evaluate(() => window.shared.url);
+    await follow(page, page.locator(".back"));
+    await page.goto(link);
+    await step(page, "And the puzzle opens, with the whole note inside", async () => {
+      await button(page, "Open it").click();
+      await expect(page.locator("#words li")).toHaveCount(4);
+      await settled(page);
+      await findAll(page);
+      expect(await page.locator(".words-inside").textContent()).toBe(note);
+    });
+  }
+  await step(page, "Long ones sent before this still open", async () => {
+    await page.goto("./");
+    await page.goto(letterTo(["TEA", "CAKE", "PLATE", "SPOON"], "Merry Christmas and see you at noon with pie. ".repeat(6).trim(), "Sam"));
+    await expect(page.locator("#day")).toContainText("It came in a link someone sent.");
+  });
+});
+
 test("A link that got damaged on the way", async ({ page }) => {
   const pack = (what) => "letter.html#" + Buffer.from(JSON.stringify(what)).toString("base64url") + "Z";
   const bad = { "cut short": LETTER.slice(0, -9), "not one of ours": "letter.html#hello", "too few words": letterTo(["ONE"]), "words that aren't words": letterTo(["<b>", "TWO", "THREE", "FOUR"]), "enormous": letterTo(["TEA", "CAKE", "PLATE", "SPOON"], "long ".repeat(2000)), "something else inside": pack({ a: 1 }), "no note": pack([1, "Sam", null, ["TEA", "CAKE", "PLATE", "SPOON"]]) };
