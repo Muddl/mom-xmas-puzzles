@@ -170,6 +170,18 @@
     box.appendChild(words);
   }
 
+  // The second touch of a double tap on the last move, or on "Next question", lands on whatever has come under the finger.
+  // It mustn't press one of these, which leave the game or answer a question.
+  var last = null;
+  document.addEventListener("click", function (e) {
+    var it = e.target.closest && e.target.closest("a,button"), before = last;
+    last = { it: it, at: e.timeStamp, x: e.clientX, y: e.clientY };
+    if (!e.detail || !it || !before || it === before.it || e.timeStamp - before.at > 500 || Math.abs(e.clientX - before.x) > 30 || Math.abs(e.clientY - before.y) > 30) return;
+    if (!it.matches("#next,#new,.note-done a,.note-done button,#answers button")) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+
   // Brings something a hint points to into sight, on a small screen or with large text.
   function reveal(thing) {
     var box = thing.getBoundingClientRect();

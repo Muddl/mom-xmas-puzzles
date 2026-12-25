@@ -432,7 +432,7 @@
   // The next step towards a win, or undefined if we can't see one. Remembers the whole way there, so hints never go in circles.
   var known = {};
   function nextMove(rules) {
-    function key(s) { return JSON.stringify([s.cols, s.cells, s.waste && (rules.pile ? rules.pile(s) : s.waste.concat(s.stock).sort())]); }
+    function key(s) { return JSON.stringify([s.cols, s.down, s.cells, s.waste && (rules.pile ? rules.pile(s) : s.waste.concat(s.stock).sort())]); }
     var s = state, up;
     if (!known[key(s)]) (rules.solve(s, 12000) || []).forEach(function (m) {
       // Each turn of the pile on the way to a card is remembered too, so the hint still knows the way after some of them.

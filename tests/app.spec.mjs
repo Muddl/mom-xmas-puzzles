@@ -5569,6 +5569,115 @@ test("Styles that come late don't upset how a game is laid out", async ({ page }
   });
 });
 
+test("A double tap on the last move doesn't skip the note", async ({ page }) => {
+  await at(page, "2027-02-02T10:00:00-05:00");
+  // Two quick touches on one spot. The second lands on whatever has come under the finger.
+  const twice = (box) => page.evaluate(([x, y]) => {
+    const touch = () => { const it = document.elementFromPoint(x, y); (it.closest("a, button") || it).dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1, clientX: x, clientY: y })); };
+    touch();
+    return new Promise((done) => setTimeout(() => { touch(); done(); }, 250));
+  }, [box.x + box.width / 2, box.y + box.height / 2]);
+  await step(page, "In trivia, the second touch doesn't start new questions or answer one", async () => {
+    await page.goto("trivia.html");
+    for (let n = 0; n < 7; n++) {
+      await page.locator(".answers button").first().click();
+      await page.waitForTimeout(550);
+      await page.locator("#on").scrollIntoViewIfNeeded();
+      await twice(await page.locator("#on").boundingBox());
+      const saved = await page.evaluate(() => JSON.parse(localStorage.trivia));
+      expect([saved.round || 0, saved.answers.length]).toEqual([0, n + 1]);
+      await page.waitForTimeout(550);
+    }
+    await expect(page.locator(".note-done")).toBeVisible();
+  });
+  await step(page, "Nor press the note's button, wherever it lands", async () => {
+    const button = page.locator(".note-done .play").first(), address = page.url();
+    await button.scrollIntoViewIfNeeded();
+    const box = await button.boundingBox();
+    await page.evaluate(([x, y]) => {
+      const cover = document.createElement("button"); // the last key of a game, which goes away as the note comes in
+      cover.style.cssText = `position:fixed;z-index:999;left:${x - 20}px;top:${y - 20}px;width:40px;height:40px`;
+      cover.addEventListener("click", () => cover.remove());
+      document.body.append(cover);
+    }, [box.x + box.width / 2, box.y + box.height / 2]);
+    await twice(box);
+    await page.waitForTimeout(400);
+    expect(page.url()).toBe(address);
+    await follow(page, button);
+    expect(page.url()).not.toBe(address);
+  });
+});
+
+test("Cozy Mystery's squares can be reached with large text on a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 553 });
+  await page.route("**/styles.css", async (route) => { const answer = await route.fetch(); await route.fulfill({ response: answer, body: await answer.text() + "html{font-size:21px}" }); });
+  await at(page, "2026-12-26T10:00:00-05:00");
+  await page.goto("mystery.html");
+  await settled(page);
+  const inSight = await page.evaluate(async () => {
+    document.documentElement.classList.add("still");
+    let most = 0;
+    for (let y = 0; y < document.documentElement.scrollHeight; y += 20) {
+      scrollTo(0, y);
+      const rows = new Set([...document.querySelectorAll(".grid button")].map((b) => b.getBoundingClientRect()).filter((r) => document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest(".grid button")).map((r) => Math.round(r.y)));
+      most = Math.max(most, rows.size);
+    }
+    return most;
+  });
+  expect(inSight).toBeGreaterThanOrEqual(5);
+});
+
+test("Solitaire's hints work on Christmas Day, three cards at a time", async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await at(page, "2026-12-25T10:00:00-05:00");
+  await page.goto("cards.html?game=solitaire&turn=3");
+  await settled(page);
+  let words = "", same = 0;
+  for (let n = 0; n < 300 && !await page.locator("#say strong").isVisible(); n++) {
+    await button(page, "Hint").click();
+    const now = await page.locator("#say").textContent();
+    same = now === words ? same + 1 : 0;
+    if (!now) break; // it's playing the ending itself
+    words = now;
+    expect(same, words).toBeLessThan(12); // turning the pile over can take a few of the same
+    if (/^Turn over|^Tap the circle/.test(words)) {
+      const table = await page.locator("#table").boundingBox();
+      await page.touchscreen.tap(table.x + 20, table.y + 25);
+    } else {
+      await expect(page.locator(".nudge"), words).toBeVisible({ timeout: 3000 });
+      const card = await page.locator(".nudge").boundingBox();
+      await page.touchscreen.tap(card.x + card.width / 2, card.y + 7);
+    }
+    await page.waitForTimeout(20);
+  }
+  await expect(page.locator("#say strong")).toContainText("You won!", { timeout: 30000 });
+});
+
+test("How to play talks about the hunt on the day of one", async ({ page }) => {
+  await at(page, "2026-12-25T10:00:00-05:00");
+  await page.goto("seek.html");
+  await button(page, "How to play").click();
+  await expect(page.locator("dialog[open]")).toContainText("Ten candy canes are hiding");
+  await at(page, "2026-12-26T10:00:00-05:00");
+  await page.goto("seek.html");
+  await button(page, "How to play").click();
+  await expect(page.locator("dialog[open]")).toContainText("each thing on the list");
+});
+
+test("Sudoku's small notes grow with the text", async ({ page }) => {
+  const size = async () => {
+    await page.goto("sudoku.html");
+    await page.locator("#board button:not(.given)").first().click();
+    if (await page.locator("#board small").count() === 0) { await button(page, "Notes").click(); await page.locator("#keys button").first().click(); }
+    return page.locator("#board small").first().evaluate((n) => parseFloat(getComputedStyle(n).fontSize));
+  };
+  const usual = await size();
+  expect(usual).toBeGreaterThanOrEqual(10);
+  await page.route("**/styles.css", async (route) => { const answer = await route.fetch(); await route.fulfill({ response: answer, body: await answer.text() + "html{font-size:23px}" }); });
+  expect(await size()).toBeGreaterThan(usual);
+});
+
 test("The last card of Solitaire's pile stays in sight after a touch", async ({ page }) => {
   await at(page, "2026-12-25T10:00:00-05:00");
   await page.goto("cards.html?game=solitaire");

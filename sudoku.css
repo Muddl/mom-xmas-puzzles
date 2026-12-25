@@ -10,7 +10,7 @@
 .nine b{position:absolute;inset:0;display:grid;place-items:center;font-size:23px;font-size:6.6cqw;font-weight:700}
 .nine .given{color:var(--ink)}
 .nine .given b{font-weight:500}
-.nine small{float:left;width:33.33%;height:33.33%;display:grid;place-items:center;font-size:9px;font-size:max(9px,2.7cqw);font-weight:500;color:var(--soft)}
+.nine small{float:left;width:33.33%;height:33.33%;display:grid;place-items:center;line-height:1;font-size:10px;font-size:max(10px,min(.66rem,3.5cqw));font-weight:500;color:var(--soft)}
 .nine .near{background:var(--tile)}
 .nine .look{background:var(--mark)}
 .nine .same{background:var(--mark-strong)}

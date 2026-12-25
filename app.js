@@ -919,6 +919,12 @@
   try {
     var place = JSON.parse(sessionStorage.getItem("place"));
     var ours = document.referrer.split("/").slice(0, 3).join("/") === location.origin;
-    if (place && ours && !location.hash && place[0] === new Date().toDateString()) scrollTo(0, Number(place[1]) || 0);
+    if (place && ours && !location.hash && place[0] === new Date().toDateString()) {
+      var top = Number(place[1]) || 0, moved = false;
+      scrollTo(0, top);
+      // The page changes height a little as its letters arrive, so go there once more, unless they've moved it since.
+      ["touchstart", "wheel", "keydown"].forEach(function (how) { addEventListener(how, function () { moved = true; }, { passive: true, once: true }); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!moved) scrollTo(0, top); });
+    }
   } catch (e) {}
 })();

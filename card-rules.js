@@ -6,7 +6,14 @@ window.CARD_RULES = (function () {
   function rank(card) { return card >> 2; }
   function suit(card) { return card & 3; }
   function isRed(card) { return suit(card) === 1 || suit(card) === 2; }
-  function copy(state) { return JSON.parse(JSON.stringify(state)); }
+  // The solvers do this thousands of times before a game appears, so it copies the lists itself instead of going by way of JSON.
+  function copy(it) {
+    if (Array.isArray(it)) return typeof it[0] === "number" ? it.slice() : it.map(copy);
+    if (!it || typeof it !== "object") return it;
+    var next = {};
+    for (var name in it) next[name] = copy(it[name]);
+    return next;
+  }
   function shuffled(random) {
     var deck = [];
     for (var i = 0; i < 52; i++) deck.push(i);
@@ -55,13 +62,13 @@ window.CARD_RULES = (function () {
       return col.slice(from.at);
     },
     can: function (s, from, to) {
+      var first = from.cell !== undefined ? s.cells[from.cell] : s.cols[from.col][from.at], onto = to.col === undefined ? [] : s.cols[to.col];
+      if (onto.length && first >= 0 && !freecell.fits(first, onto[onto.length - 1])) return false; // most don't, and this is the quickest to see
       var cards = freecell.lift(s, from);
       if (!cards || !cards.length) return false;
       if (to.home) return cards.length === 1 && s.homes[suit(cards[0])] === rank(cards[0]);
       if (to.cell !== undefined) return cards.length === 1 && s.cells[to.cell] < 0;
       if (to.col === from.col) return false;
-      var target = s.cols[to.col];
-      if (target.length && !freecell.fits(cards[0], target[target.length - 1])) return false;
       var spaces = s.cells.filter(function (c) { return c < 0; }).length;
       var empty = s.cols.filter(function (c, i) { return !c.length && i !== to.col; }).length;
       return cards.length <= (spaces + 1) * Math.pow(2, empty);
@@ -296,8 +303,10 @@ window.CARD_RULES = (function () {
     // A whole suit in order goes home. Returns null when there isn't one.
     tidy: function (s) {
       for (var c = 0; c < 7; c++) {
-        var start = s.cols[c].length - 13, run = s.cols[c].slice(-13);
-        if (start < s.down[c] || !run.every(function (card, i) { return i ? scorpion.fits(card, run[i - 1]) : rank(card) === 12; })) continue;
+        var start = s.cols[c].length - 13;
+        if (start < s.down[c]) continue;
+        var run = s.cols[c].slice(start);
+        if (!run.every(function (card, i) { return i ? scorpion.fits(card, run[i - 1]) : rank(card) === 12; })) continue;
         var next = copy(s);
         next.cols[c].splice(start);
         turnUp(next, c);
@@ -308,7 +317,12 @@ window.CARD_RULES = (function () {
     },
     // A card only ever has one place to go: the next one up in its suit, or an empty column for a king.
     best: function (s, from) {
-      for (var i = 0; i < 7; i++) if ((s.cols[i].length || from.at !== 0) && scorpion.can(s, from, { col: i })) return { col: i };
+      if (from.stock || from.at < s.down[from.col] || from.at >= s.cols[from.col].length) return null;
+      var card = s.cols[from.col][from.at];
+      for (var i = 0; i < 7; i++) {
+        var col = s.cols[i];
+        if (i !== from.col && (col.length ? scorpion.fits(card, col[col.length - 1]) : from.at !== 0 && rank(card) === 12)) return { col: i };
+      }
       return null;
     },
     moves: function (s) {
