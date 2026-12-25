@@ -27,8 +27,9 @@ async function find(pattern, seconds = 60) {
   do {
     const there = nodes(), it = there.find((node) => node.words.some((words) => pattern.test(words)));
     if (it) return it;
-    const slow = there.find((node) => node.words.includes("Wait")); // GitHub's computers are slow, and Android asks whether to wait
-    if (slow) press(slow);
+    // Chrome asks about notifications the first time, and Android asks whether to wait, because GitHub's computers are slow.
+    const inTheWay = there.find((node) => node.words.some((words) => /^(No thanks|Wait)$/.test(words)));
+    if (inTheWay) press(inTheWay);
     await wait(2);
   } while (Date.now() < until);
 }
