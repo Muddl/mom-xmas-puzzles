@@ -5554,8 +5554,18 @@ test("What's new", async ({ page }) => {
   const open = button(page, "What’s new");
   const dotted = () => open.evaluate((b) => b.classList.contains("unseen"));
   await step(page, "A dot shows that something was added", async () => expect(await dotted()).toBe(true));
-  await step(page, "The list says what, newest first, with a way to try it", async () => {
+  await step(page, "It starts with the newest few, and a button shows them all", async () => {
     await open.click();
+    const items = sheet(page).getByRole("listitem");
+    await expect(items).toHaveCount(8);
+    const newest = await items.allTextContents();
+    await sheet(page).getByRole("button", { name: "Show all of it" }).click();
+    await expect(sheet(page).getByRole("button", { name: "Show all of it" })).toHaveCount(0);
+    expect(await items.count()).toBe(await page.evaluate(() => window.NEWS.reduce((sum, day) => sum + day.changes.length, 0)));
+    expect((await items.allTextContents()).slice(0, 8)).toEqual(newest);
+    await expect(items.nth(8)).toBeFocused(); // so reading carries on from there
+  });
+  await step(page, "The list says what, newest first, with a way to try it", async () => {
     const days = await sheet(page).getByRole("heading", { level: 3 }).allTextContents();
     expect(days.length).toBeGreaterThan(1);
     expect(days.map(Date.parse)).toEqual(days.map(Date.parse).sort((a, b) => b - a));
