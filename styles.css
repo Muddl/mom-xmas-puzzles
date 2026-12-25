@@ -464,6 +464,10 @@ main.search{padding-top:calc(env(safe-area-inset-top) + .4rem);padding-bottom:ma
   .word-search .choices{align-content:flex-start}
 }
 @media (min-width:40rem) and (max-height:26rem){.word-search header p{display:none}}
+/* On a small phone the line about how to play steps aside, so the buttons fit. How to play still has it. */
+@media (max-height:40rem) and (max-width:39.99rem) and (orientation:portrait){
+  .flower-beds header p:not(.day),.hidden-pictures header p:not(.day),.untangle header p:not(.day),.word-quilt header p:not(.day),.word-search header p:not(.day),.matching header p:not(.day){display:none}
+}
 .choices{display:flex;flex-wrap:wrap;justify-content:space-evenly} /* a new puzzle well away from a hint */
 @media (min-height:46rem){.choices{margin-top:.55rem}}
 

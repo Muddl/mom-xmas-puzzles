@@ -39,10 +39,10 @@
   .grid button{height:56px}
 }
 @media (min-width:40rem) and (orientation:landscape){
-  .mystery{max-width:none;display:grid;grid-template-columns:minmax(0,30rem) minmax(0,26rem);grid-template-rows:auto auto auto auto auto 1fr;column-gap:2rem;justify-content:center}
-  .mystery>*{grid-column:1}
+  .mystery{max-width:none;display:grid;grid-template-columns:minmax(0,26rem) minmax(0,30rem);grid-template-rows:auto auto auto auto auto 1fr;column-gap:2rem;justify-content:center}
+  .mystery>*{grid-column:2}
   .mystery .back{justify-self:start}
-  .mystery .grid{grid-column:2;grid-row:1/-1;align-self:start;width:100%;margin:0}
+  .mystery .grid{grid-column:1;grid-row:1/-1;align-self:start;width:100%;margin:0}
   .mystery .grid button{height:max(30px,min(56px,10vh))}
   .case{margin:0 0 .4rem;max-width:none}
 }
