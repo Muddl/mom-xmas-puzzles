@@ -188,7 +188,7 @@
     show();
     var bad = clashes(i);
     game.move(squares[i].firstChild, bad ? "shake" : "pop");
-    if (finished()) return end(true);
+    if (finished()) return end(true, squares[i]);
     // A row, column or box that's just been filled ripples.
     if (!bad) GROUPS.forEach(function (g) {
       if (g.cells.indexOf(i) >= 0 && g.cells.every(function (c) { return value(c) && !clashes(c); }))
@@ -202,10 +202,10 @@
     game.say("");
     show();
   }
-  function end(now) {
+  function end(now, last) {
     chosen = -1;
     show();
-    if (now) game.moveAll(squares.map(function (b) { return b.firstChild; }), "pop", 12);
+    if (now && game.ripple) game.ripple(squares.map(function (b) { return b.firstChild; }), last);
     var hints = game.state.hints;
     game.finish("Every number’s in place!", ["🔢 " + (hints ? "Solved with " + hints + (hints === 1 ? " hint" : " hints") : "Solved with no hints")], now);
   }

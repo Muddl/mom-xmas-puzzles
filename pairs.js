@@ -96,7 +96,7 @@
       s.up = [];
       game.save();
       show();
-      if (over()) return end(true);
+      if (over()) return end(true, cards[i]);
       setTimeout(function () { game.moveAll(pair.map(function (n) { return cards[n]; }), "pop", 1); }, 260);
       if (game.sparkle) pair.forEach(function (n) { game.sparkle(cards[n], 330); });
       var left = PAIRS - s.found.length / 2;
@@ -121,10 +121,10 @@
       tell();
     }, PEEK);
   });
-  function end(now) {
+  function end(now, last) {
     var s = game.state;
     show();
-    if (now) game.moveAll(cards, "pop", 40);
+    if (now && game.ripple) game.ripple(cards, last);
     game.finish("You found them all!", [(game.christmas ? "🎄" : "🔎") + " " + PAIRS + " pairs in " + s.turns + " turns, " + (s.peeks ? s.peeks + (s.peeks === 1 ? " peek" : " peeks") : "no peeks")], now);
   }
 

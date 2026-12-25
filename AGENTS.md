@@ -33,7 +33,7 @@ a server.
 | `news.js` | The "What’s new" list in the footer. Add a line for anything people can see or play, and nothing else |
 | `look.js` | Shared by every page: the saved name, animations on or off, and the Christmas look |
 | `dark.js` | Light or dark colors. It's the last thing in the head and has no `defer`, so nothing shows before the colors are right. It also says so when a script doesn't arrive |
-| `daily.js` | Shared by our own games: the day's shared puzzle, the finished note with another game to go on to, sharing a result, planting the garden, bringing a hint into sight (`reveal`), the small movements, and `sparkle`, the ring of petals for something that is surely right. Never use that where it would give an answer away, as in the crossword |
+| `daily.js` | Shared by our own games: the day's shared puzzle, the finished note with another game to go on to, sharing a result, planting the garden, bringing a hint into sight (`reveal`), the small movements, `ripple`, which spreads over the board from the last move, and `sparkle`, the ring of petals for something that is surely right. Never use that where it would give an answer away, as in the crossword |
 | `guides.js` | The "How to play" button and sheet in every game of ours, with the words and a small drawing for each. A new game needs its own there. When a game changes how it's played, change its guide too |
 | `garden.js` | Your garden, on the home page: a flower for each day with a puzzle finished, and the twelve drawings, one a month |
 | `shop.html`, `shop.css`, `shop.js`, `shop-things.js`, `card-backs.css` | The Petal Shop: things for the garden, rainbows, card backs and confetti, for petals earned by playing. What's in it, the prices and what someone has are in `shop-things.js`, which the home page and `saves.js` read too. The card backs are drawn in `card-backs.css`, which the card games and Picture Pairs load, and the confetti in `daily.js` |
@@ -60,7 +60,7 @@ a server.
 | `move.html`, `move.css`, `move.js`, `saves.js`, `qr.js` | Moving to another device, from Options. The whole copy travels in a link after the `#`, which browsers never send to a website, or in a QR code. `saves.js` decides what goes along and checks everything that comes in. `qr.js` only draws the code |
 | `play.js` | Shared by the games from trivia on: saving, today's and extra puzzles, and the letter keys. Start a new game with it |
 | `sw.js` | Offline use |
-| `tests/` | `app.spec.mjs` is what the app does, `move.spec.mjs` is moving to another device, `shop.spec.mjs` is the Petal Shop, `accessibility.spec.mjs` is whether everyone can use it |
+| `tests/` | `app.spec.mjs` is what the app does, `move.spec.mjs` is moving to another device, `shop.spec.mjs` is the Petal Shop, `feel.spec.mjs` is the small movements, `accessibility.spec.mjs` is whether everyone can use it |
 | `tests/moving/` | Moving, on Apple's iPhone simulator and an Android emulator, and the code as a camera sees it. Only GitHub can run most of it, in `devices.yml`. It isn't needed for a merge |
 | `tests/devices/` | Adding the app to the Home Screen in Apple's iPhone simulator, from Safari and the ways Chrome and Firefox do it, and from Chrome on an Android phone and tablet. `devices.yml` runs it on GitHub. The real Chrome and Firefox can't be had for Apple's simulator, so a small stand-in passes on what each of them does |
 

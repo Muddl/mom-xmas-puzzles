@@ -226,6 +226,7 @@
     land(here);
     if (finished()) {
       show();
+      if (daily.ripple) daily.ripple(squares().map(function (i) { return cells[i]; }), cells[here]);
       return daily.celebrate();
     }
     var after = word.cells.slice(word.cells.indexOf(here) + 1).concat(word.cells), next = after.filter(isEmpty)[0];

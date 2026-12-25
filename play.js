@@ -64,6 +64,7 @@ window.play = function (what) {
   game.move = daily.move || function () {};
   game.moveAll = daily.moveAll || function () {};
   game.sparkle = daily.sparkle || function () {};
+  game.ripple = daily.ripple || function () {};
 
   // Our own letter keys, which leave more room than the phone's. put(letter) and rub() are the game's.
   game.keys = function (put, rub) {

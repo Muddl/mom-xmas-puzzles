@@ -28,8 +28,8 @@
       return around(5, path(petal, "#5E8A5A"), 36) + around(5, path(petal, c)) + around(3, oval(1.9, 1.9, 2.4, "#F2C14E"));
     }]
   ];
-  var BUTTERFLY = '<g transform="translate(31 41) rotate(16)"><g fill="#4C86B8"><ellipse cx="-4" cy="-3.2" rx="4.4" ry="3.4" transform="rotate(38 -4 -3.2)"/><ellipse cx="4" cy="-3.2" rx="4.4" ry="3.4" transform="rotate(-38 4 -3.2)"/></g>' +
-    '<g fill="#7FB0D6"><ellipse cx="-2.9" cy="2.6" rx="3" ry="2.5" transform="rotate(-38 -2.9 2.6)"/><ellipse cx="2.9" cy="2.6" rx="3" ry="2.5" transform="rotate(38 2.9 2.6)"/></g><path d="M0-4.5V5" stroke="#43291D" stroke-width="1.7" stroke-linecap="round"/></g>';
+  var BUTTERFLY = '<g transform="translate(31 41) rotate(16)"><g class="wings"><g fill="#4C86B8"><ellipse cx="-4" cy="-3.2" rx="4.4" ry="3.4" transform="rotate(38 -4 -3.2)"/><ellipse cx="4" cy="-3.2" rx="4.4" ry="3.4" transform="rotate(-38 4 -3.2)"/></g>' +
+    '<g fill="#7FB0D6"><ellipse cx="-2.9" cy="2.6" rx="3" ry="2.5" transform="rotate(-38 -2.9 2.6)"/><ellipse cx="2.9" cy="2.6" rx="3" ry="2.5" transform="rotate(38 2.9 2.6)"/></g></g><path d="M0-4.5V5" stroke="#43291D" stroke-width="1.7" stroke-linecap="round"/></g>';
   var MANY = 3; // finish this many in a day, and a butterfly comes
 
   function dateOf(day) { var d = new Date(day * 864e5); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
@@ -99,6 +99,7 @@
       place.innerHTML = flower(day, all[day]);
       place.style.left = 1 + (Math.floor(spot / 3) + row / 3) * 11.2 + spot % 5 * .5 + "%";
       place.firstChild.style.animationDelay = Math.min(n * 40, 600) + "ms";
+      place.style.animationDelay = spot % 8 * -.7 + "s"; // the breeze comes across the hill
       button.appendChild(place);
       if (window.daily && day === window.daily.today) { // the day's own comes up last
         place.firstChild.style.animationDelay = Math.min(n * 40, 600) + 350 + "ms";

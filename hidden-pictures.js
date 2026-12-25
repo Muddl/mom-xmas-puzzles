@@ -226,17 +226,21 @@
     var c = Math.floor((e.clientX - first.left) / (last.right - first.left) * SIZE), r = Math.floor((e.clientY - first.top) / (last.bottom - first.top) * SIZE);
     return c < 0 || r < 0 || c >= SIZE || r >= SIZE ? null : r * SIZE + c;
   }
-  function after() {
+  function after(at) {
     save();
     say("");
     show();
-    if (finished()) daily.celebrate();
+    if (finished()) won(at);
+  }
+  function won(at) {
+    if (daily.ripple) daily.ripple(buttons, buttons[at] || buttons[40]);
+    daily.celebrate();
   }
   function tap(i) {
     if (finished()) return;
     var mark = state.marks[i];
     set(i, !mark ? "fill" : mark === "fill" ? "dot" : "");
-    after();
+    after(i);
   }
   function paint(i) {
     if (!slide.clearing) { if (!state.marks[i]) set(i, "fill"); }
@@ -260,7 +264,7 @@
     save();
     say("");
     show();
-    if (finished()) { slide = null; daily.celebrate(); }
+    if (finished()) { slide = null; won(i); }
   });
   board.addEventListener("pointerup", function () {
     var s = slide;
