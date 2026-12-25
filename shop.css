@@ -53,3 +53,8 @@
   .window{max-width:34rem;margin:0 auto}
   .items{grid-template-columns:repeat(auto-fill,minmax(8rem,1fr))}
 }
+/* New colors open out from the middle, one band after another */
+.unfurling>path:nth-child(-n+6){transform-origin:180px 200px;animation:unfurl .7s cubic-bezier(.2,.9,.25,1) backwards}
+.unfurling>path:nth-child(n+3):nth-child(-n+4){animation-delay:.1s}
+.unfurling>path:nth-child(n+5):nth-child(-n+6){animation-delay:.2s}
+@keyframes unfurl{from{transform:scale(.3);opacity:0}}

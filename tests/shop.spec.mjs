@@ -524,3 +524,100 @@ test("A card turns over, and is plain to see afterward", async ({ page }) => {
   });
   await step(page, "Then only its face is left", () => expect.poll(() => turned.evaluate((c) => getComputedStyle(c, "::after").transform)).toBe("matrix(0, 0, 0, 1, 0, 0)"));
 });
+
+test("Petals open out when something is right, and only then @tablet", async ({ page }) => {
+  await start(page);
+  // Counts them as they're made, since each is gone in under a second.
+  await page.addInitScript(() => {
+    window.petalsSeen = 0;
+    new MutationObserver((all) => all.forEach((m) => m.addedNodes.forEach((n) => { if (n.className === "sparkle") { window.petalsSeen++; window.catches = getComputedStyle(n).pointerEvents !== "none"; } }))).observe(document, { childList: true, subtree: true });
+  });
+  const seen = () => page.evaluate(() => window.petalsSeen);
+  // Answers until the wanted kind comes up, and says how many petals that brought.
+  const answer = async (right) => {
+    for (;;) {
+      const before = await seen();
+      await page.locator("#answers button").first().click();
+      await page.waitForTimeout(150);
+      const won = !(await page.locator("#answers .wrong").count()), came = await seen() - before;
+      if (won === right) return came;
+      await page.locator("#on").click();
+      if (!(await page.locator("#answers button").count())) await page.locator("#next").click();
+    }
+  };
+  await page.goto("trivia.html");
+  await step(page, "A right answer in Trivia", async () => {
+    expect(await answer(true)).toBeGreaterThan(5);
+    expect(await page.evaluate(() => window.catches)).toBe(false);
+    await expect(page.locator(".sparkle")).toHaveCount(0);
+  });
+  await step(page, "A wrong one brings none", async () => {
+    await page.evaluate(() => localStorage.removeItem("trivia"));
+    await page.reload();
+    expect(await answer(false)).toBe(0);
+  });
+  await step(page, "A pair in Picture Pairs", async () => {
+    await page.goto("pairs.html");
+    const pair = async () => {
+      const looks = await page.locator("#board button").evaluateAll((all) => all.map((b) => b.innerHTML)), i = looks.findIndex((l, n) => looks.indexOf(l, n + 1) > 0);
+      await page.locator("#board button").nth(i).click();
+      await page.locator("#board button").nth(looks.indexOf(looks[i], i + 1)).click();
+      await expect(page.locator("#say")).toContainText("A pair!");
+    };
+    await pair();
+    await expect.poll(seen).toBeGreaterThan(10);
+    await expect(page.locator(".sparkle")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await put(page, { animations: false, pairs: null });
+    await page.reload();
+    await pair();
+    await page.waitForTimeout(600);
+    expect(await seen()).toBe(0);
+  });
+});
+
+test("The garden comes up as you reach it, and a new tick lands @tablet", async ({ page }) => {
+  await start(page, { garden: Object.fromEntries(Array.from({ length: 9 }, (_, i) => [DAY - i - 1, 1])) });
+  const sizes = () => page.locator("#garden .flower").evaluateAll((all) => all.map((f) => Number(getComputedStyle(f).opacity)));
+  await step(page, "The flowers wait while they're out of sight", async () => {
+    await expect(page.locator("#garden .flower")).toHaveCount(9);
+    await page.waitForTimeout(1200);
+    expect(Math.max(...await sizes())).toBeLessThan(.1);
+  });
+  await step(page, "Then every one comes up", async () => {
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await expect.poll(async () => Math.min(...await sizes())).toBe(1);
+  });
+  await step(page, "Nothing lands on a page that's only opened again", async () => {
+    await page.reload();
+    await expect(page.locator("#today .one")).toHaveCount(3);
+    await expect(page.locator(".landing")).toHaveCount(0);
+  });
+  await step(page, "The tick for a puzzle just finished lands, once", async () => {
+    await page.evaluate((day) => localStorage.setItem("finished", JSON.stringify({ day, urls: [document.querySelector("#today .one").getAttribute("href").replace("./", "")] })), DAY);
+    await page.reload();
+    await expect(page.locator("#today .got .landing")).toHaveCount(1);
+    await page.reload();
+    await expect(page.locator("#today .got")).toHaveCount(1);
+    await expect(page.locator(".landing")).toHaveCount(0);
+  });
+  await step(page, "With animations off, the flowers are simply there", async () => {
+    await put(page, { animations: false });
+    await page.reload();
+    await expect(page.locator("#garden .flower")).toHaveCount(10);
+    expect(Math.min(...await sizes())).toBe(1);
+  });
+});
+
+test("Something new lands on the hill, and the petals count down", async ({ page }) => {
+  await start(page, { petals: { [DAY]: 8, [DAY - 1]: 8 } });
+  await page.goto("shop.html");
+  await get(page, "gnome");
+  const left = await page.evaluate(() => window.SHOP.balance());
+  await step(page, "The number stops where it should", () => expect(purse(page)).toHaveText(`You have ${left} petal${left === 1 ? "" : "s"}`));
+  await step(page, "And it stays there", async () => {
+    await page.waitForTimeout(600);
+    await expect(purse(page)).toHaveText(`You have ${left} petal${left === 1 ? "" : "s"}`);
+    await expect(page.locator('#scene [data-thing="gnome"]')).toBeVisible();
+  });
+});

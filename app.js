@@ -224,13 +224,17 @@
     showThree();
   }
 
+  // The ticks already seen, or null on the first visit. The page can draw itself twice as it opens, so new ones stay new for a moment.
+  var ticked = null, settling;
+  try { ticked = JSON.parse(sessionStorage.getItem("ticked")); } catch (e) {}
   function showThree() {
     document.querySelector(".today h2").textContent = "Today’s three";
-    var box = $("today"), three = threeFor(new Date()), done = 0;
+    var box = $("today"), three = threeFor(new Date()), done = 0, now = [], fresh = [];
     box.textContent = "";
     three.forEach(function (one) {
       var p = one.puzzle, got = isMarked("urls", p), begun = !got && isMarked("opened", p), words = el("span", "words-of"), row = link(p, "one" + (got ? " got" : ""));
       if (got) done++;
+      if (got) now.push(p.url);
       row.textContent = "";
       row.appendChild(pictureOf(p));
       words.appendChild(el("h3", "", called(p)));
@@ -238,10 +242,17 @@
       row.appendChild(words);
       row.appendChild(el("span", "go", got ? "" : begun ? "Carry on" : "Play"));
       if (got) row.lastChild.innerHTML = CHECK;
+      if (got && ticked && ticked.indexOf(p.url) < 0) fresh.push(row.lastChild);
       row.removeAttribute("aria-label"); // it says all that itself: the name, the kind, how long, and Play
       box.appendChild(row);
     });
     if (done && done === three.length) box.appendChild(el("p", "three-done", "That’s all three" + (app.name ? ", " + app.name : "") + "!"));
+    // A tick that's new since the page was last seen lands with a little flourish, and so do the words for all three.
+    fresh.forEach(function (go) { go.firstChild.classList.add("landing"); });
+    if (fresh.length && window.daily && window.daily.sparkle) window.daily.sparkle(done === three.length ? box.lastChild : fresh[0], 500);
+    try { sessionStorage.setItem("ticked", JSON.stringify(now)); } catch (e) {}
+    clearTimeout(settling);
+    settling = setTimeout(function () { ticked = now; }, 1500);
     $("another").className = "play";
     $("another").textContent = "Three more";
     $("another").hidden = !done || done < three.length;

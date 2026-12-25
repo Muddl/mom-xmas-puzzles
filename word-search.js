@@ -198,7 +198,7 @@
   }
 
   // Small movements. A daily.js saved before an update may not have them yet.
-  var move = window.daily.move || function () {}, moveAll = window.daily.moveAll || function () {};
+  var move = window.daily.move || function () {}, moveAll = window.daily.moveAll || function () {}, sparkle = window.daily.sparkle || function () {};
   function showWords(just) {
     var list = $("words"), all = Object.keys(puzzle.places);
     list.textContent = "";
@@ -242,6 +242,7 @@
       mark(from, to, "found");
       showWords(word);
       moveAll(cells.map(function (c) { return buttons[c]; }), "pop", 40);
+      sparkle(buttons[cells[cells.length - 1]], cells.length * 40);
       if (!Object.keys(puzzle.places).every(isFound)) return;
       if (letter) daily.finish("letter.html"); // a flower for the garden
       daily.celebrate();
