@@ -5608,6 +5608,24 @@ test("A double tap on the last move doesn't skip the note", async ({ page }) => 
   });
 });
 
+test("The board stays big with large text and the phone sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 331 });
+  await page.route("**/styles.css", async (route) => { const answer = await route.fetch(); await route.fulfill({ response: answer, body: await answer.text() + "html{font-size:26px}" }); });
+  await at(page, "2026-12-26T10:00:00-05:00");
+  for (const [game, board, least] of [["word-search", "#letters", 250], ["flower-beds", ".garden", 250], ["hidden-pictures", ".board", 230], ["tiles", ".table", 230], ["places", "#board", 170]]) {
+    await page.goto(game + ".html");
+    await settled(page);
+    const box = await page.locator(board).first().boundingBox(), words = await page.locator("h1").boundingBox();
+    expect(box.height, game).toBeGreaterThan(least);
+    expect(box.x + box.width, game).toBeLessThanOrEqual(words.x); // beside the words, not under them
+    if (game === "word-search") { // its letters stay on their panel
+      const last = await page.locator("#letters button").nth(7).boundingBox();
+      expect(last.x + last.width).toBeLessThanOrEqual(box.x + box.width);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), game).toBeLessThanOrEqual(0);
+  }
+});
+
 test("Cozy Mystery's squares can be reached with large text on a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 553 });
   await page.route("**/styles.css", async (route) => { const answer = await route.fetch(); await route.fulfill({ response: answer, body: await answer.text() + "html{font-size:21px}" }); });
