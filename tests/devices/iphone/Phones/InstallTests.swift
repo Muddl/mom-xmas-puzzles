@@ -50,7 +50,7 @@ final class InstallTests: Phone {
   }
 
   // From the open share sheet to the Home Screen.
-  @discardableResult func add(from app: XCUIApplication, name: String, picture called: String) -> Bool { // false if there was no Add button
+  @discardableResult func add(from app: XCUIApplication, name: String, picture called: String) -> Bool { // false if there was no Add button to press
     sleep(3) // a tap while the list is still sliding in misses
     picture(called + "-share")
     if find(app, ["Add to Home Screen"], wait: 5) == nil, let more = find(app, ["View More"], wait: 2) {
@@ -60,7 +60,13 @@ final class InstallTests: Phone {
     for _ in 0..<3 where find(app, ["Add to Home Screen"], wait: 3) == nil { app.swipeUp() }
     sleep(2)
     tap(app, "Add to Home Screen")
-    if find(app, ["Add"], wait: 30) == nil { return false }
+    let until = Date().addingTimeInterval(30)
+    var ready = false
+    while !ready && Date() < until { // Add stays gray on an empty sheet
+      if let button = find(app, ["Add"], wait: 2) { ready = (try? button.snapshot().isEnabled) ?? false }
+      if !ready { sleep(1) }
+    }
+    if !ready { return false }
     sleep(6) // it needs a moment to fetch the icon
     picture(called + "-add")
     tap(app, "Add")
