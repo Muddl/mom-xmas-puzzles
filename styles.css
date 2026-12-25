@@ -285,6 +285,22 @@ html{overflow-x:clip}
 .meadow .flower{height:auto}
 .asleep .flower{animation-play-state:paused}
 .meadow .stem{fill:#C5CBAA;stroke:#C5CBAA}
+/* The hill is never quite still: smoke from the chimney, a breeze in the flowers, a butterfly's wings, stars at night. */
+.smoke{fill:#FFFDF8}
+.dark .smoke{fill:#D9D3CC}
+.smoke circle{opacity:0;transform-origin:244.5px 31px;animation:puff 7.5s linear infinite}
+.smoke circle:nth-child(2){animation-delay:-2.5s}
+.smoke circle:nth-child(3){animation-delay:-5s}
+@keyframes puff{0%{opacity:0;transform:scale(.5)}15%{opacity:.7}60%{opacity:.4}to{opacity:0;transform:translate(13px,-34px) scale(2.1)}}
+.meadow i:not(.ornament){transform-origin:50% 100%;animation:breeze 2.8s ease-in-out infinite alternate}
+@keyframes breeze{to{transform:rotate(-4deg)}}
+.wings{animation:flap .55s ease-in-out 9 alternate}
+@keyframes flap{to{transform:scaleX(.45)}}
+.village>g:first-of-type>g{animation:twinkle 3.6s ease-in-out infinite alternate}
+/* Under the rainbow, the sun's rays breathe, or the lamps on the tree. */
+.everyday>g{transform-origin:180px 150px;animation:beam 3.8s ease-in-out infinite alternate}
+@keyframes beam{to{transform:scale(1.07)}}
+.festive>g:nth-of-type(2){animation:twinkle 3.2s ease-in-out infinite alternate}
 .lights{animation:twinkle 4.5s ease-in-out infinite alternate}
 @keyframes twinkle{from{opacity:.5}to{opacity:1}}
 

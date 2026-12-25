@@ -123,3 +123,25 @@ test("A light passes over a finished jigsaw", async ({ page }) => {
   await expect(page.locator(".note-done")).toBeVisible();
   expect(await light()).toBe("none");
 });
+
+test("The hill is never quite still, unless animations are off @tablet", async ({ page }) => {
+  await start(page);
+  await page.goto("./");
+  await put(page, { garden: Object.fromEntries(Array.from({ length: 24 }, (_, i) => [DAY - i, 3])), colors: "dark" });
+  await page.reload();
+  const parts = { "the smoke": ".smoke circle", "the flowers": "#garden .row-0", "a butterfly": ".wings", "the stars": ".village > g > g", "the sun": ".everyday > g" };
+  const names = () => page.evaluate((parts) => Object.values(parts).map((p) => getComputedStyle(document.querySelector(p)).animationName), parts);
+  await step(page, "Smoke, a breeze, wings, stars and the sun", async () => expect(await names()).toEqual(["puff", "breeze", "flap", "twinkle", "beam"]));
+  await step(page, "Nothing leans off the side of the page", async () => {
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    for (let n = 0; n < 6; n++) {
+      expect(await page.evaluate(() => { const hill = document.querySelector(".ground").getBoundingClientRect(); return [...document.querySelectorAll("#garden i")].every((i) => { const b = i.getBoundingClientRect(); return b.left >= hill.left - 1 && b.right <= hill.right + 1; }); })).toBe(true);
+      await page.waitForTimeout(400);
+    }
+  });
+  await step(page, "One switch stops it all", async () => {
+    await put(page, { animations: false });
+    await page.reload();
+    expect(await names()).toEqual(["none", "none", "none", "none", "none"]);
+  });
+});
