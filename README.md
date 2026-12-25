@@ -40,7 +40,7 @@ opened it from a QR code in her card. I liked it too much to stop there.
 | Cards, tiles and fun | Solitaire (Klondike, turning one card or three), FreeCell, Tri Peaks, Scorpion, Matching Tiles (mahjong solitaire that nobody can get stuck in), Untangle (slide the flowers until no strings cross), Picture Pairs (turn over two that match), and something to decorate and send as a picture: a tree and a gingerbread house at Christmas, a snowman in January, an egg at Easter, a pumpkin at Halloween and a cake in between |
 | Pictures and places | Hide and Seek (small things hidden in a picture, and a candy cane, egg or ghost hunt and more on holidays), Jigsaw, Pin the Place (tap the map where you think it is) |
 
-![The home page in spring, on the Fourth of July, and on Halloween in dark colors](docs/looks.webp)
+![The home page in spring, on the Fourth of July and on Halloween in dark colors, and the Petal Shop with a gnome and a birdbath in the garden](docs/looks.webp)
 
 ## How it's built
 
@@ -62,7 +62,7 @@ Some of the more interesting parts:
   same reasoning gives the hints. Sudoku and Cozy Mystery are made the same way, so a hint can always say why.
 - **A mahjong that can't be lost.** [`tiles.js`](tiles.js) deals by taking the stacks apart two tiles at a time, with each
   picture on exactly two. So any pair you clear can only open things up, and it needs no solver, undo or reshuffle.
-- **A crossword a day from one list of words.** [`crossword.js`](crossword.js) fills a new grid from about 630 friendly
+- **A crossword a day from one list of words.** [`crossword.js`](crossword.js) fills a new grid from about 1,750 friendly
   words and clues, stepping back whenever it gets stuck. Words take turns sitting out, so none comes back too soon.
 - **One set of parts.** Every color is named for what it does, once, in [`styles.css`](styles.css), so dark mode and each
   holiday only swap the values. [`pieces.html`](https://puzzles.wkaiser.com/pieces.html) shows the shared colors, buttons, switches and movements.
