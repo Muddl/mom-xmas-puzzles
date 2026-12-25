@@ -154,7 +154,7 @@
     key: "mystery", url: "mystery.html", game: "Cozy Mystery", thing: "mystery",
     fresh: function () { return { marks: EMPTY, read: {}, hints: 0 }; }, draw: draw
   });
-  var puzzle, cells = [], clueButtons = [];
+  var puzzle, cells = [], clueButtons = [], ART = window.MYSTERY_ART; // no pictures beside files saved before there were any
 
   function at(kind, p, n) { return kind * 16 + p * 4 + n; }
   function yes(kind, p, n) { return game.state.marks.charAt(at(kind, p, n)) === "o"; }
@@ -179,7 +179,9 @@
     clueButtons = puzzle.clues.map(function (clue, i) {
       var li = document.createElement("li"), b = document.createElement("button");
       b.type = "button";
-      b.textContent = clue.words;
+      var words = document.createElement("span"); // the line through it is drawn along the words
+      words.textContent = clue.words;
+      b.appendChild(document.createElement("span")).appendChild(words);
       b.addEventListener("click", function () {
         game.state.read[i] = !game.state.read[i];
         game.save();
@@ -194,9 +196,9 @@
     cells = [];
     [puzzle.names.places, puzzle.names.things].forEach(function (items, kind) {
       label("", kind ? "gap" : "corner");
-      if (!kind) puzzle.names.people.forEach(function (name) { label(name, "who"); });
+      if (!kind) puzzle.names.people.forEach(function (name) { label(name, "who", ART && ART.person(name)); });
       items.forEach(function (item, n) {
-        label(item, "item");
+        label(item, "item", ART && (kind ? ART.thing(item) : ART.place(item)));
         puzzle.names.people.forEach(function (name, p) {
           var b = document.createElement("button");
           b.type = "button";
@@ -212,10 +214,12 @@
     if (finished()) end(false); else tell();
   }
   function tell(words) { game.say(words || "Tap once for ✕, twice for ✓."); }
-  function label(text, className) {
-    var s = document.createElement("span");
+  function label(text, className, picture) {
+    var s = document.createElement("span"), name = document.createElement("span");
     s.className = className;
-    s.textContent = text;
+    s.innerHTML = picture || "";
+    name.textContent = text;
+    s.appendChild(name);
     board.appendChild(s);
   }
 
@@ -224,11 +228,16 @@
     o: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7 12.5l3.5 3.5L17 9" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     "-": ""
   };
-  function show(looking) {
+  // from: the square just marked. The ✕s that a ✓ fills in spread out from it.
+  function show(looking, from) {
     var over = finished();
     cells.forEach(function (b) {
       var m = mark.apply(null, b.facts);
-      if (b.shown !== m) { b.innerHTML = SIGNS[m]; b.shown = m; }
+      if (b.shown !== m) {
+        b.innerHTML = SIGNS[m];
+        b.shown = m;
+        if (from && m === "x" && b !== from) game.move(b.firstChild, "drop", 60 + 55 * (Math.abs(b.facts[1] - from.facts[1]) + Math.abs(b.facts[2] - from.facts[2])));
+      }
       b.className = (m === "o" ? "yes" : m === "x" ? "no" : "") + (looking && looking.indexOf(b) >= 0 ? " look" : "") + (over && b.facts[1] === puzzle.who ? " did" : "");
       b.setAttribute("aria-label", b.say + ": " + { o: "yes", x: "no", "-": "not marked" }[m]);
     });
@@ -244,7 +253,7 @@
     var m = mark(kind, p, n);
     set(kind, p, n, crossed(kind, p, n) ? "o" : { "-": "x", x: "o", o: "-" }[m]);
     tell();
-    show();
+    show(null, cells[at(kind, p, n)]);
     after(kind, p, n);
   }
   function set(kind, p, n, to) {
@@ -257,6 +266,7 @@
   }
   function after(kind, p, n) {
     game.move(cells[at(kind, p, n)].firstChild, "pop");
+    if (yes(kind, p, n)) game.move(board.querySelectorAll(".who svg")[p], "nod"); // whoever it's about nods
     if (finished()) return end(true);
     // Every ✓ is in, and something's off: say which clue doesn't fit.
     var ways = [0, 1].map(function (k) { return [0, 1, 2, 3].map(function (q) { return [0, 1, 2, 3].filter(function (i) { return yes(k, q, i); })[0]; }); });
@@ -272,7 +282,10 @@
     if (now) game.moveAll(cells.filter(function (b) { return b.facts[1] === puzzle.who; }), "pop", 45);
     // the note's under the grid
     game.finish("It was " + puzzle.names.people[puzzle.who] + "!", ["🔎 " + (hints ? "Solved with " + hints + (hints === 1 ? " hint" : " hints") : "Solved with no hints")], now);
-    if (now) reach($("say"));
+    // Whoever it was takes the place of the badge.
+    var badge = $("say").querySelector("svg"), culprit = ART && ART.person(puzzle.names.people[puzzle.who]);
+    if (badge && culprit) badge.outerHTML = culprit.replace("<svg ", '<svg class="culprit" ');
+    if (now) { reach($("say")); game.sparkle($("say").querySelector(".culprit"), 700); }
   }
 
   // ---- Hints: the next thing that's certain, and the clue that says so. ----
@@ -289,7 +302,7 @@
     var words = sure.kind ? name + (sure.is ? " had " : " didn’t have ") + thing(puzzle.names.things[item]) : name + (sure.is ? " was " : " wasn’t ") + PLACES[puzzle.names.places[item]];
     point([cells[at(sure.kind, sure.person, item)]], (next.clue ? "Clue " + (puzzle.clues.indexOf(next.clue) + 1) + " tells us " : "From the marks so far, ") + words + ".");
     set(sure.kind, sure.person, item, sure.is ? "o" : "x");
-    show([cells[at(sure.kind, sure.person, item)]]);
+    show([cells[at(sure.kind, sure.person, item)]], cells[at(sure.kind, sure.person, item)]);
     if (next.clue) game.move(clueButtons[puzzle.clues.indexOf(next.clue)], "pop");
     after(sure.kind, sure.person, item);
   });

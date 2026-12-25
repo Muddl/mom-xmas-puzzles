@@ -1,4 +1,31 @@
 /* Trivia */
+/* The questions still to come are cards under this one. */
+.question{position:relative;margin-bottom:.4rem}
+.question::before,.question::after{content:"";position:absolute;z-index:-1;inset:3px 5px -5px;border-radius:1.6rem;background:var(--paper);box-shadow:0 1px 5px var(--shade);transform:rotate(1.1deg);transition:opacity .3s}
+.question::after{inset:4px 6px -7px;transform:rotate(-1.2deg)}
+.question{box-shadow:0 1px 5px -1px var(--shade)}
+.question[data-left="0"]::before,.question[data-left="0"]::after,.question[data-left="1"]::after,.question.leaving::before,.question.leaving::after{opacity:0}
+.owl{position:absolute;right:1.3rem;bottom:100%;width:3rem;height:3rem;margin-bottom:-2px}
+.owl svg{display:block;width:100%;height:100%;overflow:visible}
+.owl .head{transform-origin:24px 26px;transition:transform .3s ease-out}
+.owl .eyes{transform-origin:24px 17px;animation:owl-blink 4.6s infinite}
+.owl .glad{opacity:0}
+.owl .wing{transform-origin:11px 26px}
+.owl .other{transform-origin:37px 26px}
+.owl.yes{animation:owl-hop .5s .1s ease-out}
+.owl.yes .eyes{opacity:0}
+.owl.yes .glad{opacity:1}
+.owl.yes .wing{animation:owl-flap .25s ease-in-out 4 alternate}
+.owl.yes .other{animation-name:owl-flap-other}
+.owl.hmm .head{transform:rotate(-16deg)}
+.leaving .owl{opacity:0}
+@keyframes owl-blink{0%,95%,to{transform:none}97.5%{transform:scaleY(.08)}}
+@keyframes owl-hop{40%{transform:translateY(-9px)}70%{transform:none}85%{transform:translateY(-3px)}}
+@keyframes owl-flap{to{transform:rotate(38deg)}}
+@keyframes owl-flap-other{to{transform:rotate(-38deg)}}
+.flying-star{position:fixed;z-index:200;pointer-events:none;width:28px;height:28px;background:var(--star);clip-path:polygon(50% 0,64% 32%,98% 35%,72% 58%,80% 92%,50% 74%,20% 92%,28% 58%,2% 35%,36% 32%)}
+.trivia .stars .hit{border:0;border-radius:0;clip-path:polygon(50% 0,64% 32%,98% 35%,72% 58%,80% 92%,50% 74%,20% 92%,28% 58%,2% 35%,36% 32%)}
+.trivia .stars i{width:22px;height:22px;margin:-3px;box-sizing:border-box;border:3px solid transparent;background-clip:padding-box}
 .question{max-width:34rem;margin:0 auto;padding:1.3rem 1.1rem 1.1rem;border-radius:1.6rem;background:var(--paper);text-align:center}
 .question h2{margin:0 auto 1rem;min-height:2.5em;display:grid;place-items:center;font-size:1.45rem;line-height:1.25;text-wrap:balance}
 .answers{display:grid;gap:.55rem}
@@ -32,6 +59,7 @@
   .trivia header{margin:0}
   .trivia header p{display:none}
   .stars{margin:.3rem 0 .4rem}
+  .owl{width:2.4rem;height:2.4rem}
   .question{padding:.7rem 1rem}
   .question h2{min-height:0;margin-bottom:.5rem;font-size:1.25rem}
   .answers button{min-height:2.6rem;padding:.3rem .8rem}

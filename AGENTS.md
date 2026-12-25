@@ -31,7 +31,7 @@ a server.
 | `styles.css` | Every color, by name and for each look, and the pieces pages share: buttons, sheets, switches, letter keys, the finished note |
 | `pieces.html`, `pieces.css`, `pieces.js` | A page that shows the shared colors, pieces and movements, in light and dark. Nothing links to it. Look there before making a new one, and add new shared ones to it |
 | `news.js` | The "What’s new" list in the footer. Add a line for anything people can see or play, and nothing else |
-| `look.js` | Shared by every page: the saved name, animations on or off, and the Christmas look |
+| `look.js` | Shared by every page: the saved name, animations on or off, and the Christmas look. It also rests movements that never end, out of sight or after twenty seconds without a touch, to save the battery |
 | `dark.js` | Light or dark colors. It's the last thing in the head and has no `defer`, so nothing shows before the colors are right. It also says so when a script doesn't arrive |
 | `daily.js` | Shared by our own games: the day's shared puzzle, the finished note with another game to go on to, sharing a result, planting the garden, bringing a hint into sight (`reveal`), the small movements, `ripple`, which spreads over the board from the last move, and `sparkle`, the ring of petals for something that is surely right. Never use that where it would give an answer away, as in the crossword |
 | `guides.js` | The "How to play" button and sheet in every game of ours, with the words and a small drawing for each. A new game needs its own there. When a game changes how it's played, change its guide too |
@@ -50,7 +50,7 @@ a server.
 | `saying.html`, `saying.css`, `saying.js`, `sayings.js` | Secret Saying, a number code. The sayings are proverbs, or lines from carols and stories old enough to be in the public domain. Check the wording of a new one at a source. Each holiday has its own, in `SAYINGS_HOLIDAYS` |
 | `places.html`, `places.css`, `places.js`, `places-map.js` | Pin the Place, six places a day on a map. The places, both maps and the sums that turn latitude and longitude into a spot are in `places-map.js` |
 | `sudoku.html`, `sudoku.css`, `sudoku.js` | Sudoku, in three levels (`?level=medium`, `?level=hard`). Each is made by taking numbers away for as long as it can still be worked out without guessing, and the same steps give the hints |
-| `mystery.html`, `mystery.css`, `mystery.js` | Cozy Mystery, a who-did-it with four people, places and things. Each can be worked out one clue at a time, and the same steps give the hints |
+| `mystery.html`, `mystery.css`, `mystery.js`, `mystery-art.js` | Cozy Mystery, a who-did-it with four people, places and things. Their faces and pictures are in `mystery-art.js`, so a new neighbor, place or thing needs one there. Each can be worked out one clue at a time, and the same steps give the hints |
 | `seek.html`, `seek.css`, `seek.js`, `seek-things.js`, `seek-places.js` | Hide and Seek, in the jigsaw's pictures. `node tests/find-hiding-places.mjs` works out where each thing can hide, so run it after changing a picture or a drawing. On Christmas and most holidays it's a hunt for ten of one thing (`hunt` and `huntOn` in `holidays.js`) |
 | `decorate.html`, `decorate.css`, `decorate.js`, `decorate-scenes.js` | Trim the Tree and a gingerbread house (`?scene=house`) at Christmas, a snowman in January, an egg at Easter, a pumpkin at Halloween and a cake otherwise (`craftOn` in `holidays.js`). Free play with no right answer, so it's `daily: false`. It stays from day to day, and is sent as a picture. The scenes and what goes on them are in `decorate-scenes.js` |
 | `untangle.html`, `untangle.css`, `untangle.js`, `untangle-pictures.js` | Untangle. Each tangle starts as a picture with no crossings, then gets mixed up, so there's always a way. A finished one glides into a drawing. The drawings, and which holiday has which, are in their own file, eleven points each |
@@ -94,7 +94,7 @@ a server.
   whoever has one keeps it all year. The days of remembrance have nothing for sale, on purpose. There's always at least one season on, and a test goes through four years to check.
 - Seven things fit in the garden at once (`SPOTS`). An eighth puts away the one that's been out longest, and says so.
 - On the hill, everything stands by the width of the page (`margin-bottom` in `styles.css`), clear of the cottage and behind the flowers. In the shop’s window the middle stays free for
-  the season’s drawing. A drawing moves if part of it has the class `spins`, `hovers`, `floats` or `glows`. Keep it to a few, since the phone redraws them all the time.
+  the season’s drawing. A drawing moves if part of it has the class `spins`, `hovers`, `floats`, `glows`, `breathes` or `blinks`. Keep it to a few, since the phone redraws them all the time.
 - A card back that has a pattern leaves out the picture in the middle of Picture Pairs (`--own` in `card-backs.css`).
 - An id in `shop-things.js` is how a thing is saved, so it can't change. A new price only counts for people who don't have it yet.
 

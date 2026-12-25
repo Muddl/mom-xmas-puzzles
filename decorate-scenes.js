@@ -180,7 +180,7 @@
       window.HOLIDAYS.forEach(function (h) { h.art.forEach(function (a) { if (window.holidayArtName(a) === name) found = art(a); }); });
       return found;
     },
-    tree: { draw: tree, lit: "#FFD873", how: "Tap something to hang it, then slide it where you like.", praise: "What a beautiful tree!", nudge: "Hang something on it first.", sent: "Look at my Christmas tree! 🎄",
+    tree: { hangs: true, draw: tree, lit: "#FFD873", how: "Tap something to hang it, then slide it where you like.", praise: "What a beautiful tree!", nudge: "Hang something on it first.", sent: "Look at my Christmas tree! 🎄",
       colors: [{ name: "Gold lights", show: "#FFD873" }, { name: "Lights of every color", show: "conic-gradient(#E4574D 25%,#FFD873 0 50%,#6FB1C9 0 75%,#8CC084 0)" }, { name: "Red lights", show: "#E4574D" }, { name: "White and blue lights", show: "linear-gradient(90deg,#FFFFFF 50%,#A9D8E6 0)" }],
       size: { "Gold star": 104, "Present": 96, "Snowflake": 66 },
       spots: [[304, 58], [300, 214], [256, 300], [356, 306], [222, 402], [308, 396], [400, 410], [300, 140], [180, 470], [262, 478], [350, 480], [436, 474], [340, 238], [130, 536], [472, 536]],

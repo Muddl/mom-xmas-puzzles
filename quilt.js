@@ -130,6 +130,7 @@
     $("count").textContent = game.state.swaps && !won ? swaps + " so far" : "";
     $("hint").hidden = won;
     board.classList.toggle("sewn", won);
+    if (won && !now) hem();
     if (won) game.finish("It all fits!", ["🧵 Six words in " + swaps, game.state.hints ? game.state.hints + (game.state.hints === 1 ? " hint" : " hints") : "No hints"], now);
   }
 
@@ -145,8 +146,39 @@
     show(true);
     slide(a, b);
     slide(b, a);
-    if (finished()) return game.ripple && game.ripple(board.querySelectorAll("button"), boxes[b]);
-    PATCHES.forEach(function (i) { if (isSet(i) && before.indexOf(i) < 0) game.move(boxes[i], "pop", 200); });
+    PATCHES.forEach(function (i) {
+      if (!isSet(i) || before.indexOf(i) >= 0) return;
+      boxes[i].classList.add("sewing"); // the stitches go in round it
+      if (!finished()) game.move(boxes[i], "pop", 200);
+    });
+    if (!finished()) return;
+    game.ripple(board.querySelectorAll("button"), boxes[b]);
+    if (!still()) hem(true);
+  }
+  function still() { return !board.animate || document.documentElement.classList.contains("still"); }
+  // Stitches round the edge of a finished quilt. now: a needle sews them in.
+  function hem(now) {
+    var old = board.querySelector(".hem");
+    if (old) old.remove();
+    var art = document.createElement("div"), side = board.clientWidth, edge = Math.max(2, parseFloat(getComputedStyle(board).paddingLeft) / 2 || 4), long = side - edge * 2;
+    art.className = "hem";
+    art.setAttribute("aria-hidden", "true");
+    art.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:4";
+    var line = '<rect x="' + edge + '" y="' + edge + '" width="' + long + '" height="' + long + '" rx="14" fill="none" pathLength="100"';
+    art.innerHTML = '<svg viewBox="0 0 ' + side + " " + side + '" width="100%" height="100%"><defs><mask id="sewn"><g class="thread">' + line + ' stroke="#fff" stroke-width="8" stroke-dasharray="100"/></g></mask></defs>' +
+      '<g mask="url(#sewn)">' + line + ' stroke="#F6DD9C" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 .8"/></g></svg>';
+    board.style.position = "relative";
+    board.appendChild(art);
+    if (!now) return;
+    var needle = document.createElement("div"), corners = [[edge, edge, 0], [side - edge, edge, 0], [side - edge, edge, 90], [side - edge, side - edge, 90], [side - edge, side - edge, 180], [edge, side - edge, 180], [edge, side - edge, 270], [edge, edge, 270]];
+    needle.style.cssText = "position:absolute;left:0;top:-5px;width:44px;height:10px;transform-origin:0 5px";
+    needle.innerHTML = '<svg viewBox="0 0 44 10" width="44" height="10"><path d="M1 5C1 2 5 1.5 9 2.5L43 5 9 7.5C5 8.5 1 8 1 5z" fill="#E9E4DA" stroke="#43291D" stroke-width="1"/><path d="M5 5h6" stroke="#43291D" stroke-width="1.5" stroke-linecap="round"/></svg>';
+    art.appendChild(needle);
+    var how = { duration: 2600, delay: 350, fill: "both" };
+    art.querySelector("mask rect").animate([{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }], how);
+    needle.animate(corners.map(function (c, n) {
+      return { transform: "translate(" + c[0] + "px," + c[1] + "px) rotate(" + c[2] + "deg)", offset: Math.min(1, Math.max(0, Math.ceil(n / 2) / 4 + (n % 2 || !n ? 0 : .012))) };
+    }), how).onfinish = function () { needle.remove(); };
   }
   // The letter now on "to" glides over from where it was.
   function slide(to, from) {

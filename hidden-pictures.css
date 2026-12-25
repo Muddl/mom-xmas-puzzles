@@ -22,6 +22,12 @@
 .board.won .clue b{visibility:hidden}
 .board.won .down,.board.won>i{display:none}
 .board.won{transform:translateX(-9.09%);transition:transform .7s} /* to the middle, now that nothing is beside it */
+/* Then it's hung on the wall, in a frame. */
+.board.won{margin-top:1.7rem;margin-bottom:1.2rem}
+.board.won::after{content:"";position:absolute;z-index:2;top:-9px;right:-9px;bottom:-9px;left:18.18%;margin-left:-9px;box-sizing:border-box;border:9px solid #A9743F;border-radius:7px;box-shadow:inset 0 0 0 2px #6B3F25,inset 0 2px 7px 2px #43291D40,0 0 0 1.5px #6B3F25,0 5px 12px -3px var(--shade);pointer-events:none}
+.board.won::before{content:"";position:absolute;left:59.09%;bottom:100%;width:74px;height:22px;margin:0 0 8px -37px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 22'%3E%3Cpath d='M2 22L37 4l35 18' fill='none' stroke='%239A7B55' stroke-width='2'/%3E%3Ccircle cx='37' cy='5' r='4' fill='%23D9A441' stroke='%236B3F25' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat}
+.board.won.hung{transform-origin:59.09% -20px;animation:hang 1.5s .2s ease-in-out}
+@keyframes hang{0%,to{transform:translateX(-9.09%)}20%{transform:translateX(-9.09%) rotate(-1.7deg)}45%{transform:translateX(-9.09%) rotate(1.2deg)}70%{transform:translateX(-9.09%) rotate(-.6deg)}}
 .board.won button{color:var(--paper);background:currentColor;box-shadow:.7px .7px currentColor;border:0!important;transition:background .7s}
 .board.won button::before{display:none!important}
 .board.won .color-r{color:#AE2F2A}.board.won .color-o{color:#B9532F}.board.won .color-y{color:#D9A441}
