@@ -36,7 +36,7 @@ a server.
 | `daily.js` | Shared by our own games: the day's shared puzzle, the finished note with another game to go on to, sharing a result, planting the garden, bringing a hint into sight (`reveal`) and the small movements |
 | `guides.js` | The "How to play" button and sheet in every game of ours, with the words and a small drawing for each. A new game needs its own there. When a game changes how it's played, change its guide too |
 | `garden.js` | Your garden, on the home page: a flower for each day with a puzzle finished, and the twelve drawings, one a month |
-| `shop.html`, `shop.css`, `shop.js`, `shop-things.js` | The Petal Shop: things for the garden, rainbows, card backs and confetti, for petals earned by playing. What's in it, the prices and what someone has are in `shop-things.js`, which the home page and `saves.js` read too. The card backs are drawn in `styles.css` and the confetti in `daily.js`, so the games load nothing extra |
+| `shop.html`, `shop.css`, `shop.js`, `shop-things.js`, `card-backs.css` | The Petal Shop: things for the garden, rainbows, card backs and confetti, for petals earned by playing. What's in it, the prices and what someone has are in `shop-things.js`, which the home page and `saves.js` read too. The card backs are drawn in `card-backs.css`, which the card games and Picture Pairs load, and the confetti in `daily.js` |
 | `cards.html`, `cards.js`, `card-rules.js` | The card games. The rules and solvers are apart from the drawing code. `?turn=3` is Solitaire turning three cards at a time, with its own deal each day |
 | `jigsaw.html`, `jigsaw.js`, `jigsaw/` | The jigsaw and its pictures. A test checks that no two pieces of a picture look alike |
 | `word-search.html`, `word-search.js` | The word search: Christmas words in season, a theme a day the rest of the year, and the day's own words on a holiday |
@@ -88,6 +88,9 @@ a server.
   Everything in it is only for looks.
 - What's left is what was earned less what was given (`balance`), so there's no total that could go wrong. `petals` never goes down for a day.
 - What someone chose shows all year, over the season's look. With nothing chosen, things follow the season as before.
+- **Some things are only there for a holiday or a season** (`SEASONS` in `shop-things.js`). They come back every year at the same price, the page says so, and
+  whoever has one keeps it all year. The days of remembrance have nothing for sale, on purpose. There's always at least one season on, and a test goes through four years to check.
+- Seven things fit in the garden at once (`SPOTS`). An eighth puts away the one that's been out longest, and says so.
 - An id in `shop-things.js` is how a thing is saved, so it can't change. A new price only counts for people who don't have it yet.
 
 ## How the Christmas look works

@@ -27,7 +27,10 @@ async function playToTheEnd(page, url) {
   for (let n = 0; n < 120 && await page.locator("#hint").isVisible(); n++) await page.locator("#hint").click();
   await expect(page.locator(".note-done")).toBeVisible();
 }
+// Goes to the shelf something is on.
+const go = async (page, id) => page.getByRole("radio", { name: await page.evaluate((i) => { const t = window.SHOP.find(i); return t.season && !(i in window.SHOP.mine().own) ? "Season" : t.kind.title; }, id) }).check();
 async function get(page, id) {
+  await go(page, id);
   await thing(page, id).click();
   await button(page, /^Get it for/).click();
   await expect(sheet(page)).toBeHidden();
@@ -62,6 +65,7 @@ test("Earning petals, and the first thing from the shop @tablet", async ({ page 
     await expect(purse(page)).toHaveText("You have 11 petals");
   });
   await step(page, "It shows a birdbath in the garden before anything is spent", async () => {
+    await go(page, "birdbath");
     await thing(page, "birdbath").click();
     await expect(sheet(page).locator('[data-thing="birdbath"]')).toBeVisible();
     await expect(sheet(page).locator("h2")).toHaveText("Birdbath");
@@ -103,6 +107,7 @@ test("Putting things out and away", async ({ page }) => {
     await expect(page.locator("#scene [data-thing]")).toHaveCount(2);
   });
   await step(page, "One put away is still theirs, and costs nothing to put back", async () => {
+    await go(page, "pinwheel");
     await thing(page, "pinwheel").click();
     await expect(thing(page, "pinwheel")).toContainText("Put away");
     await expect(page.locator("#scene [data-thing]")).toHaveCount(1);
@@ -141,7 +146,7 @@ test("Putting things out and away", async ({ page }) => {
   });
   await step(page, "Everything can go back to how it was", async () => {
     await page.goto("shop.html");
-    for (const id of ["berries", "nightsky", "leaves", "pinwheel", "beehive"]) await thing(page, id).click();
+    for (const id of ["berries", "nightsky", "leaves", "pinwheel", "beehive"]) { await go(page, id); await thing(page, id).click(); }
     expect((await saved(page, "shop")).use).toEqual([]);
     await page.goto("./");
     await expect(page.locator("#garden .ornament")).toHaveCount(0);
@@ -250,7 +255,8 @@ test("Damaged or unknown things in the shop's memory do no harm", async ({ page 
     await put(page, { petals, shop });
     for (const address of ["./", "shop.html", "quilt.html", "move.html"]) await page.goto(address);
     await page.goto("shop.html");
-    await expect(page.locator(".item")).toHaveCount(await page.evaluate(() => window.SHOP.ALL.length));
+    await page.getByRole("radio", { name: "Garden" }).check();
+    await expect(page.locator(".item")).toHaveCount(await page.evaluate(() => window.SHOP.ALL.filter((t) => t.kind.id === "garden" && !t.season).length));
   }
   expect(errors).toEqual([]);
 });
@@ -271,6 +277,7 @@ test("The shop beside files saved before it", async ({ page }) => {
     await older(page, "garden.js", (s) => s.replace("last: last, ", ""));
     await page.goto("shop.html");
     await expect(purse(page)).toHaveText("You have 10 petals");
+    await go(page, "butterflies");
     await thing(page, "butterflies").click();
     await button(page, "Not now").click();
     await get(page, "birdbath");
@@ -287,11 +294,126 @@ test("The shop fits, with large text and on its side @tablet", async ({ page }) 
     await page.setViewportSize({ width: wide, height: tall });
     await page.evaluate((s) => { document.documentElement.style.fontSize = s; }, size);
     expect(await fits()).toEqual({ page: 0, cut: [] });
+    await go(page, "beehive");
     await thing(page, "beehive").click();
     await button(page, /^Get it/).scrollIntoViewIfNeeded();
     await expect(button(page, /^Get it/)).toBeInViewport({ ratio: .9 });
     expect((await fits()).cut).toEqual([]);
     await page.locator("#sheet-close").click();
     await expect(sheet(page)).toBeHidden();
+  });
+});
+
+test("Something is in season every day of the year, and it always comes back", async ({ page }) => {
+  await start(page);
+  await page.goto("shop.html");
+  await step(page, "Each thing is drawn, with a name and a price of its own", async () => {
+    const css = await (await page.request.get("card-backs.css")).text();
+    const all = await page.evaluate(() => window.SHOP.ALL.map((t) => ({ id: t.id, kind: t.kind.id, price: t.price, words: t.words, name: t.name, art: window.SHOP.pictureOf(t) })));
+    expect(new Set(all.map((t) => t.id)).size).toBe(all.length);
+    expect(new Set(all.map((t) => t.name)).size).toBe(all.length);
+    for (const t of all) {
+      expect(t.id).toMatch(/^[a-z]{2,20}$/); // saves.js only takes these
+      expect(t.art, t.id).not.toMatch(/undefined|NaN/);
+      expect(t.price, t.id).toBeGreaterThan(5);
+      expect(t.words, t.id).toMatch(/[.]$/);
+      if (t.kind === "cards") expect(css, t.id).toContain(`html.with-${t.id} .card.down`);
+    }
+  });
+  await step(page, "Four years, a day at a time", async () => {
+    const days = await page.evaluate(() => {
+      const out = {};
+      for (let n = 0; n < 1461; n++) { const d = new Date(2026, 11, 25 + n, 23, 30); out[d.toLocaleDateString("en-CA")] = window.SHOP.seasonal(d).map((s) => [s.season.name, s.until.toLocaleDateString("en-CA"), s.things.length]); }
+      return out;
+    });
+    for (const [day, seasons] of Object.entries(days)) {
+      expect(seasons.length, day).toBeGreaterThan(0);
+      for (const [name, until, many] of seasons) { expect(until >= day, `${name} on ${day}`).toBe(true); expect(many, name).toBeGreaterThan(1); }
+    }
+    const names = (day) => days[day].map((s) => s[0]);
+    expect(names("2026-12-25")).toEqual(["Christmas"]);
+    expect(names("2027-01-06")).toEqual(["Christmas", "New Year’s"]);
+    expect(names("2027-01-07")).toEqual(["Winter"]);
+    expect(names("2027-02-14")).toEqual(["Valentine’s", "Winter"]);
+    expect(days["2028-02-29"]).toEqual([["Winter", "2028-02-29", 2]]);
+    expect(names("2027-03-28")).toEqual(["Easter", "Spring"]);
+    expect(names("2027-03-31")).toEqual(["Spring"]);
+    expect(names("2027-05-09")).toContain("Mother’s Day");
+    expect(names("2027-06-20")).toContain("Father’s Day");
+    expect(names("2027-07-04")).toContain("Fourth of July");
+    expect(names("2027-11-02")).toContain("Halloween");
+    expect(names("2027-11-03")).toEqual(["Autumn"]);
+    expect(names("2027-11-25")).toContain("Thanksgiving");
+    // Nothing on sale is named for a day of remembrance.
+    expect(new Set(Object.values(days).flat().map((s) => s[0])).size).toBe(14);
+  });
+});
+
+test("Something from a holiday is kept when the holiday is over @tablet", async ({ page }) => {
+  await start(page, { petals: { [DAY - 1]: 8, [DAY - 2]: 8, [DAY - 3]: 8 } });
+  const at = async (time) => { await page.clock.setFixedTime(new Date(time)); await page.goto("shop.html"); };
+  const season = page.getByRole("radio", { name: "Season" }), garden = page.getByRole("radio", { name: "Garden" });
+  await step(page, "On Halloween there's a ghost, and it says when it goes and that it comes back", async () => {
+    await at("2027-10-31T20:00:00-04:00");
+    await expect(season).toBeChecked();
+    await expect(page.locator("#shelves")).toContainText("Here until November 2, and back every year. What you get is yours to keep.");
+    await get(page, "ghost");
+    await expect(page.locator("#scene [data-thing=ghost]")).toBeVisible();
+  });
+  await step(page, "On the last evening the jack-o’-lantern is still there", async () => {
+    await at("2027-11-02T23:59:00-04:00");
+    await expect(thing(page, "jackolantern")).toBeVisible();
+  });
+  await step(page, "Past midnight, tapping its button on a page left open does no harm", async () => {
+    await thing(page, "jackolantern").click();
+    await page.clock.setFixedTime(new Date("2027-11-03T00:01:00-04:00"));
+    await button(page, /^Get it for/).click();
+    await expect(sheet(page)).toBeHidden();
+    await expect(purse(page)).toHaveText("You have 12 petals");
+    await expect(thing(page, "jackolantern")).toHaveCount(0);
+  });
+  await step(page, "The ghost is still theirs, to put away and take out", async () => {
+    await at("2027-12-10T12:00:00-05:00");
+    await expect(page.locator("#scene [data-thing=ghost]")).toBeVisible();
+    await garden.check();
+    await expect(thing(page, "jackolantern")).toHaveCount(0);
+    await thing(page, "ghost").click();
+    await expect(thing(page, "ghost")).toContainText("Put away");
+    await thing(page, "ghost").click();
+    await page.goto("./");
+    await expect(page.locator("#garden .ornament")).toHaveCount(1);
+  });
+  await step(page, "The jack-o’-lantern is back the next year, at the same price", async () => {
+    await at("2028-10-01T00:01:00-04:00");
+    await expect(thing(page, "jackolantern")).toContainText("8 petals");
+    await expect(thing(page, "ghost")).toContainText("In your garden");
+  });
+});
+
+test("Everything in the garden can be seen, seven at a time", async ({ page }) => {
+  await start(page);
+  const all = await page.evaluate(() => window.SHOP.ALL.filter((t) => t.kind.id === "garden").map((t) => t.id));
+  const own = Object.fromEntries(all.map((id) => [id, 0]));
+  await step(page, "Any seven stand apart from each other, on the hill", async () => {
+    for (let n = 0; n < all.length; n++) {
+      const use = Array.from({ length: 7 }, (_, i) => all[(n + i * 3) % all.length]);
+      await put(page, { shop: { own, use } });
+      await page.reload();
+      const boxes = await page.locator("#garden .ornament").evaluateAll((things) => things.map((t) => { const b = t.getBoundingClientRect(), g = t.parentNode.getBoundingClientRect(); return [b.left - g.left, b.right - g.left, g.width]; }).sort((a, b) => a[0] - b[0]));
+      expect(boxes).toHaveLength(7);
+      expect(boxes[0][0]).toBeGreaterThanOrEqual(0);
+      expect(boxes[6][1]).toBeLessThanOrEqual(boxes[6][2]);
+      for (let i = 1; i < 7; i++) expect(boxes[i][0]).toBeGreaterThanOrEqual(boxes[i - 1][1] - 1);
+    }
+  });
+  await step(page, "An eighth takes the place of the one that's been out longest, and says so", async () => {
+    const use = all.slice(0, 7), next = all[7];
+    await put(page, { shop: { own, use } });
+    await page.goto("shop.html");
+    await page.getByRole("radio", { name: "Garden" }).check();
+    await thing(page, next).click();
+    await expect(page.getByRole("status")).toContainText("The garden was full, so this one is put away for now: Pinwheel.");
+    await expect(page.locator("#scene [data-thing]")).toHaveCount(7);
+    expect((await saved(page, "shop")).use).toEqual([...use.slice(1), next]);
   });
 });

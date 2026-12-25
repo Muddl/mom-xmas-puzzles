@@ -83,10 +83,10 @@
     sign.appendChild(el("span", "count", days.length ? flowers(days.length) : "Finish a puzzle, and a flower grows"));
     button.appendChild(sign);
     // What's out from the shop stands behind the flowers.
-    (window.SHOP ? window.SHOP.out("garden") : []).forEach(function (thing) {
+    (window.SHOP ? window.SHOP.places(window.SHOP.out("garden")) : []).forEach(function (one) {
       var place = el("i", "ornament");
-      place.innerHTML = window.SHOP.pictureOf(thing);
-      place.style.left = thing.x + "%";
+      place.innerHTML = window.SHOP.pictureOf(one.thing);
+      place.style.left = one.x - 5.5 + "%";
       button.appendChild(place);
     });
     days.slice(-SPOTS).forEach(function (day, n) {

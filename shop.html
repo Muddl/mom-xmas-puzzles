@@ -14,6 +14,7 @@
 <link rel="icon" href="icons/tab-everyday.png">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="shop.css">
+<link rel="stylesheet" href="card-backs.css">
 <script src="dark.js"></script>
 </head>
 <body>
@@ -22,13 +23,18 @@
   <header>
     <h1>Petal Shop</h1>
   </header>
-  <div class="view">
-    <div id="scene"></div>
-    <p id="purse" class="purse"></p>
+  <div class="window">
+    <div class="view">
+      <div id="scene"></div>
+      <p id="purse" class="purse"></p>
+    </div>
+    <p id="say" class="shop-say" role="status"></p>
   </div>
-  <p id="say" class="shop-say" role="status"></p>
-  <div id="shelves"></div>
-  <p id="how" class="shop-how"></p>
+  <div class="counter">
+    <fieldset class="pick-one"><legend class="unseen-words">What to look at</legend><div id="kinds"></div></fieldset>
+    <div id="shelves"></div>
+    <p id="how" class="shop-how"></p>
+  </div>
 </main>
 
 <dialog id="sheet" aria-labelledby="sheet-title">

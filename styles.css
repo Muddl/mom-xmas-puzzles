@@ -332,13 +332,10 @@ html[class*="on-"] body{background:radial-gradient(34rem 30rem at 50% 15rem,var(
 .on-thanksgiving,.dark.on-thanksgiving .arch,.dark.on-thanksgiving .picture{--terracotta:#B5562A;--terracotta-deep:#96401A;--berry:#703012;--ochre:#DFA03F;--sage:#8C7A3F;--glow:#F8D28A}
 .dark.on-thanksgiving{--terracotta:#B5562A;--terracotta-deep:#F2AE80;--berry:#F6C8A7;--button:#A04A22;--button-down:#803815;--glow:#48301A}
 
-/* ---- From the Petal Shop. look.js adds "with-" and what's in use to <html>. The rest of it is in shop-things.js and shop.css. ---- */
+/* ---- From the Petal Shop. look.js adds "with-" and what's in use to <html>. The rest of it is in shop-things.js, shop.css and card-backs.css. ---- */
 .meadow .ornament{bottom:25%;width:11%}
 .ornament svg{display:block;width:100%;height:auto}
 .note-done .earned{display:block;margin-top:.5rem;font-weight:700;color:var(--sage-deep)}
-.back-gingham,html.with-gingham .card.down,html.with-gingham .reverse{background:#C9564A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M0 0h7v14H0zM0 0h14v7H0z' fill='%23FFF9EF' fill-opacity='.42'/%3E%3C/svg%3E") center}
-.back-daisies,html.with-daisies .card.down,html.with-daisies .reverse{background:#7C9A6B url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg id='d'%3E%3Cg stroke='%23fff' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 2v8M2 6h8M3.200 3.200l5.600 5.600M8.800 3.200l-5.600 5.600M17 13v8M13 17h8M14.200 14.200l5.600 5.600M19.800 14.200l-5.600 5.600'/%3E%3C/g%3E%3Cg fill='%23E3B24A'%3E%3Ccircle cx='6' cy='6' r='1.900'/%3E%3Ccircle cx='17' cy='17' r='1.900'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center}
-.back-nightsky,html.with-nightsky .card.down,html.with-nightsky .reverse{background:#2C3563 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cg fill='%23EDC06A'%3E%3Cpath d='M7 2l1.400 3.600L12 7 8.400 8.400 7 12 5.600 8.400 2 7l3.600-1.400z'/%3E%3Cpath d='M18 13l1 2.700 2.700 1-2.700 1-1 2.700-1-2.700-2.700-1 2.700-1z'/%3E%3Ccircle cx='18' cy='5' r='1'/%3E%3Ccircle cx='6' cy='18' r='1'/%3E%3C/g%3E%3C/svg%3E") center}
 
 /* ---- Little animations. Options, or the phone's Reduce Motion, turns them all off with "still" on <html>. ---- */
 .drift{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}

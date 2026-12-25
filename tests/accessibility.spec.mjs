@@ -79,7 +79,9 @@ test("The shop follows the rules, with things to get, too dear, and in use", asy
   for (const [look, time] of LOOKS) for (const colors of ["light", "dark"]) await step(page, `${look}, ${colors}`, async () => {
     await open(page, "shop.html", time, colors);
     await check(page, "the shelves");
-    for (const id of ["birdbath", "well", "nightsky"]) {
+    for (const [shelf, id] of [["Garden", "birdbath"], ["Garden", "well"], ["Cards", "nightsky"], ["Confetti", "hearts"], ["Rainbow", "seaside"]]) {
+      await page.getByRole("radio", { name: shelf }).check();
+      await check(page, shelf);
       await page.locator(`[data-id="${id}"]`).click();
       await check(page, id);
       await page.locator("#sheet-close").click();
@@ -109,6 +111,15 @@ test("Moving to another device follows the rules at every step", async ({ page }
     await check(page, "looking it over");
     await page.getByRole("button", { name: "Bring it in" }).click();
     await check(page, "done");
+  });
+});
+
+test("So does the shop on every holiday and in every season", async ({ page }) => {
+  test.setTimeout(240000);
+  await page.addInitScript(() => localStorage.setItem("petals", '{"20800":8}'));
+  for (const day of [...HOLIDAYS, "2027-02-20", "2027-04-20", "2027-08-10", "2027-09-20"]) for (const colors of ["light", "dark"]) await step(page, `${day}, ${colors}`, async () => {
+    await open(page, "shop.html", day + "T10:00:00-05:00", colors);
+    await check(page, `the shop on ${day}, ${colors}`);
   });
 });
 

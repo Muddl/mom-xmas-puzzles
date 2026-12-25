@@ -76,8 +76,14 @@
   // What can be had for the confetti in the shop. Each has a few colors of the same drawing.
   function leaf(c, vein) { return '<g fill="none" stroke-linecap="round"><path d="M24 4c13 8 16 22 0 34C8 26 11 12 24 4z" fill="' + c + '"/><path d="M24 12v32M24 22l6-5M24 22l-6-5M24 31l7-6M24 31l-7-6" stroke="' + vein + '" stroke-width="2.4"/></g>'; }
   function heart(c) { return '<path d="M24 42S5 30 5 17.500A10 10 0 0 1 24 13a10 10 0 0 1 19 4.500C43 30 24 42 24 42z" fill="' + c + '"/>'; }
+  function star(c) { return '<path d="M24 4l6 13.500 14.500 1.500-10.900 9.800 3.100 14.500L24 35.800l-12.700 7.500 3.100-14.500L3.500 19 18 17.500z" fill="' + c + '" stroke="' + c + '" stroke-width="2" stroke-linejoin="round"/>'; }
+  function blossom(c) { return [0, 72, 144, 216, 288].map(function (n) { return '<path transform="rotate(' + n + ' 24 25)" d="M24 25C14 20 14 8 20 5l4 4 4-4c6 3 6 15-4 20z" fill="' + c + '" stroke="#C97A8A" stroke-width="1.2"/>'; }).join("") + '<circle cx="24" cy="25" r="4" fill="#D9A441"/>'; }
+  function balloon(c) { return '<path d="M24 38c-3 3 3 5 0 9" fill="none" stroke="#6B4E3D" stroke-width="2" stroke-linecap="round"/><path d="M24 3c9 0 14 6 14 14 0 9-7 18-14 18s-14-9-14-18C10 9 15 3 24 3zM20 39l4-5 4 5z" fill="' + c + '"/><path d="M16 16c0-4 2-6 5-7" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.6" stroke-linecap="round"/>'; }
   function butterfly(c, low) { return '<path d="M23 24C18 7 4 6 5 16c1 8 9 10 18 8zM25 24C30 7 44 6 43 16c-1 8-9 10-18 8z" fill="' + c + '"/><path d="M23 25c-10-1-14 5-11 11 3 7 11 2 11-11zM25 25c10-1 14 5 11 11-3 7-11 2-11-11z" fill="' + low + '"/><path d="M24 15v23M24 15l-4-7M24 15l4-7" fill="none" stroke="#43291D" stroke-width="2.6" stroke-linecap="round"/>'; }
   var CONFETTI = {
+    stars: [star("#D9A441"), star("#EDC06A"), star("#C4862B")],
+    blossoms: [blossom("#F2B8C0"), blossom("#E89AAA"), blossom("#F8D9DA")],
+    balloons: [balloon("#C94F63"), balloon("#E3B24A"), balloon("#4C86B8")],
     hearts: [heart("#C94F63"), heart("#E8A0A0"), heart("#A8375A")],
     leaves: [leaf("#C9733F", "#7E3F1C"), leaf("#D9A441", "#8A5A12"), leaf("#A8452F", "#5E2014")],
     butterflies: [butterfly("#D9744C", "#EDC06A"), butterfly("#4C86B8", "#9CC4DE"), butterfly("#9A7BC2", "#D3BBE6")]
