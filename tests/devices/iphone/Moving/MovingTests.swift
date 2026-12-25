@@ -107,7 +107,7 @@ final class MovingTests: XCTestCase {
     puzzles.terminate() // and it's still there the next time
     XCUIDevice.shared.press(.home)
     openFromHome()
-    tap(puzzles, "Options")
+    options()
     tap(puzzles, "Move to another device")
     see(puzzles, "2 favorites")
     tap(puzzles, "Show a code to scan")
@@ -123,10 +123,15 @@ final class MovingTests: XCTestCase {
     print("STEP tapped the icon")
     icon.tap()
   }
+  func options() { // at the foot of the home page
+    see(puzzles, "Options")
+    for _ in 0..<8 where !puzzles.buttons["Options"].firstMatch.isHittable { puzzles.swipeUp() }
+    tap(puzzles, "Options")
+  }
   func paste() {
     tap(puzzles, "Continue") // the welcome
     tap(puzzles, "Let’s play")
-    tap(puzzles, "Options")
+    options()
     tap(puzzles, "Move to another device")
     tap(puzzles, "Paste a copy")
     tap(puzzles, "Paste") // the iPhone's own question
@@ -161,6 +166,7 @@ final class MovingTests: XCTestCase {
       tap(messages, "Paste")
       sleep(2)
       print("STEP \(name): pasted \(link.count) letters, \(left()) left as words")
+      if name == "note" { XCTAssertLessThan(left(), 70, "Messages cut the link to a made puzzle") }
       if name == "every-100" || name == "copy" { XCTAssertLessThan(left(), 10, "Messages cut the link") }
       if name == "copy" { picture(name) }
       tap(messages, "sendButton")
@@ -174,9 +180,22 @@ final class MovingTests: XCTestCase {
   // From the page's Send button, through the iPhone's share list, into a message, and back out of it with a tap.
   // The simulator's list doesn't offer Messages, so this goes by way of Copy.
   func test3SendingFromThePage() {
-    open(setting("LONG_LINK"))
-    see(safari, "Your puzzles are here", wait: 90)
-    tap(safari, "Use it here in Safari")
+    // The simulator's Safari once showed an empty page after this tap. Doing it six times tells a stall there from a fault of ours.
+    var empty = 0
+    for go in 1...6 {
+      open(setting("SITE") + "/404.html")
+      sleep(2)
+      open(setting("LONG_LINK"))
+      see(safari, "Your puzzles are here", wait: 90)
+      tap(safari, "Use it here in Safari")
+      if find(safari, ["Bring it in"], wait: 15) != nil { continue }
+      empty += 1
+      picture("empty-\(go)")
+      let later = find(safari, ["Bring it in"], wait: 30) != nil
+      print("STEP empty on try \(go), \(later ? "but there after a while" : "and still empty after 45 seconds")")
+    }
+    print("STEP the page was empty \(empty) times in 6")
+    XCTAssertLessThan(empty, 2, "The page comes up empty")
     tap(safari, "Bring it in")
     see(safari, "All here")
     open(setting("SITE") + "/move.html")

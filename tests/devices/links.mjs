@@ -8,7 +8,8 @@ const site = process.env.SITE || "http://localhost:4173", window = { daily: { to
 runInNewContext(readFileSync(new URL("../../saves.js", import.meta.url), "utf8"), { window, TextEncoder, TextDecoder, URL, btoa, atob, Uint8Array, Blob, Response, CompressionStream, localStorage: { getItem: () => null } });
 if (process.argv[2] === "note") { // a puzzle someone made, packed the way letter.js does
   const note = "Merry Christmas! I hope this one makes you smile. Come by for pie when you have found them all, and bring the good spoons.";
-  console.log(site + "/letter.html#" + Buffer.from(JSON.stringify([1, "A friend", note, ["COOKIES", "SLEIGH", "MITTENS", "CAROLS", "HOLLY"]])).toString("base64url") + "Z");
+  const text = Buffer.from(JSON.stringify([1, "A friend", note, ["COOKIES", "SLEIGH", "MITTENS", "CAROLS", "HOLLY"]])).toString("base64url");
+  console.log(site + "/letter.html#" + text.replace(/.{1,100}/g, "-$&") + "Z");
   process.exit();
 }
 const copy = { day: today, name: "", favorites: ["Sudoku", "Word Quilt"], garden: [today - 9, "123412341"], added: [], games: {} };
