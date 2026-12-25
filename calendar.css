@@ -1,0 +1,51 @@
+/* Calendar Blocks. The board and blocks are wood, and keep their own colors in every look. */
+.calendar header{margin-bottom:.5rem}
+.calendar .how b{display:inline;font-size:inherit;color:var(--ink);white-space:nowrap}
+.oak{width:100%;width:min(100%,max(15rem,100vh - 25.7rem));width:min(100%,max(15rem,100svh - 25.7rem));margin:0 auto;padding:2.4%;border-radius:1.1rem;background:#C79A66;box-shadow:inset 0 0 0 2px #A97B48,0 2px 5px var(--shade);touch-action:none;user-select:none;-webkit-user-select:none}
+.squares{container-type:inline-size;position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-variant-numeric:lining-nums}
+.squares button{position:relative;min-width:0;aspect-ratio:1;padding:0;background:none;color:#43291D;line-height:1;touch-action:none;-webkit-touch-callout:none}
+.squares button::before{content:"";position:absolute;inset:3.5%;border-radius:17%;background:#F1DDB9;box-shadow:inset 0 2px 2px #7d522755;transition:background .15s}
+.squares span{position:relative;font-size:19px;font-size:5.6cqw;font-weight:700}
+.squares .name span{font-size:15px;font-size:4.5cqw}
+.squares .goal::before{background:#FFD978;box-shadow:inset 0 0 0 2.5px #A8452F}
+.squares .landing::before{background:#C3D0A8}
+.squares button:focus-visible{z-index:3;outline:3px solid #43291D;outline-offset:-3px;border-radius:17%;box-shadow:inset 0 0 0 6px #fff}
+.squares svg{position:absolute;pointer-events:none;overflow:visible;filter:drop-shadow(0 1.5px 1.5px #2b1a1266)}
+.calendar .say{display:grid;place-items:center;min-height:2.6rem;margin:.15rem auto;text-align:center;text-wrap:balance;font-weight:700;line-height:1.2}
+.calendar .note-done{font-weight:400}
+.blocks{--unit:15px;display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem;max-width:23rem;margin:0 auto}
+.blocks[hidden]{display:none}
+.blocks button{display:grid;place-items:center;width:calc(var(--unit)*4 + 6px);height:calc(var(--unit)*4 + 2px);padding:0;border-radius:.9rem;background:none;touch-action:none;-webkit-touch-callout:none;transition:background .15s}
+.blocks [aria-pressed=true]{background:var(--mark);box-shadow:inset 0 0 0 2px var(--terracotta-deep)}
+.blocks svg{display:block;overflow:visible;filter:drop-shadow(0 1px 1px var(--shade))}
+.flying{position:fixed;z-index:50;left:0;top:0;overflow:visible;pointer-events:none;filter:drop-shadow(0 9px 7px #2b1a1255)}
+@media (max-height:46rem) and (max-width:43.99rem) and (orientation:portrait){
+  .calendar .day{display:none}
+  .calendar .say{min-height:1.6rem}
+  .oak{width:min(100%,max(13rem,100vh - 23rem));width:min(100%,max(13rem,100svh - 23rem))}
+}
+@media (max-height:40rem) and (max-width:39.99rem) and (orientation:portrait){ /* a small phone: nine in one row of five and one of four, closer together */
+  .blocks{--unit:12px;gap:0 .2rem}
+  .calendar .choices .quiet{padding:.5rem .6rem}
+  .oak{width:min(100%,max(13rem,100vh - 21rem));width:min(100%,max(13rem,100svh - 21rem))}
+}
+@media (min-width:44rem) and (orientation:portrait){
+  .calendar{max-width:44rem}
+  .oak{width:min(100%,58vh);width:min(100%,58svh)}
+  .blocks{--unit:21px;max-width:33rem}
+}
+@media (min-width:40rem) and (orientation:landscape){
+  .calendar{max-width:none;display:grid;grid-template-columns:auto min(21rem,42vw);grid-template-rows:auto auto auto auto auto 1fr;column-gap:2rem;justify-content:center}
+  .calendar>*{grid-column:2}
+  .calendar .back{justify-self:start}
+  .calendar .oak{grid-column:1;grid-row:1/-1;align-self:start;padding:min(1rem,1.2vw);width:min(100vh - 1.6rem,54vw,46rem);width:min(100svh - 1.6rem,54vw,46rem)}
+  .blocks{--unit:min(23px,2vw)}
+  .calendar .choices{align-content:flex-start}
+}
+@media (max-height:30rem) and (orientation:landscape){
+  .calendar header p{display:none}
+  .calendar header{margin:0}
+  .calendar .say{min-height:1.4rem;margin:0}
+  .blocks{--unit:11px;gap:0}
+  .calendar .choices .quiet{padding:.4rem .5rem}
+}

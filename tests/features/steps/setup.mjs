@@ -11,7 +11,7 @@ export const GAMES = {
   "Hidden Pictures": "hidden-pictures.html", "Flower Beds": "flower-beds.html", "Matching Tiles": "tiles.html", "Little Crossword": "crossword.html",
   "Word Quilt": "quilt.html", "Word Wreath": "wreath.html", "Secret Saying": "saying.html", "Cozy Mystery": "mystery.html",
   Sudoku: "sudoku.html", "Sudoku on Medium": "sudoku.html?level=medium", "Sudoku on Harder": "sudoku.html?level=hard",
-  "Hide and Seek": "seek.html", "Picture Pairs": "pairs.html", Untangle: "untangle.html", "Pin the Place": "places.html",
+  "Hide and Seek": "seek.html", "Picture Pairs": "pairs.html", Untangle: "untangle.html", "Calendar Blocks": "calendar.html", "Pin the Place": "places.html",
   Trivia: "trivia.html", "Christmas Trivia": "trivia.html?set=christmas", "Trim the Tree": "decorate.html", "Build a Snowman": "decorate.html", "the gingerbread house": "decorate.html?scene=house",
   "Make a puzzle": "letter.html", "the page of pieces": "pieces.html",
   "the Petal Shop": "shop.html", "Moving to another device": "move.html",

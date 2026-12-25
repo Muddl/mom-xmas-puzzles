@@ -2,6 +2,7 @@
 //   picture  a drawing named in pictures.js        url  (optional) one of our own games, for a Play button
 window.NEWS = [
   { day: "2026-12-25", changes: [
+    { picture: "blocks", title: "Calendar Blocks", words: "Fit nine wooden blocks on a calendar until only today’s date still shows. There’s a new one every day of the year.", url: "calendar.html" },
     { picture: "petal", title: "The Petal Shop", words: "Finish puzzles to earn petals. Spend them on a gnome for your garden, new colors for the rainbow, card backs and more, with something new each season." },
     { picture: "moon", title: "A livelier garden", words: "Pinwheels turn, bees hover and lamps glow. In dark colors, a moon comes up over the hill." },
     { picture: "beds", title: "Small celebrations", words: "Petals open out when you find a word, a pair or a hiding place, and your garden grows as you reach it. The switch for animations is in Options." },

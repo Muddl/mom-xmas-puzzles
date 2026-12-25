@@ -32,7 +32,7 @@ Then("the games that fit hold still under a finger, and the others scroll", asyn
   for (const [date, when, width, height] of [["2026-12-25T10:00:00-05:00", "Christmas", 390, 664], ["2027-02-02T10:00:00-05:00", "an ordinary day", 390, 664], ["2026-12-25T10:00:00-05:00", "a bigger iPhone", 402, 714]]) {
     await page.setViewportSize({ width, height }); // with Safari's bars showing
     await at(page, date);
-    for (const game of ["jigsaw", "word-search", "crossword", "flower-beds", "hidden-pictures", "pairs", "quilt", "saying", "sudoku", "tiles", "untangle", "wreath"]) await step(page, `${game}, ${when}`, async () => {
+    for (const game of ["jigsaw", "word-search", "crossword", "flower-beds", "hidden-pictures", "pairs", "quilt", "saying", "sudoku", "tiles", "untangle", "calendar", "wreath"]) await step(page, `${game}, ${when}`, async () => {
       await page.goto(game + ".html");
       await settled(page);
       expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), "nothing to scroll").toBeLessThanOrEqual(0);
