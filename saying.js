@@ -92,6 +92,7 @@
     });
     [].forEach.call($("keys").children, function (key) { key.classList.toggle("used", !!key.textContent && guesses.indexOf(key.textContent) >= 0); });
     board.classList.toggle("solved", won);
+    board.classList.toggle("opening", won && !!now); // the seal breaks just the once
     $("keys").hidden = $("hint").hidden = won;
     $("meaning").hidden = !won;
     if (won) {

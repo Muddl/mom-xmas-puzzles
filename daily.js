@@ -140,11 +140,12 @@
     pop: [{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }],
     shake: [0, -5, 5, -3, 0].map(function (x) { return { transform: "translateX(" + x + "px)" }; }),
     drop: [{ transform: "translateY(-10px)", opacity: 0 }, { transform: "none", opacity: 1 }],
+    nod: [0, 3.5, 0, 2, 0].map(function (y) { return { transform: "translateY(" + y + "px)" }; }),
     flip: [{ transform: "scaleY(1)" }, { transform: "scaleY(.1)" }, { transform: "scaleY(1)" }]
   };
   function move(thing, how, delay) {
     if (!thing || !thing.animate || document.documentElement.classList.contains("still")) return;
-    thing.animate(STEPS[how], { duration: how === "shake" ? 320 : 260, delay: delay || 0, easing: "ease-out", fill: "backwards" });
+    thing.animate(STEPS[how], { duration: how === "nod" ? 420 : how === "shake" ? 320 : 260, delay: delay || 0, easing: "ease-out", fill: "backwards" });
   }
   function moveAll(things, how, apart) {
     [].forEach.call(things, function (t, i) { move(t, how, i * (apart || 30)); });

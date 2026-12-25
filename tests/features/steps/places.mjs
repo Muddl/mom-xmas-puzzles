@@ -180,7 +180,7 @@ Then("up close, the map moves and the page doesn't", async ({ page, kept }) => {
     await kept.phone.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await settled(page);
   };
-  kept.map = () => page.locator("#board g").evaluate((g) => new DOMMatrix(getComputedStyle(g).transform).f);
+  kept.map = () => page.locator("#board svg > g").evaluate((g) => new DOMMatrix(getComputedStyle(g).transform).f);
   await page.touchscreen.tap(kept.box.x + kept.box.width / 2, kept.box.y + kept.box.height * .4);
   await expect(button(page, "Whole map")).toBeVisible();
   await settled(page);

@@ -124,7 +124,9 @@
     game.move(list.children[hunt ? game.state.found.length - 1 : i], "pop");
     var left = hidden.length - game.state.found.length;
     game.say(left ? "You found " + (hunt ? "one" : "the " + hidden[i].name.toLowerCase()) + "! " + left + " to go." + (ring ? " " + circled() : "") : "");
-    if (finished()) end(true);
+    if (!finished()) return;
+    if (game.ripple) game.ripple(buttons.map(function (b) { return b.firstChild; }), buttons[i]); // all of them wave, from the last one found
+    end(true);
   }
   function end(now) {
     var s = game.state;

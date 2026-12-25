@@ -6,9 +6,18 @@
 .clues{counter-reset:clue;margin:0;padding:0;list-style:none;font-variant-numeric:lining-nums}
 .clues button{display:flex;gap:.5rem;width:100%;padding:.22rem .1rem;border-radius:.5rem;background:none;color:inherit;font-weight:500;font-size:1.1rem;line-height:1.2;text-align:left;transition:opacity .2s}
 .clues button::before{counter-increment:clue;content:counter(clue);flex:none;width:.7rem;color:var(--terracotta-deep);font-weight:700}
-.clues [aria-pressed=true]{text-decoration:line-through;opacity:.55}
-.grid{display:grid;grid-template-columns:minmax(4.6rem,1.25fr) repeat(4,minmax(0,1fr));gap:4px;max-width:27rem;margin:0 auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.clues span span{background:linear-gradient(currentColor,currentColor) 0 58%/0 1.5px no-repeat;transition:background-size .4s ease-out}
+.clues [aria-pressed=true]{opacity:.55}
+.clues [aria-pressed=true] span span{background-size:100% 1.5px}
+.grid{display:grid;grid-template-columns:minmax(6.2rem,1.75fr) repeat(4,minmax(0,1fr));gap:4px;max-width:27rem;margin:0 auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .grid .who{overflow:hidden;padding:.1rem 0;font-weight:700;font-size:min(1rem,4.3vw);text-align:center;border-radius:.5rem}
+.grid .who svg{display:block;width:2.4rem;width:min(2.4rem,11vw);max-width:100%;height:auto;margin:.3rem auto .05rem}
+.grid .item svg{flex:none;width:1.55rem;width:min(1.55rem,7vw);height:auto;margin-right:.35rem}
+.grid .eyes{transform-origin:24px 22px;animation:blink 5.2s infinite}
+.grid .who:nth-of-type(2n) .eyes{animation-delay:1.3s}
+.grid .who:nth-of-type(3n) .eyes{animation-delay:2.9s}
+@keyframes blink{0%,96%,to{transform:none}98%{transform:scaleY(.1)}}
+.mystery .note-done .culprit{width:60px;height:60px;margin:.35rem auto .75rem;border-radius:50%;box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--ochre)}
 .grid .gap{grid-column:1/-1;height:.35rem}
 .grid .item{display:flex;align-items:center;font-weight:700;font-size:min(1rem,4.6vw);line-height:1.05}
 .grid button{display:grid;place-items:center;min-width:0;height:36px;padding:0;border-radius:.65rem;background:var(--paper);color:var(--soft);transition:background .2s}
@@ -30,6 +39,7 @@
 @media (max-height:52rem) and (max-width:43.99rem) and (orientation:portrait){.mystery .how{display:none}}
 @media (max-height:46rem) and (max-width:43.99rem) and (orientation:portrait){
   .mystery .say{min-height:2rem}
+  .grid .who svg{width:1.8rem;width:min(1.8rem,8vw);margin-top:.15rem}
   .grid{gap:3px}
   .grid button{height:33px}
 }
@@ -37,6 +47,8 @@
   .mystery{max-width:44rem}
   .case,.grid{max-width:36rem}
   .grid button{height:56px}
+  .grid .who svg{width:3.6rem;margin-top:.6rem}
+  .grid .item svg{width:2.3rem;height:2.3rem;margin-right:.6rem}
 }
 @media (min-width:40rem) and (orientation:landscape){
   .mystery{max-width:none;display:grid;grid-template-columns:minmax(0,26rem) minmax(0,30rem);grid-template-rows:auto auto auto auto auto 1fr;column-gap:2rem;justify-content:center}
@@ -48,6 +60,8 @@
 }
 @media (max-height:30rem) and (orientation:landscape){
   .mystery header p{display:none}
+  .grid .who svg{width:1.6rem;margin-top:0}
   .mystery header{margin:0}
   .case{padding:.4rem .8rem}
+  .mystery .note-done .culprit{width:44px;height:44px;margin:.2rem auto .5rem}
 }

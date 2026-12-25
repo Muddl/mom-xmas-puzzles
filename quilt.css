@@ -7,8 +7,14 @@
 /* The stitches round each patch */
 .quilt button::after,.quilt i::after{content:"";position:absolute;inset:3px;border:1.5px dashed var(--shade);border-radius:6px;pointer-events:none}
 .quilt i{position:relative;background:#D98F74;background:conic-gradient(from 45deg,#E5AD95 25%,#D98F74 0 50%,#E5AD95 0 75%,#D98F74 0)}
+/* Each patch in its place is a print of its own, as in a real quilt */
+.quilt .set:nth-child(3n+1){background:var(--good) radial-gradient(#ffffff26 14%,#0000 16%) 0 0/9px 9px}
+.quilt .set:nth-child(3n+2){background:var(--good) repeating-linear-gradient(45deg,#ffffff1c 0 3px,#0000 3px 9px)}
+.quilt .set:nth-child(3n){background:var(--good) linear-gradient(90deg,#ffffff16 50%,#0000 0) 0 0/12px 12px}
+.quilt .sewing::after{animation:stitches .7s ease-out .15s backwards}
+@keyframes stitches{from{clip-path:inset(0 100% 0 0)}}
 .quilt .near{background:var(--mark-strong)}
-.quilt .set{background:var(--good);color:#fff}
+.quilt .set{color:#fff}
 .quilt .set::after{border-color:#ffffff73}
 .quilt .held,.quilt .over{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--ink);z-index:2}
 .quilt .held{transform:scale(1.06)}

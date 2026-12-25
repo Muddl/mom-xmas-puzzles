@@ -7,6 +7,12 @@
 .grid .word{background:var(--mark)}
 .grid .here{background:var(--mark-strong);box-shadow:inset 0 0 0 2.5px var(--ink)}
 .grid .wrong b{color:var(--wrong);text-decoration:line-through}
+.grid button{transition:background .18s}
+.grid i svg{display:block;width:78%;margin:11%;opacity:.3;transform:scale(.55)}
+.grid.solved button{background:var(--soft-green)}
+.grid.solved i svg{opacity:1;transform:none}
+.grid.blooming i svg{animation:bloom .6s cubic-bezier(.2,.9,.3,1.3) backwards}
+@keyframes bloom{from{opacity:.3;transform:scale(.55) rotate(-50deg)}}
 .clues{display:flex;align-items:center;gap:4px;max-width:30rem;min-height:3.4rem;margin:.4rem auto .3rem}
 .clues p{flex:1;min-width:0;text-align:center;text-wrap:balance;line-height:1.25;font-size:min(1.2rem,8vw)}
 .clues p b{display:block;font-size:min(1rem,7vw);color:var(--sage-deep)}
