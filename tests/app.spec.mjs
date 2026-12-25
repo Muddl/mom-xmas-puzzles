@@ -1248,7 +1248,7 @@ test("Solitaire, turning three at a time", { tag: "@tablet" }, async ({ page }) 
       if (/^Turn over the next three|^Tap the circle/.test(words)) { await turn(); continue; }
       const found = /^Move the (\w+) of (\w+) (home|to|onto)/.exec(words);
       expect(found, words).toBeTruthy();
-      const at = ["Ace", "2", "3", "4", "5", "6", "7", "8", "9", "10", "Jack", "Queen", "King"].indexOf(found[1]) * 4 + ["clubs", "diamonds", "hearts", "spades"].indexOf(found[2]);
+      const at = ["ace", "2", "3", "4", "5", "6", "7", "8", "9", "10", "jack", "queen", "king"].indexOf(found[1]) * 4 + ["clubs", "diamonds", "hearts", "spades"].indexOf(found[2]);
       const table = await page.locator("#table").boundingBox(), from = await middle(card(page, at));
       const m = (await page.evaluate(([s, card]) => { // where that card can go, the way the hint says
         const K = window.CARD_RULES.klondike, c = s.cols.findIndex((col) => col.includes(card));
@@ -1258,7 +1258,7 @@ test("Solitaire, turning three at a time", { tag: "@tablet" }, async ({ page }) 
       let col = m.cols[0];
       if (found[3] === "onto") {
         const [, rank, suit] = /onto the (\w+) of (\w+)/.exec(words);
-        col = m.ends.indexOf(["Ace", "2", "3", "4", "5", "6", "7", "8", "9", "10", "Jack", "Queen", "King"].indexOf(rank) * 4 + ["clubs", "diamonds", "hearts", "spades"].indexOf(suit));
+        col = m.ends.indexOf(["ace", "2", "3", "4", "5", "6", "7", "8", "9", "10", "jack", "queen", "king"].indexOf(rank) * 4 + ["clubs", "diamonds", "hearts", "spades"].indexOf(suit));
       }
       const grab = { x: from.x, y: from.top + 9 };
       const to = { x: table.x + ((found[3] === "home" ? 6 : col) + .5) * table.width / 7, y: table.y + (found[3] === "home" ? 30 : 160) };
@@ -5342,6 +5342,11 @@ test.describe("Today's puzzle for everyone", { tag: "@tablet" }, () => {
       await button(page, "Share how it went").click();
       const { text } = await page.evaluate(() => window.shared);
       expect(text).toMatch(new RegExp(`^Tri Peaks, Dec 24\n⛰️⛰️⛰️\nWon in ${moves} moves, 1 hint\nhttps?://.+/cards\\.html\\?game=peaks$`));
+    });
+    await step(page, "The space where the cards were closes up, and there's nothing left to undo", async () => {
+      const pile = page.locator(".card.bigger").last(), top = (await page.locator("#table").boundingBox()).y;
+      expect((await pile.boundingBox()).y - top).toBeLessThan(20);
+      await expect(button(page, "Undo")).toBeHidden();
     });
     await step(page, "Animations are off, so there's no confetti", () => expect(page.locator(".confetti")).toHaveCount(0));
     await step(page, "The note waits there until a new game is wanted", async () => {

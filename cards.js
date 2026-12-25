@@ -278,7 +278,7 @@
         }
       });
       // The pile and the stock are bigger, since they matter most.
-      var y = rise * 3 + h + 22, big = 1.5, middle = W / 2;
+      var y = peaks.won(state) ? 0 : rise * 3 + h + 22, big = 1.5, middle = W / 2;
       state.stock.forEach(function (card, n) {
         var top = n === state.stock.length - 1;
         put(card, middle - w * big - 8 - Math.min(state.stock.length - 1 - n, 6) * 3, y, n + 1, false, top, "Turn over a card. " + state.stock.length + " left");
@@ -428,7 +428,7 @@
     $("new").textContent = isTodays() || daily.done(address) ? "New game" : "Today’s game";
     $("say").classList.toggle("won", finished);
     $("undo").disabled = !past.length;
-    $("hint").hidden = finished;
+    $("hint").hidden = $("undo").hidden = finished;
     save();
   }
   // The next step towards a win, or undefined if we can't see one. Remembers the whole way there, so hints never go in circles.
