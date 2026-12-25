@@ -110,7 +110,7 @@
   function markToday(list, p, on) {
     remember(list, p, on);
     [].forEach.call(document.querySelectorAll(".finish"), function (n) { n.update(); });
-    showShelf();
+    if (list === "urls") showShelf(); // nothing in sight changes for one that's only been opened
   }
   // "Finished today". We can't see another website's puzzle being finished, so once it's been opened there's a button to say so.
   var CHECK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7 12.5l3.5 3.5L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -371,7 +371,7 @@
       if (at < 0) favorites.push(p.name); else favorites.splice(at, 1);
       save("favorites", favorites);
       heart.setAttribute("aria-pressed", String(at < 0));
-      showTiles();
+      showFavorites();
     });
     [pictureOf(p), words, heart, play, more].forEach(function (n) { li.appendChild(n); });
     return li;
@@ -382,14 +382,13 @@
     items.forEach(function (p) { list.appendChild(row(p)); });
     return list;
   }
-  // Our own first, then the ones on other websites under a heading.
-  function sorted(items) {
-    var out = [], away = items.filter(website), ours = items.filter(function (p) { return !website(p); });
-    if (ours.length) out.push(rows(ours));
-    if (away.length) {
-      if (ours.length) out.push(el("h3", "away", "On other websites"));
-      out.push(rows(away));
-    }
+  // The ones on other websites, in a menu of their own, kind by kind.
+  function websites(items) {
+    var out = [el("p", "hint", "These open on other websites, which may show ads. If one ever asks you to pay or sign up, just come back and pick another.")];
+    groups.forEach(function (g) {
+      var some = items.filter(function (p) { return p.group === g; });
+      if (some.length) out.push(el("h3", "away", g), rows(some));
+    });
     return out;
   }
   // Other websites can't open without a signal, but everything of ours can.
@@ -398,22 +397,80 @@
       rows(puzzles.filter(function (p) { return !website(p); }))]);
   }
 
-  function tile(title, picture, items, emptyNote) {
+  function tile(title, picture, items) {
     var b = el("button", "tile"), words = el("span");
     b.type = "button";
     b.setAttribute("data-menu", title);
     b.setAttribute("aria-haspopup", "dialog");
     words.appendChild(el("b", "", title));
-    words.appendChild(el("span", "count", items.length === 1 ? "1 puzzle" : items.length ? items.length + " puzzles" : "None yet"));
+    words.appendChild(el("span", "count", items.length === 1 ? "1 puzzle" : items.length + " puzzles"));
     b.appendChild(window.drawPicture(picture));
     b.appendChild(words);
-    b.addEventListener("click", function () {
-      openSheet(title, items.length ? sorted(items) : [el("p", "hint", emptyNote)]);
-    });
+    b.addEventListener("click", function () { openSheet(title, websites(items)); });
     return b;
   }
 
-  // Every game of ours, in sight and one tap away. The name of each kind opens its menu, with more about them, hearts, and other websites.
+  // One row of games, laid out like apps. A name opens a menu with more about them, and hearts.
+  function shelfPart(title, open) {
+    var part = el("section"), head = el("h3"), name = el("button", "kind");
+    name.type = "button";
+    name.setAttribute("data-menu", title);
+    name.setAttribute("aria-haspopup", "dialog");
+    name.appendChild(el("span", "", title));
+    name.addEventListener("click", open);
+    head.appendChild(name);
+    part.appendChild(head);
+    part.appendChild(el("ul", "icons"));
+    return part;
+  }
+  function icon(p) {
+    var li = el("li"), a = link(p, "icon"), got = isMarked("urls", p);
+    a.textContent = "";
+    a.removeAttribute("aria-label"); // its name is all it needs
+    a.appendChild(pictureOf(p));
+    a.appendChild(el("span", "", called(p)));
+    if (website(p)) {
+      var away = window.drawPicture("globe");
+      away.className = "elsewhere";
+      away.removeAttribute("aria-hidden");
+      away.setAttribute("role", "img");
+      away.setAttribute("aria-label", "on another website");
+      a.appendChild(away);
+    }
+    if (got) {
+      a.classList.add("got");
+      a.firstChild.insertAdjacentHTML("beforeend", CHECK);
+      a.insertAdjacentHTML("beforeend", '<i role="img" aria-label="finished today"></i>');
+    }
+    li.appendChild(a);
+    return li;
+  }
+
+  // Someone's favorites come first, once there are any. Only the row is drawn again, so whoever opened the menu from its name comes back to it.
+  var liked = null;
+  function favorites() {
+    var all = puzzles.concat(load("added", []));
+    return load("favorites", []).map(function (name) { return all.filter(function (p) { return p.name === name; })[0]; }).filter(Boolean);
+  }
+  function showFavorites() {
+    if (!$("shelf")) return;
+    if (!liked) liked = shelfPart("Your favorites", function () {
+      openSheet("Your favorites", [rows(favorites())], function () {
+        if (liked.hidden) liked.nextSibling.querySelector(".kind").focus(); // the last heart was taken away
+      });
+    });
+    if (!liked.parentNode) $("shelf").insertBefore(liked, $("shelf").firstChild);
+    var items = favorites(), icons = liked.querySelector(".icons"), below = liked.nextSibling, was = sheet.open && below && below.getBoundingClientRect().top;
+    liked.hidden = !items.length;
+    icons.textContent = "";
+    items.forEach(function (p) { icons.appendChild(icon(p)); });
+    // Behind a menu, the page stays where it was as the row grows. Chrome sees to that itself by the next frame, but Safari doesn't.
+    if (was !== false && was !== null) requestAnimationFrame(function () {
+      requestAnimationFrame(function () { window.scrollBy(0, below.getBoundingClientRect().top - was); });
+    });
+  }
+
+  // Every game of ours, in sight and one tap away.
   function showShelf() {
     var box = $("shelf");
     if (!box) { // a copy of the page saved before an update
@@ -422,45 +479,20 @@
       box.id = "shelf";
       $("tiles").parentNode.insertBefore(box, $("tiles"));
     }
-    box.textContent = "";
+    [].slice.call(box.children).forEach(function (part) { if (part !== liked) box.removeChild(part); });
     groups.forEach(function (g) {
-      var all = puzzles.filter(function (p) { return p.group === g; }), ours = all.filter(function (p) { return !website(p); });
-      var part = el("section"), title = el("h3"), name = el("button", "kind"), icons = el("ul", "icons");
-      name.type = "button";
-      name.setAttribute("data-menu", g);
-      name.setAttribute("aria-haspopup", "dialog");
-      name.appendChild(el("span", "", g));
-      name.appendChild(el("span", "count", all.length > ours.length ? all.length - ours.length + " more" : "About these"));
-      name.addEventListener("click", function () { openSheet(g, sorted(all)); });
-      title.appendChild(name);
-      part.appendChild(title);
-      ours.forEach(function (p) {
-        var li = el("li"), a = link(p, "icon"), got = isMarked("urls", p);
-        a.textContent = "";
-        a.removeAttribute("aria-label"); // its name is all it needs
-        a.appendChild(pictureOf(p));
-        a.appendChild(el("span", "", called(p)));
-        if (got) {
-          a.classList.add("got");
-          a.firstChild.insertAdjacentHTML("beforeend", CHECK);
-          a.lastChild.insertAdjacentHTML("afterend", '<i role="img" aria-label="finished today"></i>');
-        }
-        li.appendChild(a);
-        icons.appendChild(li);
-      });
-      if (ours.length) part.appendChild(icons);
+      var ours = puzzles.filter(function (p) { return p.group === g && !website(p); });
+      if (!ours.length) return;
+      var part = shelfPart(g, function () { openSheet(g, [rows(ours)]); });
+      ours.forEach(function (p) { part.lastChild.appendChild(icon(p)); });
       box.appendChild(part);
     });
+    showFavorites();
   }
 
   function showTiles() {
-    var favorites = load("favorites", []);
-    var box = $("tiles");
+    var box = $("tiles"), away = puzzles.filter(website);
     box.textContent = "";
-    box.appendChild(tile("Your favorites", "heart", puzzles.concat(load("added", [])).filter(function (p) {
-      return favorites.indexOf(p.name) >= 0;
-    }), "Tap the name of any kind of puzzle, then the heart beside one you like, and it will wait for you here."));
-    var away = puzzles.filter(website);
     if (away.length) box.appendChild(tile("Other websites", "globe", away));
     box.appendChild(letterTile());
     box.appendChild(askTile());
@@ -578,7 +610,7 @@
     }
     var favorites = load("favorites", []);
     if (favorites.indexOf(known.name) < 0) save("favorites", favorites.concat(known.name));
-    showTiles();
+    showFavorites();
     return known.name;
   }
 

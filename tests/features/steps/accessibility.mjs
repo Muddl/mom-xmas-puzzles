@@ -37,7 +37,10 @@ Then("every page follows the rules", async ({ page, kept }) => {
 });
 
 Then("everything that slides up follows the rules", async ({ page, kept }) => {
-  await page.addInitScript(() => localStorage.setItem("garden", '{"20800":1,"20811":3,"20880":2}'));
+  await page.addInitScript(() => {
+    localStorage.setItem("garden", '{"20800":1,"20811":3,"20880":2}');
+    localStorage.setItem("favorites", JSON.stringify(["Sudoku", "FreeCell"])); // so their row is there too
+  });
   await open(page, "./", kept.time, kept.colors);
   const menus = await page.locator("[data-menu]").evaluateAll((all) => all.map((b) => b.dataset.menu));
   const openers = [...menus.map((name) => `[data-menu="${name}"]`), "#garden", "#news", "#options", "#install"];

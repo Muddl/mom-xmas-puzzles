@@ -2,7 +2,8 @@
 //   picture  a drawing named in pictures.js        url  (optional) one of our own games, for a Play button
 window.NEWS = [
   { day: "2026-12-26", changes: [
-    { picture: "question", title: "Quieter games", words: "Once you’ve finished a game, its page leaves out how it goes, so there’s more room to play. How to play still has it." }
+    { picture: "question", title: "Quieter games", words: "Once you’ve finished a game, its page leaves out how it goes, so there’s more room to play. How to play still has it." },
+    { picture: "heart", title: "Favorites first", words: "Tap the name of any kind of puzzle, then a heart, and that game waits in a row of its own at the top." }
   ] },
   { day: "2026-12-25", changes: [
     { picture: "petal", title: "The Petal Shop", words: "Finish puzzles to earn petals. Spend them on a gnome for your garden, new colors for the rainbow, card backs and more, with something new each season." },
@@ -16,7 +17,7 @@ window.NEWS = [
     { picture: "scorpion", title: "Scorpion", words: "A trickier solitaire, asked for by one of you. Move whole piles at once to put each suit in order.", url: "cards.html?game=scorpion" },
     { picture: "solitaire", title: "Three cards at a time", words: "Solitaire, also called Klondike, can turn over three cards at once for a harder game.", url: "cards.html?game=solitaire&turn=3" },
     { picture: "question", title: "How to play", words: "Every game of ours has a short guide now, with a little picture. The button is at the top." },
-    { picture: "sleigh", title: "Krillion Christmas", words: "Name a carol, a cookie, a toy and more, and the rarer your answer, the better. It’s in the Christmas menu until January 6." },
+    { picture: "sleigh", title: "Krillion Christmas", words: "Name a carol, a cookie, a toy and more, and the rarer your answer, the better. It’s with the other websites until January 6." },
     { picture: "calendar", title: "Today’s three", words: "A warm-up, a thinker and a wind-down each day, with every puzzle in sight below, and your garden on the hill." },
     { picture: "envelope", title: "Make a puzzle", words: "Hide your own words in a word search, put a note inside, and send it to someone.", url: "letter.html" },
     { picture: "door", title: "Move to another device", words: "Take your garden, favorites and games to another phone or tablet. It’s in Options." },

@@ -74,7 +74,7 @@ Then("Options fits, and the switch is clear of its words", async ({ page }) => {
 });
 
 Then("a menu of puzzles fits", async ({ page }) => {
-  await page.locator("[data-menu]").first().click();
+  await page.locator("[data-menu]:visible").first().click();
   await settled(page);
   expect(await sticksOut(page)).toEqual([]);
   await done(page);
