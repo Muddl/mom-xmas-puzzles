@@ -47,7 +47,9 @@
     var page = location.pathname.split("/").pop().replace(/\.html$/, ""), all = GUIDES[page];
     if (page === "letter") return location.hash.length > 1 ? GUIDES["word-search"] : null; // a puzzle someone sent is a word search
     if (page !== "cards") return all;
-    return GUIDES["cards " + (/[?&]game=(\w+)/.exec(location.search) || [])[1]] || GUIDES["cards solitaire"];
+    var game = (/[?&]game=(\w+)/.exec(location.search) || [])[1];
+    if (game === "solitaire" && /[?&]turn=3/.test(location.search)) return GUIDES["cards solitaire three"];
+    return GUIDES["cards " + game] || GUIDES["cards solitaire"];
   }
   function still() { return document.documentElement.classList.contains("still"); }
   function start() {
@@ -119,6 +121,18 @@
       "Tap a card and it goes where it fits, or slide it yourself.",
       "Nothing to move? Tap the pile in the corner to turn over a card. When it runs out, tap the circle to go through it again."
     ], draw: function () { return card(24, 6, "7", "♠") + card(24, 28, "6", "♥") + tick(76, 44) + card(120, 17, "A", "♣") + arrow(164, 44, 184) + space(192, 17, "♣"); } },
+    "cards solitaire three": { steps: [
+      "The goal is to send every card home, to the four spaces at the top. Each suit goes in order, from the ace up to the king.",
+      "Below, a card goes on one that’s one higher and the other color, such as a red 6 on a black 7. Only a king can go in an empty column.",
+      "Tap the pile in the corner to turn over three cards. Only the top one can be played, and then the one under it.",
+      "When the pile runs out, tap the circle to go through it again. <b>Turn one card</b> is the easier way to play."
+    ], draw: function () { return card(20, 17, "", "", true) + arrow(68, 44, 92) + card(104, 17, "4", "♦") + card(124, 17, "J", "♠") + card(144, 17, "9", "♥") + tick(163, 74); } },
+    "cards scorpion": { steps: [
+      "Put each suit in order in the columns, from the king down to the ace. A finished suit goes home by itself.",
+      "A card goes on the next one up in its own suit, such as the 6 of hearts on the 7 of hearts. Only a king can go in an empty column.",
+      "Tap any card you can see to move it. The cards on top of it come along, in order or not.",
+      "Stuck? Tap the pile in the corner to deal the last three cards."
+    ], draw: function () { return card(44, 6, "7", "♥") + card(44, 28, "6", "♥") + tick(96, 44) + card(140, 6, "7", "♠") + card(140, 28, "6", "♥") + cross(192, 44); } },
     "cards freecell": { steps: [
       "The goal is to send every card home, to the four spaces at the top right. Each suit goes in order, from the ace up to the king.",
       "Below, a card goes on one that’s one higher and the other color, such as a red 6 on a black 7. Any card can go in an empty column.",
