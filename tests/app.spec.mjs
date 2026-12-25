@@ -5635,7 +5635,8 @@ test("Solitaire's hints work on Christmas Day, three cards at a time", async ({ 
   await settled(page);
   let words = "", same = 0;
   for (let n = 0; n < 300 && !await page.locator("#say strong").isVisible(); n++) {
-    await button(page, "Hint").click();
+    // The button goes once the game has started playing the ending itself, which can be between one line and the next.
+    if (!await button(page, "Hint").click({ timeout: 5000 }).then(() => true, () => false)) break;
     const now = await page.locator("#say").textContent();
     same = now === words ? same + 1 : 0;
     if (!now) break; // it's playing the ending itself
