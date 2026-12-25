@@ -45,7 +45,8 @@ export async function step(page, text, check) {
 
 export async function caption(page, text) {
   if (!recording) return;
-  await page.evaluate((words) => {
+  await page.evaluate(async (words) => {
+    if (!document.body) await new Promise((ready) => document.addEventListener("DOMContentLoaded", ready, { once: true })); // a page still arriving
     let bar = document.getElementById("test-caption");
     if (!bar) {
       bar = document.createElement("div");
