@@ -145,6 +145,53 @@ test("A new home page beside files saved before it", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("Surprise me", { tag: "@tablet" }, async ({ page }) => {
+  await at(page, "2027-05-20T10:00:00-04:00");
+  await page.goto("./");
+  const surprise = button(page, "Surprise me"), here = () => page.evaluate(() => location.pathname.split("/").pop() + location.search);
+  const ours = await page.evaluate(() => window.APP.puzzles.filter((p) => !p.christmas && !/^http/.test(p.url)).map((p) => p.url));
+  const seen = [];
+  await step(page, "The button opens one of our own games, never another website", async () => {
+    await surprise.click();
+    await page.waitForURL((url) => !url.pathname.endsWith("/"));
+    seen.push(await here());
+    expect(ours).toContain(seen[0]);
+  });
+  await step(page, "Each time it's one that hasn't been opened today", async () => {
+    for (let i = 0; i < 4; i++) {
+      await page.goto("./");
+      await surprise.click();
+      await page.waitForURL((url) => !url.pathname.endsWith("/"));
+      seen.push(await here());
+    }
+    expect(new Set(seen).size).toBe(5);
+    for (const url of seen) expect(ours).toContain(url);
+  });
+  const mark = (urls, opened) => page.evaluate(([urls, opened]) => {
+    const all = JSON.parse(localStorage.getItem("finished"));
+    localStorage.setItem("finished", JSON.stringify({ ...all, urls, opened }));
+  }, [urls, opened]);
+  await step(page, "With every one opened, it picks one that isn't finished", async () => {
+    await page.goto("./");
+    await mark(ours.filter((url) => url !== "trivia.html"), ours);
+    await page.goto("./");
+    await surprise.click();
+    await page.waitForURL(/trivia\.html$/);
+  });
+  await step(page, "And with every one finished, it still opens one", async () => {
+    await page.goto("./");
+    await mark(ours, ours);
+    await page.goto("./");
+    await surprise.click();
+    await page.waitForURL((url) => !url.pathname.endsWith("/"));
+    expect(ours).toContain(await here());
+  });
+  await step(page, "It works again after going back", async () => {
+    await page.goBack();
+    await expect(surprise).toBeEnabled();
+  });
+});
+
 test("Menus", { tag: "@tablet" }, async ({ page }) => {
   await page.goto("./");
   await tile(page, "Words").scrollIntoViewIfNeeded();
@@ -4363,6 +4410,109 @@ test("A double tap in Pin the Place doesn't skip the answer", async ({ page }) =
   await expect(page.locator(".pin.truth")).toBeVisible();
   await button(page, "Next place").click();
   await expect(page.locator("#on")).toHaveText("Pin it here");
+});
+
+test("The map in Pin the Place slides and zooms, and the page stays put", { tag: "@tablet" }, async ({ page, browserName }) => {
+  await at(page, "2027-02-02T10:00:00-05:00");
+  await page.goto("places.html");
+  const board = page.locator("#board"), pin = page.locator(".pin").first(), out = page.locator("#out");
+  const wide = await board.evaluate((b) => b.offsetWidth > 560), box = await board.boundingBox();
+  const spot = (x, y) => ({ x: box.x + box.width * x, y: box.y + box.height * y });
+  // How the map is showing: across, down, and how many times closer. And where the pin's point is.
+  const now = async () => { await settled(page); return board.evaluate((b) => { const m = new DOMMatrix(getComputedStyle(b.querySelector("g")).transform); return { x: m.e, y: m.f, by: m.a }; }); };
+  const point = () => pin.evaluate((p) => [parseFloat(p.style.left), parseFloat(p.style.top)]);
+  const slide = async (a, b) => { await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2, { steps: 4 }); await page.mouse.move(b.x, b.y, { steps: 4 }); await page.waitForTimeout(100); await page.mouse.up(); };
+  const pinch = (from, to) => board.evaluate((b, [from, to]) => {
+    const r = b.getBoundingClientRect(), send = (type, id, apart) => b.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: id, pointerType: "touch", clientX: r.left + r.width / 2 + (id === 91 ? -apart : apart), clientY: r.top + r.height / 2 }));
+    send("pointerdown", 91, from); send("pointerdown", 92, from);
+    for (let i = 1; i <= 5; i++) for (const id of [91, 92]) send("pointermove", id, from + (to - from) * i / 5);
+    send("pointerup", 91, to); send("pointerup", 92, to);
+  }, [from, to]);
+
+  await step(page, "Sliding across the whole map doesn't drop a pin", async () => {
+    await slide(spot(.3, .5), spot(.6, .5));
+    await expect(pin).toBeHidden();
+    expect((await now()).by).toBe(1);
+  });
+  await step(page, wide ? "On a big map, Closer goes in where the pin is" : "The first tap goes in closer", async () => {
+    await page.mouse.click(spot(.5, .5).x, spot(.5, .5).y);
+    if (wide) await out.click();
+    await expect(out).toHaveText("Whole map");
+    expect((await now()).by).toBeCloseTo(2.2, 1);
+  });
+  await step(page, "Sliding moves the map with its pin, and leaves the pin on the same spot", async () => {
+    const before = await now(), was = await point();
+    await slide(spot(.6, .5), spot(.4, .4));
+    const after = await now(), is = await point();
+    expect(after.x - before.x).toBeLessThan(-100);
+    expect(is[0] - was[0]).toBeCloseTo((after.x - before.x) / 970 * 100, 0);
+    expect(is[1] - was[1]).toBeCloseTo((after.y - before.y) / 620 * 100, 0);
+    await expect(page.locator("#on")).toHaveText("Pin it here");
+  });
+  await step(page, "It stops at the edge of the map", async () => {
+    for (let i = 0; i < 6; i++) await slide(spot(.1, .5), spot(.9, .5));
+    expect((await now()).x).toBeCloseTo(0, 1);
+  });
+  await step(page, "Two fingers zoom in and out, and the wheel does too", async () => {
+    await pinch(30, 60);
+    expect((await now()).by).toBeGreaterThan(4);
+    await pinch(90, 10);
+    expect((await now()).by).toBe(1);
+    await expect(pin).toBeVisible();
+    if (browserName === "webkit") return; // Playwright has no wheel for an iPhone's WebKit
+    await page.mouse.move(spot(.5, .5).x, spot(.5, .5).y);
+    for (let i = 0; i < 3; i++) await page.mouse.wheel(0, -100 * (await page.evaluate(() => devicePixelRatio))); // a pretend phone shrinks it
+    await expect.poll(async () => (await now()).by).toBeGreaterThan(1.5);
+  });
+  await step(page, "Whole map goes back out and keeps the pin", async () => {
+    if (await out.textContent() === "Closer") await out.click();
+    await out.click();
+    expect((await now()).by).toBe(1);
+    await expect(pin).toBeVisible();
+    await expect(out).toHaveText("Closer");
+    await expect(button(page, "Pin it here")).toBeVisible();
+  });
+  await step(page, "With a keyboard, the map follows the pin", async () => {
+    await board.focus();
+    await page.keyboard.press("+");
+    await page.keyboard.press("+");
+    for (let i = 0; i < 45; i++) await page.keyboard.press("ArrowRight");
+    const [x, y] = await point();
+    expect(Math.min(x, y)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(x, y)).toBeLessThanOrEqual(100);
+  });
+  await step(page, "The page never moved", async () => expect(await page.evaluate(() => scrollY)).toBe(0));
+});
+
+test("A finger on the map in Pin the Place never moves the page behind it", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "real touches need Chromium");
+  await page.setViewportSize({ width: 375, height: 553 }); // a small iPhone, with Safari's bars showing
+  await at(page, "2027-02-02T10:00:00-05:00");
+  await page.goto("places.html");
+  const phone = await page.context().newCDPSession(page), box = await page.locator("#board").boundingBox();
+  const drag = async () => {
+    const x = box.x + box.width / 2, y = (i) => box.y + box.height * .9 - i * 15;
+    await phone.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: y(0) }] });
+    for (let i = 1; i <= 10; i++) await phone.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y(i) }] });
+    await phone.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await settled(page);
+  };
+  const map = () => page.locator("#board g").evaluate((g) => new DOMMatrix(getComputedStyle(g).transform).f);
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height * .4);
+  await expect(button(page, "Whole map")).toBeVisible();
+  await settled(page);
+  const before = await map();
+  await step(page, "Up close, the map moves and the page doesn't", async () => {
+    await drag();
+    expect(await map()).toBeLessThan(before - 50);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  });
+  await step(page, "With the whole map showing, the rest of a taller page can still be reached", async () => {
+    await button(page, "Whole map").click();
+    await settled(page);
+    await drag();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  });
 });
 
 test("Every place is on its map, on land, and asked before any comes round again", async ({ page }) => {

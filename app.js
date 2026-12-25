@@ -253,6 +253,19 @@
     $("today").querySelector("a").focus({ preventScroll: true });
   }
 
+  // Any one of our own games: one that hasn't been opened today, then one that isn't finished, then any at all.
+  function surprise() {
+    var ours = puzzles.filter(function (p) { return !website(p); });
+    var left = ours.filter(function (p) { return !isMarked("urls", p); });
+    var fresh = left.filter(function (p) { return !isMarked("opened", p); });
+    var from = fresh.length ? fresh : left.length ? left : ours, die = this.querySelector("svg");
+    var a = link(from[Math.floor(Math.random() * from.length)]);
+    if (still() || !die.animate) return a.click();
+    this.disabled = true; // one roll at a time
+    die.animate([{ transform: "none" }, { transform: "translateY(-.35rem) rotate(200deg)" }, { transform: "rotate(360deg)" }], { duration: 420, easing: "ease-out" });
+    setTimeout(function () { $("surprise").disabled = false; a.click(); }, 400);
+  }
+
   // ---- The sheet that slides up ----
   var sheet = $("sheet"), bar = $("sheet-bar"), whenClosed = null;
 
@@ -613,6 +626,10 @@
   }
 
   $("another").addEventListener("click", showNext);
+  if ($("surprise")) {
+    $("surprise").hidden = false;
+    $("surprise").addEventListener("click", surprise);
+  }
 
   // ---- Snow at Christmas, petals the rest of the year ----
   var DRIFTERS = {
