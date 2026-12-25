@@ -87,7 +87,7 @@ Then("each of today's three opens the puzzle it names", async ({ page, kept }) =
 
 Then("a puzzle on another website opens in a new tab", async ({ page, kept }) => {
   const game = kept.puzzles.find((p) => p.url.startsWith("http"));
-  await tile(page, game.group).click();
+  await tile(page, "Other websites").click();
   const play = sheet(page).getByRole("link", { name: "Play " + game.name, exact: true });
   // Open a stand-in page: a new tab can start loading before the test can intercept it.
   await play.evaluate((a) => { a.href = "about:blank"; });
@@ -98,10 +98,12 @@ Then("a puzzle on another website opens in a new tab", async ({ page, kept }) =>
 });
 
 Then("in every menu, each puzzle has a picture and the right link", async ({ page, kept }) => {
-  for (const group of new Set(kept.puzzles.map((p) => p.group))) {
-    await step(page, `${group}: every puzzle has a picture and the right link`, async () => {
-      await tile(page, group).click();
-      for (const p of kept.puzzles.filter((p) => p.group === group)) {
+  const menuOf = (p) => p.url.startsWith("http") ? "Other websites" : p.group;
+  for (const menu of new Set(kept.puzzles.map(menuOf))) {
+    await step(page, `${menu}: every puzzle has a picture and the right link`, async () => {
+      await tile(page, menu).click();
+      await expect(sheet(page).locator(".puzzle")).toHaveCount(kept.puzzles.filter((p) => menuOf(p) === menu).length);
+      for (const p of kept.puzzles.filter((p) => menuOf(p) === menu)) {
         const row = sheet(page).locator(".puzzle").filter({ hasText: p.short || p.about });
         const link = row.getByRole("link", { name: "Play " + p.name, exact: true });
         await link.scrollIntoViewIfNeeded();
@@ -128,14 +130,18 @@ Then("it shows a puzzle piece, never the name itself, and emoji still work", asy
 });
 
 Then("tapping a heart saves the puzzle", async ({ page, kept }) => {
-  ({ name: kept.name, group: kept.group } = await page.evaluate(() => window.APP.puzzles.at(-1)));
+  ({ name: kept.name, group: kept.group, url: kept.url } = await page.evaluate(() => window.APP.puzzles.find((p) => p.url === "sudoku.html")));
+  await expect(tile(page, "Your favorites"), "nothing to see before the first one").toBeHidden();
   await tile(page, kept.group).click();
   await heart(sheet(page), kept.name).click();
   await expect(heart(sheet(page), kept.name)).toHaveAttribute("aria-pressed", "true");
 });
 
 Then("the puzzle is waiting in favorites", async ({ page, kept }) => {
-  await expect(tile(page, "Your favorites")).toContainText("1 puzzle");
+  const first = page.locator("#shelf section").first();
+  await expect(first.getByRole("heading")).toHaveText("Your favorites");
+  await expect(first.getByRole("link")).toHaveCount(1);
+  await expect(first.getByRole("link", { name: kept.name })).toHaveAttribute("href", "./" + kept.url);
   await tile(page, "Your favorites").click();
   await expect(heart(sheet(page), kept.name)).toBeVisible();
 });
@@ -143,7 +149,8 @@ Then("the puzzle is waiting in favorites", async ({ page, kept }) => {
 Then("tapping the heart again removes it", async ({ page, kept }) => {
   await heart(sheet(page), kept.name).click();
   await done(page);
-  await expect(tile(page, "Your favorites")).toContainText("None yet");
+  await expect(tile(page, "Your favorites")).toBeHidden();
+  await expect(tile(page, "Words"), "a keyboard or a screen reader carries on from the next row").toBeFocused();
 });
 
 Then("asking in plain words makes a text message to send", async ({ page, kept }) => {
@@ -174,6 +181,7 @@ Then("the new puzzle goes straight into their favorites", async ({ page }) => {
 });
 
 Then("the new puzzle is still there", async ({ page }) => {
+  await expect(page.locator("#shelf").getByRole("link", { name: "Daily Birds on another website" })).toBeVisible();
   await tile(page, "Your favorites").click();
   await expect(sheet(page).getByText("Daily Birds")).toBeVisible();
 });
@@ -217,16 +225,37 @@ Then("the words say it's Android in Chrome, and go wherever they pick", async ({
   expect(await page.evaluate(() => window.sent)).toBe("Something isn’t working in my puzzles (Android, Chrome). What happened: ");
 });
 
-Then("every menu lists our own games first, with a heading before the others", async ({ page, kept }) => {
-  kept.menus = await page.evaluate(() => [...document.querySelectorAll("[data-menu]")].map((b) => b.dataset.menu).filter((name) => window.APP.puzzles.some((p) => p.group === name)));
-  for (const name of kept.menus) await step(page, name, async () => {
-    await tile(page, name).click();
-    const away = await sheet(page).locator(".puzzle").evaluateAll((all) => all.map((row) => !!row.querySelector(".site")));
-    expect(away).toEqual([...away].sort((a, b) => a - b));
-    await expect(sheet(page).getByRole("heading", { name: "On other websites" })).toHaveCount(away.includes(true) && away.includes(false) ? 1 : 0);
-    await page.keyboard.press("Escape");
-    await expect(sheet(page)).toBeHidden();
+Then("the other websites are together, kind by kind, with a word about ads first", async ({ page }) => {
+  await tile(page, "Other websites").click();
+  await expect(sheet(page).locator(".sheet-body > *").first()).toContainText("may show ads");
+  const [kinds, all] = await page.evaluate(() => {
+    const away = window.APP.puzzles.filter((p) => /^http/.test(p.url) && p.christmas !== !document.documentElement.classList.contains("christmas"));
+    return [[...new Set(window.APP.puzzles.map((p) => p.group))].filter((g) => away.some((p) => p.group === g)), away.length];
   });
+  expect(await sheet(page).locator("h3").allTextContents()).toEqual(kinds);
+  await expect(sheet(page).locator(".puzzle")).toHaveCount(all);
+  await done(page);
+});
+
+Then("the page behind a menu stays where it was as favorites come and go", async ({ page }) => {
+  const cards = tile(page, "Cards"), top = () => cards.evaluate((b) => b.getBoundingClientRect().top);
+  await cards.scrollIntoViewIfNeeded();
+  await cards.click();
+  const before = await top(), hearts = await sheet(page).locator(".heart").all();
+  for (const one of hearts) await one.click();
+  await expect(page.locator("#shelf section").first().locator(".icon")).toHaveCount(hearts.length);
+  await expect.poll(async () => Math.abs(await top() - before)).toBeLessThan(2);
+  await done(page);
+  await expect(cards).toBeFocused();
+});
+
+Then("favorites are in the order they were picked", async ({ page }) => {
+  const names = () => page.locator("#shelf section").first().locator(".icon span:not(.picture):not(.elsewhere)").allTextContents();
+  const cards = await names();
+  await tile(page, "Words").click();
+  await heart(sheet(page), "Word Quilt").click();
+  await done(page);
+  expect(await names()).toEqual([...cards, "Word Quilt"]);
 });
 
 Then("it's an Android tablet that knows them, and can share", async ({ page }) => {

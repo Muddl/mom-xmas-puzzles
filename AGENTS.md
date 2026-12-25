@@ -71,7 +71,7 @@ a server.
 - **Today's three** are a warm-up, a thinker and a wind-down (`when` in `puzzles.js`), and always our own games. Each kind goes round
   its own list by the day's number, so adding or removing a puzzle changes the days from then on. `specialDays`, or a holiday, puts its puzzle in
   its own part of the three. December 24 to 29 are set, so the first days are gentle.
-- **The home page** shows every game of ours, and the name of a kind opens its menu, with the ones on other websites. The home page
+- **The home page** shows every game of ours, and the name of a kind opens its menu. Someone’s favorites are the first row, once there are any. Games on other websites have one menu of their own, which is where the word about ads is. The home page
   leaves today's three in `three`, so the note in a finished game can offer the next one.
 - `daily: false` marks a puzzle that isn't the same for everyone each day, or is a hard one to be handed, like Scorpion. It's never one of today's three.
 - **Our own games** make random numbers from the date (`daily.from`), so everyone gets the same one. Changing the numbers

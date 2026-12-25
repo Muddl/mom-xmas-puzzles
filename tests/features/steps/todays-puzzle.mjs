@@ -207,7 +207,7 @@ Then("they are looking at the garden", async ({ page, context, kept }) => {
   kept.grown = () => sheet(page).getByRole("img");
   // Finish one on another website, since that takes a single tap.
   kept.finishOne = async (game) => {
-        await tile(page, game.group).click();
+        await tile(page, "Other websites").click();
         const row = sheet(page).locator(".puzzle").filter({ hasText: game.short || game.about });
         const opening = context.waitForEvent("page");
         await row.getByRole("link", { name: "Play " + game.name }).click();
@@ -231,7 +231,7 @@ Then("finishing one grows a flower", async ({ page, kept }) => {
 });
 
 Then("taking it back takes the flower away", async ({ page, kept }) => {
-  await tile(page, kept.game.group).click();
+  await tile(page, "Other websites").click();
   await kept.row.getByRole("button", { name: "Finished today" }).click();
   await expect(page.locator("#garden svg")).toHaveCount(0);
   await kept.row.getByRole("button", { name: "I finished it" }).click();

@@ -36,7 +36,8 @@ Feature: Menus, favorites and asking for a puzzle
 
   @tablet
   Scenario: Favorites
-    Given they open the home page
+    Given it is 10 AM on February 2, 2027
+    And they open the home page
     Then tapping a heart saves the puzzle
     When they open the page again
     Then the puzzle is waiting in favorites
@@ -64,9 +65,17 @@ Feature: Menus, favorites and asking for a puzzle
     And they tap "Options"
     Then the words say it's Android in Chrome, and go wherever they pick
 
-  Scenario: Menus have our own games first, then the ones on other websites
-    Given they open the home page
-    Then every menu lists our own games first, with a heading before the others
+  @tablet
+  Scenario: Favorites are the first row of games
+    Given it is 10 AM on February 2, 2027
+    And they open the home page
+    Then the page behind a menu stays where it was as favorites come and go
+    And favorites are in the order they were picked
+
+  Scenario: Other websites are listed once
+    Given it is 10 AM on February 2, 2027
+    And they open the home page
+    Then the other websites are together, kind by kind, with a word about ads first
 
   @tablet @android @first-visit @android-tablet
   Scenario: Asking for a puzzle without Messages
