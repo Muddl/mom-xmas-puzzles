@@ -5,10 +5,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "playwright test",
-    "accessibility": "playwright test --project=accessibility",
-    "evidence": "node tests/evidence.mjs",
-    "situations": "bddgen --config playwright.situations.config.mjs && playwright test --config playwright.situations.config.mjs"
+    "test": "bddgen && playwright test",
+    "accessibility": "npm test -- --project=accessibility",
+    "evidence": "node tests/evidence.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

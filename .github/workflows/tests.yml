@@ -20,10 +20,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "iPhone (WebKit)", browser: webkit, run: "npm run situations -- --project=iphone" }
-          - { name: "Android tablet (Chromium)", browser: chromium, run: "npm run situations -- --project=android --project=android-sideways" }
-          - { name: "Accessibility", browser: chromium, run: "npm run situations -- --project=accessibility" }
-          - { name: "Every feature, on video (Chromium)", browser: chromium, run: "EVIDENCE=1 npx bddgen --config playwright.situations.config.mjs && npm run evidence -- --config playwright.situations.config.mjs", video: true }
+          - { name: "iPhone (WebKit)", browser: webkit, run: "npm test -- --project=iphone" }
+          - { name: "Android tablet (Chromium)", browser: chromium, run: "npm test -- --project=android --project=android-sideways" }
+          - { name: "Accessibility", browser: chromium, run: "npm run accessibility" }
+          - { name: "Every feature, on video (Chromium)", browser: chromium, run: "npm run evidence", video: true }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
