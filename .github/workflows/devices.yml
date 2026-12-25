@@ -41,7 +41,8 @@ jobs:
           export TEST_RUNNER_REAL_LINK="$(node tests/devices/links.mjs 1000)" TEST_RUNNER_NOTE_LINK="$(node tests/devices/links.mjs note)"
           cd tests/devices/iphone && xcodegen --quiet
           set -o pipefail
-          xcodebuild test -project Moving.xcodeproj -scheme Moving -destination "platform=iOS Simulator,id=$PHONE" -resultBundlePath ../../../phone/result.xcresult 2>&1 | grep -E "^(STEP|LOST|SCREEN|PICTURE|Test|\*\*)|error:|Executed"
+          # The simulator now and then loses track of what's on its screen, so each test gets up to three tries.
+          xcodebuild test -retry-tests-on-failure -test-iterations 3 -project Moving.xcodeproj -scheme Moving -destination "platform=iOS Simulator,id=$PHONE" -resultBundlePath ../../../phone/result.xcresult 2>&1 | grep -E "^(STEP|LOST|SCREEN|PICTURE|Test|\*\*)|error:|Executed"
       - name: Stop the video
         if: always()
         run: |

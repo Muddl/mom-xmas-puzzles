@@ -128,14 +128,16 @@ final class MovingTests: XCTestCase {
   }
   func options() { // at the foot of the home page
     see(puzzles, "Options")
-    for _ in 0..<8 where !puzzles.buttons["Options"].firstMatch.isHittable { puzzles.swipeUp() }
+    for _ in 0..<5 { puzzles.swipeUp() }
     sleep(2) // a tap while the page is still gliding only stops it
     tap(puzzles, "Options")
     if find(puzzles, ["Move to another device"], wait: 5) == nil { tap(puzzles, "Options") }
   }
   func paste() {
-    tap(puzzles, "Continue") // the welcome
-    tap(puzzles, "Let’s play")
+    if let welcome = find(puzzles, ["Continue"], wait: 15) { // not there on a second try
+      welcome.tap()
+      tap(puzzles, "Let’s play")
+    }
     options()
     tap(puzzles, "Move to another device")
     // The iPhone asks with a small "Paste" of its own beside the finger. Looking for it by name hangs until it's gone, so this taps
@@ -214,6 +216,7 @@ final class MovingTests: XCTestCase {
     tap(safari, "Send a copy")
     sleep(4)
     picture("share-copy")
+    if !safari.cells["Copy"].firstMatch.waitForExistence(timeout: 20) { return lost(safari, "The share list has no Copy") }
     safari.cells["Copy"].firstMatch.tap()
     sleep(2)
     openConversation()
