@@ -3,6 +3,6 @@ test-results/
 evidence/
 .lighthouseci/
 phone/
-old/
+bare/
 chrome/
 tests/devices/iphone/*.xcodeproj/

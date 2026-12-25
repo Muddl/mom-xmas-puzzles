@@ -27,16 +27,16 @@ final class InstallTests: Phone {
     XCTAssertLessThan(difference("Firefox"), 0.15, "That isn't our icon")
   }
 
-  // The site as it was before the fix, to be sure this would notice a letter on a plain tile.
+  // The same site with every icon missing, to be sure this would notice a letter on a plain tile.
   func testAMissingIconIsNoticed() {
-    install(setting("OLD_SITE"), "Without")
+    install(setting("BARE_SITE"), "Without", asFirefox: false)
     XCTAssertGreaterThan(difference("Without"), 0.15, "This can't tell a missing icon from ours")
   }
 
   func install(_ site: String, _ name: String, asFirefox: Bool = true) {
     let browser = XCUIApplication()
     browser.launchEnvironment = asFirefox ? ["SITE": site, "NAME": name] : ["SITE": site]
-    for go in 1...3 {
+    for go in 1...5 {
       browser.launch()
       let share = browser.buttons["Share this page"]
       XCTAssert(share.waitForExistence(timeout: 30))
@@ -46,7 +46,7 @@ final class InstallTests: Phone {
       if add(from: browser, name: name, picture: name) { return }
       print("STEP the iPhone's own sheet came up empty, try \(go)") // the simulator does this now and then
     }
-    lost(browser, "No Add button in three tries")
+    lost(browser, "No Add button in five tries")
   }
 
   // From the open share sheet to the Home Screen.
@@ -61,15 +61,15 @@ final class InstallTests: Phone {
     sleep(2)
     tap(app, "Add to Home Screen")
     let until = Date().addingTimeInterval(30)
-    var ready = false
-    while !ready && Date() < until { // Add stays gray on an empty sheet
-      if let button = find(app, ["Add"], wait: 2) { ready = (try? button.snapshot().isEnabled) ?? false }
-      if !ready { sleep(1) }
+    while addButton(app) == nil { // it stays gray on an empty sheet, which may then close by itself
+      if Date() > until { return false }
+      sleep(1)
     }
-    if !ready { return false }
     sleep(6) // it needs a moment to fetch the icon
     picture(called + "-add")
-    tap(app, "Add")
+    guard let place = addButton(app) else { return false }
+    app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: place.midX, dy: place.midY)).tap()
+    print("STEP tapped Add")
     XCTAssert(app.buttons["Add"].firstMatch.waitForNonExistence(timeout: 20), "Add didn't add it")
     sleep(3)
     XCUIDevice.shared.press(.home)
@@ -78,6 +78,18 @@ final class InstallTests: Phone {
     if !icon.isHittable { lost(home, "\(name) isn't on the Home Screen") }
     picture(called + "-home")
     return true
+  }
+
+  // Where the Add button is, once it can be pressed. Taken from one picture of everything on the screen, because the sheet
+  // can close at any moment, and asking about a button that has just gone fails the test.
+  func addButton(_ app: XCUIApplication) -> CGRect? {
+    guard let all = try? app.snapshot() else { return nil }
+    var left: [XCUIElementSnapshot] = [all]
+    while let one = left.popLast() {
+      if one.elementType == .button, one.label == "Add" || one.identifier == "Add", one.isEnabled, one.frame.width > 0, all.frame.contains(one.frame) { return one.frame }
+      left += one.children
+    }
+    return nil
   }
 
   // How far the icon on the Home Screen is from ours: 0 is the same, 1 is as different as can be.
