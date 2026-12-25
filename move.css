@@ -1,0 +1,20 @@
+/* Moving to another device (move.html) */
+.move{max-width:31rem}
+.move h1{outline:0}
+.move .card-box{margin-bottom:1rem;padding:1.1rem 1.2rem 1.2rem;border-radius:1.4rem;background:var(--paper)}
+.move h2{margin-bottom:.3rem;font-size:1.4rem;line-height:1.2}
+.move .how{list-style:none;padding:0;margin:.3rem 0 0}
+.move .how li{padding:.55rem 0}
+.move .how b{font-size:1.2rem}
+.move .how li>span:last-child{overflow-wrap:anywhere}
+.move .how li>span>span{color:var(--soft);line-height:1.25}
+.move button.play,.move a.play{width:100%;text-align:center}
+.move .card-box .quiet{display:block;width:100%;margin-top:.7rem}
+.move .note{margin-top:.8rem;color:var(--soft);font-size:1.05rem;line-height:1.3;text-align:center;text-wrap:pretty}
+.move .code{display:block;width:100%;max-width:24rem;height:auto;margin:.8rem auto 0;border-radius:.6rem;background:#fff} /* always black on white, or a camera can't read it */
+.move textarea{display:block;width:100%;min-height:6.5rem;margin-top:.5rem;padding:.8rem .9rem;border:2px solid var(--line);border-radius:1rem;background:var(--box);color:inherit;font:inherit;line-height:1.35;resize:none}
+.move label.paste{display:block;margin-top:.9rem}
+.move .steps{margin:.7rem 0 0}
+/* What just happened stays in sight at the bottom, however long the page is. */
+.move .say:not(:empty){position:sticky;bottom:calc(env(safe-area-inset-bottom) + 1rem);z-index:2;padding:.8rem 1rem;border-radius:1rem;background:var(--good);color:#fff;font-weight:700;line-height:1.25;text-align:center;text-wrap:balance}
+.move .screen{animation:arrive .4s backwards}

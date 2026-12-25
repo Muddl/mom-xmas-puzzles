@@ -5897,7 +5897,7 @@ test("Solitaire's hints work on Christmas Day, three cards at a time", async ({ 
     if (!await button(page, "Hint").click({ timeout: 5000 }).then(() => true, () => false)) break;
     const now = await page.locator("#say").textContent();
     same = now === words ? same + 1 : 0;
-    if (!now) break; // it's playing the ending itself
+    if (!now || now.startsWith("You won!")) break; // it's playing the ending itself, or has just finished it
     words = now;
     expect(same, words).toBeLessThan(12); // turning the pile over can take a few of the same
     if (/^Turn over|^Tap the circle/.test(words)) {

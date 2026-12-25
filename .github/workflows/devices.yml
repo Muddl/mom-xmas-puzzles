@@ -1,10 +1,10 @@
-# Tries the app on real phone software, not only in the browsers' engines. Runs when something about adding it to the Home Screen changes,
+# Tries the app on real phone software, not only in the browsers' engines. Runs when something about adding it to the Home Screen, or moving to another device, changes,
 # or by hand from the Actions tab. It isn't needed for a merge. The log says each STEP, and the pictures are under "Artifacts".
 name: Phones
 on:
   workflow_dispatch:
   pull_request:
-    paths: [index.html, manifest.webmanifest, apple-touch-icon.png, icons/**, tests/devices/**, .github/workflows/devices.yml]
+    paths: [index.html, manifest.webmanifest, apple-touch-icon.png, icons/**, move.*, saves.js, qr.js, tests/devices/**, tests/moving/**, .github/workflows/devices.yml]
 permissions:
   contents: read
 concurrency:
@@ -101,3 +101,91 @@ jobs:
           name: android-${{ matrix.device }}
           path: phone/
           retention-days: 30
+
+  # Moving to another device. What these can't show is in the README.
+  moving-iphone:
+    name: Moving, on an iPhone simulator
+    runs-on: macos-15 # GitHub seldom has a macos-26 free, and this one has the same Xcode
+    timeout-minutes: 40
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.2.app
+      TEST_RUNNER_SITE: http://localhost:4173
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install --quiet xcodegen
+      - name: Start the phone and the site
+        run: |
+          PHONE="$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS-26-2")) | .value[] | select(.name == "iPhone 17") | .udid] | last')"
+          echo "PHONE=$PHONE" >> "$GITHUB_ENV"
+          xcrun simctl boot "$PHONE"
+          xcrun simctl bootstatus "$PHONE" >/dev/null
+          python3 tests/server.py 4173 >/dev/null 2>&1 &
+          mkdir -p phone
+          # The very first page can take a new phone minutes, so it's asked for here, where nothing is waiting on it.
+          for go in 1 2 3; do xcrun simctl openurl "$PHONE" http://localhost:4173/404.html && break; done
+          sleep 30
+          xcrun simctl io "$PHONE" recordVideo --codec h264 phone/iphone.mp4 >/dev/null 2>&1 & echo $! > recording
+      - name: Move from Safari to the app, and send a link in Messages
+        run: |
+          export TEST_RUNNER_LINK="$(node tests/moving/links.mjs 300)" TEST_RUNNER_LONG_LINK="$(node tests/moving/links.mjs 1700)"
+          export SITE=https://puzzles.wkaiser.com
+          export TEST_RUNNER_REAL_LINK="$(node tests/moving/links.mjs 1000)" TEST_RUNNER_NOTE_LINK="$(node tests/moving/links.mjs note)"
+          cd tests/moving/iphone && xcodegen --quiet
+          set -o pipefail
+          # The simulator now and then loses track of what's on its screen, so each test gets up to three tries.
+          xcodebuild test -retry-tests-on-failure -test-iterations 3 -project Moving.xcodeproj -scheme Moving -destination "platform=iOS Simulator,id=$PHONE" -resultBundlePath ../../../phone/result.xcresult 2>&1 | grep -E "^(STEP|LOST|SCREEN|PICTURE|Test|\*\*)|error:|Executed"
+      - name: Stop the video
+        if: always()
+        run: |
+          kill -INT "$(cat recording)" || true
+          sleep 5
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: moving-iphone
+          path: phone/
+          retention-days: 30
+  moving-android:
+    name: Moving, on an Android emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - name: Let the emulator use the computer's own speed-up
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          cores: 4
+          ram-size: 4096M
+          script: bash tests/moving/android.sh
+      - name: Show in the log what a failed test saw
+        if: failure()
+        run: |
+          sudo apt-get install -y imagemagick >/dev/null
+          for p in phone/*.png; do echo "PICTURE $(basename "$p" .png) $(convert "$p" -resize x900 -quality 50 jpg:- | base64 -w0)"; done
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: moving-android
+          path: phone/
+          retention-days: 30
+  moving-camera:
+    name: A camera reading the code
+    runs-on: macos-15 # for Apple's own barcode reader
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m venv /tmp/tools && /tmp/tools/bin/pip install --quiet opencv-python-headless==4.12.0.88
+      - run: node tests/moving/codes.mjs | /tmp/tools/bin/python tests/moving/photos.py photos
+      - run: swift tests/moving/read.swift photos

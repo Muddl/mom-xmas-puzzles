@@ -775,10 +775,12 @@
     var how = el("button", "quiet", "How it works");
     how.type = "button";
     how.addEventListener("click", function () { showHowTo("Got it"); });
+    var move = el("a", "quiet", "Move to another device");
+    move.href = "move.html";
     var broken = el("button", "quiet", "Something not working?");
     broken.type = "button";
     broken.addEventListener("click", function () { send("Something isn’t working in my puzzles (" + device() + "). What happened: ", broken.parentNode); });
-    openSheet("Options", [form, colorChoice(), toggle, how, broken]);
+    openSheet("Options", [form, colorChoice(), toggle, how, move, broken]);
   }
   if ($("options")) $("options").addEventListener("click", showOptions);
 

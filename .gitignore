@@ -6,3 +6,4 @@ phone/
 bare/
 chrome/
 tests/devices/iphone/*.xcodeproj/
+tests/moving/iphone/*.xcodeproj/
