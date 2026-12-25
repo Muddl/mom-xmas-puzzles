@@ -101,6 +101,31 @@ test("Everything moves to another device @tablet", async ({ page, browser, conte
   await other.context().close();
 });
 
+test("Today's card game comes along while an extra one is on the table", async ({ page, browser, contextOptions, baseURL }) => {
+  await page.clock.setFixedTime(new Date(NOON));
+  for (const [address, key] of [["cards.html?game=solitaire&turn=3", "cards-solitaire-three"], ["cards.html?game=scorpion", "cards-scorpion"]]) {
+    await page.goto("./" + address);
+    await expect(page.locator(".card").first()).toBeVisible();
+    const today = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
+    today.state.moves = 4;
+    await page.evaluate(([k, today]) => localStorage.setItem(k, JSON.stringify({ state: { ...today.state, day: undefined, moves: 2 }, past: [], helped: 0, kept: { ...today, past: [today.state], helped: 1 } })), [key, today]);
+    await move(page);
+    const text = await page.evaluate(() => window.saves.pack(window.saves.collect()));
+    const other = await device(browser, { ...contextOptions, baseURL }, { android: true });
+    await move(other, "#" + text);
+    await button(other, "Bring it in").click();
+    await expect(other.getByRole("heading", { name: "All here" })).toBeVisible();
+    await step(other, `Both are there: ${key}`, async () => {
+      const there = (await saved(other))[key];
+      expect(there.kept).toEqual({ state: { ...today.state }, past: [], helped: 1 });
+      expect(there.state.moves).toBe(2);
+      await other.goto("./" + address);
+      await expect(other.locator(".card").first()).toBeVisible();
+    });
+    await other.context().close();
+  }
+});
+
 test("On an iPhone the copy hops from Safari to the app", async ({ browser, contextOptions, baseURL, page }) => {
   const options = { ...contextOptions, baseURL };
   await page.clock.setFixedTime(new Date(NOON));
@@ -338,6 +363,7 @@ test("A stranger's copy can't do any harm", async ({ page }) => {
     added: [[X, "javascript:alert(1)"], ["Data", "data:text/html,x"], ["Bank", "https://bank.example@evil.example/"], [X + "Fun", "https://evil.example/?q=" + X], ["Word Quilt", "https://evil.example/wordle"], null, "x"],
     games: {
       "cards-solitaire": { state: { homes: [0, 0, 0, 0], cols: [twice.slice(0, 1), [], [], [], [], [], []], down: [0, 0, 0, 0, 0, 0, 0], waste: [], stock: twice.slice(1) }, past: [] },
+      "cards-scorpion": { state: { homes: [1, 0, 0, 0], cols: [cards.slice(1), [], [], [], [], [], []].map((c) => c.filter((n) => n)), down: [0, 0, 0, 0, 0, 0, 0], stock: [] }, past: [], helped: 0, kept: { state: { day: DAY } } },
       "cards-freecell": { state: { cells: [-1, -1, -1, X], homes: [0, 0, 0, 0], cols: [cards, [], [], [], [], [], [], []] }, past: [{}], helped: X },
       "cards-peaks": { state: { peaks: cards.slice(0, 28), pile: [], stock: cards.slice(28), moves: 3 }, past: [] },
       jigsaw: { picture: "../../x", count: 1e9, games: { "sea-24": { tray: Array(24).fill(0), bumps: Array(48).fill(1), spots: Array(24).fill([1, 1]) }, [X]: {}, "sea-1000000": {} } },

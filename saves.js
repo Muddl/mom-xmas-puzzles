@@ -80,10 +80,22 @@ window.saves = (function () {
         if (!now) return undefined;
         // The last ten steps back come along. All two hundred would make the copy too long to send.
         var past = Array.isArray(s.past) ? list(s.past.slice(-10), table, 10) || [] : [];
-        return { state: now, past: past, helped: whole(s.helped, 0, 9999) || 0 };
+        var out = { state: now, past: past, helped: whole(s.helped, 0, 9999) || 0 };
+        // Today's game, left partway for an extra one, waits beside it. It comes along without its steps back.
+        var kept = isPlain(s.kept) && table(s.kept.state);
+        if (kept && kept.day !== undefined) out.kept = { state: kept, past: [], helped: whole(s.kept.helped, 0, 9999) || 0 };
+        return out;
       },
-      idle: function (s) { return !s.past.length && !s.state.moves; }
+      idle: function (s) { return !s.past.length && !s.state.moves && !s.kept; }
     };
+  }
+  function solitaire(name, three) {
+    return cards(name, function (s) {
+      var out = { homes: homesOf(s), cols: columns(s.cols, 7), down: list(s.down, upTo(6), 7), waste: pile(s.waste), stock: pile(s.stock) };
+      if (three) out.three = true;
+      return out.homes && out.cols && out.down && out.down.length === 7 && out.waste && out.stock && deck(home(out.homes).concat(flat(out.cols), out.waste, out.stock)) &&
+        out.down.every(function (n, i) { return n <= Math.max(0, out.cols[i].length - 1); }) && out;
+    });
   }
   function homesOf(s) { return Array.isArray(s.homes) && s.homes.length === 4 ? list(s.homes, upTo(13), 4) : undefined; }
   function decoration(name, scenes) {
@@ -122,10 +134,12 @@ window.saves = (function () {
 
   // Every game by the name it's saved under. A new game goes here too, or its progress stays behind.
   var GAMES = {
-    "cards-solitaire": cards("Solitaire", function (s) {
-      var out = { homes: homesOf(s), cols: columns(s.cols, 7), down: list(s.down, upTo(6), 7), waste: pile(s.waste), stock: pile(s.stock) };
-      return out.homes && out.cols && out.down && out.down.length === 7 && out.waste && out.stock && deck(home(out.homes).concat(flat(out.cols), out.waste, out.stock)) &&
-        out.down.every(function (n, i) { return n <= Math.max(0, out.cols[i].length - 1); }) && out;
+    "cards-solitaire": solitaire("Solitaire"),
+    "cards-solitaire-three": solitaire("Solitaire, three at a time", true),
+    "cards-scorpion": cards("Scorpion", function (s) {
+      var out = { homes: homesOf(s), cols: columns(s.cols, 7), down: list(s.down, upTo(3), 7), stock: pile(s.stock) };
+      return out.homes && out.cols && out.down && out.down.length === 7 && out.stock && (out.stock.length === 3 || !out.stock.length) && out.homes.every(function (n) { return !(n % 13); }) &&
+        deck(home(out.homes).concat(flat(out.cols), out.stock)) && out.down.every(function (n, i) { return n <= Math.max(0, out.cols[i].length - 1); }) && out;
     }),
     "cards-freecell": cards("FreeCell", function (s) {
       var out = { cells: list(s.cells, gap, 4), homes: homesOf(s), cols: columns(s.cols, 8) };

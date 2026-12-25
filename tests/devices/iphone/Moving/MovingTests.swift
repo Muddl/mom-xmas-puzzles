@@ -80,12 +80,7 @@ final class MovingTests: XCTestCase {
     sleep(2) // each list slides in, and a tap on the way misses
     tapSafari("Share")
     sleep(3)
-    if !safari.cells["Add to Home Screen"].exists {
-      safari.cells["Add to Bookmarks"].firstMatch.swipeLeft() // "View More" is at the end of the row
-      tapSafari("View More")
-    }
-    sleep(2)
-    if find(safari, ["Add to Home Screen"], wait: 2) == nil { safari.swipeUp() }
+    for _ in 0..<3 where !(safari.cells["Add to Home Screen"].exists && safari.cells["Add to Home Screen"].isHittable) { safari.swipeUp(); sleep(1) }
     picture("share")
     tapSafari("Add to Home Screen")
     sleep(4) // it needs a moment to fetch the icon
@@ -135,36 +130,53 @@ final class MovingTests: XCTestCase {
       let found = detector.matches(in: link, range: NSRange(location: 0, length: link.utf16.count))
       print("STEP Apple's link finder, \(link.count) letters: \(found.map { $0.range.length })")
     }
-    let real = "https://puzzles.wkaiser.com", local = setting("SITE")
+    let real = "https://puzzles.wkaiser.com"
     openConversation()
     // Messages finds the link in what's pasted. When it finds only part, the box keeps the rest as words.
-    func filler(_ length: Int, slash: Int = 0) -> String {
+    // A dash or an underline every so many letters, or never.
+    func filler(_ length: Int, every: Int = 9999) -> String {
       var text = "1z", n = 7
       while text.count < length {
         n = n * 16807 % 2147483647
-        text += slash > 0 && text.count % slash == 0 ? "/" : String(Array("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")[n % 64])
+        text += text.count % every == 0 ? "-" : String(Array("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")[n % 62])
       }
       return text
     }
-    var links = [150, 200, 250, 300, 400, 1700].map { ("plain-\($0)", real + "/move.html#" + filler($0)) }
-    links += [400, 1700].map { ("slashes-\($0)", real + "/move.html#" + filler($0, slash: 50)) }
-    links += [("path-400", real + "/move.html/" + filler(400)), ("query-400", real + "/move.html?c=" + filler(400)), ("words-400", "My puzzles: " + real + "/move.html#" + filler(400))]
+    var links = [150, 200, 250, 300, 400, 600].map { ("unbroken-\($0)", real + "/letter.html#" + filler($0)) }
+    links += [50, 100, 150, 200, 250, 300].map { ("every-\($0)", real + "/letter.html#" + filler(700, every: $0)) }
+    links += [("copy", setting("REAL_LINK")), ("note", "I made a puzzle. Find the words, and there’s a note inside.\n" + setting("NOTE_LINK"))]
     for (name, link) in links {
       UIPasteboard.general.string = link
-      print("STEP \(name): copied \(link.count) letters, \(link.prefix(50))")
       tap(messages, "messageBodyField")
-      if let keyboard = find(messages, ["Continue"], wait: 3) { keyboard.tap() } // a new phone explains its keyboard
+      if let keyboard = find(messages, ["Continue"], wait: 2) { keyboard.tap() } // a new phone explains its keyboard
       messages.descendants(matching: .any)["messageBodyField"].firstMatch.press(forDuration: 1.2)
       tap(messages, "Paste")
       sleep(2)
-      let typed = messages.descendants(matching: .any)["messageBodyField"].firstMatch.value as? String ?? ""
-      print("STEP \(name): the box has \(typed.count) letters, \(typed.prefix(50))")
+      print("STEP \(name): pasted \(link.count) letters, \(left()) left as words")
+      if name == "note" || name == "unbroken-600" { picture(name) }
       tap(messages, "sendButton")
       sleep(3)
     }
+    // Text that another app hands to Messages, which is nearer to what the share list does
+    for (name, link) in links where ["unbroken-300", "unbroken-600", "every-100", "copy", "note"].contains(name) {
+      let body = link.addingPercentEncoding(withAllowedCharacters: .alphanumerics)!
+      XCUIDevice.shared.system.open(URL(string: "sms:8885551212&body=" + body)!)
+      XCTAssert(messages.wait(for: .runningForeground, timeout: 30), "Messages didn't open")
+      sleep(4)
+      print("STEP \(name): handed over \(link.count) letters, \(left()) left as words")
+      picture("handed-" + name)
+      if let send = find(messages, ["sendButton"], wait: 5) { send.tap() }
+      sleep(4)
+      picture("handed-sent-" + name)
+      transcript("handed-" + name)
+    }
+  }
+  func left() -> Int { // how much is still words in the box, not part of a link's card
+    (messages.descendants(matching: .any)["messageBodyField"].firstMatch.value as? String ?? "").count
   }
 
-  // The way the page itself does it: its Send button, then Messages from the iPhone's share list.
+  // From the page's Send button, through the iPhone's share list, into a message, and back out of it with a tap.
+  // The simulator's list doesn't offer Messages, so this goes by way of Copy.
   func test3SendingFromThePage() {
     open(setting("LONG_LINK"))
     see(safari, "Your puzzles are here", wait: 90)
@@ -176,21 +188,17 @@ final class MovingTests: XCTestCase {
     tap(safari, "Send a copy")
     sleep(4)
     picture("share-copy")
-    if find(safari, ["Messages"], wait: 3) == nil { tap(safari, "More") }
-    sleep(3)
-    picture("share-more")
-    tap(safari, "Messages")
-    sleep(5)
-    picture("share-messages")
-    let to = safari.textFields["To:"].firstMatch
-    if to.waitForExistence(timeout: 15) { to.typeText("8885551212\n") }
-    if let keyboard = find(safari, ["Continue"], wait: 3) { keyboard.tap() }
+    safari.cells["Copy"].firstMatch.tap()
     sleep(2)
-    picture("share-to")
-    tap(safari, "sendButton", "Send")
-    sleep(10)
     openConversation()
+    tap(messages, "messageBodyField")
+    if let keyboard = find(messages, ["Continue"], wait: 3) { keyboard.tap() }
+    messages.descendants(matching: .any)["messageBodyField"].firstMatch.press(forDuration: 1.2)
+    tap(messages, "Paste")
     sleep(3)
+    print("STEP from the page: \(left()) left as words")
+    tap(messages, "sendButton")
+    sleep(10)
     picture("share-sent")
     transcript("shared")
     let sent = messages.collectionViews["TranscriptCollectionView"].cells.allElementsBoundByIndex.last { $0.label.contains("essage") || $0.links.count > 0 }

@@ -37,6 +37,8 @@ jobs:
       - name: Move from Safari to the app, and send a link in Messages
         run: |
           export TEST_RUNNER_LINK="$(node tests/devices/links.mjs 500)" TEST_RUNNER_LONG_LINK="$(node tests/devices/links.mjs 1700)"
+          export SITE=https://puzzles.wkaiser.com
+          export TEST_RUNNER_REAL_LINK="$(node tests/devices/links.mjs 1000)" TEST_RUNNER_NOTE_LINK="$(node tests/devices/links.mjs note)"
           cd tests/devices/iphone && xcodegen --quiet
           set -o pipefail
           xcodebuild test -project Moving.xcodeproj -scheme Moving -destination "platform=iOS Simulator,id=$PHONE" -resultBundlePath ../../../phone/result.xcresult 2>&1 | grep -E "^(STEP|LOST|SCREEN|PICTURE|Test|\*\*)|error:|Executed"
