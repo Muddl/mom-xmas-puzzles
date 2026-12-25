@@ -100,6 +100,7 @@
     best.className = "right";
     if (!won) button.className = "wrong";
     game.move(button, won ? "pop" : "shake");
+    if (won && game.sparkle) game.sparkle(button);
     $("tell").textContent = won ? ["That’s it!", "You knew it!", "Right you are!", "Yes!"][at % 4] : "Not quite. It’s " + questions[at].line[1].replace(/^(The|A|An|In|Down|From|Her|By|Some) /, function (w) { return w.toLowerCase(); }) + ".";
   }
 

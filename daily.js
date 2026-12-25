@@ -150,6 +150,27 @@
     [].forEach.call(things, function (t, i) { move(t, how, i * (apart || 30)); });
   }
 
+  // A little ring of petals and dots that opens out from something and is gone: a word found, a pair matched. For a moment that's
+  // surely right, never for one that would give an answer away. Its look is set here, so it works beside an older stylesheet.
+  function sparkle(thing, delay) {
+    if (!thing || !document.body.animate || document.documentElement.classList.contains("still")) return;
+    setTimeout(function () {
+      var box = thing.getBoundingClientRect(), many = box.width > 140 ? 14 : 10;
+      if (!box.width || box.bottom < 0 || box.top > innerHeight) return;
+      for (var i = 0; i < many; i++) {
+        var bit = document.createElement("i"), turn = (i + .5) / many * 2 * Math.PI, x = Math.cos(turn), y = Math.sin(turn), edge = .47 / Math.max(Math.abs(x), Math.abs(y)), far = i % 2 ? 17 : 27, long = i % 2 ? 8 : 14;
+        bit.className = "sparkle";
+        bit.setAttribute("aria-hidden", "true");
+        bit.style.cssText = "position:fixed;z-index:200;pointer-events:none;width:8px;height:" + long + "px;margin:" + -long / 2 + "px -4px;border-radius:" + (i % 2 ? "50%" : "50% 50% 50% 50%/70% 70% 30% 30%") +
+          ";left:" + (box.left + box.width / 2 + x * edge * box.width) + "px;top:" + (box.top + box.height / 2 + y * edge * box.height) + "px;background:var(--" + ["ochre", "terracotta", "sage"][i % 3] + ")";
+        document.body.appendChild(bit);
+        var lean = " rotate(" + (turn * 180 / Math.PI + 90) + "deg) ";
+        bit.animate([{ transform: lean + "scale(.2)", opacity: 0 }, { transform: "translate(" + x * far * .8 + "px," + y * far * .8 + "px)" + lean + "scale(1)", opacity: 1, offset: .45, easing: "ease-in" },
+          { transform: "translate(" + x * far + "px," + y * far + "px)" + lean + "scale(.3)", opacity: 0 }], { duration: 700, easing: "ease-out", fill: "both" }).onfinish = bit.remove.bind(bit);
+      }
+    }, delay || 0);
+  }
+
   function share(words, button) {
     if (navigator.share) return navigator.share({ text: words }).catch(function () {});
     var label = button.textContent;
@@ -185,7 +206,7 @@
     var wish = holiday && holiday.today && holiday.greeting || (!christmas ? "Well done" : now.getMonth() ? "Merry Christmas" : "Happy New Year");
     var words = document.createElement("div");
     words.className = "note-done";
-    words.innerHTML = '<svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><path d="M24 2.5l5.2 5 7-1.6 2 6.9 6.9 2-1.6 7 5 5.2-5 5.2 1.6 7-6.9 2-2 6.9-7-1.6-5.2 5-5.2-5-7 1.6-2-6.9-6.9-2 1.6-7-5-5.2 5-5.2-1.6-7 6.9-2 2-6.9 7 1.6z" transform="translate(1.2 -1) scale(.95)" fill="#D9A441"/><path d="M15.5 25l6 6L33 18.5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><strong></strong><span></span>';
+    words.innerHTML = '<svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><path d="M24 2.5l5.2 5 7-1.6 2 6.9 6.9 2-1.6 7 5 5.2-5 5.2 1.6 7-6.9 2-2 6.9-7-1.6-5.2 5-5.2-5-7 1.6-2-6.9-6.9-2 1.6-7-5-5.2 5-5.2-1.6-7 6.9-2 2-6.9 7 1.6z" transform="translate(1.2 -1) scale(.95)" fill="#D9A441"/><path class="tick" pathLength="1" d="M15.5 25l6 6L33 18.5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><strong></strong><span></span>';
     words.querySelector("strong").textContent = what.title + " " + wish + (who ? ", " + who : "") + ".";
     words.querySelector("span").textContent = what.today ? "That was today’s, the same one everyone gets. A new one comes tomorrow." : "That was an extra one.";
     if (gained && what.today) {
@@ -254,5 +275,5 @@
   addEventListener("pagehide", leave);
   addEventListener("pageshow", function (e) { if (e.persisted) back(); });
 
-  window.daily = { today: today, from: from, done: done, finish: finish, plant: plant, CONFETTI: CONFETTI, MOST: MOST, celebrate: celebrate, note: note, move: move, moveAll: moveAll, reveal: reveal };
+  window.daily = { today: today, from: from, done: done, finish: finish, plant: plant, CONFETTI: CONFETTI, MOST: MOST, celebrate: celebrate, note: note, move: move, moveAll: moveAll, sparkle: sparkle, reveal: reveal };
 })();

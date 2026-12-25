@@ -60,6 +60,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .one .go{flex:none;margin-left:auto;padding:.5rem 1.05rem;border-radius:2rem;background:var(--button);color:#fff;font-weight:700}
 .one.got .go{padding:0 .5rem;background:none;color:var(--good)}
 .one .go svg{display:block;width:30px;height:30px}
+.landing{animation:open-up .6s .2s cubic-bezier(.2,.9,.3,1.2) backwards}
 .three-done{margin-top:.8rem;font-family:Caprasimo,Georgia,serif;font-size:1.3rem;color:var(--terracotta-deep);overflow-wrap:anywhere}
 /* Every game in sight, laid out like apps */
 .shelf h3{font-size:1rem}
@@ -282,6 +283,7 @@ html{overflow-x:clip}
 .meadow .row-1{margin-bottom:5.6%;width:8%}
 .meadow .row-2{margin-bottom:.6%;width:8.8%}
 .meadow .flower{height:auto}
+.asleep .flower{animation-play-state:paused}
 .meadow .stem{fill:#C5CBAA;stroke:#C5CBAA}
 .lights{animation:twinkle 4.5s ease-in-out infinite alternate}
 @keyframes twinkle{from{opacity:.5}to{opacity:1}}
@@ -466,7 +468,10 @@ main.search{padding-top:calc(env(safe-area-inset-top) + .4rem);padding-bottom:ma
 .search header .day{min-height:1.4em;margin-top:.1rem;font-weight:700;color:var(--sage-deep);font-size:1.05rem}
 /* The note when a game is finished */
 .note-done{max-width:24rem;margin:.6rem auto;padding:1.2rem 1.2rem 1.1rem;border-radius:1.4rem;background:var(--paper);text-align:center;font-family:"Alegreya Sans",sans-serif;font-size:1.15rem;line-height:1.35;color:var(--soft);animation:arrive .5s backwards}
-.note-done svg{display:block;margin:0 auto .4rem}
+.note-done svg{display:block;margin:0 auto .4rem;animation:open-up .7s .15s cubic-bezier(.2,.9,.3,1.2) backwards}
+.note-done .tick{animation:draw-tick .35s .6s ease-out backwards}
+@keyframes open-up{from{transform:scale(.2) rotate(-100deg);opacity:0}}
+@keyframes draw-tick{from{stroke-dasharray:0 1;opacity:0}1%{opacity:1}to{stroke-dasharray:1 0}}
 .note-done strong{display:block;margin-bottom:.3rem;font-family:Caprasimo,Georgia,serif;font-weight:400;font-size:1.5rem;line-height:1.2;text-wrap:balance;color:var(--terracotta-deep)}
 .note-done span{text-wrap:balance}
 .note-done .play{width:100%}

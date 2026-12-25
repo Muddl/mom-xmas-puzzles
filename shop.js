@@ -119,15 +119,44 @@
     if (!on) return { rainbow: "Your rainbow", cards: "The backs of your cards", confetti: "Your confetti" }[thing.kind.id] + (thing.kind.id === "cards" ? " are back as they were." : " is back as it was.");
     return { rainbow: "Your rainbow has new colors.", cards: "It’s on the backs of your cards now.", confetti: "It comes down when you finish a puzzle." }[thing.kind.id];
   }
-  function show(thing, on, back) {
+  function show(thing, on, back, wait) {
     draw();
     $("say").textContent = told(thing, on) + (back && back.kind.many > 1 ? " The garden was full, so this one is put away for now: " + back.name + "." : "");
     if (on && thing.kind.id === "confetti") daily.celebrate();
-    if (on && thing.kind.id === "garden") daily.move($("scene").querySelector('[data-thing="' + thing.id + '"]'), "drop");
+    if (on && thing.kind.id === "garden") land($("scene").querySelector('[data-thing="' + thing.id + '"]'), wait || 0);
+    if (on && thing.kind.id === "rainbow") $("scene").firstChild.classList.add("unfurling");
+  }
+  // It comes down onto the hill, gives a little as it lands, and settles.
+  function land(place, wait) {
+    if (!place || !place.animate || still()) return;
+    var svg = place.querySelector("svg"), foot = "50% 100%";
+    place.style.transformBox = "fill-box";
+    place.style.transformOrigin = foot;
+    place.animate([{ transform: "translateY(-46px)", opacity: 0, easing: "cubic-bezier(.5,0,.9,.6)" }, { opacity: 1, offset: .25 }, { transform: "none", offset: .5 },
+      { transform: "scale(1.12,.84)", offset: .64 }, { transform: "scale(.96,1.06)", offset: .82 }, { transform: "none" }], { duration: 620, delay: wait, fill: "backwards" });
+    if (daily.sparkle) daily.sparkle(svg, wait + 330);
   }
   function wear(thing, on) {
     show(thing, on, SHOP.use(thing.id, on));
     daily.move(document.querySelector('[data-id="' + thing.id + '"] .picture'), "pop");
+  }
+
+  // The petals just spent count down, one at a time.
+  var counting = 0;
+  function count(from) {
+    var mine = ++counting;
+    if (still()) return;
+    (function next() {
+      var words = $("purse").lastChild, to = SHOP.balance();
+      if (mine !== counting || from <= to) return;
+      from--;
+      setTimeout(function () {
+        if (mine !== counting) return;
+        words = $("purse").lastChild;
+        words.textContent = from ? "You have " + SHOP.count(from) : "No petals yet";
+        next();
+      }, 45);
+    })();
   }
 
   // ---- One thing, seen up close before saying yes ----
@@ -163,8 +192,10 @@
         var back = SHOP.use(thing.id, true);
         yes.disabled = true;
         close(function () {
+          var wait = scrollY > 60 ? 450 : 0; // on the way back up, so it's there to be seen
+          count(have);
           scrollTo({ top: 0, behavior: still() ? "auto" : "smooth" });
-          show(thing, true, back);
+          show(thing, true, back, wait);
         });
       });
       words.appendChild(yes);

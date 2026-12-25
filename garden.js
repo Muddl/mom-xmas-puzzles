@@ -74,6 +74,7 @@
 
   // The whole hillside at the bottom of the home page: the last couple of dozen flowers, each staying where it grew.
   var SPOTS = 24;
+  var seen = false, watch = null, fresh = null;
   function fillMeadow(button) {
     var all = planted(), days = Object.keys(all).map(Number).sort(function (a, b) { return a - b; }), taken = {}, sign = el("span", "sign");
     button.hidden = false;
@@ -82,6 +83,7 @@
     sign.appendChild(document.createTextNode(" "));
     sign.appendChild(el("span", "count", days.length ? flowers(days.length) : "Finish a puzzle, and a flower grows"));
     button.appendChild(sign);
+    fresh = null;
     // What's out from the shop stands behind the flowers.
     (window.SHOP ? window.SHOP.places(window.SHOP.out("garden")) : []).forEach(function (one) {
       var place = el("i", "ornament");
@@ -98,7 +100,23 @@
       place.style.left = 1 + (Math.floor(spot / 3) + row / 3) * 11.2 + spot % 5 * .5 + "%";
       place.firstChild.style.animationDelay = Math.min(n * 40, 600) + "ms";
       button.appendChild(place);
+      if (window.daily && day === window.daily.today) { // the day's own comes up last
+        place.firstChild.style.animationDelay = Math.min(n * 40, 600) + 350 + "ms";
+        fresh = place.firstChild;
+      }
     });
+    // It's at the foot of a long page, so the flowers wait to come up until someone is there to see it.
+    if (seen || !window.IntersectionObserver) return;
+    button.classList.add("asleep");
+    if (watch) watch.disconnect();
+    watch = new IntersectionObserver(function (all) {
+      if (!all.some(function (one) { return one.isIntersecting; })) return;
+      seen = true;
+      watch.disconnect();
+      button.classList.remove("asleep");
+      if (fresh && window.daily.sparkle) window.daily.sparkle(fresh, Math.min(days.length * 40, 600) + 750);
+    }, { threshold: .35 });
+    watch.observe(button);
   }
 
   // A month at a time, starting with this one.
