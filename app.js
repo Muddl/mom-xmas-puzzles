@@ -702,7 +702,7 @@
     if (old) arch.removeChild(old);
     document.documentElement.classList.toggle("holiday", !!window.holiday && !christmas);
     if (!window.holiday || christmas || !window.holidayArt) return;
-    arch.insertAdjacentHTML("beforeend", '<g class="emblem"><circle cx="180" cy="150" r="88" fill="url(#hearth)"/><g transform="translate(137 98) scale(1.8)">' + window.holidayArt(window.holiday.art[0]) + "</g></g>");
+    arch.insertAdjacentHTML("beforeend", '<g class="emblem"><circle cx="180" cy="150" r="88" fill="url(#hearth)"/><g transform="translate(137 98) scale(1.8)"><g class="a-' + window.holiday.art[0] + '">' + window.holidayArt(window.holiday.art[0]) + "</g></g></g>"); // how each one moves is in styles.css
   }
 
   // ---- The welcome: a name for this device, then how it works ----

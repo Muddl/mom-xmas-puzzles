@@ -122,3 +122,20 @@ Then("sixty pictures through the year have every thing in sight and big enough t
     expect(found.hidden).toBe(0);
   }
 });
+
+Then("every name fits on the list, at any size of text", async ({ page }) => {
+  for (const width of [320, 360, 390]) for (const size of [16, 20, 23, 26]) {
+    await page.setViewportSize({ width, height: 800 });
+    const cut = await page.evaluate((size) => {
+      document.documentElement.style.fontSize = size + "px";
+      const spot = document.querySelector("#list span"), before = spot.textContent;
+      const cut = Object.keys({ ...SEEK_THINGS, ...SEEK_FESTIVE }).filter((name) => {
+        // The two longest may break between their two words
+        return name.replace(/er(?=melon|bread)/, "er ").split(" ").some((word) => { spot.textContent = word; return spot.getClientRects()[0].height > size * 1.7; });
+      });
+      spot.textContent = before;
+      return cut;
+    }, size);
+    expect(cut, `cut in two at ${width} wide, with text at ${size}`).toEqual([]);
+  }
+});

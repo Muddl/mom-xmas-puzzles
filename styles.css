@@ -301,6 +301,24 @@ html{overflow-x:clip}
 .everyday>g{transform-origin:180px 150px;animation:beam 3.8s ease-in-out infinite alternate}
 @keyframes beam{to{transform:scale(1.07)}}
 .festive>g:nth-of-type(2){animation:twinkle 3.2s ease-in-out infinite alternate}
+/* A holiday's drawing has a small movement of its own, by its name in holidays.js. They're 48 by 48. */
+.emblem>g>g{transform-origin:24px 44px}
+.a-heart{transform-origin:24px 26px!important;animation:beat 2.6s ease-in-out infinite}
+.a-dove{animation:hover 3.4s ease-in-out infinite alternate}
+.a-shamrock,.a-bouquet,.a-poppy{animation:sway 3.6s ease-in-out infinite alternate}
+.a-egg,.a-turkey,.a-basket{animation:wobble 6s ease-in-out infinite}
+.a-tie{transform-origin:24px 5px!important;animation:sway 2.8s ease-in-out infinite alternate}
+.a-hat{transform-origin:42px 38px!important;animation:tip 7s ease-in-out infinite}
+.a-flag>:not(:first-child){transform-origin:9px 18px;animation:wave 2.4s ease-in-out infinite alternate}
+.a-nova path:nth-child(odd):not(:last-child),.a-fireworks path{animation:twinkle 1.8s ease-in-out infinite alternate}
+.a-fireworks path:nth-of-type(2n){animation-direction:alternate-reverse}
+.a-lantern g{animation:flicker 4.2s linear infinite}
+.a-turkey circle{transform-origin:24px 24px;animation:blinking 4.8s infinite}
+@keyframes beat{0%,40%,to{transform:none}10%,30%{transform:scale(1.07)}20%{transform:scale(1.02)}}
+@keyframes wobble{0%,70%,to{transform:none}76%{transform:rotate(-6deg)}84%{transform:rotate(5deg)}91%{transform:rotate(-3deg)}96%{transform:rotate(1deg)}}
+@keyframes tip{0%,60%,to{transform:none}70%,82%{transform:rotate(14deg)}}
+@keyframes wave{from{transform:skewY(-3deg)}to{transform:skewY(4deg)}}
+@keyframes flicker{0%,30%,62%,to{opacity:1}12%{opacity:.82}22%{opacity:.94}44%{opacity:.76}52%{opacity:.95}80%{opacity:.86}}
 .lights{animation:twinkle 4.5s ease-in-out infinite alternate}
 @keyframes twinkle{from{opacity:.5}to{opacity:1}}
 

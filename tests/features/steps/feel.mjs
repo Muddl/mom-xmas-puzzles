@@ -154,6 +154,26 @@ Then("one switch stops it all", async ({ page }) => {
   expect(await animations(page)).toEqual(["none", "none", "none", "none", "none"]);
 });
 
+// A holiday's drawing under the rainbow
+const drawing = (page) => page.evaluate(() => {
+  const it = document.querySelector(".emblem g g"), under = it.getBoundingClientRect(), arch = document.querySelector(".arch").getBoundingClientRect();
+  return { moving: document.getAnimations().filter((a) => it.contains(a.effect.target)).length, inside: under.left > arch.left && under.right < arch.right && under.top > arch.top && under.bottom <= arch.bottom + 1 };
+});
+Then("the drawing moves a little on every holiday, and stays under the rainbow", async ({ page }) => {
+  for (const day of ["01-18", "02-14", "02-15", "03-17", "03-28", "05-09", "05-31", "06-19", "06-20", "07-04", "09-06", "10-31", "11-11", "11-25"]) {
+    await page.clock.setFixedTime(new Date(`2027-${day}T10:00:00-05:00`));
+    await page.goto("./");
+    const { moving, inside } = await drawing(page);
+    expect(moving, `something moves on ${day}`).toBeGreaterThan(0);
+    expect(inside, `it stays under the rainbow on ${day}`).toBe(true);
+  }
+});
+Then("with animations off, the holiday's drawing is still", async ({ page }) => {
+  await put(page, { animations: false });
+  await page.reload();
+  expect((await drawing(page)).moving).toBe(0);
+});
+
 // The things from the shop
 Given("the cat, the snowy owl, the barbecue and the rocket are out in the garden", async ({ page }) => {
   await page.goto("./");

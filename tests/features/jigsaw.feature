@@ -73,3 +73,9 @@ Feature: The jigsaw
     And they choose another picture
     And they tap "Smaller pieces"
     Then the first picture still has its bigger pieces, and the second its smaller ones
+
+  Scenario: The page stays put while the pieces go in
+    Given it is 10 AM on October 31, 2027
+    And the screen is 430 by 932
+    And they open the jigsaw
+    Then the page never slides sideways while the pieces go in

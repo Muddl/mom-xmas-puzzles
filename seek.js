@@ -89,7 +89,7 @@
     hidden.forEach(function (thing) {
       var li = list.appendChild(document.createElement("li"));
       li.innerHTML = svg(thing.art);
-      if (!hunt) li.appendChild(document.createElement("span")).textContent = thing.name;
+      if (!hunt) li.appendChild(document.createElement("span")).textContent = thing.name.replace(/er(?=melon|bread)/, "er\u00ad"); // where a long name may break
     });
     list.className = hunt ? "wanted hunt" : "wanted";
     show();
