@@ -75,7 +75,8 @@ final class MovingTests: XCTestCase {
     open(setting("SITE") + "/")
     if find(safari, ["Not now"], wait: 90) == nil { open(setting("SITE") + "/") } // a new phone's first page can take very long
     see(safari, "Not now", wait: 90)
-    if let tip = find(safari, ["xmark.circle.fill"], wait: 5) { tip.tap() } // Safari's own tip about the button
+    let tip = safari.buttons["xmark.circle.fill"].firstMatch // Safari's own tip about the button, which can take its time
+    if tip.waitForExistence(timeout: 20) { tip.tap(); sleep(2) }
     tapSafari("MoreMenuButton", "More")
     sleep(2) // each list slides in, and a tap on the way misses
     tapSafari("Share")
