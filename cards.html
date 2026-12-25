@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#F6EAD7">
 <meta name="color-scheme" content="light">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/tab-everyday.png">
 <script src="dark.js"></script>
 <link rel="stylesheet" href="styles.css">
@@ -24,6 +24,9 @@
     <p id="how"></p>
     <p id="day" class="day"></p>
   </header>
+  <nav id="turns" class="levels" aria-label="Cards to turn over at a time" hidden>
+    <a href="cards.html?game=solitaire">Turn one card</a><a href="cards.html?game=solitaire&amp;turn=3">Turn three</a>
+  </nav>
   <div id="table" class="table" role="group" aria-label="Cards"></div>
   <p id="say" class="say" role="status"></p>
   <div class="choices">
@@ -36,6 +39,7 @@
 <script src="holidays.js"></script>
 <script src="look.js"></script>
 <script src="daily.js"></script>
+<script src="guides.js"></script>
 <script src="card-rules.js"></script>
 <script src="cards.js"></script>
 </body>

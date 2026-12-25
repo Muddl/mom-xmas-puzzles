@@ -50,6 +50,16 @@ for (const [look, time] of LOOKS) for (const colors of ["light", "dark"]) {
     });
   });
 
+  test(`So does how to play, ${look} look, ${colors} colors`, async ({ page }) => {
+    test.setTimeout(240000);
+    for (const address of [...PAGES, LETTER]) await step(page, label(address), async () => {
+      await open(page, address, time, colors);
+      await page.getByRole("button", { name: "How to play" }).click();
+      await expect(sheet(page).getByRole("listitem").first()).toBeVisible();
+      await check(page, `how to play ${label(address)}, ${look}, ${colors}`);
+    });
+  });
+
   test(`So do games being played, and finished, ${look} look, ${colors} colors`, async ({ page }) => {
     test.setTimeout(240000);
     for (const address of PAGES) await step(page, label(address), async () => {

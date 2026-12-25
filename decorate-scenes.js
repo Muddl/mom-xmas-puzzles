@@ -41,6 +41,15 @@
     "Peppermint": '<circle cx="24" cy="24" r="20" fill="#FFFDF8" stroke="#D8BE97" stroke-width="1.5"/>' + many(6, function (i) { return '<path transform="rotate(' + i * 60 + ' 24 24)" d="M24 24C20 17 20 10 23 5h9c-5 5-6 12-8 19z" fill="#C0332F"/>'; }),
     "Lollipop": '<path d="M24 30v16" stroke="#FFFDF8" stroke-width="5" stroke-linecap="round"/><path d="M24 30v16" stroke="#D8BE97" stroke-width="1.5"/><circle cx="24" cy="18" r="16" fill="#E58FA0"/><path d="M24 18c0-4 6-4 6 1s-7 8-12 4-4-15 5-16 15 6 13 15" fill="none" stroke="#FFF3DA" stroke-width="3.5" stroke-linecap="round"/>',
     "Wreath": many(12, function (i) { return '<ellipse transform="rotate(' + i * 30 + ' 24 24) rotate(62 24 9)" cx="24" cy="9" rx="4.500" ry="8" fill="' + ["#4F8A5E", "#6FA877"][i % 2] + '"/>'; }) + '<g fill="#C0332F"><circle cx="11" cy="15" r="3"/><circle cx="37" cy="15" r="3"/><circle cx="24" cy="7" r="3"/><path d="M24 39l-9-6v12zM24 39l9-6v12z"/><circle cx="24" cy="39" r="3.500"/></g>',
+    "Coal eyes": '<g fill="#2E2725"><circle cx="10" cy="24" r="7"/><circle cx="38" cy="24" r="7"/></g><g fill="#fff" opacity=".6"><circle cx="8" cy="21" r="2"/><circle cx="36" cy="21" r="2"/></g>',
+    "Carrot nose": '<path d="M5 17c10-3 27 4 41 13-14 3-33 7-41 2-5-4-5-13 0-15z" fill="#E8832E" stroke="#C4601D" stroke-width="1.500" stroke-linejoin="round"/><path d="M14 18l-1 5M24 21l-1 4M17 33l1-4" stroke="#C4601D" stroke-width="2" stroke-linecap="round"/>',
+    "Coal smile": '<g fill="#2E2725">' + many(6, function (i) { var a = (24 + i * 26.4) * Math.PI / 180; return '<circle cx="' + (24 + 20 * Math.cos(a)).toFixed(1) + '" cy="' + (12 + 20 * Math.sin(a)).toFixed(1) + '" r="3.400"/>'; }) + "</g>",
+    "Buttons": '<g fill="#B4302B" stroke="#8E1F22" stroke-width="1"><circle cx="24" cy="7" r="5.500"/><circle cx="24" cy="24" r="5.500"/><circle cx="24" cy="41" r="5.500"/></g><g fill="#FBE3A5">' + many(6, function (i) { return '<circle cx="' + (22.3 + i % 2 * 3.4) + '" cy="' + (7 + (i >> 1) * 17) + '" r="1"/>'; }) + "</g>",
+    "Left arm": '<path d="M46 34C34 32 22 24 6 12M20 21L6 26M15 18l1-12" fill="none" stroke="#6B3F25" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/>',
+    "Right arm": '<path d="M2 34c12-2 24-10 40-22M28 21l14 5M33 18L32 6" fill="none" stroke="#6B3F25" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/>',
+    "Top hat": '<path d="M11 34L9 6c8-4 22-4 30 0l-2 28z" fill="#3B3230"/><path d="M10.500 27c8 3 19 3 27 0l-.500 8h-26z" fill="#B4302B"/><path d="M1 36c8-5 38-5 46 0-3 8-43 8-46 0z" fill="#3B3230"/><path d="M15 9l1 15" stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".25"/>',
+    "Woolly hat": '<path d="M7 36C5 18 13 10 24 10s19 8 17 26z" fill="#3F7390"/><path d="M12 22l5 5 5-5 5 5 5-5 5 5" fill="none" stroke="#F7EBD5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 33c12-3 28-3 40 0 2 3 2 8 0 11-12-3-28-3-40 0-2-3-2-8 0-11z" fill="#F7EBD5"/><path d="M12 34v7M20 33v7M28 33v7M36 34v7" stroke="#D8BE97" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="8" r="6.500" fill="#F7EBD5" stroke="#D8BE97"/>',
+    "Mitten": '<path d="M14 34C8 20 12 4 24 4c11 0 13 10 12 17 5-3 9 1 7 6-2 4-6 5-9 7z" fill="#C0453C"/><path d="M12 33h24v10H12z" fill="#F7EBD5" stroke="#D8BE97" stroke-width="1.500" stroke-linejoin="round"/><path d="M24 12l2 4 4 .500-3 3 1 4-4-2-4 2 1-4-3-3 4-.500z" fill="#F7EBD5"/>',
     "Bat": art("bat"), "Autumn leaf": art("maple")
   };
   function pick(names) { return names.split("|").map(function (name) { return { name: name, art: ART[name] }; }); }
@@ -142,6 +151,27 @@
       '<ellipse cx="150" cy="350" rx="98" ry="164" fill="' + c[1] + '"/><ellipse cx="450" cy="350" rx="98" ry="164" fill="' + c[1] + '"/><ellipse cx="208" cy="348" rx="108" ry="182" fill="' + c[0] + '"/><ellipse cx="392" cy="348" rx="108" ry="182" fill="' + c[0] + '"/><ellipse cx="300" cy="348" rx="116" ry="188" fill="' + c[2] + '" opacity=".85"/>';
   }
 
+  // ---- The snowman ----
+  var SCARF = [["#C0453C", "#F7EBD5"], ["#3F7390", "#CFE3E6"], ["#4F7F5B", "#F3D98C"], ["#D99A35", "#FFF3DA"]];
+  function snowman(color, lit) {
+    var c = SCARF[color], edge = lit ? "#9FB3CD" : "#C5DAE0";
+    function ball(y, r) { return '<circle cx="300" cy="' + y + '" r="' + r + '" fill="url(#snow-ball)" stroke="' + edge + '" stroke-width="3"/>'; }
+    return "<defs>" + glow("snow-glow", "#FFE3A0", "#FFE3A0") + '<radialGradient id="snow-ball" cx=".38" cy=".32" r=".8"><stop offset=".45" stop-color="' + (lit ? "#F3F6FB" : "#FFFFFF") + '"/><stop offset="1" stop-color="' + (lit ? "#B5C5DB" : "#D3E4E9") + '"/></radialGradient></defs>' +
+      '<path d="M0 0h600v600H0z" fill="' + (lit ? "#2E3F5C" : "#B9D8DF") + '"/>' +
+      (lit ? '<circle cx="492" cy="96" r="42" fill="#F7E5B0"/><g fill="#F7E5B0">' + many(14, function (i) { return '<circle cx="' + (24 + i * 173 % 560) + '" cy="' + (26 + i * 67 % 250) + '" r="' + (2 + i % 3 * .7) + '"/>'; }) + "</g>" : '<circle cx="492" cy="96" r="46" fill="#FBE3A0"/>') +
+      '<g fill="#fff">' + many(22, function (i) { return '<circle cx="' + (14 + i * 211 % 580) + '" cy="' + (20 + i * 89 % 400) + '" r="' + (3 + i % 3 * 1.4) + '" opacity=".85"/>'; }) + "</g>" +
+      '<path d="M0 400c90-56 190-46 280-12 110-46 220-40 320 4v208H0z" fill="' + (lit ? "#7F93AE" : "#DDEBED") + '"/>' +
+      many(5, function (i) { var x = [40, 104, 160, 486, 560][i], y = [462, 424, 402, 414, 456][i]; return '<path d="M' + x + " " + (y - 134) + "l44 68h-20l34 64H" + (x - 58) + "l34-64h-20z" + '" fill="' + (lit ? "#2F5648" : "#5E8F6D") + '"/><path d="M' + x + " " + (y - 134) + 'l22 34c-8 8-14-2-22 5-8-7-14 3-22-5z" fill="#F8FCFC"/>'; }) +
+      // a lamp by the path, lit in the evening
+      (lit ? '<circle class="shine" cx="92" cy="352" r="150" fill="url(#snow-glow)" opacity=".8"/>' : "") + '<path d="M88 380h9v150h-9z" fill="#4A3A34"/><path d="M74 334h37l-5 46H79z" fill="' + (lit ? "#FFD873" : "#F4EBD0") + '" stroke="#4A3A34" stroke-width="5" stroke-linejoin="round"/><path d="M68 334l24-20 25 20z" fill="#4A3A34"/>' +
+      '<path d="M0 502c150-34 260-26 340-18s180-14 260 6v110H0z" fill="' + (lit ? "#C9D6E6" : "#F8FCFC") + '"/><ellipse cx="312" cy="554" rx="176" ry="20" fill="' + (lit ? "#A5B7D0" : "#D3E4E9") + '"/>' +
+      ball(436, 126) + ball(282, 92) +
+      '<path d="M340 226c26 24 34 60 30 112l-42 4c4-46-2-76-20-100z" fill="' + c[0] + '"/><path d="M369 306l1 14-42 5v-14zM366 280l2 11-41 6-1-11z" fill="' + c[1] + '"/><path d="M328 340l1 14M338 340l1 14M348 339l1 14M358 338l1 14M367 337l1 14" stroke="' + c[0] + '" stroke-width="4" stroke-linecap="round"/>' +
+      ball(160, 70) +
+      '<path d="M238 200c36 26 88 26 124 0 10 8 12 24 4 34-40 26-92 26-132 0-8-10-6-26 4-34z" fill="' + c[0] + '"/><path d="M262 214l-4 33 13 5 4-33zM294 220v34h13v-34zM326 219l4 33 13-5-4-33z" fill="' + c[1] + '"/>' +
+      '<path d="M196 548c20-26 60-20 74 0 24-16 66-14 78 2 22-16 56-10 66 6-60 16-160 16-218-8z" fill="' + (lit ? "#DCE5F0" : "#FFFFFF") + '"/>';
+  }
+
   var everyday = "Icing swirl|Strawberry|Blueberries|Cherries|Lemon slice|Candle|Pink flower|Yellow flower|Heart|Butterfly|Gold star|Sprinkles";
   window.DECORATE = {
     art: function (name) { // for something put on by name, even on another day
@@ -169,6 +199,13 @@
         var own = holiday ? holiday.art.map(function (a) { return { name: window.holidayArtName(a), art: art(a) }; }) : [], usual = pick(everyday);
         return own.concat(usual.filter(function (t) { return own.every(function (o) { return o.name !== t.name; }); })).slice(0, 12);
       } },
+    snowman: { draw: snowman, lit: "#FFD873", how: "Tap something to put it on, then slide it where you like.", praise: "What a fine snowman!", nudge: "Give your snowman a face first.", sent: "Look at my snowman! ⛄",
+      colors: [{ name: "Red scarf", show: "#C0453C" }, { name: "Blue scarf", show: "#3F7390" }, { name: "Green scarf", show: "#4F7F5B" }, { name: "Gold scarf", show: "#D99A35" }],
+      size: { "Coal eyes": 62, "Carrot nose": 62, "Coal smile": 74, "Buttons": 120, "Left arm": 150, "Right arm": 150, "Top hat": 122, "Woolly hat": 134, "Snowflake": 66 },
+      // Each has a place of its own, and goes to one of the others when that's taken.
+      home: { "Coal eyes": [300, 146], "Carrot nose": [324, 168], "Coal smile": [300, 184], "Buttons": [300, 330], "Left arm": [156, 256], "Right arm": [444, 256], "Top hat": [300, 64], "Woolly hat": [300, 70], "Mitten": [100, 196], "Bird": [500, 206] },
+      spots: [[232, 440], [368, 440], [300, 480], [490, 500], [120, 540], [70, 130], [530, 330], [420, 90], [200, 90], [440, 556]],
+      things: function () { return pick("Coal eyes|Carrot nose|Coal smile|Buttons|Left arm|Right arm|Top hat|Woolly hat|Mitten|Bird|Holly|Heart"); } },
     egg: { draw: egg, lit: "#FFD873", how: "Tap something to put it on, then slide it where you like.", praise: "What a pretty egg!", nudge: "Put something on it first.", sent: "Look at the egg I made! 🥚",
       colors: [{ name: "Blue egg", show: "#A9CFD2" }, { name: "Pink egg", show: "#F2B8B5" }, { name: "Purple egg", show: "#C6B4DB" }, { name: "Yellow egg", show: "#F3D98C" }],
       size: {},

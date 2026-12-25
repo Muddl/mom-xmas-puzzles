@@ -7,7 +7,7 @@
     missing.onload = begin;
     return document.head.appendChild(missing);
   }
-  var rules = window.CARD_RULES, free = rules.freecell, klondike = rules.klondike, peaks = rules.peaks;
+  var rules = window.CARD_RULES, free = rules.freecell, klondike = rules.klondike, peaks = rules.peaks, scorpion = rules.scorpion;
   window.dressPage(); // from look.js
 
   var $ = function (id) { return document.getElementById(id); };
@@ -24,6 +24,7 @@
 
   // state.day is set on the day's own game, and state.moves counts the moves so far.
   var past = [], state = null, finished = false, helped = 0;
+  var kept = null; // today's game, left partway for an extra one: { state, past, helped }
 
   // ---- The cards themselves: 52 buttons that slide from place to place ----
   var cards = [];
@@ -72,8 +73,34 @@
     return Math.min(most, Math.max(left, need));
   }
   function clear() {
+    hinted = null;
     [].slice.call(table.querySelectorAll(".space")).forEach(function (n) { n.remove(); });
     cards.forEach(function (b) { b.hidden = true; b.classList.remove("nudge"); });
+  }
+
+  // The four homes at the top right, in the games with seven columns.
+  function drawHomes(step) {
+    for (var i = 0; i < 4; i++) {
+      space((i + 3) * step, 0, suitPicture(i, "big"), "Home for " + SUIT_NAMES[i]);
+      for (var r = 0; r < state.homes[i]; r++) put(r * 4 + i, (i + 3) * step, 0, r + 1, true, false);
+    }
+  }
+  // Seven columns, with the cards at the start of each still face down. most and least: how far apart the face-up ones may be.
+  // tall: the most room they get, in cards. Without it, they get as much as the longest column needs.
+  function drawColumns(shape, tall, most, least) {
+    var h = shape.h, top = shape.top, tuck = h * .15;
+    var need = Math.max.apply(null, state.cols.map(function (col, c) {
+      return h + state.down[c] * tuck + Math.max(0, col.length - 1 - state.down[c]) * h * least;
+    }));
+    var room = roomFor(tall ? h * tall : Math.max(h * 4.9, need), top, need);
+    table.style.height = top + room + "px";
+    state.cols.forEach(function (col, c) {
+      space(c * shape.step, top);
+      var down = state.down[c], fan = Math.min(h * most, (room - h - down * tuck) / Math.max(1, col.length - 1 - down));
+      col.forEach(function (card, at) {
+        put(card, c * shape.step, top + Math.min(at, down) * tuck + Math.max(0, at - down) * fan, at + 1, at >= down, at >= down);
+      });
+    });
   }
 
   // ---- FreeCell ----
@@ -117,7 +144,7 @@
       return null;
     },
     tap: function (card) {
-      var from = this.find(card), to = from && free.best(state, from);
+      var from = this.find(card), to = from && (hintedMove(card) || free.best(state, from));
       if (to) return this.go(from, to);
       shake(card);
       say(free.lift(state, from) ? "That card can’t go anywhere just now." : "The cards on top of it need to move first.");
@@ -132,6 +159,7 @@
       var s = this.shape, from = this.find(card), c = Math.max(0, Math.min(7, Math.floor(x / s.step))), to;
       if (y < s.top - 4) to = c < 4 ? { cell: c } : { home: true };
       else to = { col: c };
+      if (to.col !== undefined ? to.col === from.col : to.cell !== undefined && to.cell === from.cell) return null; // put back where it was
       if (!free.can(state, from, to)) return false;
       this.go(from, to);
       return true;
@@ -143,7 +171,7 @@
       var card = m.from.cell !== undefined ? state.cells[m.from.cell] : state.cols[m.from.col][m.from.at];
       var where = m.to.home ? "home" : m.to.cell !== undefined ? "to a free space" :
         state.cols[m.to.col].length ? "onto the " + name(state.cols[m.to.col].slice(-1)[0]) : "to an empty column";
-      nudge(card);
+      nudge(card, m);
       say("Move the " + name(card) + " " + where + ".");
     }
   };
@@ -152,15 +180,11 @@
   var solitaireGame = {
     title: "Solitaire", picture: "♠️♥️♣️♦️", tall: 1.2,
     how: "Build each suit up from the ace. Tap a card to move it, or slide it where you like.",
-    start: function (random) { return klondike.newDeal(random); },
+    start: function (random) { return klondike.newDeal(random, three); },
     draw: function () {
       var W = table.clientWidth, gap = W < 420 ? 4 : 8, w = (W - gap * 6) / 7, h = w * 1.42;
       var top = h + 14, step = w + gap, self = this;
       size(w, h);
-      var room = roomFor(h * 4.9, top, Math.max.apply(null, state.cols.map(function (col, c) {
-        return h + state.down[c] * h * .15 + Math.max(0, col.length - 1 - state.down[c]) * h * .33;
-      })));
-      table.style.height = top + room + "px";
       this.shape = { w: w, h: h, step: step, top: top };
 
       if (state.stock.length || !state.waste.length) space(0, 0, "", state.stock.length ? "" : "No cards left to turn over");
@@ -174,20 +198,13 @@
         table.insertBefore(again, table.firstChild);
       }
       state.stock.forEach(function (card, n) {
-        put(card, 0, 0, n + 1, false, n === state.stock.length - 1, "Turn over a card. " + state.stock.length + " left");
+        put(card, 0, 0, n + 1, false, n === state.stock.length - 1, "Turn over " + (state.three ? "three cards. " : "a card. ") + state.stock.length + " left");
       });
-      state.waste.forEach(function (card, n) { put(card, step, 0, n + 1, true, n === state.waste.length - 1); });
-      for (var i = 0; i < 4; i++) {
-        space((i + 3) * step, 0, suitPicture(i, "big"), "Home for " + SUIT_NAMES[i]);
-        for (var r = 0; r < state.homes[i]; r++) put(r * 4 + i, (i + 3) * step, 0, r + 1, true, false);
-      }
-      state.cols.forEach(function (col, c) {
-        space(c * step, top);
-        var down = state.down[c], tuck = h * .15, fan = Math.min(h * .46, (room - h - down * tuck) / Math.max(1, col.length - 1 - down));
-        col.forEach(function (card, at) {
-          put(card, c * step, top + Math.min(at, down) * tuck + Math.max(0, at - down) * fan, at + 1, at >= down, at >= down);
-        });
-      });
+      // Turning three at a time, the last three lie side by side, and the top one can be played.
+      var last = state.waste.length - 1, first = state.three ? Math.max(0, last - 2) : last;
+      state.waste.forEach(function (card, n) { put(card, step + Math.max(0, n - first) * step * .48, 0, n + 1, true, n === last); });
+      drawHomes(step);
+      drawColumns(this.shape, 4.9, .46, .33);
     },
     find: function (card) {
       if (state.waste.indexOf(card) >= 0) return { talon: card };
@@ -201,7 +218,7 @@
     turn: function () { change(klondike.draw(state)); },
     tap: function (card) {
       if (this.inPile(card)) return this.turn();
-      var from = this.find(card), to = from && klondike.best(state, from);
+      var from = this.find(card), to = from && (hintedMove(card) || klondike.best(state, from));
       if (to) return this.go(from, to);
       shake(card);
       say("That card can’t go anywhere just now.");
@@ -217,8 +234,9 @@
     },
     drop: function (card, x, y) {
       var s = this.shape, from = this.find(card), c = Math.max(0, Math.min(6, Math.floor(x / s.step)));
-      if (y < s.top - 4 && c < 2) return false;
+      if (y < s.top - 4 && c < (state.three ? 3 : 2)) return from.talon !== undefined ? null : false;
       var to = y < s.top - 4 ? { home: true } : { col: c };
+      if (to.col !== undefined && to.col === from.col) return null;
       if (!klondike.can(state, from, to)) return false;
       this.go(from, to);
       return true;
@@ -230,11 +248,11 @@
       var card = m.from.talon;
       if (card === undefined) card = state.cols[m.from.col][m.from.at];
       else if (state.waste[state.waste.length - 1] !== card) {
-        if (state.stock.length) { nudge(state.stock[state.stock.length - 1]); return say("Turn over the next card."); }
+        if (state.stock.length) { nudge(state.stock[state.stock.length - 1]); return say(state.three ? "Turn over the next three." : "Turn over the next card."); }
         table.querySelector(".again").classList.add("nudge");
         return say("Tap the circle to go through the cards again.");
       }
-      nudge(card);
+      nudge(card, m);
       say("Move the " + name(card) + " " + (m.to.home ? "home" : state.cols[m.to.col].length ?
         "onto the " + name(state.cols[m.to.col].slice(-1)[0]) : "to the empty column") + ".");
     }
@@ -292,24 +310,91 @@
     }
   };
 
+  // ---- Scorpion ----
+  var scorpionGame = {
+    title: "Scorpion", picture: "🦂", tall: 1.2,
+    how: "Put each suit in order, from king down to ace. Tap a card to move it onto the next one up in its suit. Any cards on top come along.",
+    start: function (random) { return scorpion.newDeal(random); },
+    draw: function () {
+      var W = table.clientWidth, gap = W < 420 ? 4 : 8, w = (W - gap * 6) / 7, h = w * 1.42, step = w + gap;
+      size(w, h);
+      this.shape = { w: w, h: h, step: step, top: h + 14 };
+      if (!state.stock.length) space(0, 0, "", "No cards left to deal");
+      state.stock.forEach(function (card, n) {
+        put(card, n * step * .2, 0, n + 1, false, n === state.stock.length - 1, n === state.stock.length - 1 ? "Deal the last three cards" : "");
+      });
+      drawHomes(step);
+      drawColumns(this.shape, null, .46, .27); // columns can get very long here, so the cards may sit closer
+    },
+    find: function (card) {
+      for (var c = 0; c < 7; c++) {
+        var at = state.cols[c].indexOf(card);
+        if (at >= 0) return { col: c, at: at };
+      }
+      return null;
+    },
+    inPile: function (card) { return state.stock.indexOf(card) >= 0; },
+    tap: function (card) {
+      if (this.inPile(card)) return this.go({ stock: true }, {});
+      var from = this.find(card), to = from && scorpion.best(state, from);
+      if (to) return this.go(from, to);
+      if (!from) return;
+      shake(card);
+      if (rules.rank(card) === 12) return say(from.at ? "A king can only move to an empty column." : "That king is in a good place already.");
+      var under = from.at > state.down[from.col] ? state.cols[from.col][from.at - 1] : -1;
+      say(under === card + 4 ? "That card is in the right place already." :
+        "The " + name(card) + " goes on the " + name(card + 4) + ", once nothing is on top of that one.");
+    },
+    go: function (from, to) {
+      change(scorpion.move(state, from, to));
+      this.tidyUp();
+      if (!busy && !finished && !scorpion.moves(state).length) say("No more moves. Undo a few, or start a new game.");
+    },
+    tidyUp: function () { tidyUp(scorpion); },
+    lifted: function (card) {
+      var from = this.find(card);
+      return from && scorpion.lift(state, from);
+    },
+    drop: function (card, x) {
+      var from = this.find(card), to = { col: Math.max(0, Math.min(6, Math.floor(x / this.shape.step))) };
+      if (to.col === from.col) return null;
+      if (!scorpion.can(state, from, to)) return false;
+      this.go(from, to);
+      return true;
+    },
+    won: function () { return scorpion.won(state); },
+    hint: function () {
+      var m = nextMove(scorpion);
+      if (!m) return say("This one has become tricky. Undo a few moves and try another way.");
+      if (m.from.stock) { nudge(state.stock[state.stock.length - 1]); return say("Deal the last three cards."); }
+      var card = state.cols[m.from.col][m.from.at], target = state.cols[m.to.col];
+      nudge(card);
+      say("Move the " + name(card) + " " + (target.length ? "onto the " + name(target[target.length - 1]) : "to the empty column") + ".");
+    }
+  };
+
   // ---- What the games share ----
   var games = { solitaire: solitaireGame, freecell: freecellGame, peaks: peaksGame };
+  if (scorpion) games.scorpion = scorpionGame; // a saved copy of the rules from before Scorpion won't have it, or turning three
   var which = (/[?&]game=(\w+)/.exec(location.search) || [])[1];
   if (!games[which]) which = "solitaire";
   var game = games[which], daily = window.daily, address = "cards.html?game=" + which;
+  // Solitaire can turn over three cards at a time. That's a game of its own each day, saved in its own place.
+  var three = which === "solitaire" && !!scorpion && /[?&]turn=3/.test(location.search), place = "cards-" + which + (three ? "-three" : "");
+  if (three) address += "&turn=3";
 
   // Everyone gets the same first game each day. After that, every game is a new one.
   function isTodays() { return state.day === daily.today; }
   function deal() {
     var todays = !daily.done(address) && !(state && isTodays());
-    state = game.start(todays ? daily.from(daily.today * 1000 + 600 + Object.keys(games).indexOf(which)) : Math.random);
+    state = game.start(todays ? daily.from(daily.today * 1000 + 600 + (three ? 10 : Object.keys(games).indexOf(which))) : Math.random);
     if (todays) state.day = daily.today;
     state.moves = helped = 0;
   }
   var shown = null; // the screen size, once the page is up
   var quick = document.documentElement.classList.contains("still"), busy = false;
 
-  function save() { try { localStorage.setItem("cards-" + which, JSON.stringify({ state: state, past: past.slice(-200), helped: helped })); } catch (e) {} }
+  function save() { try { localStorage.setItem(place, JSON.stringify({ state: state, past: past.slice(-200), helped: helped, kept: kept })); } catch (e) {} }
   function change(next) {
     past.push(state);
     if (state.moves >= 0) next.moves = state.moves + 1;
@@ -320,7 +405,7 @@
   // On a big screen, make the cards as large as will fit without scrolling. Phones use the full width.
   function fit() {
     var beside = getComputedStyle(table.parentNode).display === "grid";
-    table.style.maxWidth = Math.max(420, (innerHeight - (beside ? 40 : 320)) / game.tall) + "px";
+    table.style.maxWidth = Math.max(420, (innerHeight - (beside ? 40 : 320 + ($("turns") ? $("turns").offsetHeight : 0))) / game.tall) + "px";
   }
   function refresh() {
     var before = finished;
@@ -332,7 +417,7 @@
     if (finished) {
       if (game.shape) table.style.height = game.shape.h + 14 + "px"; // only the four finished suits are left
       if (isTodays()) daily.finish(address);
-      daily.note($("say"), { game: game.title, url: address, title: "You won!", today: isTodays(), result: [game.picture,
+      daily.note($("say"), { game: game.title + (three ? ", three at a time" : ""), url: address, title: "You won!", today: isTodays(), result: [game.picture,
         "Won" + (state.moves >= 0 ? " in " + state.moves + " moves" : "") + ", " + (helped ? helped + (helped === 1 ? " hint" : " hints") : "no hints")] });
       if (shown && !before) daily.celebrate();
     }
@@ -346,18 +431,29 @@
   // The next step towards a win, or undefined if we can't see one. Remembers the whole way there, so hints never go in circles.
   var known = {};
   function nextMove(rules) {
-    function key(s) { return JSON.stringify([s.cols, s.cells, s.waste && s.waste.concat(s.stock).sort()]); }
+    function key(s) { return JSON.stringify([s.cols, s.cells, s.waste && (rules.pile ? rules.pile(s) : s.waste.concat(s.stock).sort())]); }
     var s = state, up;
     if (!known[key(s)]) (rules.solve(s, 12000) || []).forEach(function (m) {
+      // Each turn of the pile on the way to a card is remembered too, so the hint still knows the way after some of them.
+      for (; m.from.turns; m = { from: { talon: m.from.talon, turns: m.from.turns - 1 }, to: m.to }) {
+        known[key(s)] = m;
+        s = rules.draw(s);
+      }
       known[key(s)] = m;
       s = rules.move(s, m.from, m.to);
       while ((up = rules.tidy(s))) s = up;
     });
     return known[key(state)];
   }
+  // Turning three at a time, the end takes some working out. Once every card is face up, this plays the way there, if there is one.
+  function ending() {
+    if (!state.three || finished || state.down.some(Boolean)) return null;
+    var m = nextMove(klondike);
+    return m && (m.from.turns ? klondike.draw(state) : klondike.move(state, m.from, m.to));
+  }
   // Cards that nothing needs any more go home by themselves, one after another.
   function tidyUp(rules) {
-    var next = rules.tidy(state) || (rules.finish && rules.finish(state));
+    var next = rules.tidy(state) || (rules.finish && rules.finish(state)) || ending();
     if (!next) return;
     busy = true;
     setTimeout(function () {
@@ -368,7 +464,14 @@
     }, quick ? 0 : 160);
   }
   function say(words) { $("say").textContent = words; }
-  function nudge(card) { cards.forEach(function (b, c) { b.classList.toggle("nudge", c === card); }); }
+  // Lights up the card a hint is about. Tapping it then makes the move the hint said, even where another would fit too.
+  var hinted = null;
+  function hintedMove(card) { return hinted && hinted.card === card ? hinted.to : null; }
+  function nudge(card, m) {
+    hinted = m ? { card: card, to: m.to } : null;
+    cards.forEach(function (b, c) { b.classList.toggle("nudge", c === card); });
+    if (daily.reveal && cards[card]) daily.reveal(cards[card]);
+  }
   function shake(card) {
     var b = cards[card];
     b.classList.remove("shake");
@@ -379,6 +482,7 @@
   $("undo").addEventListener("click", function () {
     if (busy || !past.length) return;
     state = past.pop();
+    if (state.helped !== undefined) { helped = state.helped; delete state.helped; } // back to an earlier game
     say("");
     refresh();
   });
@@ -386,9 +490,18 @@
   $("new").addEventListener("click", function () {
     if (busy) return;
     var before = state, played = past.length && !finished;
-    past = played ? [before] : []; // so a tap by mistake can be undone
-    deal();
-    say(played ? "Here’s a new game. Undo brings the last one back." : "");
+    if (isTodays() && played) kept = { state: before, past: past.slice(-200), helped: helped };
+    if (!isTodays() && !daily.done(address) && kept && kept.state && kept.state.day === daily.today) { // carry on with today's
+      state = kept.state;
+      past = kept.past || [];
+      helped = kept.helped || 0;
+      kept = null;
+      say("Here’s today’s game, just as you left it.");
+    } else {
+      past = played ? past.concat([Object.assign({}, before, { helped: helped })]) : []; // so a tap by mistake can be undone
+      deal();
+      say(played ? "Here’s a new game. Undo brings the last one back." : "");
+    }
     // Dealt out one after another, rather than all at once.
     cards.forEach(function (b) { b.style.transitionDelay = Math.random() * .25 + "s"; });
     refresh();
@@ -430,7 +543,10 @@
     if (!d.group) return !game.lifted || (game.inPile && game.inPile(d.card)) ? game.tap(d.card) : undefined;
     var spot = spots[d.card], s = game.shape;
     putBack(d);
-    game.drop(d.card, spot.x + e.clientX - d.x + s.w / 2, spot.y + e.clientY - d.y + s.h / 2);
+    // Undefined and null mean it went nowhere on purpose. False is a pile it doesn't fit.
+    if (game.drop(d.card, spot.x + e.clientX - d.x + s.w / 2, spot.y + e.clientY - d.y + s.h / 2) !== false) return;
+    shake(d.card);
+    say("That card can’t go there.");
   });
   table.addEventListener("pointercancel", function () { if (drag) putBack(drag); drag = null; });
   // Keyboards and VoiceOver click without a pointer.
@@ -441,10 +557,14 @@
 
   $("title").textContent = document.title = game.title;
   $("how").textContent = game.how;
+  if ($("turns") && which === "solitaire" && scorpion) {
+    $("turns").hidden = false;
+    $("turns").children[three ? 1 : 0].setAttribute("aria-current", "page");
+  }
   makeCards();
   try {
-    var saved = JSON.parse(localStorage.getItem("cards-" + which));
-    if (saved && saved.state) { state = saved.state; past = saved.past || []; helped = saved.helped || 0; }
+    var saved = JSON.parse(localStorage.getItem(place));
+    if (saved && saved.state) { state = saved.state; past = saved.past || []; helped = saved.helped || 0; kept = saved.kept || null; }
   } catch (e) {}
   // Carry on with a game in progress, or show the one finished today. Otherwise it's time for a new one.
   if (!state || !(game.won() ? isTodays() : past.length || isTodays() || daily.done(address))) { deal(); past = []; }

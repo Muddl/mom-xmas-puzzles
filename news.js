@@ -2,16 +2,20 @@
 //   picture  a drawing named in pictures.js        url  (optional) one of our own games, for a Play button
 window.NEWS = [
   { day: "2026-12-24", changes: [
+    { picture: "scorpion", title: "Scorpion", words: "A trickier solitaire, asked for by one of you. Move whole piles at once to put each suit in order.", url: "cards.html?game=scorpion" },
+    { picture: "solitaire", title: "Three cards at a time", words: "Solitaire, also called Klondike, can turn over three cards at once for a harder game.", url: "cards.html?game=solitaire&turn=3" },
+    { picture: "question", title: "How to play", words: "Every game of ours has a short guide now, with a little picture. The button is at the top." },
     { picture: "sleigh", title: "Krillion Christmas", words: "Name a carol, a cookie, a toy and more, and the rarer your answer, the better. It’s in the Christmas menu until January 6." },
     { picture: "calendar", title: "Today’s three", words: "A warm-up, a thinker and a wind-down each day, with every puzzle in sight below, and your garden on the hill." },
     { picture: "envelope", title: "Make a puzzle", words: "Hide your own words in a word search, put a note inside, and send it to someone.", url: "letter.html" },
     { picture: "door", title: "Move to another device", words: "Take your garden, favorites and games to another phone or tablet. It’s in Options." },
     { picture: "twins", title: "Picture Pairs", words: "Turn over two cards at a time and find the ones that match.", url: "pairs.html" },
     { picture: "gingerbread", title: "Gingerbread House", words: "Cover it in candy and icing, light the windows, and send the picture.", url: "decorate.html?scene=house" },
-    { picture: "tree", title: "Trim the Tree", words: "Hang what you like, light it up, and send the picture. It’s a cake after Christmas, an egg at Easter and a pumpkin at Halloween.", url: "decorate.html" },
+    { picture: "tree", title: "Trim the Tree", words: "Hang what you like, light it up, and send the picture. In January it’s a snowman, then a cake, with an egg at Easter and a pumpkin at Halloween.", url: "decorate.html" },
     { picture: "seek", title: "Hide and Seek", words: "Spot the small things hidden in a picture. Find ten candy canes at Christmas, eggs at Easter, ghosts at Halloween and more.", url: "seek.html" },
     { picture: "beds", title: "Your garden", words: "Finish any puzzle and a flower grows on the home page. Each month has its own." },
     { picture: "heart", title: "Easier to tap and read", words: "Real buttons in every game, shorter menus, and a tidy list at the bottom of the home page." },
+    { picture: "beds", title: "Flowers you can move", words: "In Flower Beds, slide a flower to another square, and your dots come back when it leaves.", url: "flower-beds.html" },
     { picture: "calendar", title: "One after another", words: "When you finish a puzzle, there’s another kind to try, one tap away." },
     { picture: "door", title: "No surprises", words: "Today’s puzzle is always one of our own now. Games on other websites have their own place in the menus." },
     { picture: "moon", title: "Dark colors", words: "Easier on the eyes at night. Pick Dark in Options, or let it follow your phone." },
