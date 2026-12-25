@@ -4509,7 +4509,7 @@ test("A finger on the map in Pin the Place never moves the page behind it", asyn
     await phone.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await settled(page);
   };
-  const map = () => page.locator("#board g").evaluate((g) => new DOMMatrix(getComputedStyle(g).transform).f);
+  const map = () => page.locator("#board svg > g").evaluate((g) => new DOMMatrix(getComputedStyle(g).transform).f);
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height * .4);
   await expect(button(page, "Whole map")).toBeVisible();
   await settled(page);

@@ -357,6 +357,39 @@ test("Words found in the word search have ribbons of their own @tablet", async (
   });
 });
 
+test("The sea in Pin the Place has a little life, away from every place @tablet", async ({ page }) => {
+  await start(page, "2027-02-03");
+  await page.goto("places.html");
+  const pin = async () => { await page.locator("#board").click({ position: { x: 60, y: 60 } }); await button(page, "Pin it here").click(); };
+  const near = () => page.evaluate(() => {
+    const world = document.getElementById("board").classList.contains("wide"), map = window.MAPS[world ? "world" : "us"], box = document.querySelector("#board > svg").getBoundingClientRect();
+    const lists = world ? ["PLACES_WORLD", "PLACES_WORLD_MORE"] : ["PLACES", "PLACES_MORE", "PLACES_CHRISTMAS"];
+    const all = lists.flatMap((n) => (window[n] || "").trim().split("\n").filter(Boolean)).map((l) => l.split("|")).map((p) => [p[0], map.to(Number(p[2]), Number(p[3]))]);
+    const things = [...document.querySelectorAll(".sea .boat, .sea .whale, .sea .compass")].map((g) => g.getBoundingClientRect());
+    return all.filter(([, at]) => { const x = box.x + at[0] / map.size[0] * box.width, y = box.y + at[1] / map.size[1] * box.height; return things.some((r) => x > r.left && x < r.right && y > r.top && y < r.bottom); }).map(([name]) => name);
+  });
+  await step(page, "Nothing in the way on the map of the United States", async () => {
+    await expect(page.locator(".sea > g")).toHaveCount(6);
+    expect(await near()).toEqual([]);
+  });
+  await step(page, "A ring where the pin goes in, and a thread that runs to the place", async () => {
+    await page.locator("#board").click({ position: { x: 60, y: 60 } });
+    expect((await moved(page, "ring")).length).toBe(1);
+    await button(page, "Pin it here").click();
+    const long = () => page.locator(".thread").evaluate((t) => t.getTotalLength());
+    const first = await long();
+    await expect.poll(long).toBeGreaterThan(first + 5);
+    await expect(page.locator(".pin.truth")).toBeVisible();
+    await expect(page.locator(".ring")).toHaveCount(0);
+  });
+  await step(page, "Nor on the map of the world", async () => {
+    await button(page, "Next place").click();
+    for (let n = 0; n < 2; n++) { await pin(); await button(page, "Next place").click(); }
+    await expect(page.locator("#board")).toHaveClass(/wide/);
+    expect(await near()).toEqual([]);
+  });
+});
+
 test("Cozy Mystery beside files saved before it had pictures", async ({ page }) => {
   await page.route("**/mystery-art.js", (route) => route.abort());
   await page.goto("mystery.html");
