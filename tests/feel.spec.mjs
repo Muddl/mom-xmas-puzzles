@@ -6,8 +6,8 @@ const button = (page, name) => page.getByRole("button", { name });
 const put = (page, all) => page.evaluate((all) => { for (const k in all) localStorage.setItem(k, JSON.stringify(all[k])); }, all);
 
 // Keeps a note of everything that's set moving, since most of it is over in half a second.
-async function start(page) {
-  await page.clock.setFixedTime(new Date(NOON));
+async function start(page, day) {
+  await page.clock.setFixedTime(new Date(day ? `${day}T12:00:00-05:00` : NOON));
   await page.addInitScript(() => {
     window.moved = [];
     const animate = Element.prototype.animate;
@@ -188,6 +188,8 @@ test("The neighbors in Cozy Mystery have faces, and whoever did it is shown at t
     await expect(line).toHaveCSS("background-size", "100% 1.5px");
   });
   await step(page, "Whoever did it is on the note, the same face as in the grid", async () => {
+    await page.evaluate(() => localStorage.removeItem("mystery")); // that ✓ may not have been right
+    await page.reload();
     while (await button(page, "Hint").isVisible()) await button(page, "Hint").click();
     const face = (at) => page.locator(at).evaluate((n) => n.innerHTML);
     expect(await face(".note-done svg.culprit")).toBe(await face("#board .who.did svg"));
