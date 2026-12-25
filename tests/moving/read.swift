@@ -1,4 +1,4 @@
-// Reads the pretend photos with Apple's own barcode reader: swift tests/devices/read.swift photos
+// Reads the pretend photos with Apple's own barcode reader: swift tests/moving/read.swift photos
 // Prints how many it read at each length and distance, and fails if one held at 25 cm or closer couldn't be read.
 import Foundation
 import Vision

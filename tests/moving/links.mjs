@@ -1,4 +1,4 @@
-// Prints a link like the ones "Send a copy" makes, for the tests on real phone software: node tests/devices/links.mjs 1700
+// Prints a link like the ones "Send a copy" makes, for the tests on real phone software: node tests/moving/links.mjs 1700
 // "note" instead of a number prints one to a puzzle someone made. The number is about how long to make it. saves.js itself makes the copy, so it's always in today's shape.
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";

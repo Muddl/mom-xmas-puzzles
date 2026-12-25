@@ -1,21 +1,30 @@
-# Made into an Xcode project by XcodeGen, in .github/workflows/devices.yml. There is no iPhone app here, only a test that taps.
-name: Moving
+# Made into an Xcode project by XcodeGen, in .github/workflows/devices.yml.
+name: Phones
 options:
   bundleIdPrefix: com.example.puzzles
   deploymentTarget: { iOS: "18.0" }
 targets:
-  Empty: # Xcode wants an app to hold the test
+  Browser: # a stand-in for Chrome and Firefox, which can't be had for the simulator
     type: application
     platform: iOS
-    sources: Empty
-    settings: { GENERATE_INFOPLIST_FILE: YES }
-  Moving:
+    sources: Browser
+    info:
+      path: Browser/Info.plist
+      properties:
+        UILaunchScreen: {}
+        NSAppTransportSecurity: { NSAllowsArbitraryLoads: true }
+        CFBundleURLTypes: [{ CFBundleURLName: web, CFBundleURLSchemes: [http, https] }]
+    entitlements: # only browsers may add to the Home Screen
+      path: Browser/Browser.entitlements
+      properties: { com.apple.developer.web-browser: true }
+    settings: { CODE_SIGN_IDENTITY: "-" }
+  Phones:
     type: bundle.ui-testing
     platform: iOS
-    sources: Moving
+    sources: [Phones, { path: ../../../icons/apple-touch-icon.png, buildPhase: resources }]
     settings: { GENERATE_INFOPLIST_FILE: YES }
-    dependencies: [{ target: Empty }]
+    dependencies: [{ target: Browser }]
 schemes:
-  Moving:
-    build: { targets: { Empty: all, Moving: [test] } }
-    test: { targets: [Moving] }
+  Phones:
+    build: { targets: { Browser: all, Phones: [test] } }
+    test: { targets: [Phones] }

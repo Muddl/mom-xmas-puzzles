@@ -1,5 +1,5 @@
 # Takes pretend photos of the code, the way another phone's camera would see it: further away, tilted, blurred, grainy and dim.
-#   node tests/devices/codes.mjs | python3 tests/devices/photos.py photos
+#   node tests/moving/codes.mjs | python3 tests/moving/photos.py photos
 # Needs opencv-python-headless. The sums assume an iPhone's screen, and a camera like an iPhone's main one filming in 1080p.
 import json, os, sys
 import cv2

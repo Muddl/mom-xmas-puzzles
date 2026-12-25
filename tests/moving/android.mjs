@@ -63,7 +63,7 @@ try {
   step("Still there on another page of the site");
 
   // A real incoming text, tapped in Messages.
-  const text = execFileSync("node", ["tests/devices/links.mjs", "800"], { encoding: "utf8" }).trim();
+  const text = execFileSync("node", ["tests/moving/links.mjs", "800"], { encoding: "utf8" }).trim();
   adb("emu", "sms", "send", "5555550100", text);
   openMessages();
   await tap(/^Use Messages without an account$/);
