@@ -110,14 +110,23 @@ try {
   await wait(15);
   adb("shell", "input", "keyevent", "KEYCODE_HOME");
   await wait(3);
-  const icon = await find(/^Puzzles$/);
+  const computer = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : { channel: "chrome" }); // the phone's Chrome is in the background, where it may not draw
+  const table = await computer.newPage();
+  // The Home Screen can still be fading in, or have Android's own question over it, so this looks for up to a minute. A wrong icon stays wrong.
+  let icon, shot, apart = 1;
+  for (const until = Date.now() + 60000; apart > 0.12 && Date.now() < until; await wait(3)) {
+    icon = await find(/^Puzzles$/);
+    if (!icon) break;
+    shot = screen();
+    apart = await difference(table, shot, icon);
+    step(`Puzzles is ${apart.toFixed(3)} away from our icon`);
+    const asking = nodes().find((node) => node.words.includes("Wait"));
+    if (asking) press(asking);
+  }
   picture("home");
   if (!icon) throw new Error("Puzzles isn't on the Home Screen");
-  const shot = screen(), other = nodes().find((node) => node.words.some((words) => /^(Chrome|Messages|Phone|Photos|Gmail|Camera)$/.test(words)));
-  const computer = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : { channel: "chrome" }); // the phone's Chrome is in the background, where it may not draw
-  const table = await computer.newPage(), apart = await difference(table, shot, icon);
-  step(`Puzzles is ${apart.toFixed(3)} away from our icon`);
   if (apart > 0.12) throw new Error("That isn't our icon");
+  const other = await find(/^(Chrome|Messages|Phone|Photos|Gmail|Camera)$/);
   if (!other) throw new Error("No other app to compare with");
   const control = await difference(table, shot, other);
   step(`${other.words[0]} is ${control.toFixed(3)} away from our icon`);
