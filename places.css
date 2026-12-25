@@ -35,7 +35,7 @@
   .map{max-width:none}
 }
 @media (min-width:40rem) and (orientation:landscape){
-  .places{max-width:none;display:grid;grid-template-columns:auto minmax(min(13rem,40vw),17rem);grid-template-rows:auto auto auto auto auto auto 1fr;column-gap:1.6rem;justify-content:center;padding-bottom:.6rem}
+  .places{max-width:none;display:grid;grid-template-columns:auto minmax(min(13rem,40vw),17rem);grid-template-rows:auto auto auto auto auto auto 1fr;column-gap:1.6rem;justify-content:center}
   .places>*,.places #round>*{grid-column:2}
   .places #round:not([hidden]){display:contents}
   .places .back{justify-self:start}
