@@ -20,6 +20,12 @@
 
 /* In Safari on a phone the keyboard needs the room more than the how-to does. */
 @media (max-height:43.75rem) and (max-width:43.99rem) and (orientation:portrait){.crossword header p:not(.day){display:none}}
+/* The smallest iPhones: the grid gives up a little, so every letter key is in sight. */
+@media (max-height:36.5rem) and (max-width:43.99rem) and (orientation:portrait){
+  .grid{width:216px}
+  .crossword .clues{margin:.2rem auto}
+  .crossword .keys button{height:42px}
+}
 
 /* A phone with room to spare, as most have once the app is on the Home Screen */
 @media (min-height:48rem) and (max-width:43.99rem) and (orientation:portrait){
