@@ -213,6 +213,7 @@
     $("hint").hidden = won;
     if (won && !state.round) daily.finish(URL_HERE);
     $("next").textContent = toTodays() ? "Today’s garden" : "New garden";
+    garden.classList.toggle("grown", won);
     if (!won) return;
     daily.note($("say"), { game: "Flower Beds", url: URL_HERE, title: "Your garden is planted!", today: !state.round, result: [
       each(SIZE).map(function () { return crop ? crop[2] : christmas ? "🌺" : "🌼"; }).join(""),
@@ -238,9 +239,48 @@
     set(i, !mark ? "dot" : mark === "dot" ? "flower" : "");
     say("");
     show();
+    if (mark === "dot") dig(buttons[i]);
     if (!finished()) return;
     if (daily.ripple) daily.ripple(planted().map(function (f) { return buttons[f].firstChild; }), buttons[i]);
+    visit(i);
     daily.celebrate();
+  }
+  function still() { return !document.body.animate || document.documentElement.classList.contains("still"); }
+  function middle(thing) { var b = thing.getBoundingClientRect(); return [b.left + b.width / 2 + pageXOffset, b.top + b.height / 2 + pageYOffset, b.width]; }
+  // A few crumbs of earth hop up where a flower goes in. They're the same for a right one and a wrong one.
+  function dig(square) {
+    if (still()) return;
+    var at = middle(square);
+    for (var n = 0; n < 7; n++) {
+      var bit = document.createElement("i"), x = (n - 3) * at[2] * .13, size = 4 + n % 3 * 1.5;
+      bit.className = "earth";
+      bit.setAttribute("aria-hidden", "true");
+      bit.style.cssText = "position:absolute;z-index:50;pointer-events:none;border-radius:50%;background:" + ["#6B3F25", "#8E5A2E", "#A9743F"][n % 3] + ";width:" + size + "px;height:" + size + "px;left:" + (at[0] + x - 3) + "px;top:" + (at[1] + at[2] * .28) + "px";
+      document.body.appendChild(bit);
+      bit.animate([{ transform: "none", opacity: 1, easing: "ease-out" }, { transform: "translate(" + x * .8 + "px,-" + at[2] * (.3 + n % 2 * .16) + "px)", opacity: 1, offset: .45, easing: "ease-in" }, { transform: "translate(" + x * 1.5 + "px," + at[2] * .12 + "px)", opacity: 0 }],
+        { duration: 430, fill: "both" }).onfinish = bit.remove.bind(bit);
+    }
+  }
+  // A butterfly stops at every flower of a finished garden, and flies off.
+  function visit(from) {
+    if (still()) return;
+    var stops = planted().map(function (f) { return buttons[f]; }), first = stops.indexOf(buttons[from]), size = 34;
+    stops = stops.slice(first).concat(stops.slice(0, first));
+    var guest = document.createElement("div"), at = stops.map(middle), steps = [], many = stops.length;
+    guest.className = "visitor";
+    guest.setAttribute("aria-hidden", "true");
+    guest.style.cssText = "position:absolute;z-index:60;pointer-events:none;left:0;top:0;width:" + size + "px;height:" + size + "px";
+    guest.innerHTML = '<svg viewBox="0 0 48 48" width="' + size + '" height="' + size + '"><g class="flutter"><path d="M23 22C17 7 4 6 5 17c0 7 8 10 18 8zM25 22C31 7 44 6 43 17c0 7-8 10-18 8z" fill="#DD7F35"/><path d="M23 25C12 25 8 32 12 38c5 5 11-3 11-13zM25 25c11 0 15 7 11 13-5 5-11-3-11-13z" fill="#E0AE3C"/></g><path d="M24 14v26" stroke="#43291D" stroke-width="3.5" stroke-linecap="round"/></svg>';
+    function put(p, offset, extra) { steps.push({ transform: "translate(" + (p[0] - size / 2) + "px," + (p[1] - size / 2) + "px) " + (extra || ""), offset: offset, opacity: offset === 0 || offset === 1 ? 0 : 1, easing: "ease-in-out" }); }
+    put([at[0][0] - 40, at[0][1] - 120], 0);
+    at.forEach(function (p, n) { // there, and a moment on each
+      put([p[0], p[1] - 6], (n + .6) / (many + 1), "rotate(" + (n % 2 ? 14 : -14) + "deg)");
+      put([p[0], p[1] - 3], (n + .85) / (many + 1), "rotate(" + (n % 2 ? 6 : -6) + "deg)");
+      move(stops[n].firstChild, "pop", 5200 * (n + .6) / (many + 1));
+    });
+    put([at[many - 1][0] + 70, at[many - 1][1] - 170], 1);
+    document.body.appendChild(guest);
+    guest.animate(steps, { duration: 5200, fill: "both" }).onfinish = guest.remove.bind(guest);
   }
 
   // Sliding across squares dots them, or clears them when it starts on a dot. Sliding a flower moves it.

@@ -109,6 +109,7 @@ test("The last move of a puzzle spreads across the board @tablet", async ({ page
     await expect(page.locator(".note-done")).toBeVisible();
     const waits = (await moved(page, "found")).map((m) => m.delay);
     expect(Math.max(...waits)).toBeCloseTo(480, 0);
+    expect((await moved(page, "turner")).length).toBe(20); // and every card turns right round
   });
 });
 
@@ -387,6 +388,81 @@ test("The sea in Pin the Place has a little life, away from every place @tablet"
     for (let n = 0; n < 2; n++) { await pin(); await button(page, "Next place").click(); }
     await expect(page.locator("#board")).toHaveClass(/wide/);
     expect(await near()).toEqual([]);
+  });
+});
+
+test("A found hidden picture is hung in a frame, and its colors spread from the last square @tablet", async ({ page }) => {
+  await start(page, "2027-02-03");
+  await page.goto("hidden-pictures.html");
+  // Worked out from the numbers on the screen.
+  const filled = await page.evaluate(() => {
+    const read = (w) => [...document.querySelectorAll("#board ." + w)].map((c) => [...c.querySelectorAll("b")].map((b) => Number(b.textContent)).filter(Boolean));
+    const nums = [...read("across"), ...read("down")], lines = [...Array(18).keys()].map((n) => [...Array(9).keys()].map((i) => n < 9 ? n * 9 + i : i * 9 + n - 9)), every = [...Array(512).keys()].map((n) => n.toString(2).padStart(9, "0"));
+    const fits = nums.map((r) => every.filter((w) => (w.match(/1+/g) || []).map((x) => x.length).join() === r.join())), known = Array(81).fill("");
+    for (let before; before !== known.join();) {
+      before = known.join();
+      lines.forEach((cells, l) => { const left = fits[l].filter((w) => cells.every((s, i) => !known[s] || known[s] === w[i])); cells.forEach((s, i) => { if (left.every((w) => w[i] === left[0][i])) known[s] = left[0][i]; }); });
+    }
+    return known.flatMap((v, i) => v === "1" ? [i] : []);
+  });
+  const frame = () => page.locator("#board").evaluate((b) => getComputedStyle(b, "::after").borderTopWidth);
+  for (const i of filled) await page.locator("#board button").nth(i).click();
+  await step(page, "Framed, and it swings a little", async () => {
+    await expect(page.locator("#board")).toHaveClass(/won hung/);
+    expect(await frame()).toBe("9px");
+    expect(await page.locator("#board").evaluate((b) => getComputedStyle(b).animationName)).toBe("hang");
+    const waits = await page.locator("#board button").evaluateAll((all) => all.map((b) => parseFloat(b.style.transitionDelay)));
+    expect(waits[filled.at(-1)]).toBe(0);
+    expect(Math.max(...waits)).toBeGreaterThan(300);
+  });
+  await step(page, "The frame stays inside the page, and off the note", async () => {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await page.waitForTimeout(1800);
+    const [last, note] = await Promise.all(["#board button:last-child", ".note-done"].map((at) => page.locator(at).boundingBox()));
+    if (note.x < last.x + last.width && last.x < note.x + note.width) expect(note.y - last.y - last.height).toBeGreaterThan(9);
+  });
+  await step(page, "Coming back, it's hanging still", async () => {
+    await page.reload();
+    expect(await frame()).toBe("9px");
+    expect(await page.locator("#board").evaluate((b) => getComputedStyle(b).animationName)).toBe("none");
+  });
+});
+
+test("Planting in Flower Beds turns the earth, and a butterfly visits a finished garden @tablet", async ({ page }) => {
+  await start(page, "2027-02-03");
+  await page.goto("flower-beds.html");
+  const plan = await page.locator("#garden button").evaluateAll((all) => {
+    const beds = all.map((b) => Number(/bed-(\d)/.exec(b.className)[1])); let found = null;
+    (function plant(r, cols) {
+      if (found) return;
+      if (r === 8) { found = cols.map((c, i) => i * 8 + c); return; }
+      for (let c = 0; c < 8; c++) if (!cols.includes(c) && (!r || Math.abs(cols[r - 1] - c) > 1) && !cols.some((x, i) => beds[i * 8 + x] === beds[r * 8 + c])) plant(r + 1, [...cols, c]);
+    })(0, []);
+    return found;
+  });
+  const plant = async (i) => { for (let n = 0; n < 2; n++) await page.locator(`#garden [data-cell="${i}"]`).click(); };
+  await step(page, "The same few crumbs of earth for any flower, right or not", async () => {
+    await plant(plan[0]);
+    expect((await moved(page, "earth")).length).toBe(7);
+    await expect(page.locator(".earth")).toHaveCount(0);
+    await expect(page.locator(".visitor")).toHaveCount(0);
+  });
+  await step(page, "The butterfly comes once it's all planted, and flies off again", async () => {
+    for (const i of plan.slice(1)) await plant(i);
+    await expect(page.locator(".visitor")).toHaveCount(1);
+    await expect(page.locator("#garden")).toHaveClass(/grown/);
+    await expect(page.locator(".visitor")).toHaveCount(0, { timeout: 10000 });
+  });
+  await step(page, "It doesn't come for a garden that was finished before, or with animations off", async () => {
+    await page.reload();
+    await expect(page.locator("#garden")).toHaveClass(/grown/);
+    await expect(page.locator(".visitor")).toHaveCount(0);
+    await put(page, { animations: false });
+    await button(page, "New garden").click();
+    await page.reload();
+    await forget(page);
+    await plant(await page.locator("#garden button").first().getAttribute("data-cell"));
+    expect((await moved(page, "earth")).length).toBe(0);
   });
 });
 
