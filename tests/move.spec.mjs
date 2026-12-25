@@ -76,6 +76,8 @@ test("Everything moves to another device @tablet", async ({ page, browser, conte
     await expect(other.getByRole("heading", { level: 1 })).toHaveText(/Amy/);
     await expect(other.locator("html")).toHaveClass(/dark/);
     expect((await saved(other)).garden).toEqual(before.garden);
+    expect(before["sudoku-level"]).toBeTruthy();
+    expect((await saved(other))["sudoku-level"], "Sudoku opens at the level played last").toEqual(before["sudoku-level"]);
     await other.locator('[data-menu="Your favorites"]').click();
     await expect(other.getByRole("dialog").getByRole("link", { name: "Play Pie" })).toHaveAttribute("href", "https://example.com/pie");
   });

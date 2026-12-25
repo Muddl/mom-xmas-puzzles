@@ -242,6 +242,7 @@ window.saves = (function () {
     var out = { day: whole(copy.day, 20000, 99999) || today, name: words(copy.name, 20), favorites: names(copy.favorites), added: added(copy.added), garden: rows(garden(copy.garden)), games: {} };
     if (typeof copy.animations === "boolean") out.animations = copy.animations;
     if (/^(light|dark|phone)$/.test(copy.colors)) out.colors = copy.colors;
+    if (/^(gentle|medium|hard)$/.test(copy.sudoku)) out.sudoku = copy.sudoku; // or a Medium one on the go would seem lost behind today's Gentle one
     var f = isPlain(copy.finished) && out.day === today ? copy.finished : {};
     out.finished = { urls: addresses(f.urls), opened: addresses(f.opened) };
     var games = isPlain(copy.games) ? copy.games : {};
@@ -259,7 +260,7 @@ window.saves = (function () {
     var finished = load("finished"), mine = load("added"), games = {};
     Object.keys(GAMES).forEach(function (key) { games[key] = load(key); });
     return clean({
-      day: today, name: load("name"), animations: load("animations"), colors: load("colors"), favorites: load("favorites"),
+      day: today, name: load("name"), animations: load("animations"), colors: load("colors"), sudoku: load("sudoku-level"), favorites: load("favorites"),
       added: (Array.isArray(mine) ? mine : []).map(function (p) { return p && [p.name, p.url]; }),
       garden: rows(load("garden") || {}), finished: finished && finished.day === today ? finished : null, games: games
     });
@@ -324,6 +325,7 @@ window.saves = (function () {
     // A name or a choice made here stays.
     if (copy.name && !load("name")) put.name = copy.name;
     ["animations", "colors"].forEach(function (k) { if (copy[k] !== undefined && load(k) === null) put[k] = copy[k]; });
+    if (copy.sudoku && load("sudoku-level") === null) put["sudoku-level"] = copy.sudoku;
     put.welcomed = true;
 
     Object.keys(copy.games).forEach(function (key) {
