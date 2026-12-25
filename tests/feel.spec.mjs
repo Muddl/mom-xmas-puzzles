@@ -32,8 +32,23 @@ test("A new game of cards is dealt out, and one on the go isn't @tablet", async 
     await page.locator(".card.down:not(:disabled)").last().dispatchEvent("pointerdown", { pointerId: 1, isPrimary: true });
     expect(await page.evaluate(() => document.getAnimations().filter((a) => !a.animationName && !a.transitionProperty && a.effect.target.className.includes("card")).length)).toBe(0);
   });
+  await step(page, "So does a real tap, on the card that belongs under the finger", async () => {
+    await page.goto("cards.html?game=freecell");
+    await button(page, "New game").click();
+    // Where the last card of the first column will be, though it may still be on its way there.
+    const last = await page.evaluate(() => {
+      const spot = (c) => new DOMMatrix(c.style.transform), box = document.getElementById("table").getBoundingClientRect();
+      const card = [...document.querySelectorAll(".card:not([hidden])")].filter((c) => spot(c).e < 5).sort((a, b) => spot(b).f - spot(a).f)[0];
+      return { card: card.dataset.card, x: box.left + spot(card).e + 15, y: box.top + spot(card).f + 25 };
+    });
+    await page.mouse.move(last.x, last.y);
+    await page.mouse.down();
+    expect(await page.evaluate(() => [...document.querySelectorAll(".card")].filter((c) => c.hasPointerCapture(1)).map((c) => c.dataset.card))).toEqual([last.card]);
+    await page.mouse.up();
+    await expect(button(page, "Undo")).toBeEnabled(); // so it made its move
+  });
   await step(page, "A game already begun is just there", async () => {
-    await page.reload();
+    await page.goto("cards.html?game=solitaire");
     await page.locator(".card.down:not(:disabled)").last().click();
     await page.reload();
     await expect(page.locator(".card:visible").first()).toBeVisible();

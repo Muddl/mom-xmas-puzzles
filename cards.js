@@ -487,6 +487,8 @@
   // A new game is dealt out from the pack, or from the middle of the top where there is none, one card after another. A touch finishes it at once.
   var dealing = [];
   function dealOut() {
+    dealing.forEach(function (one) { one.cancel(); }); // a deal still going when another game is asked for
+    dealing = [];
     if (document.documentElement.classList.contains("still") || !table.animate) return;
     var out = cards.map(function (b, c) { return c; }).filter(function (c) { return !cards[c].hidden && (state.stock || []).indexOf(c) < 0; });
     out.sort(function (a, b) { return spots[a].y - spots[b].y || spots[a].x - spots[b].x || spots[a].z - spots[b].z; });
@@ -496,9 +498,15 @@
         { duration: 260, delay: n / out.length * 480, easing: "cubic-bezier(.2,.7,.3,1)", fill: "backwards" });
     });
   }
-  table.addEventListener("pointerdown", function () {
+  // The card under the finger is then the one that belongs there, not one that was flying past.
+  var under = null;
+  table.addEventListener("pointerdown", function (e) {
+    var going = dealing.some(function (one) { return one.playState !== "finished"; });
     dealing.forEach(function (one) { one.cancel(); });
     dealing = [];
+    // Under the deal, a card also slides from where the last game left it.
+    if (going && table.getAnimations) table.getAnimations({ subtree: true }).forEach(function (one) { if (one.transitionProperty) one.finish(); });
+    under = going ? document.elementFromPoint(e.clientX, e.clientY) : null;
   }, true);
   // A suit that has just reached its king, and the four of them at the end of a game.
   var homes = null;
@@ -545,7 +553,7 @@
   var drag = null, onAgain = false;
   table.addEventListener("pointerdown", function (e) {
     onAgain = !!e.target.closest(".again");
-    var b = e.target.closest(".card");
+    var b = (under || e.target).closest(".card");
     if (!b || b.disabled || busy || drag || finished) return;
     var card = Number(b.getAttribute("data-card"));
     drag = { id: e.pointerId, card: card, x: e.clientX, y: e.clientY, moved: false, group: game.lifted ? game.lifted(card) : null };
