@@ -33,9 +33,10 @@ a server.
 | `news.js` | The "What’s new" list in the footer. Add a line for anything people can see or play, and nothing else |
 | `look.js` | Shared by every page: the saved name, animations on or off, and the Christmas look |
 | `dark.js` | Light or dark colors. It's the last thing in the head and has no `defer`, so nothing shows before the colors are right. It also says so when a script doesn't arrive |
-| `daily.js` | Shared by our own games: the day's shared puzzle, the finished note with another game to go on to, sharing a result, planting the garden, bringing a hint into sight (`reveal`) and the small movements |
+| `daily.js` | Shared by our own games: the day's shared puzzle, the finished note with another game to go on to, sharing a result, planting the garden, bringing a hint into sight (`reveal`), the small movements, and `sparkle`, the ring of petals for something that is surely right. Never use that where it would give an answer away, as in the crossword |
 | `guides.js` | The "How to play" button and sheet in every game of ours, with the words and a small drawing for each. A new game needs its own there. When a game changes how it's played, change its guide too |
 | `garden.js` | Your garden, on the home page: a flower for each day with a puzzle finished, and the twelve drawings, one a month |
+| `shop.html`, `shop.css`, `shop.js`, `shop-things.js`, `card-backs.css` | The Petal Shop: things for the garden, rainbows, card backs and confetti, for petals earned by playing. What's in it, the prices and what someone has are in `shop-things.js`, which the home page and `saves.js` read too. The card backs are drawn in `card-backs.css`, which the card games and Picture Pairs load, and the confetti in `daily.js` |
 | `cards.html`, `cards.js`, `card-rules.js` | The card games. The rules and solvers are apart from the drawing code. `?turn=3` is Solitaire turning three cards at a time, with its own deal each day |
 | `jigsaw.html`, `jigsaw.js`, `jigsaw/` | The jigsaw and its pictures. A test checks that no two pieces of a picture look alike |
 | `word-search.html`, `word-search.js` | The word search: Christmas words in season, a theme a day the rest of the year, and the day's own words on a holiday |
@@ -59,7 +60,7 @@ a server.
 | `move.html`, `move.css`, `move.js`, `saves.js`, `qr.js` | Moving to another device, from Options. The whole copy travels in a link after the `#`, which browsers never send to a website, or in a QR code. `saves.js` decides what goes along and checks everything that comes in. `qr.js` only draws the code |
 | `play.js` | Shared by the games from trivia on: saving, today's and extra puzzles, and the letter keys. Start a new game with it |
 | `sw.js` | Offline use |
-| `tests/` | `app.spec.mjs` is what the app does, `move.spec.mjs` is moving to another device, `accessibility.spec.mjs` is whether everyone can use it |
+| `tests/` | `app.spec.mjs` is what the app does, `move.spec.mjs` is moving to another device, `shop.spec.mjs` is the Petal Shop, `accessibility.spec.mjs` is whether everyone can use it |
 | `tests/moving/` | Moving, on Apple's iPhone simulator and an Android emulator, and the code as a camera sees it. Only GitHub can run most of it, in `devices.yml`. It isn't needed for a merge |
 | `tests/devices/` | Adding the app to the Home Screen in Apple's iPhone simulator, from Safari and the ways Chrome and Firefox do it, and from Chrome on an Android phone and tablet. `devices.yml` runs it on GitHub. The real Chrome and Firefox can't be had for Apple's simulator, so a small stand-in passes on what each of them does |
 
@@ -79,6 +80,22 @@ a server.
   it" button once the puzzle has been opened.
 - The garden keeps how many were finished on each day, and nothing else. It never mentions a day that was missed, on purpose.
 
+## How the Petal Shop works
+
+- A finished puzzle earns a petal. The day's first three and the pick earn two, up to eight a day (`earn` in `daily.js`). An extra puzzle in
+  the same game earns nothing. Days from before the shop count one for each puzzle in the garden.
+- **It's never for real money, and never a reason to worry.** Nothing expires, goes up in price, sells out or needs a streak, and a missed day is never mentioned.
+  Everything in it is only for looks.
+- What's left is what was earned less what was given (`balance`), so there's no total that could go wrong. `petals` never goes down for a day.
+- What someone chose shows all year, over the season's look. With nothing chosen, things follow the season as before.
+- **Some things are only there for a holiday or a season** (`SEASONS` in `shop-things.js`). They come back every year at the same price, the page says so, and
+  whoever has one keeps it all year. The days of remembrance have nothing for sale, on purpose. There's always at least one season on, and a test goes through four years to check.
+- Seven things fit in the garden at once (`SPOTS`). An eighth puts away the one that's been out longest, and says so.
+- On the hill, everything stands by the width of the page (`margin-bottom` in `styles.css`), clear of the cottage and behind the flowers. In the shop’s window the middle stays free for
+  the season’s drawing. A drawing moves if part of it has the class `spins`, `hovers`, `floats` or `glows`. Keep it to a few, since the phone redraws them all the time.
+- A card back that has a pattern leaves out the picture in the middle of Picture Pairs (`--own` in `card-backs.css`).
+- An id in `shop-things.js` is how a thing is saved, so it can't change. A new price only counts for people who don't have it yet.
+
 ## How the Christmas look works
 
 - It follows `christmasLook` in `puzzles.js`: December 1 to January 6, every year. `look.js` puts the class `christmas`
@@ -97,6 +114,7 @@ a server.
   own pieces in Matching Tiles. Its drawings come down with the confetti too, and New Year’s and the Fourth of July have fireworks (`fireworks`). Some also have a jigsaw, a hidden picture, a case in Cozy Mystery, or
   something of their own to grow in Flower Beds and Untangle, and each has a drawing a finished tangle turns into. `pieces.html` can put on any of the looks.
 - Days of remembrance are quieter: the page names the day under the greeting, and the petals stay.
+- A holiday’s colors are for the rainbow, the buttons and the cottage. The grass, trees and stems stay green, in `.village` and `.days`.
 - During the Christmas look only New Year's joins in, and it keeps the tree.
 
 ## How the dark look works
@@ -120,13 +138,13 @@ a server.
   word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword each carry the same few lines for getting
   back to today's puzzle, rather than sharing them: a new game file would break beside an old `daily.js`.
 - **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-solitaire-three`, `cards-freecell`, `cards-peaks`, `cards-scorpion`,
-  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `sudoku-level`, `mystery`, `untangle`, `pairs`, `letter`, `three`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
+  `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `sudoku-level`, `mystery`, `untangle`, `pairs`, `letter`, `three`, `petals`, `shop`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
 - **A copy from another device is untrusted.** Anyone can make a link. `saves.js` rebuilds each part from checked values, so a new game
   goes in its `GAMES` with a check of its own, and a test fails until it's there. It only adds to what's on the device. Keep reading old
   copies, since people may have kept the message. Raise `VERSION` only when an older app couldn't read a new copy safely.
-  `letter`, `three` and `sudoku-level` stay behind on purpose: nothing in them is precious.
+  `letter` and `three` stay behind on purpose: nothing in them is precious. `sudoku-level` goes along, or a Medium one on the go would seem lost behind an untouched Gentle one.
 - **An iPhone's Messages cuts a link with a long stretch and no dash in it.** 300 letters in a row were fine and 400 weren't, however long the
   link was (iOS 26.2). The rest turns into plain words that nobody can tap. So our long links have a dash every hundred letters.
 - **Older tablets skip any CSS line with a unit they don't know,** such as `svh` or `cqw`. Put the same line with `vh`, `rem` or

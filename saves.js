@@ -234,14 +234,27 @@ window.saves = (function () {
       v[1].split("").forEach(function (c, i) { var many = parseInt(c, 36); if (many && v[0] + i <= today + 1) all[v[0] + i] = many; }); // a day ahead, for someone who has traveled
     return all;
   }
+  // What's been had from the shop, by id, with what was given for it. An id this copy of the app doesn't know yet is kept for when it does.
+  function shop(v) {
+    var out = { own: {}, use: [] };
+    if (!isPlain(v) || !isPlain(v.own)) return out;
+    Object.keys(v.own).slice(0, 200).forEach(function (id) { if (/^[a-z]{2,20}$/.test(id) && id !== "constructor" && whole(v.own[id], 0, 999) !== undefined) out.own[id] = v.own[id]; });
+    out.use = (Array.isArray(v.use) ? v.use : []).filter(function (id, i, all) { return typeof id === "string" && out.own.hasOwnProperty(id) && all.indexOf(id) === i; });
+    return out;
+  }
+  function total(own) { return Object.keys(own).reduce(function (sum, id) { return sum + own[id]; }, 0); }
   function addresses(v) {
     return (Array.isArray(v) ? v : []).slice(0, 100).filter(function (u) { return typeof u === "string" && (/^[a-z-]+\.html(\?[a-z]+=[a-z]+)?$/.test(u) || !!page(u)); });
   }
   function clean(copy) {
     if (!isPlain(copy)) copy = {};
     var out = { day: whole(copy.day, 20000, 99999) || today, name: words(copy.name, 20), favorites: names(copy.favorites), added: added(copy.added), garden: rows(garden(copy.garden)), games: {} };
+    var grown = rows(garden(copy.petals)), had = shop(copy.shop);
+    if (grown) out.petals = grown;
+    if (!none(had.own)) out.shop = had;
     if (typeof copy.animations === "boolean") out.animations = copy.animations;
     if (/^(light|dark|phone)$/.test(copy.colors)) out.colors = copy.colors;
+    if (/^(gentle|medium|hard)$/.test(copy.sudoku)) out.sudoku = copy.sudoku; // or a Medium one on the go would seem lost behind today's Gentle one
     var f = isPlain(copy.finished) && out.day === today ? copy.finished : {};
     out.finished = { urls: addresses(f.urls), opened: addresses(f.opened) };
     var games = isPlain(copy.games) ? copy.games : {};
@@ -259,18 +272,20 @@ window.saves = (function () {
     var finished = load("finished"), mine = load("added"), games = {};
     Object.keys(GAMES).forEach(function (key) { games[key] = load(key); });
     return clean({
-      day: today, name: load("name"), animations: load("animations"), colors: load("colors"), favorites: load("favorites"),
+      day: today, name: load("name"), animations: load("animations"), colors: load("colors"), sudoku: load("sudoku-level"), favorites: load("favorites"),
       added: (Array.isArray(mine) ? mine : []).map(function (p) { return p && [p.name, p.url]; }),
-      garden: rows(load("garden") || {}), finished: finished && finished.day === today ? finished : null, games: games
+      garden: rows(load("garden") || {}), petals: rows(load("petals") || {}), shop: load("shop"), finished: finished && finished.day === today ? finished : null, games: games
     });
   }
   function flowers(copy) { return Object.keys(garden(copy.garden)).length; }
-  function isEmpty(copy) { return !copy.garden && !copy.favorites.length && !copy.added.length && none(copy.games); }
+  function isEmpty(copy) { return !copy.garden && !copy.shop && !copy.favorites.length && !copy.added.length && none(copy.games); }
   // Told as short lines, for the person to read before they say yes.
   function describe(copy) {
     function many(n, one) { return n + " " + one + (n === 1 ? "" : "s"); }
     var lines = [], grown = flowers(copy), games = Object.keys(copy.games).map(function (k) { return nameOf(k, copy.games[k]); });
     if (grown) lines.push(["beds", many(grown, "flower"), "In the garden"]);
+    var had = copy.shop ? Object.keys(copy.shop.own).length : 0;
+    if (had) lines.push(["petal", many(had, "thing") + " from the shop", "With your petals"]);
     if (copy.favorites.length) lines.push(["heart", many(copy.favorites.length, "favorite"), copy.favorites.slice(0, 3).join(", ") + (copy.favorites.length > 3 ? " and more" : "")]);
     if (copy.added.length) lines.push(["door", many(copy.added.length, "added puzzle"), "From " + copy.added.map(function (p) { return site(p[1]); }).filter(function (s, i, all) { return all.indexOf(s) === i; }).join(", ")]);
     if (games.length) lines.push(["cards", many(games.length, "game") + " on the go", games.slice(0, 5).join(", ") + (games.length > 5 ? " and " + (games.length - 5) + " more" : "")]);
@@ -297,10 +312,22 @@ window.saves = (function () {
     if (!isPlain(here)) here = {};
     Object.keys(grown).forEach(function (d) { if (!(here[d] >= grown[d])) here[d] = grown[d]; });
     if (!none(here)) put.garden = here;
+    // So do the petals, and everything from the shop on either one is here now. When both spent the same petals, the newcomers
+    // cost no more than what's left, so nobody starts out owing any.
+    var petals = load("petals"), earned = garden(copy.petals), ours = shop(load("shop")), theirShop = shop(copy.shop), fresh = Object.keys(theirShop.own).filter(function (id) { return !ours.own.hasOwnProperty(id); });
+    if (!isPlain(petals)) petals = {};
+    Object.keys(earned).forEach(function (d) { if (!(petals[d] >= earned[d])) petals[d] = Math.min(daily.MOST || 8, earned[d]); });
+    if (fresh.length) {
+      var left = Math.max(0, (window.SHOP ? window.SHOP.sum(petals, here) : 0) - total(ours.own));
+      if (none(ours.own)) ours.use = theirShop.use; // what's out here stays as it is
+      fresh.forEach(function (id) { ours.own[id] = Math.min(left, theirShop.own[id]); left -= ours.own[id]; });
+      put.shop = ours;
+    }
     // Today's list always has today's date, or daily.js would take an older day's flower back out.
     var done = load("finished"), urls = isPlain(done) && done.day === today ? done : {};
     function both(a, b) { return addresses(a).concat(b).filter(function (u, i, all) { return all.indexOf(u) === i; }); }
     put.finished = { day: today, urls: both(urls.urls, copy.finished.urls), opened: both(urls.opened, copy.finished.opened) };
+    if (!none(earned) || put.finished.urls.length) put.petals = petals; // the list just above can earn some, and Undo has to know what there was
 
     // Puzzles someone added, once each. Two with one name would share a heart, so the newcomer gets a number.
     var mine = load("added"), renamed = {}, app = window.APP && window.APP.puzzles || [];
@@ -324,6 +351,7 @@ window.saves = (function () {
     // A name or a choice made here stays.
     if (copy.name && !load("name")) put.name = copy.name;
     ["animations", "colors"].forEach(function (k) { if (copy[k] !== undefined && load(k) === null) put[k] = copy[k]; });
+    if (copy.sudoku && load("sudoku-level") === null) put["sudoku-level"] = copy.sudoku;
     put.welcomed = true;
 
     Object.keys(copy.games).forEach(function (key) {

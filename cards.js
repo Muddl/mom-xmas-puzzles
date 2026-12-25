@@ -40,6 +40,7 @@
     }
   }
   function name(card) { return RANK_NAMES[rules.rank(card)] + " of " + SUIT_NAMES[rules.suit(card)]; }
+  function named(card) { return name(card).toLowerCase(); } // in the middle of a sentence
   var spots = {};
   function put(card, x, y, z, faceUp, usable, label) {
     var b = cards[card];
@@ -47,6 +48,7 @@
     b.hidden = false;
     b.style.transform = "translate(" + x + "px," + y + "px)";
     b.style.zIndex = z;
+    b.classList.toggle("turned", !!shown && faceUp && b.classList.contains("down"));
     b.classList.toggle("down", !faceUp);
     b.disabled = !usable;
     b.setAttribute("aria-label", label || (faceUp ? name(card) : "Face-down card"));
@@ -170,9 +172,9 @@
       if (!m) return say("This one has become tricky. Undo a few moves and try another way.");
       var card = m.from.cell !== undefined ? state.cells[m.from.cell] : state.cols[m.from.col][m.from.at];
       var where = m.to.home ? "home" : m.to.cell !== undefined ? "to a free space" :
-        state.cols[m.to.col].length ? "onto the " + name(state.cols[m.to.col].slice(-1)[0]) : "to an empty column";
+        state.cols[m.to.col].length ? "onto the " + named(state.cols[m.to.col].slice(-1)[0]) : "to an empty column";
       nudge(card, m);
-      say("Move the " + name(card) + " " + where + ".");
+      say("Move the " + named(card) + " " + where + ".");
     }
   };
 
@@ -254,8 +256,8 @@
         return say("Tap the circle to go through the cards again.");
       }
       nudge(card, m);
-      say("Move the " + name(card) + " " + (m.to.home ? "home" : state.cols[m.to.col].length ?
-        "onto the " + name(state.cols[m.to.col].slice(-1)[0]) : "to the empty column") + ".");
+      say("Move the " + named(card) + " " + (m.to.home ? "home" : state.cols[m.to.col].length ?
+        "onto the " + named(state.cols[m.to.col].slice(-1)[0]) : "to the empty column") + ".");
     }
   };
 
@@ -277,7 +279,7 @@
         }
       });
       // The pile and the stock are bigger, since they matter most.
-      var y = rise * 3 + h + 22, big = 1.5, middle = W / 2;
+      var y = peaks.won(state) ? 0 : rise * 3 + h + 22, big = 1.5, middle = W / 2;
       state.stock.forEach(function (card, n) {
         var top = n === state.stock.length - 1;
         put(card, middle - w * big - 8 - Math.min(state.stock.length - 1 - n, 6) * 3, y, n + 1, false, top, "Turn over a card. " + state.stock.length + " left");
@@ -295,7 +297,7 @@
         var i = state.peaks.indexOf(card);
         if (!peaks.can(state, i)) {
           shake(card);
-          return say("Look for one higher or lower than the " + name(state.pile[state.pile.length - 1]) + ".");
+          return say("Look for one higher or lower than the " + named(state.pile[state.pile.length - 1]) + ".");
         }
         change(peaks.play(state, i));
       }
@@ -307,7 +309,7 @@
       if (!path) return say("This way won’t clear them all. Undo a few and try again.");
       if (path[0] === "draw") { nudge(state.stock[state.stock.length - 1]); return say("Turn over the next card."); }
       nudge(state.peaks[path[0]]);
-      say("Play the " + name(state.peaks[path[0]]) + ".");
+      say("Play the " + named(state.peaks[path[0]]) + ".");
     }
   };
 
@@ -344,7 +346,7 @@
       if (rules.rank(card) === 12) return say(from.at ? "A king can only move to an empty column." : "That king is in a good place already.");
       var under = from.at > state.down[from.col] ? state.cols[from.col][from.at - 1] : -1;
       say(under === card + 4 ? "That card is in the right place already." :
-        "The " + name(card) + " goes on the " + name(card + 4) + ", once nothing is on top of that one.");
+        "The " + named(card) + " goes on the " + named(card + 4) + ", once nothing is on top of that one.");
     },
     go: function (from, to) {
       change(scorpion.move(state, from, to));
@@ -370,7 +372,7 @@
       if (m.from.stock) { nudge(state.stock[state.stock.length - 1]); return say("Deal the last three cards."); }
       var card = state.cols[m.from.col][m.from.at], target = state.cols[m.to.col];
       nudge(card);
-      say("Move the " + name(card) + " " + (target.length ? "onto the " + name(target[target.length - 1]) : "to the empty column") + ".");
+      say("Move the " + named(card) + " " + (target.length ? "onto the " + named(target[target.length - 1]) : "to the empty column") + ".");
     }
   };
 
@@ -422,11 +424,12 @@
         "Won" + (state.moves >= 0 ? " in " + state.moves + " moves" : "") + ", " + (helped ? helped + (helped === 1 ? " hint" : " hints") : "no hints")] });
       if (shown && !before) daily.celebrate();
     }
-    if ($("day")) $("day").textContent = isTodays() ? "Today’s game, the same for everyone" : "An extra game";
+    if ($("day")) $("day").textContent = isTodays() ? "Today’s game, the same for everyone" :
+      !daily.done(address) && kept && kept.state && kept.state.day === daily.today ? "An extra one. Today’s is saved" : "An extra one";
     $("new").textContent = isTodays() || daily.done(address) ? "New game" : "Today’s game";
     $("say").classList.toggle("won", finished);
     $("undo").disabled = !past.length;
-    $("hint").hidden = finished;
+    $("hint").hidden = $("undo").hidden = finished;
     save();
   }
   // The next step towards a win, or undefined if we can't see one. Remembers the whole way there, so hints never go in circles.

@@ -231,6 +231,7 @@
     look([0, 0, 1]);
     thread.setAttribute("d", "M" + spot.join(" ") + "L" + told.join(" "));
     game.move(truth.firstChild, "drop", 350);
+    if (how === "hit" && game.sparkle) game.sparkle(truth, 650); // once the map has settled
     setTimeout(function () { truth.style.transition = ""; }, 0);
     $("tell").textContent = how === "hit" ? ["Spot on!", "Right there!", "You found it!"][at % 3] + " Only " + tell(off) + " away." :
       how === "close" ? "So close! It’s " + tell(off) + " from your pin." : "It’s over here, " + tell(off) + " from your pin.";

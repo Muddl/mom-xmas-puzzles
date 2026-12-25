@@ -98,6 +98,7 @@
       show();
       if (over()) return end(true);
       setTimeout(function () { game.moveAll(pair.map(function (n) { return cards[n]; }), "pop", 1); }, 260);
+      if (game.sparkle) pair.forEach(function (n) { game.sparkle(cards[n], 330); });
       var left = PAIRS - s.found.length / 2;
       return game.say("A pair! " + (left === 1 ? "Just one more." : left + " to go."));
     }

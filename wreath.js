@@ -141,6 +141,7 @@
       game.save();
       tell(state.found.length === words.length ? "" : ["Lovely", "Yes", "Well spotted", "There it is"][state.found.length % 4] + ": " + word);
       show(true);
+      if (game.sparkle) game.sparkle(row, 120);
       return game.moveAll(state.found.length === words.length ? $("words").querySelectorAll("b") : row.children, "pop", 50);
     }
     if (REAL[word]) {

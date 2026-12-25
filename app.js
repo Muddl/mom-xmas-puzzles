@@ -96,6 +96,7 @@
     save("finished", all);
     if (window.daily && window.daily.plant) window.daily.plant();
     showGarden();
+    showPetals();
   }
   function showGarden() {
     var spot = $("garden");
@@ -223,13 +224,17 @@
     showThree();
   }
 
+  // The ticks already seen, or null on the first visit. The page can draw itself twice as it opens, so new ones stay new for a moment.
+  var ticked = null, settling;
+  try { ticked = JSON.parse(sessionStorage.getItem("ticked")); } catch (e) {}
   function showThree() {
     document.querySelector(".today h2").textContent = "Today’s three";
-    var box = $("today"), three = threeFor(new Date()), done = 0;
+    var box = $("today"), three = threeFor(new Date()), done = 0, now = [], fresh = [];
     box.textContent = "";
     three.forEach(function (one) {
       var p = one.puzzle, got = isMarked("urls", p), begun = !got && isMarked("opened", p), words = el("span", "words-of"), row = link(p, "one" + (got ? " got" : ""));
       if (got) done++;
+      if (got) now.push(p.url);
       row.textContent = "";
       row.appendChild(pictureOf(p));
       words.appendChild(el("h3", "", called(p)));
@@ -237,15 +242,30 @@
       row.appendChild(words);
       row.appendChild(el("span", "go", got ? "" : begun ? "Carry on" : "Play"));
       if (got) row.lastChild.innerHTML = CHECK;
+      if (got && ticked && ticked.indexOf(p.url) < 0) fresh.push(row.lastChild);
       row.removeAttribute("aria-label"); // it says all that itself: the name, the kind, how long, and Play
       box.appendChild(row);
     });
     if (done && done === three.length) box.appendChild(el("p", "three-done", "That’s all three" + (app.name ? ", " + app.name : "") + "!"));
+    // A tick that's new since the page was last seen lands with a little flourish, and so do the words for all three.
+    fresh.forEach(function (go) { go.firstChild.classList.add("landing"); });
+    if (fresh.length && window.daily && window.daily.sparkle) window.daily.sparkle(done === three.length ? box.lastChild : fresh[0], 500);
+    try { sessionStorage.setItem("ticked", JSON.stringify(now)); } catch (e) {}
+    clearTimeout(settling);
+    settling = setTimeout(function () { ticked = now; }, 1500);
     $("another").className = "play";
     $("another").textContent = "Three more";
     $("another").hidden = !done || done < three.length;
     // The games look here for the next one to offer.
-    if (!skipped || done < three.length) save("three", { day: dayNumber(new Date()), urls: three.map(function (one) { return one.puzzle.url; }) });
+    // The first three and the pick are worth two petals each, whichever three are showing (daily.js).
+    var times = skipped, first;
+    skipped = 0;
+    first = threeFor(new Date());
+    skipped = times;
+    function address(one) { return one.puzzle.url; }
+    if (!skipped || done < three.length) save("three", { day: dayNumber(new Date()), urls: three.map(address), first: first.map(address), pick: picked });
+    if (window.daily && window.daily.plant) window.daily.plant();
+    showPetals();
   }
   function showNext() {
     skipped++;
@@ -444,9 +464,29 @@
     if (away.length) box.appendChild(tile("Other websites", "globe", away));
     box.appendChild(letterTile());
     box.appendChild(askTile());
+    if (window.SHOP) box.appendChild(shopTile());
+    showPetals();
+  }
+
+  // To the shop, with how many petals there are to spend. What's out from it goes on the page.
+  function shopTile() {
+    var a = el("a", "tile"), words = el("span");
+    a.id = "shop";
+    a.href = "shop.html";
+    words.appendChild(el("b", "", "Petal Shop"));
+    words.appendChild(el("span", "count"));
+    a.appendChild(window.drawPicture("petal"));
+    a.appendChild(words);
+    return a;
+  }
+  function showPetals() {
+    var spot = $("shop"), many = window.SHOP && window.SHOP.balance();
+    if (window.SHOP) window.SHOP.paint(document.querySelector(".arch"), window.SHOP.out("rainbow")[0]);
+    if (spot) spot.querySelector(".count").textContent = many ? window.SHOP.count(many) + " to spend" : "Finish a puzzle to earn petals";
   }
 
   // ---- Someone's pick for the whole family, from pick.js. Nothing shows when there's none for today. ----
+  var picked = ""; // the address of today's pick, if there is one
   function showPick() {
     var spot = $("pick"), today = dayNumber(new Date());
     if (!spot) return;
@@ -462,9 +502,12 @@
     }).sort(function (a, b) { return a.from < b.from ? -1 : 1; }).pop();
     spot.hidden = !now;
     spot.textContent = "";
+    picked = "";
     if (!now) return;
     var whose = (now.by || app.helper || "Someone") + "’s pick", words = el("span", "words-of"), row, done;
+    picked = "letter.html"; // a made puzzle
     if (game = gameNamed(now.game)) {
+      picked = game.url;
       // One from the list opens its details first, with what to tap when it's on another website.
       row = el("button", "one");
       row.type = "button";
@@ -659,7 +702,7 @@
     if (old) arch.removeChild(old);
     document.documentElement.classList.toggle("holiday", !!window.holiday && !christmas);
     if (!window.holiday || christmas || !window.holidayArt) return;
-    arch.insertAdjacentHTML("beforeend", '<g class="emblem"><g transform="translate(137 98) scale(1.8)">' + window.holidayArt(window.holiday.art[0]) + "</g></g>");
+    arch.insertAdjacentHTML("beforeend", '<g class="emblem"><circle cx="180" cy="150" r="88" fill="url(#hearth)"/><g transform="translate(137 98) scale(1.8)">' + window.holidayArt(window.holiday.art[0]) + "</g></g>");
   }
 
   // ---- The welcome: a name for this device, then how it works ----

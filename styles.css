@@ -60,6 +60,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .one .go{flex:none;margin-left:auto;padding:.5rem 1.05rem;border-radius:2rem;background:var(--button);color:#fff;font-weight:700}
 .one.got .go{padding:0 .5rem;background:none;color:var(--good)}
 .one .go svg{display:block;width:30px;height:30px}
+.landing{animation:open-up .6s .2s cubic-bezier(.2,.9,.3,1.2) backwards}
 .three-done{margin-top:.8rem;font-family:Caprasimo,Georgia,serif;font-size:1.3rem;color:var(--terracotta-deep);overflow-wrap:anywhere}
 /* Every game in sight, laid out like apps */
 .shelf h3{font-size:1rem}
@@ -213,7 +214,7 @@ button.finish.got{border-color:transparent}
 .steps li::before{content:counter(s);flex:none;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--good);color:#fff;font-weight:700;display:grid;place-items:center}
 .steps span{flex:1;min-width:0}
 .glyph{flex:none;width:2.1rem;height:2.1rem;padding:.25rem;border-radius:.6rem;background:var(--paper)}
-.steps small{display:block;font-size:1rem;line-height:1.3;color:var(--soft)}
+.steps small{display:block;font-size:1rem;line-height:1.3;text-wrap:balance;color:var(--soft)}
 .sheet-body>.quiet{display:block;margin:.6rem auto 0}
 .sheet-body>a.quiet{display:grid;place-items:center;width:fit-content}
 
@@ -253,7 +254,8 @@ footer a{display:inline-block;padding:.35rem .2rem;color:inherit;text-underline-
 }
 /* With room beside it, today's three stays in view while the list goes by. */
 @media (min-width:46rem) and (min-height:48rem){
-  main:not(.search)>.today{grid-row:2/span 3;position:sticky;top:1rem;align-self:start}
+  main:not(.search)>.today{grid-row:2/span 3;align-self:stretch}
+  .stay{position:sticky;top:1rem} /* inside the section, so it stops above the footer */
 }
 
 /* ---- The Christmas look. app.js adds "christmas" to <html> on the dates in puzzles.js. ---- */
@@ -276,10 +278,12 @@ html{overflow-x:clip}
 .village{display:block;width:100%;height:auto;overflow:visible}
 .meadow{position:absolute;inset:0;width:100%;-webkit-tap-highlight-color:transparent}
 .sign{position:absolute;top:0;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;padding:.45rem 1.1rem;border-radius:2rem;background:var(--paper);line-height:1.2}
-.meadow i{position:absolute;bottom:17%;width:7.2%;pointer-events:none}
-.meadow .row-1{bottom:9%;width:8%}
-.meadow .row-2{bottom:1%;width:8.8%}
+/* How far up the hill things stand goes by the width, as the hill does, whatever the size of the text above it. */
+.meadow i{position:absolute;bottom:0;margin-bottom:10.6%;width:7.2%;pointer-events:none}
+.meadow .row-1{margin-bottom:5.6%;width:8%}
+.meadow .row-2{margin-bottom:.6%;width:8.8%}
 .meadow .flower{height:auto}
+.asleep .flower{animation-play-state:paused}
 .meadow .stem{fill:#C5CBAA;stroke:#C5CBAA}
 .lights{animation:twinkle 4.5s ease-in-out infinite alternate}
 @keyframes twinkle{from{opacity:.5}to{opacity:1}}
@@ -331,6 +335,30 @@ html[class*="on-"] body{background:radial-gradient(34rem 30rem at 50% 15rem,var(
 .dark.on-halloween{--terracotta:#DD7424;--terracotta-deep:#F7B070;--berry:#FACB9F;--button:#A8501A;--button-down:#873D11;--glow:#3F2744}
 .on-thanksgiving,.dark.on-thanksgiving .arch,.dark.on-thanksgiving .picture{--terracotta:#B5562A;--terracotta-deep:#96401A;--berry:#703012;--ochre:#DFA03F;--sage:#8C7A3F;--glow:#F8D28A}
 .dark.on-thanksgiving{--terracotta:#B5562A;--terracotta-deep:#F2AE80;--berry:#F6C8A7;--button:#A04A22;--button-down:#803815;--glow:#48301A}
+
+/* A holiday colors the rainbow and the cottage. Grass, trees and stems stay green. */
+.village{--sage:#7F8F6A}
+.christmas .village{--sage:#5E8262}
+html[class*="on-"] .days{--sage:#8FA07C}
+/* At night the hills are dimmer, with a moon over them. */
+.dark .village{--far:#93A080;--night:#FBE3AE}
+.dark.christmas .village{--far:#7C9C86}
+
+/* ---- From the Petal Shop. look.js adds "with-" and what's in use to <html>. The rest of it is in shop-things.js, shop.css and card-backs.css. ---- */
+.meadow .ornament{margin-bottom:19%;width:11%}
+.ornament svg{position:relative;display:block;width:100%;height:auto;overflow:visible}
+.ornament::before{content:"";position:absolute;left:12%;right:12%;bottom:-3%;height:9%;border-radius:50%;background:#43291D29}
+/* The few that move, on the hill and in the shop's window. They're drawn in a box 48 by 56. */
+.ornament .spins,.view .spins{transform-origin:24px 21px;animation:spin 9s linear infinite}
+.ornament .hovers,.view .hovers{animation:hover 3.4s ease-in-out infinite alternate}
+.ornament .hovers:nth-of-type(2n),.view .hovers:nth-of-type(2n){animation-duration:4.3s;animation-direction:alternate-reverse}
+.ornament .floats,.view .floats{animation:hover 3.8s ease-in-out infinite alternate}
+.ornament .glows,.view .glows{animation:twinkle 4.5s ease-in-out infinite alternate}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes hover{to{transform:translate(1px,-3px)}}
+.note-done .earned{display:block;margin-top:.15rem;font-weight:700;color:var(--sage-deep)}
+.note-done.earning{padding-top:.9rem}
+.note-done.earning svg{width:38px;height:38px;margin-bottom:.25rem}
 
 /* ---- Little animations. Options, or the phone's Reduce Motion, turns them all off with "still" on <html>. ---- */
 .drift{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
@@ -440,7 +468,10 @@ main.search{padding-top:calc(env(safe-area-inset-top) + .4rem);padding-bottom:ma
 .search header .day{min-height:1.4em;margin-top:.1rem;font-weight:700;color:var(--sage-deep);font-size:1.05rem}
 /* The note when a game is finished */
 .note-done{max-width:24rem;margin:.6rem auto;padding:1.2rem 1.2rem 1.1rem;border-radius:1.4rem;background:var(--paper);text-align:center;font-family:"Alegreya Sans",sans-serif;font-size:1.15rem;line-height:1.35;color:var(--soft);animation:arrive .5s backwards}
-.note-done svg{display:block;margin:0 auto .4rem}
+.note-done svg{display:block;margin:0 auto .4rem;animation:open-up .7s .15s cubic-bezier(.2,.9,.3,1.2) backwards}
+.note-done .tick{animation:draw-tick .35s .6s ease-out backwards}
+@keyframes open-up{from{transform:scale(.2) rotate(-100deg);opacity:0}}
+@keyframes draw-tick{from{stroke-dasharray:0 1;opacity:0}1%{opacity:1}to{stroke-dasharray:1 0}}
 .note-done strong{display:block;margin-bottom:.3rem;font-family:Caprasimo,Georgia,serif;font-weight:400;font-size:1.5rem;line-height:1.2;text-wrap:balance;color:var(--terracotta-deep)}
 .note-done span{text-wrap:balance}
 .note-done .play{width:100%}
@@ -464,6 +495,10 @@ main.search{padding-top:calc(env(safe-area-inset-top) + .4rem);padding-bottom:ma
   .word-search .choices{align-content:flex-start}
 }
 @media (min-width:40rem) and (max-height:26rem){.word-search header p{display:none}}
+/* On a small phone the line about how to play steps aside, so the buttons fit. How to play still has it. */
+@media (max-height:40rem) and (max-width:39.99rem) and (orientation:portrait){
+  .flower-beds header p:not(.day),.hidden-pictures header p:not(.day),.untangle header p:not(.day),.word-quilt header p:not(.day),.word-search header p:not(.day),.matching header p:not(.day){display:none}
+}
 .choices{display:flex;flex-wrap:wrap;justify-content:space-evenly} /* a new puzzle well away from a hint */
 @media (min-height:46rem){.choices{margin-top:.55rem}}
 

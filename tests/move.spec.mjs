@@ -76,12 +76,14 @@ test("Everything moves to another device @tablet", async ({ page, browser, conte
     await expect(other.getByRole("heading", { level: 1 })).toHaveText(/Amy/);
     await expect(other.locator("html")).toHaveClass(/dark/);
     expect((await saved(other)).garden).toEqual(before.garden);
+    expect(before["sudoku-level"]).toBeTruthy();
+    expect((await saved(other))["sudoku-level"], "Sudoku opens at the level played last").toEqual(before["sudoku-level"]);
     await other.locator('[data-menu="Your favorites"]').click();
     await expect(other.getByRole("dialog").getByRole("link", { name: "Play Pie" })).toHaveAttribute("href", "https://example.com/pie");
   });
   await step(other, "Every game carries on where it was", async () => {
     const after = await saved(other), games = await page.evaluate(() => Object.keys(window.saves.GAMES));
-    const others = ["added", "animations", "colors", "favorites", "finished", "garden", "installShown", "name", "news", "sudoku-level", "three", "welcomed"];
+    const others = ["added", "animations", "colors", "favorites", "finished", "garden", "installShown", "name", "news", "petals", "shop", "sudoku-level", "three", "welcomed"];
     // A new game has to be listed in saves.js, or its progress would stay behind.
     expect(Object.keys(before).filter((k) => !games.includes(k) && !others.includes(k))).toEqual([]);
     for (const key of games.filter((k) => k in before)) {

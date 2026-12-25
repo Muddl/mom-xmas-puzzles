@@ -8,7 +8,7 @@
   window.daily.note(document.getElementById("say"), { game: "The pieces", url: "pieces.html", title: "All done!", today: true, result: ["Every piece in place"] });
 
   document.querySelectorAll(".moves button").forEach(function (b) {
-    b.addEventListener("click", function () { game.move(b, b.textContent); });
+    b.addEventListener("click", function () { if (b.textContent === "sparkle") game.sparkle(b); else game.move(b, b.textContent); });
   });
   document.getElementById("animations").addEventListener("click", function () {
     this.setAttribute("aria-checked", String(!page.classList.toggle("still")));

@@ -178,7 +178,6 @@
     // The same day and round always give the same puzzle.
     puzzle = letter ? letter.build(letter.seed, letter.words) : build(daily.from(state.day * 1000 + state.round), list.split(" "));
     if (letter) document.title = document.querySelector("h1").textContent = letter.title;
-    else if ($("day")) $("day").textContent = state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s puzzle, the same for everyone";
     grid.textContent = "";
     svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 " + SIZE + " " + SIZE);
@@ -199,7 +198,7 @@
   }
 
   // Small movements. A daily.js saved before an update may not have them yet.
-  var move = window.daily.move || function () {}, moveAll = window.daily.moveAll || function () {};
+  var move = window.daily.move || function () {}, moveAll = window.daily.moveAll || function () {}, sparkle = window.daily.sparkle || function () {};
   function showWords(just) {
     var list = $("words"), all = Object.keys(puzzle.places);
     list.textContent = "";
@@ -221,7 +220,14 @@
         "All " + all.length + " words, " + (hinted.length ? hinted.length + (hinted.length === 1 ? " hint" : " hints") : "no hints")] });
     }
     $("hint").hidden = finished;
+    today();
     if ($("next")) $("next").textContent = toTodays() ? "Today’s word search" : "New word search";
+  }
+
+  // The line above the letters says which puzzle this is, until a hint needs it.
+  function today(hint) {
+    var line = $("day"), words = hint || (state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s word search, the same for everyone");
+    if (line && line.textContent !== words) line.textContent = words; // or a screen reader says it again with every word found
   }
 
   function choose(from, to) {
@@ -236,6 +242,7 @@
       mark(from, to, "found");
       showWords(word);
       moveAll(cells.map(function (c) { return buttons[c]; }), "pop", 40);
+      sparkle(buttons[cells[cells.length - 1]], cells.length * 40);
       if (!Object.keys(puzzle.places).every(isFound)) return;
       if (letter) daily.finish("letter.html"); // a flower for the garden
       daily.celebrate();
@@ -297,6 +304,7 @@
     var circled = again ? [cells[0], cells[cells.length - 1]] : [cells[0]];
     circled.forEach(function (c) { buttons[c].classList.add("nudge"); });
     [].forEach.call($("words").children, function (li) { li.classList.toggle("asked", li.textContent === word); });
+    today(word + (again ? " starts and ends here" : " starts here"));
     move(buttons[circled[circled.length - 1]], "pop");
     if (window.daily.reveal) window.daily.reveal(buttons[circled[circled.length - 1]]);
   });

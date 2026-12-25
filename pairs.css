@@ -7,10 +7,11 @@
 .turner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .32s ease-in-out,scale .12s}
 .up .turner{transform:rotateY(180deg)}
 .turner>*{position:absolute;inset:0;display:grid;place-items:center;border-radius:1rem;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.reverse{background:#9E3B27;box-shadow:inset 0 0 0 4px #F7E3C0,inset 0 0 0 5.5px #7C2B1C,0 1px 3px var(--shade)}
-.christmas .reverse{background:#2F5D46;box-shadow:inset 0 0 0 4px #F7E3C0,inset 0 0 0 5.5px #234836,0 1px 3px var(--shade)}
+.reverse{background:#9E3B27;box-shadow:inset 0 0 0 4px #F7E3C0,inset 0 0 0 5.5px var(--rim,#7C2B1C),0 1px 3px var(--shade)}
+.christmas .reverse{background:#2F5D46;box-shadow:inset 0 0 0 4px #F7E3C0,inset 0 0 0 5.5px var(--rim,#234836),0 1px 3px var(--shade)}
 .face{background:#FFFDF8;box-shadow:inset 0 0 0 1.5px #D8C3A0,0 1px 3px var(--shade);transform:rotateY(180deg)}
 .turner svg{width:62%;height:62%}
+.reverse svg{display:var(--own,block)} /* a back from the shop has a pattern of its own */
 .face svg{width:74%;height:74%}
 .found .face{background:#E8EDD9;box-shadow:inset 0 0 0 2.5px #5E8262}
 .cards button:disabled{cursor:default;opacity:1}

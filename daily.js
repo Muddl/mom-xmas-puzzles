@@ -18,7 +18,9 @@
     var all = record();
     if (all.urls.indexOf(url) < 0) all.urls.push(url);
     try { localStorage.setItem("finished", JSON.stringify(all)); } catch (e) {}
+    var before = petalsOn(today);
     plant();
+    gained = petalsOn(today) - before || gained;
   }
   // Every day with something finished keeps a flower in the garden (garden.js): { 20811: 2 } means two that day.
   // "finished" only ever holds the last day the app was used, so this also runs as each page opens, before a new day replaces it.
@@ -31,8 +33,32 @@
       if (last.urls.length) all[last.day] = last.urls.length;
       else delete all[last.day];
       if (JSON.stringify(all) !== (was || "{}")) localStorage.setItem("garden", JSON.stringify(all));
+      earn(last);
     } catch (e) {}
   }
+  // Each puzzle finished is a petal for the shop (shop-things.js), and today's three and someone's pick are two, up to MOST in a day.
+  // It's counted again from the day's list every time, so nothing counts twice, and a day never goes down, so nothing is taken back.
+  var MOST = 8, gained = 0;
+  function petals() {
+    try { var saved = JSON.parse(localStorage.getItem("petals")); return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {}; } catch (e) { return {}; }
+  }
+  function petalsOn(day) { return Number(petals()[day]) || 0; }
+  function earn(last) {
+    var three = {}, all = petals(), sum = 0;
+    try { three = JSON.parse(localStorage.getItem("three")) || {}; } catch (e) {}
+    // The day's own three, even after "Three more", as app.js left them. Any level of a game counts for it, once.
+    var double = three.day === last.day ? [].concat(three.first || three.urls || [], three.pick || []) : [];
+    last.urls.forEach(function (url) {
+      var at = double.map(plain).indexOf(plain(url));
+      sum += at < 0 ? 1 : 2;
+      if (at >= 0) double = double.filter(function (u) { return plain(u) !== plain(url); });
+    });
+    sum = Math.min(MOST, sum);
+    if (!(sum > petalsOn(last.day))) return;
+    all[last.day] = sum;
+    localStorage.setItem("petals", JSON.stringify(all));
+  }
+  function plain(url) { return String(url).split("?level=")[0]; }
   plant();
 
   // Random numbers that come out the same on every device for the same seed.
@@ -47,8 +73,25 @@
 
   // What comes down with the confetti: a holiday's own drawings, or snowflakes at Christmas. A day of remembrance, which has no greeting, has none.
   var FLAKE = '<g fill="none" stroke="#5F93A8" stroke-width="3.6" stroke-linecap="round">' + [0, 60, 120, 180, 240, 300].map(function (n) { return '<path transform="rotate(' + n + ' 24 24)" d="M24 24V4M18 7l6 6 6-6"/>'; }).join("") + "</g>";
+  // What can be had for the confetti in the shop. Each has a few colors of the same drawing.
+  function leaf(c, vein) { return '<g fill="none" stroke-linecap="round"><path d="M24 4c13 8 16 22 0 34C8 26 11 12 24 4z" fill="' + c + '"/><path d="M24 12v32M24 22l6-5M24 22l-6-5M24 31l7-6M24 31l-7-6" stroke="' + vein + '" stroke-width="2.4"/></g>'; }
+  function heart(c) { return '<path d="M24 42S5 30 5 17.500A10 10 0 0 1 24 13a10 10 0 0 1 19 4.500C43 30 24 42 24 42z" fill="' + c + '"/>'; }
+  function star(c) { return '<path d="M24 4l6 13.500 14.500 1.500-10.900 9.800 3.100 14.500L24 35.800l-12.700 7.500 3.100-14.500L3.500 19 18 17.500z" fill="' + c + '" stroke="' + c + '" stroke-width="2" stroke-linejoin="round"/>'; }
+  function blossom(c) { return [0, 72, 144, 216, 288].map(function (n) { return '<path transform="rotate(' + n + ' 24 25)" d="M24 25C14 20 14 8 20 5l4 4 4-4c6 3 6 15-4 20z" fill="' + c + '" stroke="#C97A8A" stroke-width="1.2"/>'; }).join("") + '<circle cx="24" cy="25" r="4" fill="#D9A441"/>'; }
+  function balloon(c) { return '<path d="M24 38c-3 3 3 5 0 9" fill="none" stroke="#6B4E3D" stroke-width="2" stroke-linecap="round"/><path d="M24 3c9 0 14 6 14 14 0 9-7 18-14 18s-14-9-14-18C10 9 15 3 24 3zM20 39l4-5 4 5z" fill="' + c + '"/><path d="M16 16c0-4 2-6 5-7" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.6" stroke-linecap="round"/>'; }
+  function butterfly(c, low) { return '<path d="M23 24C18 7 4 6 5 16c1 8 9 10 18 8zM25 24C30 7 44 6 43 16c-1 8-9 10-18 8z" fill="' + c + '"/><path d="M23 25c-10-1-14 5-11 11 3 7 11 2 11-11zM25 25c10-1 14 5 11 11-3 7-11 2-11-11z" fill="' + low + '"/><path d="M24 15v23M24 15l-4-7M24 15l4-7" fill="none" stroke="#43291D" stroke-width="2.6" stroke-linecap="round"/>'; }
+  var CONFETTI = {
+    stars: [star("#D9A441"), star("#EDC06A"), star("#C4862B")],
+    blossoms: [blossom("#F2B8C0"), blossom("#E89AAA"), blossom("#F8D9DA")],
+    balloons: [balloon("#C94F63"), balloon("#E3B24A"), balloon("#4C86B8")],
+    hearts: [heart("#C94F63"), heart("#E8A0A0"), heart("#A8375A")],
+    leaves: [leaf("#C9733F", "#7E3F1C"), leaf("#D9A441", "#8A5A12"), leaf("#A8452F", "#5E2014")],
+    butterflies: [butterfly("#D9744C", "#EDC06A"), butterfly("#4C86B8", "#9CC4DE"), butterfly("#9A7BC2", "#D3BBE6")]
+  };
   function treats() {
-    var holiday = window.holiday;
+    var chosen = null, holiday = window.holiday;
+    try { chosen = JSON.parse(localStorage.getItem("shop")).use.filter(function (id) { return CONFETTI.hasOwnProperty(id); })[0]; } catch (e) {}
+    if (chosen) return CONFETTI[chosen];
     if (holiday && holiday.greeting && window.holidayArt) return holiday.art.filter(function (name) { return name !== "flag"; }).map(window.holidayArt).filter(Boolean); // the flag never falls
     return document.documentElement.classList.contains("christmas") ? [FLAKE] : [];
   }
@@ -107,6 +150,27 @@
     [].forEach.call(things, function (t, i) { move(t, how, i * (apart || 30)); });
   }
 
+  // A little ring of petals and dots that opens out from something and is gone: a word found, a pair matched. For a moment that's
+  // surely right, never for one that would give an answer away. Its look is set here, so it works beside an older stylesheet.
+  function sparkle(thing, delay) {
+    if (!thing || !document.body.animate || document.documentElement.classList.contains("still")) return;
+    setTimeout(function () {
+      var box = thing.getBoundingClientRect(), many = box.width > 140 ? 14 : 10;
+      if (!box.width || box.bottom < 0 || box.top > innerHeight) return;
+      for (var i = 0; i < many; i++) {
+        var bit = document.createElement("i"), turn = (i + .5) / many * 2 * Math.PI, x = Math.cos(turn), y = Math.sin(turn), edge = .47 / Math.max(Math.abs(x), Math.abs(y)), far = i % 2 ? 17 : 27, long = i % 2 ? 8 : 14;
+        bit.className = "sparkle";
+        bit.setAttribute("aria-hidden", "true");
+        bit.style.cssText = "position:fixed;z-index:200;pointer-events:none;width:8px;height:" + long + "px;margin:" + -long / 2 + "px -4px;border-radius:" + (i % 2 ? "50%" : "50% 50% 50% 50%/70% 70% 30% 30%") +
+          ";left:" + (box.left + box.width / 2 + x * edge * box.width) + "px;top:" + (box.top + box.height / 2 + y * edge * box.height) + "px;background:var(--" + ["ochre", "terracotta", "sage"][i % 3] + ")";
+        document.body.appendChild(bit);
+        var lean = " rotate(" + (turn * 180 / Math.PI + 90) + "deg) ";
+        bit.animate([{ transform: lean + "scale(.2)", opacity: 0 }, { transform: "translate(" + x * far * .8 + "px," + y * far * .8 + "px)" + lean + "scale(1)", opacity: 1, offset: .45, easing: "ease-in" },
+          { transform: "translate(" + x * far + "px," + y * far + "px)" + lean + "scale(.3)", opacity: 0 }], { duration: 700, easing: "ease-out", fill: "both" }).onfinish = bit.remove.bind(bit);
+      }
+    }, delay || 0);
+  }
+
   function share(words, button) {
     if (navigator.share) return navigator.share({ text: words }).catch(function () {});
     var label = button.textContent;
@@ -142,9 +206,16 @@
     var wish = holiday && holiday.today && holiday.greeting || (!christmas ? "Well done" : now.getMonth() ? "Merry Christmas" : "Happy New Year");
     var words = document.createElement("div");
     words.className = "note-done";
-    words.innerHTML = '<svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><path d="M24 2.5l5.2 5 7-1.6 2 6.9 6.9 2-1.6 7 5 5.2-5 5.2 1.6 7-6.9 2-2 6.9-7-1.6-5.2 5-5.2-5-7 1.6-2-6.9-6.9-2 1.6-7-5-5.2 5-5.2-1.6-7 6.9-2 2-6.9 7 1.6z" transform="translate(1.2 -1) scale(.95)" fill="#D9A441"/><path d="M15.5 25l6 6L33 18.5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><strong></strong><span></span>';
+    words.innerHTML = '<svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><path d="M24 2.5l5.2 5 7-1.6 2 6.9 6.9 2-1.6 7 5 5.2-5 5.2 1.6 7-6.9 2-2 6.9-7-1.6-5.2 5-5.2-5-7 1.6-2-6.9-6.9-2 1.6-7-5-5.2 5-5.2-1.6-7 6.9-2 2-6.9 7 1.6z" transform="translate(1.2 -1) scale(.95)" fill="#D9A441"/><path class="tick" pathLength="1" d="M15.5 25l6 6L33 18.5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><strong></strong><span></span>';
     words.querySelector("strong").textContent = what.title + " " + wish + (who ? ", " + who : "") + ".";
     words.querySelector("span").textContent = what.today ? "That was today’s, the same one everyone gets. A new one comes tomorrow." : "That was an extra one.";
+    if (gained && what.today) {
+      var got = document.createElement("span");
+      got.className = "earned";
+      got.textContent = "You earned " + (gained === 1 ? "1 petal" : gained + " petals") + " for the shop.";
+      words.appendChild(got);
+      words.classList.add("earning"); // a smaller badge, so the note is no taller than without this line
+    }
     var button = document.createElement("button");
     button.type = "button";
     button.className = "play";
@@ -204,5 +275,5 @@
   addEventListener("pagehide", leave);
   addEventListener("pageshow", function (e) { if (e.persisted) back(); });
 
-  window.daily = { today: today, from: from, done: done, finish: finish, plant: plant, celebrate: celebrate, note: note, move: move, moveAll: moveAll, reveal: reveal };
+  window.daily = { today: today, from: from, done: done, finish: finish, plant: plant, CONFETTI: CONFETTI, MOST: MOST, celebrate: celebrate, note: note, move: move, moveAll: moveAll, sparkle: sparkle, reveal: reveal };
 })();

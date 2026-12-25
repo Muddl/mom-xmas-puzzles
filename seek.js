@@ -120,6 +120,7 @@
     if (ring && ring.i === i) { ring.mark.remove(); ring = null; }
     show();
     game.move(buttons[i].firstChild, "pop");
+    if (game.sparkle) game.sparkle(buttons[i]);
     game.move(list.children[hunt ? game.state.found.length - 1 : i], "pop");
     var left = hidden.length - game.state.found.length;
     game.say(left ? "You found " + (hunt ? "one" : "the " + hidden[i].name.toLowerCase()) + "! " + left + " to go." + (ring ? " " + circled() : "") : "");
