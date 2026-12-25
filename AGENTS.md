@@ -34,8 +34,9 @@ a server.
 | `look.js` | Shared by every page: the saved name, animations on or off, and the Christmas look |
 | `dark.js` | Light or dark colors. It's loaded before the styles, so a dark page never flashes light |
 | `daily.js` | Shared by our own games: the day's shared puzzle, the finished note with another game to go on to, sharing a result, planting the garden, bringing a hint into sight (`reveal`) and the small movements |
+| `guides.js` | The "How to play" button and sheet in every game of ours, with the words and a small drawing for each. A new game needs its own there. When a game changes how it's played, change its guide too |
 | `garden.js` | Your garden, on the home page: a flower for each day with a puzzle finished, and the twelve drawings, one a month |
-| `cards.html`, `cards.js`, `card-rules.js` | The card games. The rules and solvers are apart from the drawing code |
+| `cards.html`, `cards.js`, `card-rules.js` | The card games. The rules and solvers are apart from the drawing code. `?turn=3` is Solitaire turning three cards at a time, with its own deal each day |
 | `jigsaw.html`, `jigsaw.js`, `jigsaw/` | The jigsaw and its pictures. A test checks that no two pieces of a picture look alike |
 | `word-search.html`, `word-search.js` | The word search: Christmas words in season, a theme a day the rest of the year, and the day's own words on a holiday |
 | `flower-beds.html`, `flower-beds.css`, `flower-beds.js` | Flower Beds, the daily logic puzzle. Every garden has one answer, and never needs a guess |
@@ -68,7 +69,7 @@ a server.
   its own part of the three. December 24 to 29 are set, so the first days are gentle.
 - **The home page** shows every game of ours, and the name of a kind opens its menu, with the ones on other websites. The home page
   leaves today's three in `three`, so the note in a finished game can offer the next one.
-- `daily: false` marks a puzzle that isn't the same for everyone each day. It's never one of today's three.
+- `daily: false` marks a puzzle that isn't the same for everyone each day, or is a hard one to be handed, like Scorpion. It's never one of today's three.
 - **Our own games** make random numbers from the date (`daily.from`), so everyone gets the same one. Changing the numbers
   fed to it, the word list, or the dealing rules changes that day's puzzle, so people who haven't updated yet would get
   a different one until they do.
@@ -106,11 +107,13 @@ a server.
 ## Things that will catch you out
 
 - **A new file has to be listed in `sw.js`,** or it won't work offline. No version number needs changing.
+- **A weak signal is waited for once.** `sw.js` asks the internet first, for up to a second and a half. A page is a dozen
+  files, one after another, so once a file has been slow the rest come from the saved copies for a minute, and are fetched in the background.
 - **Old and new files can mix.** On a slow connection right after an update, a device may use a saved copy of one file
   with a new copy of another. Scripts have to cope with an older neighbor. There are tests for it. It's also why the
   word search, Flower Beds, Hidden Pictures, Matching Tiles and Little Crossword each carry the same few lines for getting
   back to today's puzzle, rather than sharing them: a new game file would break beside an old `daily.js`.
-- **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-freecell`, `cards-peaks`,
+- **Saved games must survive an update.** They're in `localStorage`: `cards-solitaire`, `cards-solitaire-three`, `cards-freecell`, `cards-peaks`, `cards-scorpion`,
   `jigsaw`, `wordSearch`, `flowers`, `pictures`, `tiles`, `crossword`, `trivia`, `trivia-christmas`, `quilt`, `wreath`, `saying`, `places`, `sudoku-gentle`, `sudoku-medium`, `sudoku-hard`, `mystery`, `untangle`, `pairs`, `letter`, `three`, `seek`, `decorate`, `decorate-house`, `favorites`, `added`, `finished`, `garden`, `name`, `animations`, `colors`, `news`, `welcomed` and
   `installShown`. Keep reading the old shape if you change one. If the word search's puzzles come out differently, raise `LAYOUT`
   in `word-search.js`, so old marks don't land on the wrong letters.
@@ -127,7 +130,7 @@ a server.
 Every feature has a test that uses the app the way a person would. Add one with each change, and run it before opening a
 pull request. The commands are in the README.
 
-- List a new game in `OURS` in `tests/helpers.mjs`. The general checks and the accessibility check then include it: offline, large text, older tablets,
+- List a new game in `OURS` in `tests/helpers.mjs`, and write its guide in `guides.js`. The general checks and the accessibility check then include it: offline, large text, older tablets,
   today's puzzle for everyone, and more.
 - Tests set their own dates, so they don't go stale.
 - Don't name a particular outside game in a test. Use `outsideGame(page)`, so that removing a puzzle breaks nothing.
