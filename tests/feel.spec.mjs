@@ -322,6 +322,41 @@ test("The empty squares of a solved Little Crossword come into flower @tablet", 
   });
 });
 
+test("Words found in the word search have ribbons of their own @tablet", async ({ page }) => {
+  await start(page, "2027-02-03");
+  await page.goto("word-search.html");
+  const words = await page.locator("#words li").allTextContents();
+  const places = await page.evaluate((words) => {
+    const letters = [...document.querySelectorAll("#letters button")].map((b) => b.textContent), found = {};
+    for (let i = 0; i < 64; i++) for (const [r, c] of [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]]) for (const word of words) {
+      const cells = [...word].map((_, n) => [Math.floor(i / 8) + r * n, i % 8 + c * n]);
+      if (cells.every(([y, x], n) => y >= 0 && x >= 0 && y < 8 && x < 8 && letters[y * 8 + x] === word[n])) found[word] = [i, cells.at(-1)[0] * 8 + cells.at(-1)[1]];
+    }
+    return found;
+  }, words);
+  const middle = (i) => page.locator("#letters button").nth(i).evaluate((b) => { const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+  const slide = async (from, to) => { await page.mouse.move(...await middle(from)); await page.mouse.down(); await page.mouse.move(...await middle(to), { steps: 6 }); };
+  await step(page, "The letters stand up under the finger, and a line that's no word fades away", async () => {
+    await slide(0, 2);
+    await expect(page.locator("#letters .lit")).toHaveCount(3);
+    await page.mouse.up();
+    await expect(page.locator("#letters .lit")).toHaveCount(0);
+    await expect(page.locator("#letters line")).toHaveCount(0);
+  });
+  await step(page, "Each word has its own color, on the letters and in the list", async () => {
+    for (const word of words) { await slide(...places[word]); await page.mouse.up(); }
+    const color = (all) => all.map((n) => { const s = getComputedStyle(n); return n.tagName === "LI" ? s.textDecorationColor : s.stroke; }).sort();
+    const list = await page.locator("#words .got").evaluateAll(color);
+    expect(list).toHaveLength(words.length);
+    expect(await page.locator("#letters .found").evaluateAll(color)).toEqual(list);
+    expect(new Set(list).size).toBe(words.length);
+  });
+  await step(page, "Once all are found, the letters left over step back", async () => {
+    await expect(page.locator(".note-done")).toBeVisible();
+    expect(await page.locator("#letters .spare").count()).toBeGreaterThan(5);
+  });
+});
+
 test("Cozy Mystery beside files saved before it had pictures", async ({ page }) => {
   await page.route("**/mystery-art.js", (route) => route.abort());
   await page.goto("mystery.html");
