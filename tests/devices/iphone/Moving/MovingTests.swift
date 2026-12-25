@@ -135,8 +135,20 @@ final class MovingTests: XCTestCase {
     tap(puzzles, "Let’s play")
     options()
     tap(puzzles, "Move to another device")
-    tap(puzzles, "Paste a copy")
-    tap(puzzles, "Paste") // the iPhone's own question
+    // The iPhone asks with a small "Paste" of its own beside the finger. Looking for it by name hangs until it's gone, so this taps
+    // where it comes up: just above, or just below when there's no room. A miss closes it, and the page offers its box instead.
+    let button = find(puzzles, ["Paste a copy"])
+    guard let place = button?.frame else { return lost(puzzles, "No Paste a copy") }
+    for (n, offset) in [-45.0, 45, -65, 65].enumerated() {
+      button?.tap()
+      sleep(2)
+      picture("paste-\(n)")
+      home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: place.midX, dy: place.midY + offset)).tap()
+      sleep(3)
+      picture("pasted-\(n)")
+      if puzzles.staticTexts["2 favorites"].firstMatch.waitForExistence(timeout: 5) { return print("STEP pasted, \(offset) from the button") }
+    }
+    lost(puzzles, "It never pasted")
   }
 
   func test2ALongLinkInMessages() {
@@ -208,18 +220,28 @@ final class MovingTests: XCTestCase {
     tap(messages, "Paste")
     sleep(3)
     print("STEP from the page: \(left()) left as words")
+    XCTAssertLessThan(left(), 10, "Messages cut what the page sent")
+  }
+
+  // And back out of a message with a tap. The simulator never delivers a link to its own Mac, so this one is to the real site.
+  func test4TappingWhatArrives() {
+    openConversation()
+    UIPasteboard.general.string = setting("SHORT_NOTE_LINK")
+    tap(messages, "messageBodyField")
+    if let keyboard = find(messages, ["Continue"], wait: 3) { keyboard.tap() }
+    messages.descendants(matching: .any)["messageBodyField"].firstMatch.press(forDuration: 1.2)
+    tap(messages, "Paste")
+    sleep(5)
     tap(messages, "sendButton")
-    sleep(10)
-    picture("share-sent")
-    transcript("shared")
-    // What was sent can take a while to show up. Tap the last thing in the conversation that is a link.
-    let sent = messages.collectionViews["TranscriptCollectionView"].descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'another device' OR label CONTAINS[c] 'localhost'"))
-    for _ in 0..<2 where !sent.firstMatch.waitForExistence(timeout: 30) { messages.terminate(); openConversation() }
-    picture("share-later")
-    if !sent.firstMatch.exists { return lost(messages, "The message never showed up") }
-    sent.element(boundBy: sent.count - 1).coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5)).tap()
+    sleep(12)
+    picture("sent")
+    transcript("sent")
+    let screen = messages.collectionViews["TranscriptCollectionView"], cards = screen.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'puzzles.wkaiser.com' OR label CONTAINS[c] 'puzzle to open'"))
+    if !cards.firstMatch.waitForExistence(timeout: 30) { return lost(messages, "The message never showed up") }
+    cards.element(boundBy: cards.count - 1).coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5)).tap()
     if !safari.wait(for: .runningForeground, timeout: 20) { return lost(messages, "Tapping what was sent didn't open Safari") }
-    see(safari, "Your puzzles are here", wait: 60)
+    see(safari, "A puzzle from A friend", wait: 60) // the whole link came through, or it would say it got cut short
+    picture("opened")
   }
   func openConversation() {
     messages.launch()

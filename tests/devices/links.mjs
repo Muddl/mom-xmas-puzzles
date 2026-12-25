@@ -1,15 +1,15 @@
 // Prints a link like the ones "Send a copy" makes, for the tests on real phone software: node tests/devices/links.mjs 1700
-// "note" instead of a number prints one to a puzzle someone made. The number is about how long to make it. saves.js itself makes the copy, so it's always in today's shape.
+// "note" or "short-note" instead of a number prints one to a puzzle someone made. The number is about how long to make it. saves.js itself makes the copy, so it's always in today's shape.
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
 const now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5, length = Number(process.argv[2]) || 300;
 const site = process.env.SITE || "http://localhost:4173", window = { daily: { today }, CompressionStream };
 runInNewContext(readFileSync(new URL("../../saves.js", import.meta.url), "utf8"), { window, TextEncoder, TextDecoder, URL, btoa, atob, Uint8Array, Blob, Response, CompressionStream, localStorage: { getItem: () => null } });
-if (process.argv[2] === "note") { // a puzzle someone made, packed the way letter.js does
-  const note = "Merry Christmas! I hope this one makes you smile. Come by for pie when you have found them all, and bring the good spoons.";
+if (/note$/.test(process.argv[2])) { // a puzzle someone made, packed the way letter.js does
+  const short = "Merry Christmas! I hope this one makes you smile.", note = process.argv[2] === "note" ? short + " Come by for pie when you have found them all, and bring the good spoons." : short;
   const text = Buffer.from(JSON.stringify([1, "A friend", note, ["COOKIES", "SLEIGH", "MITTENS", "CAROLS", "HOLLY"]])).toString("base64url");
-  console.log(site + "/letter.html#" + text.replace(/.{1,100}/g, "-$&") + "Z");
+  console.log(site + "/letter.html#" + (text.length > 250 ? text.replace(/.{1,100}/g, "-$&") : text) + "Z");
   process.exit();
 }
 const copy = { day: today, name: "", favorites: ["Sudoku", "Word Quilt"], garden: [today - 9, "123412341"], added: [], games: {} };
