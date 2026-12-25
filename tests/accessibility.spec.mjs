@@ -3,7 +3,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { test, expect, step, OURS, PAGES, LETTER, nameOf } from "./helpers.mjs";
 
-const EVERY = ["./", ...PAGES, "letter.html", LETTER, "404.html", "pieces.html", "move.html"];
+const EVERY = ["./", ...PAGES, "letter.html", LETTER, "404.html", "pieces.html", "move.html", "shop.html"];
 const LOOKS = [["Christmas", "2026-12-24T10:00:00-05:00"], ["everyday", "2027-03-03T10:00:00-05:00"]];
 const HOLIDAYS = ["2026-12-25", "2027-01-01", "2027-01-18", "2027-02-14", "2027-03-17", "2027-03-28", "2027-05-09", "2027-05-31", "2027-06-19", "2027-06-20", "2027-07-04", "2027-09-06", "2027-10-31", "2027-11-11", "2027-11-25"];
 const label = (address) => address === "./" ? "home" : address === LETTER ? "a puzzle that arrived" : nameOf(address);
@@ -72,6 +72,23 @@ for (const [look, time] of LOOKS) for (const colors of ["light", "dark"]) {
     });
   });
 }
+
+test("The shop follows the rules, with things to get, too dear, and in use", async ({ page }) => {
+  test.setTimeout(120000);
+  await page.addInitScript(() => { localStorage.setItem("petals", '{"20800":8,"20801":8}'); localStorage.setItem("shop", '{"own":{"gnome":3,"berries":0,"daisies":0,"leaves":0},"use":["gnome","berries","daisies"]}'); });
+  for (const [look, time] of LOOKS) for (const colors of ["light", "dark"]) await step(page, `${look}, ${colors}`, async () => {
+    await open(page, "shop.html", time, colors);
+    await check(page, "the shelves");
+    for (const id of ["birdbath", "well", "nightsky"]) {
+      await page.locator(`[data-id="${id}"]`).click();
+      await check(page, id);
+      await page.locator("#sheet-close").click();
+      await expect(sheet(page)).toBeHidden();
+    }
+    await open(page, "./", time, colors);
+    await check(page, "the home page with things from the shop");
+  });
+});
 
 test("Moving to another device follows the rules at every step", async ({ page }) => {
   test.setTimeout(120000);

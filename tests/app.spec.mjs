@@ -5464,7 +5464,7 @@ test("Ready to install", async ({ page, request }) => {
 test("Only this site's own files can run", async ({ page }) => {
   const blocked = [];
   page.on("console", (m) => { if (/Content.Security.Policy/i.test(m.text())) blocked.push(m.text()); });
-  for (const address of ["./", ...PAGES, "404.html"]) {
+  for (const address of ["./", ...PAGES, "404.html", "shop.html"]) {
     await step(page, `${address}: everything of ours loads, and a stranger's script doesn't`, async () => {
       await page.goto(address);
       await page.waitForTimeout(500);

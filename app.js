@@ -96,6 +96,7 @@
     save("finished", all);
     if (window.daily && window.daily.plant) window.daily.plant();
     showGarden();
+    showPetals();
   }
   function showGarden() {
     var spot = $("garden");
@@ -245,7 +246,15 @@
     $("another").textContent = "Three more";
     $("another").hidden = !done || done < three.length;
     // The games look here for the next one to offer.
-    if (!skipped || done < three.length) save("three", { day: dayNumber(new Date()), urls: three.map(function (one) { return one.puzzle.url; }) });
+    // The first three and the pick are worth two petals each, whichever three are showing (daily.js).
+    var times = skipped, first;
+    skipped = 0;
+    first = threeFor(new Date());
+    skipped = times;
+    function address(one) { return one.puzzle.url; }
+    if (!skipped || done < three.length) save("three", { day: dayNumber(new Date()), urls: three.map(address), first: first.map(address), pick: picked });
+    if (window.daily && window.daily.plant) window.daily.plant();
+    showPetals();
   }
   function showNext() {
     skipped++;
@@ -444,9 +453,29 @@
     if (away.length) box.appendChild(tile("Other websites", "globe", away));
     box.appendChild(letterTile());
     box.appendChild(askTile());
+    if (window.SHOP) box.appendChild(shopTile());
+    showPetals();
+  }
+
+  // To the shop, with how many petals there are to spend. What's out from it goes on the page.
+  function shopTile() {
+    var a = el("a", "tile"), words = el("span");
+    a.id = "shop";
+    a.href = "shop.html";
+    words.appendChild(el("b", "", "Petal Shop"));
+    words.appendChild(el("span", "count"));
+    a.appendChild(window.drawPicture("petal"));
+    a.appendChild(words);
+    return a;
+  }
+  function showPetals() {
+    var spot = $("shop"), many = window.SHOP && window.SHOP.balance();
+    if (window.SHOP) window.SHOP.paint(document.querySelector(".arch"), window.SHOP.out("rainbow")[0]);
+    if (spot) spot.querySelector(".count").textContent = many ? window.SHOP.count(many) + " to spend" : "Finish a puzzle to earn petals";
   }
 
   // ---- Someone's pick for the whole family, from pick.js. Nothing shows when there's none for today. ----
+  var picked = ""; // the address of today's pick, if there is one
   function showPick() {
     var spot = $("pick"), today = dayNumber(new Date());
     if (!spot) return;
@@ -462,9 +491,12 @@
     }).sort(function (a, b) { return a.from < b.from ? -1 : 1; }).pop();
     spot.hidden = !now;
     spot.textContent = "";
+    picked = "";
     if (!now) return;
     var whose = (now.by || app.helper || "Someone") + "’s pick", words = el("span", "words-of"), row, done;
+    picked = "letter.html"; // a made puzzle
     if (game = gameNamed(now.game)) {
+      picked = game.url;
       // One from the list opens its details first, with what to tap when it's on another website.
       row = el("button", "one");
       row.type = "button";
