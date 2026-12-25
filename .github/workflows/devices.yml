@@ -12,13 +12,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   iphone:
-    name: iPhone simulator (${{ matrix.mac }})
-    runs-on: ${{ matrix.mac }}
+    name: iPhone simulator
+    runs-on: macos-15 # GitHub seldom has a macos-26 free, and this one has the same Xcode
     timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        mac: [macos-26, macos-15] # GitHub sometimes has none of one kind free
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.2.app
       # A name each, because iPhones remember a site's icon by its name.
@@ -59,7 +55,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: iphone-${{ matrix.mac }}
+          name: iphone
           path: phone/
           retention-days: 30
   android:
