@@ -28,3 +28,8 @@ Feature: Hide and Seek
   Scenario: Everything in Hide and Seek can be seen and tapped, all year
     Given the phone asks for less motion
     Then sixty pictures through the year have every thing in sight and big enough to tap
+
+  Scenario: No name on the list is cut in two, however large the text
+    Given it is 10 AM on February 3, 2027
+    And they open Hide and Seek
+    Then every name fits on the list, at any size of text

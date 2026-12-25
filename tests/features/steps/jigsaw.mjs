@@ -282,3 +282,13 @@ Then("the first picture still has its bigger pieces, and the second its smaller 
   await expect(button(page, "Smaller pieces")).toBeVisible();
   expect(await page.evaluate(() => { const j = JSON.parse(localStorage.getItem("jigsaw")); return j.games[j.picture + "-" + j.count].spots.filter((x) => x !== null).length; })).toBe(1);
 });
+
+// The clear edge around a piece used to reach past the side of the page
+Then("the page never slides sideways while the pieces go in", async ({ page }) => {
+  const help = page.locator("#help");
+  while (await help.isVisible()) {
+    await help.click();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  }
+  await expect(page.locator(".finished")).toBeVisible();
+});
