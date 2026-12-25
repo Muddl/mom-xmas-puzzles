@@ -2,6 +2,7 @@ node_modules/
 test-results/
 evidence/
 .lighthouseci/
+.features-gen/
 phone/
 bare/
 chrome/

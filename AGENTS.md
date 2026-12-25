@@ -60,7 +60,8 @@ a server.
 | `move.html`, `move.css`, `move.js`, `saves.js`, `qr.js` | Moving to another device, from Options. The whole copy travels in a link after the `#`, which browsers never send to a website, or in a QR code. `saves.js` decides what goes along and checks everything that comes in. `qr.js` only draws the code |
 | `play.js` | Shared by the games from trivia on: saving, today's and extra puzzles, and the letter keys. Start a new game with it |
 | `sw.js` | Offline use |
-| `tests/` | `app.spec.mjs` is what the app does, `move.spec.mjs` is moving to another device, `shop.spec.mjs` is the Petal Shop, `feel.spec.mjs` is the small movements, `accessibility.spec.mjs` is whether everyone can use it |
+| `tests/features/` | Every test, in plain language: a `.feature` file for each part of the app. `accessibility.feature` is whether everyone can use it |
+| `tests/features/steps/` | The code each line runs. `setup.mjs` has the lines many scenarios share and the `@tags` for kinds of device, `person.mjs` the browsers people use, and `tools.mjs` what several files need |
 | `tests/moving/` | Moving, on Apple's iPhone simulator and an Android emulator, and the code as a camera sees it. Only GitHub can run most of it, in `devices.yml`. It isn't needed for a merge |
 | `tests/devices/` | Adding the app to the Home Screen in Apple's iPhone simulator, from Safari and the ways Chrome and Firefox do it, and from Chrome on an Android phone and tablet. `devices.yml` runs it on GitHub. The real Chrome and Firefox can't be had for Apple's simulator, so a small stand-in passes on what each of them does |
 
@@ -163,6 +164,11 @@ a server.
 Every feature has a test that uses the app the way a person would. Add one with each change, and run it before opening a
 pull request. The commands are in the README.
 
+- **To add a test,** write a scenario in the `.feature` file for that part of the app, then run it: `npm test -- --project=phone -g "its name"`.
+  If a line has no code yet, the run stops and shows what to add to the file of the same name in `steps/`. Use a shared line when there is one,
+  such as `it is 10 AM on December 24, 2026` or `they open Sudoku`. The words are matched across every file, so no two lines can say the same thing with different code.
+- Write a line about what the person does or sees, not about the code. What one line leaves for the next goes in `kept`.
+- `@tablet` also runs a scenario on Android tablets, and `@android` keeps it off the iPhone. `@fail` is for a known problem that isn't fixed yet.
 - List a new game in `OURS` in `tests/helpers.mjs`, and write its guide in `guides.js`. The general checks and the accessibility check then include it: offline, large text, older tablets,
   today's puzzle for everyone, and more.
 - Tests set their own dates, so they don't go stale.

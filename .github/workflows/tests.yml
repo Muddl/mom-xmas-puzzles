@@ -20,8 +20,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "iPhone (WebKit)", browser: webkit, run: "npx playwright test --project=iphone" }
-          - { name: "Android tablet (Chromium)", browser: chromium, run: "npx playwright test --project=android --project=android-sideways" }
+          - { name: "iPhone (WebKit)", browser: webkit, run: "npm test -- --project=iphone" }
+          - { name: "Android tablet (Chromium)", browser: chromium, run: "npm test -- --project=android --project=android-sideways" }
           - { name: "Accessibility", browser: chromium, run: "npm run accessibility" }
           - { name: "Every feature, on video (Chromium)", browser: chromium, run: "npm run evidence", video: true }
     steps:
