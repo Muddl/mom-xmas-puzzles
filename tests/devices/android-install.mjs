@@ -110,10 +110,19 @@ try {
   await wait(15);
   adb("shell", "input", "keyevent", "KEYCODE_HOME");
   await wait(3);
-  const icon = await find(/^Puzzles$/);
-  picture("home");
-  if (!icon) throw new Error("Puzzles isn't on the Home Screen");
-  const shot = screen(), other = nodes().find((node) => node.words.some((words) => /^(Chrome|Messages|Phone|Photos|Gmail|Camera)$/.test(words)));
+  let icon, shot, there;
+  for (let looks = 0; looks < 5; looks++) {
+    icon = await find(/^Puzzles$/);
+    picture("home");
+    if (!icon) throw new Error("Puzzles isn't on the Home Screen");
+    shot = screen();
+    there = nodes();
+    const asking = there.find((node) => node.words.includes("Wait")); // Android's own question can come up just then, over the icon
+    if (there.length && !asking) break;
+    if (asking) press(asking);
+    await wait(5);
+  }
+  const other = there.find((node) => node.words.some((words) => /^(Chrome|Messages|Phone|Photos|Gmail|Camera)$/.test(words)));
   const computer = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : { channel: "chrome" }); // the phone's Chrome is in the background, where it may not draw
   const table = await computer.newPage(), apart = await difference(table, shot, icon);
   step(`Puzzles is ${apart.toFixed(3)} away from our icon`);
