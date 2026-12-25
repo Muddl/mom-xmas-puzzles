@@ -140,20 +140,10 @@ final class MovingTests: XCTestCase {
     }
     options()
     tap(puzzles, "Move to another device")
-    // The iPhone asks with a small "Paste" of its own beside the finger. Looking for it by name hangs until it's gone, so this taps
-    // where it comes up: just above, or just below when there's no room. A miss closes it, and the page offers its box instead.
-    let button = find(puzzles, ["Paste a copy"])
-    guard let place = button?.frame else { return lost(puzzles, "No Paste a copy") }
-    for (n, offset) in [-45.0, 45, -65, 65].enumerated() {
-      button?.tap()
-      sleep(2)
-      picture("paste-\(n)")
-      home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: place.midX, dy: place.midY + offset)).tap()
-      sleep(3)
-      picture("pasted-\(n)")
-      if puzzles.staticTexts["2 favorites"].firstMatch.waitForExistence(timeout: 5) { return print("STEP pasted, \(offset) from the button") }
-    }
-    lost(puzzles, "It never pasted")
+    tap(puzzles, "Paste a copy")
+    sleep(3)
+    picture("paste")
+    tap(home, "Allow Paste") // the iPhone's own question, with “Don't Allow Paste” as the big blue button. The page says which to tap
   }
 
   func test2ALongLinkInMessages() {

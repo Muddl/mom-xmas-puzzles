@@ -171,7 +171,11 @@ test("When the phone won't let it paste, there's a box", async ({ browser, conte
   await app.goto("./move.html");
   const text = await pack(app, { favorites: ["Sudoku"] });
   await app.evaluate(() => { navigator.clipboard.readText = () => Promise.reject(new Error("Not allowed")); });
-  await button(app, "Paste a copy").click();
+  await step(app, "It says which button to tap, since the iPhone's big blue one is “Don’t Allow Paste”", async () => {
+    await expect(app.locator("#screen")).toContainText("If it asks, tap “Allow Paste”.");
+    await button(app, "Paste a copy").click();
+    await expect(said(app)).toContainText("choose “Allow Paste”");
+  });
   await step(app, "A box to paste into by hand", async () => {
     await app.getByLabel(/tap Paste/).fill("https://puzzles.wkaiser.com/move.html#" + text);
     await expect(app.getByRole("heading", { name: "Bring this in?" })).toBeVisible();
@@ -221,7 +225,7 @@ test("A code another camera can read @tablet", async ({ page }) => {
     await put(page, { jigsaw: { day: DAY, picture: "sea", count: 24, games } });
     await page.reload();
     await button(page, "Show a code to scan").click();
-    await expect(page.locator(".note")).toContainText("There wasn’t room for Jigsaw.");
+    await expect(page.locator(".note", { hasText: "Tap the link that comes up" })).toContainText("There wasn’t room for Jigsaw.");
     const copy = await page.evaluate((text) => window.saves.unpack(text), await read());
     expect(Object.keys(copy.games)).toEqual(["sudoku-gentle"]);
   });
