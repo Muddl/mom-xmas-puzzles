@@ -193,6 +193,64 @@ test("The neighbors in Cozy Mystery have faces, and whoever did it is shown at t
   });
 });
 
+test("The seal on a Secret Saying breaks once it's solved, and what it means is inside @tablet", async ({ page }) => {
+  await start(page, "2027-02-03");
+  await page.goto("saying.html");
+  const seal = (half) => page.locator("#board").evaluate((b, h) => { const s = getComputedStyle(b, h); return [s.opacity, s.animationName]; }, half);
+  await step(page, "Sealed until then", async () => {
+    expect(await seal("::before")).toEqual(["1", "none"]);
+    await expect(page.locator("#meaning")).toBeHidden();
+  });
+  await step(page, "Then the two halves fall away", async () => {
+    while (await button(page, "Hint").isVisible()) await button(page, "Hint").click();
+    expect((await seal("::before"))[1]).toBe("break-left");
+    expect((await seal("::after"))[1]).toBe("break-right");
+    await expect(page.locator("#meaning")).toBeVisible();
+  });
+  await step(page, "What it means hangs from the bottom of the saying", async () => {
+    const [saying, meaning] = await Promise.all(["#board", "#meaning"].map((at) => page.locator(at).boundingBox()));
+    expect(Math.abs(meaning.y - saying.y - saying.height)).toBeLessThan(2);
+  });
+  await step(page, "Coming back to it, it's open already", async () => {
+    await page.reload();
+    expect(await seal("::before")).toEqual(["0", "none"]);
+  });
+});
+
+test("Filling a row, a box or all of a number in Sudoku shows it @tablet", async ({ page }) => {
+  await start(page, "2027-02-03");
+  await page.goto("sudoku.html");
+  const washed = () => page.evaluate(() => document.getAnimations().filter((a) => a.effect.target.matches?.("#board button") && a.effect.getKeyframes().some((k) => k.backgroundColor) && !a.transitionProperty).length);
+  // Every number, worked out by going through what fits.
+  const answer = await page.locator("#board button").evaluateAll((all) => {
+    const cells = all.map((b) => Number(b.textContent) || 0), fits = (i, n) => cells.every((v, j) => v !== n || i === j || (i % 9 !== j % 9 && Math.floor(i / 9) !== Math.floor(j / 9) && (Math.floor(i / 27) !== Math.floor(j / 27) || Math.floor(i % 9 / 3) !== Math.floor(j % 9 / 3))));
+    const fill = () => { const i = cells.indexOf(0); if (i < 0) return true; for (let n = 1; n <= 9; n++) if (fits(i, n)) { cells[i] = n; if (fill()) return true; cells[i] = 0; } return false; };
+    fill();
+    return cells;
+  });
+  const put = async (i) => {
+    if (await page.locator("#board button").nth(i).textContent()) return false;
+    await page.locator("#board button").nth(i).click();
+    await page.locator("#keys button").nth(answer[i] - 1).click();
+    return true;
+  };
+  await step(page, "Color washes over a row that's just been filled", async () => {
+    let seen = 0;
+    for (let i = 0; i < 9; i++) if (await put(i)) seen = await washed();
+    expect(seen).toBeGreaterThanOrEqual(9);
+  });
+  await step(page, "The key of a number that's all in steps back with a check", async () => {
+    for (let i = 0; i < 81; i++) if (answer[i] === answer[0]) await put(i);
+    await expect(page.locator("#keys button").nth(answer[0] - 1)).toHaveClass(/used/);
+  });
+  await step(page, "A finished one is a patchwork", async () => {
+    for (let i = 0; i < 81; i++) await put(i);
+    await expect(page.locator(".note-done")).toBeVisible();
+    await expect(page.locator("#board")).toHaveClass(/solved/);
+    await expect.poll(() => page.locator("#board button").evaluateAll((all) => new Set([0, 3].map((i) => getComputedStyle(all[i]).backgroundColor)).size)).toBe(2);
+  });
+});
+
 test("Cozy Mystery beside files saved before it had pictures", async ({ page }) => {
   await page.route("**/mystery-art.js", (route) => route.abort());
   await page.goto("mystery.html");
