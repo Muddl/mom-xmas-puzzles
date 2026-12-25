@@ -85,9 +85,9 @@ best practices, or below 90 for performance. A [security scan](.github/workflows
 test packages with CodeQL and `npm audit`.
 
 Moving to another device leaves the browser, so [another check](.github/workflows/devices.yml) tries it on real phone software when that
-part changes, or when it's started by hand under Actions. Apple's iPhone simulator goes from Safari to the Home Screen app and through Messages, an
-Android emulator opens the link in Chrome, and Apple's barcode reader looks at pretend photos of the code. None of them has a real camera, a
-real phone number or the iMessage service, so try those by hand after a big change. A new iPhone version can move the buttons it taps.
+part changes, or when it's started by hand under Actions. Apple's iPhone simulator adds the app to the Home Screen, carries a copy there from Safari, and checks that Messages keeps the links whole. An
+Android emulator taps a link in a text and opens it in Chrome, and Apple's barcode reader looks at pretend photos of the code. None of them has a real
+camera, a real phone number or the iMessage service, and the simulator can't tap a link in Messages, so try those by hand after a big change. A new iPhone version can move the buttons it taps.
 
 On December 23, 2026, the four live pages checked scored 99 or 100 for performance, and 100 for accessibility and best
 practices. The SEO score is low on purpose: it's made for family, so it asks search

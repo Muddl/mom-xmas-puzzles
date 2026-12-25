@@ -110,8 +110,7 @@ final class MovingTests: XCTestCase {
     puzzles.terminate() // and it's still there the next time
     XCUIDevice.shared.press(.home)
     openFromHome()
-    options()
-    tap(puzzles, "Move to another device")
+    openMovePage()
     see(puzzles, "2 favorites")
     tap(puzzles, "Show a code to scan")
     see(puzzles, "Scan this")
@@ -128,20 +127,21 @@ final class MovingTests: XCTestCase {
     icon.tap()
     if !puzzles.wait(for: .runningForeground, timeout: 15) { icon.tap() }
   }
-  func options() { // at the foot of the home page
+  func openMovePage() { // from Options, at the foot of the home page, unless the app was left on it
+    if find(puzzles, ["Paste a copy"], wait: 5) != nil { return }
     see(puzzles, "Options")
     for _ in 0..<5 { puzzles.swipeUp() }
     sleep(2) // a tap while the page is still gliding only stops it
     tap(puzzles, "Options")
     if find(puzzles, ["Move to another device"], wait: 5) == nil { tap(puzzles, "Options") }
+    tap(puzzles, "Move to another device")
   }
   func paste() {
     if let welcome = find(puzzles, ["Continue"], wait: 15) { // not there on a second try
       welcome.tap()
       tap(puzzles, "Let’s play")
     }
-    options()
-    tap(puzzles, "Move to another device")
+    openMovePage()
     tap(puzzles, "Paste a copy")
     sleep(3)
     picture("paste")
