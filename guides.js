@@ -46,6 +46,8 @@
   function guide() {
     var page = location.pathname.split("/").pop().replace(/\.html$/, ""), all = GUIDES[page];
     if (page === "letter") return location.hash.length > 1 ? GUIDES["word-search"] : null; // a puzzle someone sent is a word search
+    var hunt = page === "seek" && window.huntOn && window.huntOn(new Date());
+    if (hunt) return { steps: ["Ten " + hunt[2] + " are hiding in the picture. When you spot one, tap it."].concat(all.steps.slice(1)), draw: all.draw };
     if (page !== "cards") return all;
     var game = (/[?&]game=(\w+)/.exec(location.search) || [])[1];
     if (game === "solitaire" && /[?&]turn=3/.test(location.search)) return GUIDES["cards solitaire three"];
@@ -214,7 +216,7 @@
     } },
     "places": { steps: [
       "Tap the map where you think the place is. Tap again to move the pin.",
-      "On a phone, the map moves in closer after the first tap. <b>Whole map</b> goes back out.",
+      "Pinch or tap <b>Closer</b> to see more, and slide the map to look around. The same button goes back out to the whole map.",
       "When it looks right, tap <b>Pin it here</b>. You’ll see where the place is, and how far off you were."
     ], draw: function () {
       return '<path d="M28 60c-4-24 18-44 48-42 22 2 34-10 62-8 36 2 70 14 76 36 4 20-22 34-52 32-24-2-34-10-60-4-34 8-70 8-74-14z" fill="#CFD9B4" stroke="#7F8F6A" stroke-width="2"/>' + line("M84 62L158 54", INK, 2.4, ' stroke-dasharray="2 6"') +

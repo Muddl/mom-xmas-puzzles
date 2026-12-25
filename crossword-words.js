@@ -1807,6 +1807,96 @@ SNOWY|Like a white Christmas
 TREAT|Christmas cookie, for one
 `;
 
+// More of them, from December 26, 2026.
+window.CROSSWORD_CHRISTMAS_MORE = `
+MYRRH|Gift from the Wise Men, with gold and frankincense
+GOLD|The first Wise Man’s gift
+KINGS|“We Three ___”
+THREE|How many French hens came
+FIVE|How many gold rings came
+SEVEN|How many swans came swimming
+NINE|How many ladies came dancing
+TEN|How many lords came leaping
+PEAR|The partridge’s tree
+SWANS|Seven of these came a-swimming
+GEESE|Six of these came a-laying
+DOVES|Two of these came, both turtle
+HENS|Three of these came, all French
+RINGS|Five of these came, all gold
+LORDS|Ten of these came a-leaping
+MAIDS|Eight of these came a-milking
+DRUM|The little boy in the carol plays it
+SILK|Shiny ribbon fabric
+SLEEP|“___ in heavenly peace”
+NIGHT|“Silent ___”
+CALM|“All is ___, all is bright”
+STILL|“How ___ we see thee lie”
+HARK|“___! The Herald Angels Sing”
+COME|“O ___, All Ye Faithful”
+HALLS|“Deck the ___”
+DECK|“___ the Halls”
+BOUGH|Holly branch in a carol
+WHITE|“I’m dreaming of a ___ Christmas”
+BLUE|Elvis’s kind of Christmas
+HOME|“I’ll Be ___ for Christmas”
+OPEN|What you do to presents
+WRAP|Cover in pretty paper
+TAPE|Wrapping paper needs it
+PAPER|A present’s wrapping
+CARD|It comes in the mail with a family photo
+STAMP|Christmas card need
+MAIL|How letters reach the North Pole
+LIST|Santa checks it twice
+TWICE|How many times Santa checks his list
+SACK|Santa carries his toys in it
+SUIT|Santa’s is red and white
+BOOTS|Santa’s are black
+BEARD|Santa’s is long and white
+ROOF|Where the reindeer land
+HOOF|Reindeer’s foot
+NOSE|Rudolph’s was red
+COMET|One of Santa’s reindeer
+CUPID|Reindeer named for love
+VIXEN|One of Santa’s reindeer, or a female fox
+MILK|It’s left out with Santa’s cookies
+HAM|Pink meat on many Christmas tables
+ROAST|Cook chestnuts on an open fire
+NOG|Egg drink
+DOUGH|Roll it out for cookies
+ICING|It holds a gingerbread house together
+SUGAR|Kind of cookie to cut into stars
+SPICE|Ginger or nutmeg
+CLOVE|Spice stuck in an orange
+FIRE|Chestnuts roast on it
+LOGS|They burn in the fireplace
+STAND|It holds the tree up
+TRUNK|Tree part that goes in the stand
+PINE|Evergreen with a fresh smell
+BERRY|Red spot on a holly branch
+IVY|“The Holly and the ___”
+GLOW|What candles do
+SHINE|What stars do
+SLEET|Icy rain
+FLAKE|Bit of snow
+SKATE|Glide on the ice
+IGLOO|House of snow
+MITTS|Warm hand covers
+STORM|Good reason to stay by the fire
+HAT|Frosty’s was magic
+PIPE|Frosty’s was corncob
+LAMB|Woolly visitor to the manger
+INN|There was no room here
+STAY|What guests do at Christmas
+HUG|Warm hello from Grandma
+KISS|What happens under the mistletoe
+GIVE|Better than to receive, they say
+SHARE|Give some of your cookies
+MAGI|The Wise Men, by another name
+SCENE|A manger may be part of a Nativity one
+TOAST|Raise a glass
+PARTY|Office event in December
+`;
+
 // Each holiday's own, by its name in holidays.js, used the same way on the day and in the days its colors are up.
 window.CROSSWORD_HOLIDAYS = (function () {
   var NEW_YEAR = `

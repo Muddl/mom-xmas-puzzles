@@ -14,6 +14,7 @@ window.NEWS = [
     { picture: "seek", title: "Hide and Seek", words: "Spot the small things hidden in a picture. Find ten candy canes at Christmas, eggs at Easter, ghosts at Halloween and more.", url: "seek.html" },
     { picture: "beds", title: "Your garden", words: "Finish any puzzle and a flower grows on the home page. Each month has its own." },
     { picture: "heart", title: "Easier to tap and read", words: "Real buttons in every game, shorter menus, and a tidy list at the bottom of the home page." },
+    { picture: "pin", title: "An easier map", words: "In Pin the Place, slide the map to look around, and pinch or tap Closer to see more.", url: "places.html" },
     { picture: "tangle", title: "A drawing at the end", words: "Finish Untangle and everything glides into a picture: a new one each day, and special ones on holidays.", url: "untangle.html" },
     { picture: "beds", title: "Flowers you can move", words: "In Flower Beds, slide a flower to another square, and your dots come back when it leaves.", url: "flower-beds.html" },
     { picture: "calendar", title: "One after another", words: "When you finish a puzzle, there’s another kind to try, one tap away." },

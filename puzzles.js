@@ -38,7 +38,7 @@ window.APP = {
     "Words": "letters",
     "Pictures and places": "picture",
     "Trivia and logic": "bulb",
-    "Cards and tiles": "cards",
+    "Cards": "cards",
     "Just for fun": "balloon"
   },
 
@@ -208,32 +208,32 @@ window.APP = {
       about: "Work out which of twenty people are innocent, one clue at a time.",
       tip: "Tap “Start”, then tap a person." },
 
-    { name: "Solitaire", group: "Cards and tiles", picture: "solitaire",
+    { name: "Solitaire", group: "Cards", picture: "solitaire",
       url: "cards.html?game=solitaire",
       when: "wind-down", time: "10 minutes", level: "Gentle",
       short: "Klondike, and every deal can be won",
       about: "The classic card game, also called Klondike. Turn over one card at a time, or three. Every deal can be won." },
 
-    { name: "FreeCell", group: "Cards and tiles", picture: "freecell",
+    { name: "FreeCell", group: "Cards", picture: "freecell",
       url: "cards.html?game=freecell",
       when: "wind-down", time: "15 minutes", level: "Medium",
       short: "Every card face up, and four free spaces",
       about: "Solitaire with every card face up and four spaces to park cards." },
 
-    { name: "Tri Peaks", group: "Cards and tiles", picture: "peaks",
+    { name: "Tri Peaks", group: "Cards", picture: "peaks",
       url: "cards.html?game=peaks",
       when: "wind-down", time: "5 minutes", level: "Gentle",
       short: "Clear the cards, one up or one down",
       about: "Clear three little mountains of cards by going one up or one down." },
 
     // Kept out of "Today's three": it's a hard one to be handed, and one more there would change every day's three.
-    { name: "Scorpion", group: "Cards and tiles", picture: "scorpion",
+    { name: "Scorpion", group: "Cards", picture: "scorpion",
       url: "cards.html?game=scorpion",
       daily: false, time: "15 minutes", level: "A challenge",
       short: "Whole piles move, suit by suit",
       about: "A trickier solitaire. Put each suit in order, moving whole piles at once. Every deal can be won." },
 
-    { name: "Matching Tiles", group: "Cards and tiles", picture: "pair", url: "tiles.html",
+    { name: "Matching Tiles", group: "Just for fun", picture: "pair", url: "tiles.html",
       when: "wind-down", time: "10 minutes", level: "Gentle",
       short: "Clear them two at a time",
       about: "Made just for you. Clear the tiles two at a time, like mahjong solitaire. You can’t get stuck." },

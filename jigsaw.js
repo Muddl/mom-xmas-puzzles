@@ -329,6 +329,9 @@
       closeGallery();
       if (p === picture) return;
       picture = p;
+      // One already started opens in the size it was started in.
+      var started = Object.keys(SIZES).filter(function (n) { return underway(games[p.name + "-" + n]); }).map(Number);
+      if (started.length && started.indexOf(count) < 0) count = started[0];
       open();
       scrollTo(0, 0);
     });
