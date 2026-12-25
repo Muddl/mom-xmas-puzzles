@@ -95,7 +95,7 @@
       helped: []
     };
     games[key].spots = games[key].spots || games[key].tray.map(function () { return null; });
-    if ($("day")) $("day").textContent = mine ? "Today’s picture, the same for everyone" : "An extra picture";
+    if ($("day")) $("day").textContent = mine ? "Today’s picture" + (document.documentElement.classList.contains("knows") ? "" : ", the same for everyone") : "An extra picture";
     game = games[key];
     chosen = drag = pieces = null; // the last picture's pieces can't be moved while this one is on its way
     $("size").textContent = count === 24 ? "Bigger pieces" : "Smaller pieces";

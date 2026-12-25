@@ -61,6 +61,27 @@
   function plain(url) { return String(url).split("?level=")[0]; }
   plant();
 
+  // The games someone has finished at least once. Their pages leave out the line about how to play, which How to play still has, and
+  // say "Today’s garden" with no more to it. "knows" on the page does that, in styles.css and in each game's own line about the day.
+  var page = document.documentElement;
+  function gameOf(url) { // every level, and either way of turning the cards, is the same game to someone who knows it
+    var game = /[?&]game=\w+/.exec(url);
+    return String(url).split(/[?#]/)[0] + (game ? "?" + game[0].slice(1) : "");
+  }
+  function known() {
+    try { var saved = JSON.parse(localStorage.getItem("known")); return Array.isArray(saved) ? saved : []; } catch (e) { return []; }
+  }
+  function learn(url) {
+    var all = known(), game = gameOf(url);
+    if (all.indexOf(game) >= 0) return;
+    try { localStorage.setItem("known", JSON.stringify(all.concat(game))); } catch (e) {}
+  }
+  function quieten() {
+    var here = gameOf(location.pathname.split("/").pop() + location.search);
+    if (document.querySelector("header .day") && known().indexOf(here) >= 0) page.classList.add("knows");
+  }
+  quieten();
+
   // Random numbers that come out the same on every device for the same seed.
   function from(seed) {
     return function () {
@@ -250,6 +271,7 @@
     }
     box.textContent = "";
     box.appendChild(words);
+    learn(what.url);
   }
 
   // The second touch of a double tap on the last move, or on "Next question", lands on whatever has come under the finger.
@@ -258,6 +280,7 @@
   document.addEventListener("click", function (e) {
     var it = e.target.closest && e.target.closest("a,button"), before = last;
     last = { it: it, at: e.timeStamp, x: e.clientX, y: e.clientY };
+    if (it && it.matches("#next,#new")) quieten(); // not as a game ends, when the page would jump, but with the next one
     if (!e.detail || !it || !before || it === before.it || (before.it && before.it.closest(".note-done")) || e.timeStamp - before.at > 400 || Math.abs(e.clientX - before.x) > 30 || Math.abs(e.clientY - before.y) > 30) return;
     if (!it.matches("#next,#new,.note-done a,.note-done button,#answers button")) return;
     e.preventDefault();

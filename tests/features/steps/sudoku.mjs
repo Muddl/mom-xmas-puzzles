@@ -107,7 +107,7 @@ Then("the last number finishes it", async ({ page, kept }) => {
 
 Then("the other levels have puzzles of their own, still to do", async ({ page, kept }) => {
   await follow(page, page.getByRole("link", { name: "Harder" }));
-  await expect(page.locator("#day")).toHaveText("Today’s sudoku, the same for everyone");
+  await expect(page.locator("#day")).toHaveText("Today’s sudoku");
   await expect(page.getByRole("link", { name: "Harder" })).toHaveAttribute("aria-current", "page");
   expect(await numbersIn(page)).not.toEqual(kept.start);
 });

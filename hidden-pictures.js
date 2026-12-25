@@ -158,7 +158,7 @@
     if (holiday && holiday.today && holiday.picture) picture = list.filter(function (p) { return p[0] === holiday.picture; })[0] || picture;
     picture = { name: picture[0], colors: picture[1].replace(/ /g, "").split("") };
     numbers = LINES.map(function (squares) { return runs(squares.map(function (i) { return picture.colors[i] !== "."; })); });
-    $("day").textContent = state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s picture, the same for everyone";
+    $("day").textContent = state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s picture" + (document.documentElement.classList.contains("knows") ? "" : ", the same for everyone");
     board.textContent = "";
     clues = LINES.map(function (squares, line) {
       var clue = document.createElement("div"), about = document.createElement("span");

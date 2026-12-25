@@ -234,7 +234,7 @@
 
   // The line above the letters says which puzzle this is, until a hint needs it.
   function today(hint) {
-    var line = $("day"), words = hint || (state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s word search, the same for everyone");
+    var line = $("day"), words = hint || (state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s word search" + (document.documentElement.classList.contains("knows") ? "" : ", the same for everyone"));
     if (line && line.textContent !== words) line.textContent = words; // or a screen reader says it again with every word found
   }
 

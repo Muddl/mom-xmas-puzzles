@@ -45,7 +45,7 @@ window.play = function (what) {
   });
   game.start = function () {
     game.say("");
-    $("day").textContent = game.state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s " + what.thing + ", the same for everyone";
+    $("day").textContent = game.state.round ? toTodays() ? "An extra one. Today’s is saved" : "An extra one" : "Today’s " + what.thing + (document.documentElement.classList.contains("knows") ? "" : ", the same for everyone");
     what.draw();
     game.label();
     document.documentElement.classList.remove("waiting"); // drawn, so nothing will jump
