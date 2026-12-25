@@ -126,7 +126,9 @@ final class MovingTests: XCTestCase {
   func options() { // at the foot of the home page
     see(puzzles, "Options")
     for _ in 0..<8 where !puzzles.buttons["Options"].firstMatch.isHittable { puzzles.swipeUp() }
+    sleep(2) // a tap while the page is still gliding only stops it
     tap(puzzles, "Options")
+    if find(puzzles, ["Move to another device"], wait: 5) == nil { tap(puzzles, "Options") }
   }
   func paste() {
     tap(puzzles, "Continue") // the welcome
@@ -180,22 +182,16 @@ final class MovingTests: XCTestCase {
   // From the page's Send button, through the iPhone's share list, into a message, and back out of it with a tap.
   // The simulator's list doesn't offer Messages, so this goes by way of Copy.
   func test3SendingFromThePage() {
-    // The simulator's Safari once showed an empty page after this tap. Doing it six times tells a stall there from a fault of ours.
-    var empty = 0
-    for go in 1...6 {
-      open(setting("SITE") + "/404.html")
-      sleep(2)
+    // The simulator's Safari once drew an empty page after this tap, and then not once in six tries. So it gets a second one.
+    for go in 1...2 {
       open(setting("LONG_LINK"))
       see(safari, "Your puzzles are here", wait: 90)
       tap(safari, "Use it here in Safari")
-      if find(safari, ["Bring it in"], wait: 15) != nil { continue }
-      empty += 1
-      picture("empty-\(go)")
-      let later = find(safari, ["Bring it in"], wait: 30) != nil
-      print("STEP empty on try \(go), \(later ? "but there after a while" : "and still empty after 45 seconds")")
+      if find(safari, ["Bring it in"], wait: 15) != nil { break }
+      print("STEP the page came up empty, try \(go)")
+      open(setting("SITE") + "/404.html")
+      sleep(2)
     }
-    print("STEP the page was empty \(empty) times in 6")
-    XCTAssertLessThan(empty, 2, "The page comes up empty")
     tap(safari, "Bring it in")
     see(safari, "All here")
     open(setting("SITE") + "/move.html")
@@ -216,8 +212,12 @@ final class MovingTests: XCTestCase {
     sleep(10)
     picture("share-sent")
     transcript("shared")
-    let sent = messages.collectionViews["TranscriptCollectionView"].cells.allElementsBoundByIndex.last { $0.label.contains("essage") || $0.links.count > 0 }
-    (sent?.links.firstMatch.exists == true ? sent!.links.firstMatch : sent ?? messages.links.firstMatch).coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5)).tap()
+    // What was sent can take a while to show up. Tap the last thing in the conversation that is a link.
+    let sent = messages.collectionViews["TranscriptCollectionView"].descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'another device' OR label CONTAINS[c] 'localhost'"))
+    for _ in 0..<2 where !sent.firstMatch.waitForExistence(timeout: 30) { messages.terminate(); openConversation() }
+    picture("share-later")
+    if !sent.firstMatch.exists { return lost(messages, "The message never showed up") }
+    sent.element(boundBy: sent.count - 1).coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5)).tap()
     if !safari.wait(for: .runningForeground, timeout: 20) { return lost(messages, "Tapping what was sent didn't open Safari") }
     see(safari, "Your puzzles are here", wait: 60)
   }
