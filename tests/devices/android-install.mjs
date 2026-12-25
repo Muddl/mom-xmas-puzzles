@@ -68,6 +68,12 @@ const difference = (page, shot, part) => page.evaluate(async ([shot, ours, part]
 adb("reverse", "tcp:4173", "tcp:4173"); // the phone's own port 4173 is this computer's
 const [phone] = await _android.devices();
 try {
+  // Chrome only asks once, as it starts, if the Home Screen takes new icons, and leaves out "Add to Home screen" if not. So that has to be up first.
+  adb("shell", "input", "keyevent", "KEYCODE_HOME");
+  if (!await find(/^(Chrome|Messages|Phone|Photos|Gmail|Camera)$/, 180)) throw new Error("The Home Screen didn't come up");
+  await wait(5);
+  step("The Home Screen is up, " + adb("shell", "cmd shortcut get-default-launcher").trim().replace(/\s+/g, " "));
+  adb("shell", "am", "force-stop", "com.android.chrome");
   const context = await phone.launchBrowser(), page = await context.newPage();
   step("Chrome " + await page.evaluate(() => navigator.userAgent.match(/Chrome\/[\d.]+/)[0]));
   await page.goto(site);
