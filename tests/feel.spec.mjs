@@ -466,6 +466,66 @@ test("Planting in Flower Beds turns the earth, and a butterfly visits a finished
   });
 });
 
+test("A patch that fits is stitched in, and a needle hems a finished quilt @tablet", async ({ page }) => {
+  await start(page, "2027-02-03");
+  await page.goto("quilt.html");
+  await step(page, "Stitches go in round a patch that has just found its place", async () => {
+    await button(page, "Hint").click();
+    expect(await page.locator("#board .sewing").count()).toBeGreaterThan(0);
+    await expect(page.locator(".hem")).toHaveCount(0);
+  });
+  await step(page, "The needle goes round once, and leaves its thread", async () => {
+    while (await button(page, "Hint").isVisible()) await button(page, "Hint").click();
+    await expect(page.locator(".hem > div")).toHaveCount(1);
+    await expect(page.locator(".hem > div")).toHaveCount(0, { timeout: 8000 });
+    await expect(page.locator(".hem")).toHaveCount(1);
+  });
+  await step(page, "Coming back, the hem is there without the needle", async () => {
+    await page.reload();
+    await expect(page.locator(".hem")).toHaveCount(1);
+    await expect(page.locator(".hem > div")).toHaveCount(0);
+  });
+  await step(page, "A new quilt has none yet", async () => {
+    await button(page, "New quilt").click();
+    await expect(page.locator(".hem")).toHaveCount(0);
+  });
+});
+
+test("Each word found opens a flower on the wreath, and its letters fly to the list @tablet", async ({ page }) => {
+  await start(page, "2027-02-03");
+  await page.goto("wreath.html");
+  const six = (await page.locator(".letter").allTextContents()).sort().join("");
+  const words = (await page.evaluate(() => window.WREATH)).trim().split("\n").map((l) => l.split("|")).find(([l]) => [...l].sort().join("") === six)[1].split(" ");
+  const open = page.locator('.bud[opacity="1"]');
+  const spell = async (word) => { await page.keyboard.type(word); await page.keyboard.press("Enter"); };
+  await step(page, "One word, one flower", async () => {
+    await expect(open).toHaveCount(0);
+    await spell(words[0]);
+    await expect(page.locator("b.flying")).toHaveCount(words[0].length);
+    await expect(open).toHaveCount(1);
+    await expect(page.locator("b.flying")).toHaveCount(0);
+  });
+  await step(page, "The same word again, or one that isn't there, opens nothing", async () => {
+    await spell(words[0]);
+    await spell(six[0] + six[1]);
+    await expect(open).toHaveCount(1);
+  });
+  await step(page, "They're still open after coming back, and a finished wreath is full of them", async () => {
+    await page.reload();
+    await expect(open).toHaveCount(1);
+    for (const word of words.slice(1)) await spell(word);
+    await expect(open).toHaveCount(words.length);
+    await expect(page.locator(".note-done")).toBeVisible();
+  });
+  await step(page, "Nothing flies with animations off", async () => {
+    await put(page, { animations: false, wreath: null });
+    await page.reload();
+    await page.keyboard.type(words[0]);
+    await page.keyboard.press("Enter");
+    await expect(page.locator("b.flying")).toHaveCount(0);
+  });
+});
+
 test("Cozy Mystery beside files saved before it had pictures", async ({ page }) => {
   await page.route("**/mystery-art.js", (route) => route.abort());
   await page.goto("mystery.html");

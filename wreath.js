@@ -33,7 +33,7 @@
 
   // Leaves all the way round, berries among them, and a bow at the foot.
   function greenery() {
-    var art = "", greens = ["#5F7350", "#7C8F66", "#4C6044"], berry = game.christmas ? "#B23A2E" : "#D9A441";
+    var art = "", places = [], greens = ["#5F7350", "#7C8F66", "#4C6044"], berry = game.christmas ? "#B23A2E" : "#D9A441";
     for (var i = 0; i < 60; i++) {
       var turn = i * 6, out = 36 + (i % 3 - 1) * 5.5;
       art += '<ellipse cx="50" cy="' + (50 - out) + '" rx="2.1" ry="5.6" fill="' + greens[i * 7 % 3] + '" transform="rotate(' + turn + ' 50 50) rotate(' + (i % 2 ? 58 : 122) + " 50 " + (50 - out) + ')"/>';
@@ -42,6 +42,19 @@
       art += '<circle cx="50" cy="' + (i % 2 ? 8.5 : 21) + '" r="1.8" fill="' + berry + '" transform="rotate(' + turn + ' 50 50)"/>';
     });
     art += '<g fill="#A8452F"><path d="M50 87C41 78 34 80 35 87s8 9 15 0c9-9 16-7 15 0s-8 9-15 0z"/><path d="M48 88 42 99l5-1 3-7 3 7 5 1-6-11z"/></g><circle cx="50" cy="87.5" r="2.8" fill="#8A3423"/>';
+    // A flower opens for each word found.
+    [0, 60, 300, 120, 240].forEach(function (turn) {
+      [[-8, 42.5], [8, 29.5], [9, 42], [-9, 30]].forEach(function (at) {
+        var a = (turn + at[0]) * Math.PI / 180;
+        places.push([50 + Math.sin(a) * at[1], 50 - Math.cos(a) * at[1]]);
+      });
+    });
+    // One in each gap first, then round again.
+    for (var k = 0; k < 20; k++) {
+      var p = places[k % 5 * 4 + Math.floor(k / 5)], petals = "";
+      for (var n = 0; n < 5; n++) petals += '<ellipse cy="-2.7" rx="1.9" ry="2.7" transform="rotate(' + n * 72 + ')"/>';
+      art += '<g class="bud" transform="translate(' + p[0].toFixed(1) + " " + p[1].toFixed(1) + ')" opacity="0"><g fill="' + ["#FFF9EF", "#F0B7A6", "#F6DD9C"][k % 3] + '" stroke="#43291D" stroke-width=".35">' + petals + '<circle r="1.5" fill="' + (k % 3 === 2 ? "#B4502F" : "#D9A441") + '"/></g></g>';
+    }
     return '<svg viewBox="0 0 100 100" aria-hidden="true">' + art + '<polyline class="thread" points=""/></svg>';
   }
   // Where a letter sits, in parts of a hundred. None is at the very top or foot, where the bow is.
@@ -94,6 +107,11 @@
       row.setAttribute("aria-label", found ? w : w.length + " letters" + (seen ? ", starting " + w.slice(0, seen) : ""));
       [].forEach.call(row.children, function (b, i) { b.textContent = i < seen ? w[i] : ""; });
     });
+    [].forEach.call(board.querySelectorAll(".bud"), function (bud, n) {
+      var open = n < state.found.length;
+      if (open && now && bud.getAttribute("opacity") === "0") game.move(bud.firstChild, "drop", 200);
+      bud.setAttribute("opacity", open ? 1 : 0);
+    });
     $("hint").hidden = won;
     if (won) {
       var extra = state.extra.length;
@@ -128,8 +146,23 @@
     game.move(letters[i], "pop");
   }
 
+  // The letters of a found word go from the wreath to their places in the list.
+  function send(from, row) {
+    if (!row.animate || document.documentElement.classList.contains("still")) return 0;
+    from.forEach(function (i, n) {
+      var a = letters[i].getBoundingClientRect(), b = row.children[n].getBoundingClientRect(), flying = make("b", "flying", letters[i].textContent);
+      flying.setAttribute("aria-hidden", "true");
+      flying.style.cssText = "position:absolute;z-index:50;pointer-events:none;display:grid;place-items:center;border-radius:5px;background:var(--good);color:#fff;font:700 " + getComputedStyle(row.children[n]).fontSize + "/1 'Alegreya Sans',sans-serif;width:" + b.width + "px;height:" + b.height + "px;left:" + (b.left + pageXOffset) + "px;top:" + (b.top + pageYOffset) + "px";
+      document.body.appendChild(flying);
+      flying.animate([{ transform: "translate(" + (a.left + a.width / 2 - b.left - b.width / 2) + "px," + (a.top + a.height / 2 - b.top - b.height / 2) + "px) scale(1.3)", opacity: .9 }, { transform: "none", opacity: 1 }],
+        { duration: 340, delay: n * 35, easing: "cubic-bezier(.3,.7,.3,1)", fill: "both" }).onfinish = function () { flying.remove(); };
+      row.children[n].animate([{ opacity: 0 }, { opacity: 0 }], { duration: 340 + n * 35 });
+    });
+    return 340;
+  }
+
   function check() {
-    var word = spell(), state = game.state;
+    var word = spell(), state = game.state, from = path;
     path = [];
     spell();
     var row = $("words").children[words.indexOf(word)];
@@ -141,8 +174,12 @@
       game.save();
       tell(state.found.length === words.length ? "" : ["Lovely", "Yes", "Well spotted", "There it is"][state.found.length % 4] + ": " + word);
       show(true);
-      if (game.sparkle) game.sparkle(row, 120);
-      return game.moveAll(state.found.length === words.length ? $("words").querySelectorAll("b") : row.children, "pop", 50);
+      var wait = send(from, row), all = state.found.length === words.length;
+      game.sparkle(row, wait + 120);
+      [].forEach.call(all ? $("words").querySelectorAll("b") : row.children, function (b, n) { game.move(b, "pop", wait + n * (all ? 25 : 45)); });
+      // A finished wreath swings a little, as if it had just been hung on a door.
+      if (all && wait) board.animate([0, 5, -4, 2.5, -1.2, 0].map(function (turn) { return { transform: "rotate(" + turn + "deg)", transformOrigin: "50% 0", easing: "ease-in-out" }; }), { duration: 2600, delay: 700 });
+      return;
     }
     if (REAL[word]) {
       state.extra.push(word);
